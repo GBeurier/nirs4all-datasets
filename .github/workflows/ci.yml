@@ -40,7 +40,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Install wasm-pack
@@ -90,7 +90,7 @@ jobs:
       - name: Put cargo bin on PATH
         run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Set up uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.11"
       - name: Install maturin
@@ -135,11 +135,11 @@ jobs:
         shell: bash
         run: scripts/ensure_rust_deps.sh
       - uses: dtolnay/rust-toolchain@stable
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           r-version: "release"
           use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           working-directory: bindings/r/nirs4alldatasets
           extra-packages: |
@@ -150,7 +150,7 @@ jobs:
         shell: bash
         run: cd bindings/r/nirs4alldatasets && N4DS_R_VENDOR=1 ./configure
       - name: R CMD check --as-cran
-        uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         env:
           CARGO_NET_OFFLINE: "true"
         with:

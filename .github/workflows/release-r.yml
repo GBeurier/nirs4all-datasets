@@ -85,12 +85,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           r-version: ${{ matrix.cfg.r_version }}
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           working-directory: bindings/r/nirs4alldatasets
           extra-packages: |
@@ -108,7 +108,7 @@ jobs:
         run: cd bindings/r/nirs4alldatasets && N4DS_R_VENDOR=1 ./configure
 
       - name: R CMD check --as-cran
-        uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         env:
           CARGO_NET_OFFLINE: "true"   # the INSTALL build is offline from the bundle
         with:
@@ -145,7 +145,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
         with:
           r-version: "release"
           use-public-rspm: true
@@ -199,7 +199,7 @@ jobs:
           path: dist-r/
 
       - name: Upload to the matching Release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: dist-r/*.tar.gz
           fail_on_unmatched_files: true
