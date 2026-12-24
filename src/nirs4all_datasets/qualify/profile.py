@@ -300,29 +300,20 @@ def _attach_xy_metrics(source_sections: list[dict[str, Any]], source_frames: lis
 
 
 def _x_outliers(spectra: np.ndarray, warnings: list[str]) -> int | None:
-    """Count multivariate outliers via nirs4all's ``XOutlierFilter`` (NaN-imputed); None if unavailable."""
+    """Count multivariate outliers via Methods' ``XOutlierFilter`` (NaN-imputed); None if unavailable."""
     if spectra.ndim != 2 or spectra.shape[0] < 3 or spectra.shape[1] < 2:
         return None
     from nirs4all_datasets.qualify import metrics
 
     filled, _ = metrics.impute_columns(spectra)
     try:
-        from nirs4all.operators.filters import XOutlierFilter
+        from n4m.roles import XOutlierFilter
 
-        filt = XOutlierFilter(method="robust_mahalanobis", random_state=0)
-        filt.fit(filled)
-        stats = filt.get_filter_stats(filled)
+        keep = XOutlierFilter(method="robust_mahalanobis", seed=0, preset="sklearn_1_9").fit(filled).get_mask(filled)
     except Exception as exc:  # noqa: BLE001 - outlier detection is best-effort
         warnings.append(f"x-outlier detection failed: {type(exc).__name__}")
         return None
-    for key in ("n_excluded", "num_outliers", "n_filtered", "n_outliers"):
-        if key in stats:
-            try:
-                return int(stats[key])
-            except (TypeError, ValueError):
-                break
-    warnings.append("x-outlier count not reported by XOutlierFilter")
-    return None
+    return int((~keep).sum())
 
 
 def _source_pca(spectra: np.ndarray, warnings: list[str]) -> dict[str, Any] | None:

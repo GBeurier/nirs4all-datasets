@@ -17,9 +17,9 @@
 # Make-level exported immediate assignment uses two GNU extensions and triggers the
 # non-portable Makevars check. Cargo.lock is format 4 and the bundled manifests use
 # Edition 2024, hence Cargo >= 1.85. The current resolved vendor closure requires
-# rustc >= 1.88.0 (zip 8.6.0 directly, and time 0.3.53).
+# rustc >= 1.89.0 (the Formats and IO readers).
 CARGO_MIN_VERSION = 1.85.0
-RUSTC_MIN_VERSION = 1.88.0
+RUSTC_MIN_VERSION = 1.89.0
 -include n4ds-rust-toolchain.mk
 
 TMP_ROOT = $(if $(TMPDIR),$(TMPDIR),$(if $(TEMP),$(TEMP),$(if $(TMP),$(TMP),/tmp)))

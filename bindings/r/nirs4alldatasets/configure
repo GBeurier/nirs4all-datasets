@@ -66,12 +66,12 @@ RESOLVED_REPO=""
 
 # Cargo.lock is format 4 (Cargo >= 1.78), and the bundled closure contains
 # Edition 2024 manifests (Cargo >= 1.85). The highest declared rust-version in
-# the current resolved vendor closure is 1.88.0: zip 9.1.0 is a direct reader
-# dependency and time 0.3.53 declares the same floor. The vendoring path verifies
+# the current resolved vendor closure is 1.89.0, declared by the Formats and IO
+# readers. The vendoring path verifies
 # this Rust floor from cargo metadata below so dependency refreshes cannot make
 # these install-time checks silently stale.
 CARGO_MIN_VERSION=1.85.0
-RUSTC_MIN_VERSION=1.88.0
+RUSTC_MIN_VERSION=1.89.0
 N4DS_R_WASM=0
 
 for configure_arg in "$@"; do
@@ -606,7 +606,7 @@ members = [
 [workspace.package]
 version = "${WS_VERSION}"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "CECILL-2.1 OR AGPL-3.0-or-later"
 authors = ["Gregory Beurier <gregory.beurier@cirad.fr>"]
 repository = "https://github.com/GBeurier/nirs4all-datasets"

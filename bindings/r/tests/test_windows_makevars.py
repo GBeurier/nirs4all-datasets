@@ -19,7 +19,7 @@ CARGO = r"""#!__PYTHON__
 import json, os, sys
 from pathlib import Path
 if '--version' in sys.argv:
-    print('cargo 1.88.0')
+    print('cargo 1.89.0')
     raise SystemExit(0)
 if os.environ.get('FAIL_CARGO'):
     raise SystemExit(17)
@@ -49,7 +49,7 @@ def prepare(tmp_path: Path, *, service: bool, win: str, target: str, fail: bool 
     cargo.write_text("#!/bin/sh\necho unexpected-service-shim >&2\nexit 91\n" if service else host.read_text())
     cargo.chmod(0o755)
     rustc = bin_dir / "rustc"
-    rustc.write_text("#!/bin/sh\necho 'rustc 1.88.0'\n")
+    rustc.write_text("#!/bin/sh\necho 'rustc 1.89.0'\n")
     rustc.chmod(0o755)
     # Exercise the installed, vendored (offline) branch, rather than a dev fallback.
     vendor = tmp_path / "vendor"

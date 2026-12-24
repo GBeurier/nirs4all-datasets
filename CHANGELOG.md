@@ -5,6 +5,11 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
+## [0.5.0] - Unreleased
+
+- Move the optional extras to the tested series Methods 1.11, SDK 1.11, IO 0.8 and Formats 0.5, and the Rust crates to IO 0.8 and Formats 0.5. Building from source needs Rust 1.89.
+- Count spectral outliers with the native `n4m.roles.XOutlierFilter`. SDK 1.11 no longer has the class used before, and the card metric would have been empty with a warning. The filter runs with its scikit-learn preset. Its random draws differ from scikit-learn, so a recomputed count can differ slightly from the stored one. Stored cards are unchanged.
+
 ## [0.4.0] - 2026-11-26
 
 - Admit Formats 0.3 and IO 0.4 for the origin reader and SDK 1.7 for the optional dataset bridge. When rebuilding from original WinISI or ISIscan files, the reader treats every constituent encoded as zero as missing. These formats do not distinguish an observed zero from a missing measurement.

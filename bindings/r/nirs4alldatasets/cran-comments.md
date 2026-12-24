@@ -82,7 +82,7 @@ post-link `rust_clean` rule wipes all Rust build scratch out of the package sour
 so `R CMD check` never scans third-party build artefacts.
 
 The `Cargo` / `rustc` toolchain is declared in `SystemRequirements` with the
-tested minimum Rust 1.88, and `configure`/`configure.win` search both `PATH` and
+tested minimum Rust 1.89, and `configure`/`configure.win` search both `PATH` and
 `~/.cargo/bin` before an offline build starts.
 
 ## Networking core
