@@ -667,6 +667,14 @@ def test_computed_metric_help_covers_every_row_and_preserves_native_disclosure()
         assert "aria-hidden" not in explanation.attrib
 
 
+def test_x_outlier_help_states_the_rule_and_its_small_sample_rate(tmp_path: Path) -> None:
+    out = build_site(_build_fixture(tmp_path), tmp_path / "site")
+    page = (out / "dataset" / "corn_oil.html").read_text(encoding="utf-8")
+    help_text = page.split('data-label="X-outliers"', 1)[1].split("</details>", 1)[0]
+    for statement in ("97.5% chi-square cutoff", "not a count of confirmed outliers", "about 30% on 100 rows or fewer"):
+        assert statement in help_text
+
+
 def test_computed_metric_help_escapes_content(monkeypatch: Any) -> None:
     from nirs4all_datasets.qualify import metrics
 

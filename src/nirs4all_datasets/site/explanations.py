@@ -42,7 +42,9 @@ METRIC_HELP = {
     "Dynamic range": "Maximum minus minimum of the mean spectrum. Its magnitude depends on the signal representation.",
     "Smoothness": "Mean per-spectrum RMS of second differences, in signal units. Smaller values indicate smoother spectra under this protocol.",
     "Saturated": "Fraction at the observed global maximum; a heuristic indicator, not a comparison with known detector limits.",
-    "X-outliers": "Number flagged by the qualification outlier method. An unusual spectrum can be valid and should not be discarded automatically.",
+    "X-outliers": "Spectra beyond the 97.5% chi-square cutoff of a robust Mahalanobis distance (MCD) on at most 20 principal components. "
+    "This is not a count of confirmed outliers. Regular Gaussian data would give about 2.5% on several thousand rows, but about 30% on 100 rows or fewer. "
+    "Groups and skewed variation also raise it. Do not discard spectra from this count.",
     "NaN ratio": "Missing spectral cells divided by all spectral cells, displayed as a percentage.",
     "Inf count": "Number of positive or negative infinite spectral values; investigate invalid calculations or export.",
     "Zero ratio": "Exactly zero spectral cells divided by all cells. Zero can be a valid measurement and is not automatically missing.",
