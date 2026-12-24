@@ -10,7 +10,7 @@ attaches a tarball and its registry steps are documented below.
 The authoritative Python/C-ABI build workflow is
 [`.github/workflows/release-python.yml`](../../.github/workflows/release-python.yml);
 the per-surface workflows are `release-crates.yml`, `release-r.yml`,
-`release-matlab.yml`, `release-npm.yml`, and `release-source.yml`. The gates are
+`release-matlab.yml`, `release-npm.yml`, `release-browser.yml`, and `release-source.yml`. The gates are
 `ci.yml`, `version-sync.yml`, and `abi-check.yml`.
 
 > **The Rust workspace is the acquisition core's source of truth.** The Python
@@ -117,6 +117,7 @@ Rust semver, and the `n4ds_` exported-symbol surface is diffed by
 | R | `nirs4alldatasets` | **CRAN + R-universe / GitHub Release** | **Build CI-automated** — `release-r.yml` runs `R CMD check --as-cran` across the matrix and attaches the self-contained tarball. R-universe is a one-time registry entry; CRAN submission is the manual web form (see *R → CRAN*). The binding vendors + compiles the Rust core offline (no prebuilt cdylib). | tag push attaches the tarball |
 | Octave / MATLAB | `nirs4all-datasets-matlab-octave-<version>.zip` | GitHub Release | **Automated** — `release-matlab.yml` (`git archive HEAD:bindings/matlab`) | push tag `v*` (non-pre-release) |
 | JS / WASM | `@nirs4all/datasets-wasm` | npm | **Automated** — `release-npm.yml` (wasm-pack nodejs build, scoped name + provenance, node smoke) publishes via `npm publish` | push tag `v*` (non-pre-release) + `NPM_TOKEN` |
+| Browser WASM | `nirs4all-datasets-browser-web-*` + `nirs4all-datasets-browser-web.provenance.json` | GitHub Release | **Automated** — `release-browser.yml` (pinned wasm-pack and Rust toolchain, source-path remapping, receipt of `scripts/stage_browser_release.py`, Node smoke, keyless provenance). A manual run on a tag gives the same files as a workflow artifact and writes no Release | push tag `v*` (non-pre-release) |
 | Source + provenance | — | GitHub Release | **Automated** — `release-source.yml` (reproducible git-archive tar.gz + zip, CycloneDX SBOM, `SHA256SUMS`, keyless Sigstore provenance) | push tag `v*` (non-pre-release) |
 
 ## Exact release artifacts — what each binding ships, and where to upload it
@@ -135,6 +136,7 @@ reads.
 | Octave / MATLAB | GitHub Release | `nirs4all-datasets-matlab-octave-<version>.zip` (the `bindings/matlab` subtree) | **Automated** — `release-matlab.yml` |
 | JS / WASM `@nirs4all/datasets-wasm` | npm | the staged `pkg-node/` package (via `npm publish`) | **Automated** — `release-npm.yml` (needs `NPM_TOKEN` + the `@nirs4all` scope) |
 | C-ABI archive | GitHub Release | `nirs4all-datasets-capi-<os>.tar.gz` (lib + `nirs4all_datasets.h` + LICENSE), Linux/macOS/Windows | **Automated** — `release-python.yml` |
+| Browser WASM | GitHub Release | the wasm-pack `web` target as `nirs4all-datasets-browser-web-<file>` (`nirs4all_datasets_wasm.js`, `.d.ts`, `_bg.wasm`, `_bg.wasm.d.ts`; nested paths flattened with `__`) plus the `nirs4all.owner-browser-release.v1` receipt that nirs4all-web pins | **Automated** — `release-browser.yml` |
 | Source + provenance | GitHub Release | `nirs4all-datasets-<version>-src.tar.gz` · `…-src.zip` · `nirs4all-datasets-<version>.cdx.json` (SBOM) · `SHA256SUMS` | **Automated** — `release-source.yml` |
 
 ## Pre-release gates (release blockers)

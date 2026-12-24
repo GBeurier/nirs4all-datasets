@@ -10,6 +10,7 @@ surface is stable in shape but may still change before `1.0`.
 - Move the optional extras to the tested series Methods 1.11, SDK 1.11, IO 0.8 and Formats 0.5, and the Rust crates to IO 0.8 and Formats 0.5. Building from source needs Rust 1.89.
 - Count spectral outliers with the native `n4m.roles.XOutlierFilter`. SDK 1.11 no longer has the class used before, and the card metric would have been empty with a warning. The filter runs with its scikit-learn preset. Its random draws differ from scikit-learn, so a recomputed count can differ slightly from the stored one. Stored cards are unchanged.
 - State on dataset pages what the X-outliers count measures: a 97.5% chi-square cutoff on a robust distance, which flags about 30% of regular Gaussian data on 100 rows or fewer. The count itself is unchanged.
+- Release tags build the browser files `nirs4all-datasets-browser-web-*` and their receipt and attach them to the GitHub Release. They were added by hand before.
 
 ## [0.4.0] - 2026-11-26
 
