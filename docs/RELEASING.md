@@ -14,7 +14,7 @@ the catalog-specific flows.
 
 For the current source train, public release is fail-closed on the exact contract in
 [`release/train-v1.toml`](../release/train-v1.toml): Datasets 0.5.0 consumes
-Formats 0.5.1 and IO 0.8.0. The manifests themselves declare minor-level ranges
+Formats 0.6.0 and IO 0.8.0. The manifests themselves declare minor-level ranges
 (`"0.5"`/`"0.8"`, `>=0.5,<0.6`/`>=0.8,<0.9`); the train and the lockfiles carry the
 exact versions (see "Cross-repository version constraints" in the release process). This integrated main train differs from the immutable
 `v0.3.10` tag at `007d7aaf`, whose existing artifacts retain Formats 0.2.9 / IO 0.1.12.
@@ -32,7 +32,7 @@ Immediately before tagging or publishing, require the actual registry state:
 python scripts/check_release_train.py --release --check-registry
 ```
 
-This command checks the exact public versions of Formats 0.5.1
+This command checks the exact public versions of Formats 0.6.0
 and IO 0.8.0 on crates.io. The lockfiles
 use the declared owner versions and their resolved registry dependencies.
 The ignored R vendor bundle was generated during local qualification and must
