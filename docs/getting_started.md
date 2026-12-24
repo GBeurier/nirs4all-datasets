@@ -26,7 +26,7 @@ ds = n4ad.get("perten_cereals_nir")    # -> NirsDataset (fetched from origin, ch
 
 ```python
 n4ad.list(tier="public")
-n4ad.list(domain="agriculture", spectro_family="NIR")
+n4ad.list(domain="ecosis", spectro_family="NIR")  # domain: the source of the data (ecosis, dryad, ...)
 ```
 
 ### Working with a `NirsDataset`
