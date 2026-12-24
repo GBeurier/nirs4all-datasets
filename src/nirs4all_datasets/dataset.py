@@ -601,5 +601,10 @@ class NirsDataset:
                 dataset.add_targets(aligned[target_cols].to_numpy())
             meta_cols = [name_map[n] for n in self._names_for(VariableRole.METADATA) if name_map.get(n) in aligned.columns]
             if meta_cols:
-                dataset.add_metadata(aligned[meta_cols].to_numpy(), headers=meta_cols)
+                table = aligned[meta_cols]
+                for name in meta_cols:
+                    if table[name].isna().any() and str(table[name].dtype) not in ("float32", "float64"):
+                        # NaN and NA are refused between texts, None is an empty cell.
+                        table = table.assign(**{name: table[name].astype(object).where(table[name].notna(), None)})
+                dataset.add_metadata(table.to_numpy(), headers=meta_cols)
         return dataset

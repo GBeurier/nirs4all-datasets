@@ -7,6 +7,7 @@ import types
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from nirs4all_datasets.dataset import NirsDataset
@@ -168,6 +169,18 @@ def test_to_nirs4all_builds_a_spectrodataset(canonical_dataset: Any) -> None:
     spectro = ds.to_nirs4all()
     assert spectro is not None
     assert spectro.num_samples == 2
+
+
+def test_to_nirs4all_accepts_metadata_with_an_empty_cell(canonical_dataset: Any) -> None:
+    pytest.importorskip("nirs4all")
+    dataset_dir, desc = canonical_dataset("mono", blocks=("X",), sample_of=None, extra_meta=("site",))
+    variables = next(dataset_dir.rglob("variables.parquet"))
+    table = pd.read_parquet(variables)
+    table["site"] = ["north", None]
+    table.to_parquet(variables, index=False)
+    spectro = NirsDataset(dataset_dir, desc).to_nirs4all()
+    assert spectro.metadata_column("site").tolist()[0] == "north"
+    assert pd.isna(spectro.metadata_column("site").tolist()[1])
 
 
 def test_to_io_spec_exposes_canonical_parquet_bridge(canonical_dataset: Any) -> None:
