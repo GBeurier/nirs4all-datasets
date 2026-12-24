@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_CLOSURE = "2b64001695ebe0e00bc066e2999697a0455a349d726550f083d6805994754b6e"
+EXPECTED_CLOSURE = "22e4b3c4bf2df4eb0a1fced3bd333923a25a2611f57209fefc8b349ed3683de4"
 
 
 def digest(data: bytes) -> str:
@@ -37,8 +37,9 @@ def main() -> None:
         source = Path(item["manifest_path"]).parent
         texts = {path.name: path.read_bytes() for path in source.iterdir()
                  if path.is_file() and path.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "UNLICENSE"))}
-        if item["name"].startswith("nirs4all-") and item["source"] is None:
-            owner = ROOT if item["name"].startswith("nirs4all-datasets-") else next(
+        if item["name"].startswith("nirs4all-"):
+            # A crate from the registry holds the notices of its repository itself.
+            owner = ROOT if item["name"].startswith("nirs4all-datasets-") else source if item["source"] else next(
                 (path for path in (source, *source.parents[:4]) if (path / ".git").exists()), None)
             if owner is None:
                 raise SystemExit(f"Cannot locate the declared source owner's notices: {item['name']}")
