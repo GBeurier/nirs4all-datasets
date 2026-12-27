@@ -91,8 +91,8 @@ walnut <- nirs4all_dataset("walnut.json")
 result <- nirs4all_run(recipe, walnut)
 ```
 
-For Octave, JavaScript on Node and Rust, the program of Core writes the record of the dataset, which
-`runPipeline` and `run_pipeline` take under `dataset`. `request.json` holds `{"input": "walnut.json"}`:
+For Octave, JavaScript and Rust, the program of Core reads it. `request.json` holds `{"input": "walnut.json"}`,
+and the member `dataset` of the answer is the dataset that `runPipeline` and `run_pipeline` take:
 
 ```bash
 nirs4all-core-archive dataset-read --input request.json --output dataset.json
