@@ -16,8 +16,7 @@ would be a correctness hazard and is refused.
 
 The class never re-implements NIRS or IO logic: :meth:`to_io_spec` exposes the canonical files as a
 ``nirs4all-io`` ``DatasetSpec``, and :meth:`to_dataset_package` delegates assembly back to
-``nirs4all-io``. :meth:`to_nirs4all` remains the direct core bridge for callers that want a
-``SpectroDataset``.
+``nirs4all-io``. :meth:`to_nirs4all` reads the same specification into a ``SpectroDataset``.
 
 The descriptor's tier governs what is exposed: an ``anonymized`` dataset masks metadata names and
 normalizes targets on read (delegated to :mod:`nirs4all_datasets.qualify.anonymize`).
@@ -49,6 +48,10 @@ def _parquet_columns(path: str | Path) -> list[str]:
     import pyarrow.parquet as pq
 
     return [str(name) for name in pq.read_schema(path).names]
+
+
+#: The usual names of the parts of a native split, for the partitions of IO.
+_SPLIT_LABELS = {"train": {"train", "training", "cal", "calibration"}, "test": {"test"}, "val": {"val", "validation"}}
 
 
 def _unique_same_values(left: np.ndarray, right: np.ndarray) -> bool:
@@ -385,7 +388,7 @@ class NirsDataset:
         return None
 
     # -- nirs4all-io bridge ------------------------------------------------------------------------
-    def to_io_spec(self, *, source: str | None = None, split: str | None = "original") -> dict[str, Any]:
+    def to_io_spec(self, *, source: str | None = None, split: str | None = "original", apply_split: bool = False) -> dict[str, Any]:
         """Return a ``nirs4all-io`` ``DatasetSpec`` over this dataset's canonical Parquet files.
 
         Datasets stays the catalog/access layer here: it only publishes paths, roles, units and join
@@ -397,22 +400,27 @@ class NirsDataset:
             source: Optional single source id. When omitted, every source is included if they can be
                 aligned without a many-to-many join. Asymmetric repeated sources raise a clear error;
                 pass ``source=...`` to bridge one source.
-            split: Native split name to expose as a metadata column. Splits are documented, not applied;
-                IO receives the labels as metadata and does not create train/test partitions.
+            split: Native split name to expose as a metadata column. Splits are documented, not applied:
+                without ``apply_split``, IO receives the labels as metadata and every row trains.
+            apply_split: Ask IO for the partitions that the split declares. A validation part is the test
+                part when the split has no test.
 
         Returns:
             A JSON-serializable spec dict accepted by ``nirs4all_io.load`` / ``to_dataset_package``.
 
         Raises:
             KeyError: If ``source`` is not known.
-            ValueError: If multiple sources cannot be safely aligned for one IO package.
+            ValueError: If multiple sources cannot be safely aligned for one IO package, or if the
+                dataset has no split to apply.
             RuntimeError: If an anonymized dataset has variables; writing a masked temporary copy would
                 be a separate, explicit export step.
         """
-        source_ids = self._bridge_source_ids(source)
         if self.tier is Tier.ANONYMIZED and self._config.get("variables"):
-            raise RuntimeError(f"{self.id!r} is anonymized and has variables; refusing to expose the unmasked canonical variables.parquet through an IO spec.")
+            raise RuntimeError(f"{self.id!r} is anonymized and has variables; refusing to expose the unmasked canonical variables.parquet through an IO spec. to_nirs4all() masks them.")
+        return self._io_spec(source, split, apply_split)
 
+    def _io_spec(self, source: str | None, split: str | None, apply_split: bool) -> dict[str, Any]:
+        source_ids = self._bridge_source_ids(source)
         primary = source_ids[0]
         sources: list[dict[str, Any]] = [self._io_source_spec(primary)]
         for sid in source_ids[1:]:
@@ -432,6 +440,7 @@ class NirsDataset:
             "name": self.id,
             "sample_index": {"by": "id", "key": _SAMPLE_KEY, "observation_id": _OBS_KEY},
             "sources": sources,
+            **({"partitions": self._io_partitions(split)} if apply_split else {}),
         }
 
     def to_dataset_package(self, *, source: str | None = None, split: str | None = "original") -> Any:
@@ -450,7 +459,7 @@ class NirsDataset:
             raise RuntimeError(
                 "to_dataset_package() needs a nirs4all_io build exposing DatasetPackage support. "
                 "The installed nirs4all_io appears to expose only the pyo3 load/to_spec surface; "
-                "install the Python MVP nirs4all-io build for DatasetPackage/canonical Parquet support."
+                "install 'nirs4all-datasets[io]' for DatasetPackage support."
             )
         return to_dataset_package(self.to_io_spec(source=source, split=split), name=self.id)
 
@@ -529,7 +538,7 @@ class NirsDataset:
         return {
             "id": "variables",
             "role": "mixed",
-            "input": variables_entry["path"],
+            "input": variables if self.tier is Tier.ANONYMIZED else variables_entry["path"],
             "key": join_key,
             "columns": column_roles,
             "join": {"to": primary, "on": join_key, "how": "m:1", "coverage": "warn"},
@@ -553,58 +562,39 @@ class NirsDataset:
             }
         return None
 
-    # -- nirs4all bridge ---------------------------------------------------------------------------
-    def to_nirs4all(self) -> SpectroDataset:
-        """Assemble a nirs4all ``SpectroDataset`` from the canonical arrays (no NIRS/IO logic here).
+    def _io_partitions(self, split: str | None) -> dict[str, Any]:
+        """The partitions of a native split, by its labels. IO places the rows and refuses an unknown label."""
+        frame = None if split is None else self.split(split)
+        labels = [] if frame is None else sorted(frame["partition"].dropna().astype(str).unique())
+        found = {part: [label for label in labels if label.lower() in names] for part, names in _SPLIT_LABELS.items()}
+        if not found["test"]:
+            found["test"], found["val"] = found["val"], []
+        if not found["train"] or not found["test"]:
+            raise ValueError(f"the split {split!r} of {self.id!r} has no training and test part to apply; its labels are {labels}")
+        values = {f"{part}_values": names for part, names in found.items() if names}
+        return {"by": "column", "column": "partition", **values, "unknown_policy": "error"}
 
-        Each X source becomes one ``add_samples`` block (a list of arrays for multi-source, so the
-        sources stay separate in nirs4all's data model), with the wavelength headers and axis unit
-        carried through. Targets (``role==target``) and metadata (``role==metadata``) are attached
-        per sample, aligned to the union sample order. The nirs4all dataset owns the result; this
-        package only feeds it the already-materialized arrays.
+    # -- nirs4all bridge ---------------------------------------------------------------------------
+    def to_nirs4all(self, *, source: str | None = None, split: str | None = "original", apply_split: bool = False) -> SpectroDataset:
+        """Read this dataset as a nirs4all ``SpectroDataset``, with the joins of ``nirs4all-io``.
+
+        The dataset keeps the names of its sources, samples and observations, the wavelengths, the
+        targets and the metadata. The spectra of one sample are its repetitions: a run keeps them in
+        one fold. ``nirs4all.run(recipe, dataset)`` reads the same rows without this call, and refuses a
+        missing value in the spectra. Here it stays missing.
+
+        Args:
+            source: One source id. By default all the sources, when their samples can be aligned.
+            split: The native split that ``apply_split`` applies.
+            apply_split: Apply the native split. By default it is documented only and every row trains.
 
         Returns:
-            A nirs4all ``SpectroDataset`` populated with the dataset's sources, targets, and metadata.
+            A nirs4all ``SpectroDataset``. For the anonymized tier, its variables are the masked ones.
 
-        Note:
-            Targets/metadata are joined to the spectra by ``sample_id`` order. This is a clean fit only
-            when each source carries one spectrum per sample in a consistent order (the common
-            observation-aligned case). For sample-aligned datasets with asymmetric repetitions, the
-            per-sample variables are broadcast to the first source's observation order; inspect
-            :meth:`sample_ids` / :meth:`observation_ids` if a different join is needed.
+        Raises:
+            ValueError: If the sources cannot be aligned, or if there is no split to apply.
         """
-        from nirs4all.data import SpectroDataset
+        from nirs4all.data import DatasetConfigs
 
-        ids = self.sources()
-        arrays = [self._spectra(sid) for sid in ids]
-        headers = [[c for c in self._read_source(sid).columns if c not in _ID_COLS] for sid in ids]
-        units = [self._source_entry(sid).get("axis_unit") for sid in ids]
-
-        dataset = SpectroDataset(name=self.id)
-        dataset.add_samples(arrays, {"partition": "train"}, headers=headers, header_unit=units)
-
-        order = self.observation_ids(ids[0])
-        framed = self._variables_frame()
-        if framed is not None:
-            variables, name_map = framed
-            join_key = self._config["variables"].get("join_key", _SAMPLE_KEY)
-            indexed = variables.set_index(join_key)
-            if join_key == _OBS_KEY:
-                aligned = indexed.reindex(order)
-            else:
-                sample_for_obs = self._read_source(ids[0]).set_index(_OBS_KEY)[_SAMPLE_KEY].astype(str)
-                per_obs_samples = sample_for_obs.reindex(order)
-                aligned = indexed.reindex(per_obs_samples)
-
-            target_cols = [name_map[n] for n in self._names_for(VariableRole.TARGET) if name_map.get(n) in aligned.columns]
-            if target_cols:
-                dataset.add_targets(aligned[target_cols].to_numpy())
-            meta_cols = [name_map[n] for n in self._names_for(VariableRole.METADATA) if name_map.get(n) in aligned.columns]
-            if meta_cols:
-                table = aligned[meta_cols]
-                for name in meta_cols:
-                    if table[name].isna().any() and str(table[name].dtype) not in ("float32", "float64"):
-                        # NaN and NA are refused between texts, None is an empty cell.
-                        table = table.assign(**{name: table[name].astype(object).where(table[name].notna(), None)})
-                dataset.add_metadata(table.to_numpy(), headers=meta_cols)
-        return dataset
+        spec = self._io_spec(source, split if apply_split else None, apply_split)
+        return DatasetConfigs({**spec, "params": {"na": {"policy": "ignore"}}}).get_dataset_at(0)

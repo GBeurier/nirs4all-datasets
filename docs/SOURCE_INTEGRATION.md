@@ -8,7 +8,7 @@ consumer can use the installed package without the CIRAD source bundle:
 ```python
 import nirs4all_datasets as bank
 
-dataset = bank.get("perten_cereals_nir")
+dataset = bank.get("dryad_walnut_moisture_nir_manual")
 n4a_dataset = dataset.to_nirs4all()
 ```
 

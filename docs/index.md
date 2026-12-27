@@ -30,8 +30,29 @@ site.
 
 ```{admonition} Status
 :class: note
-**0.3.x, pre-1.0** — the on-disk and API contracts may still change.
+**0.5.x, pre-1.0** — the on-disk and API contracts may still change.
 ```
+
+## A dataset in a run
+
+Install `nirs4all-datasets[nirs4all]`:
+
+```python
+import nirs4all
+import nirs4all_datasets as n4ad
+
+ds = n4ad.get("dryad_walnut_moisture_nir_manual")   # downloaded from Dryad once, then read from the cache
+
+recipe = [
+    {"split": "kfold", "params": {"n_splits": 5}},
+    "n4m:preprocessing.scatter.snv",
+    {"model": {"class": "n4m:models.pls.pls_regression", "params": {"n_components": 8}}},
+]
+result = nirs4all.run(recipe, ds, random_state=42)
+print(result.cv_best_score)                         # RMSE of the folds
+```
+
+See {doc}`getting_started` for the sources, the targets and the native splits.
 
 ## What you get
 

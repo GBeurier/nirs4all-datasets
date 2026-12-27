@@ -17,9 +17,9 @@ The consumer surface is three module-level functions — `list`, `card`, and `ge
 import nirs4all_datasets as n4ad
 
 n4ad.list()                              # the catalog index (list of dicts), supports keyword filters
-n4ad.card("perten_cereals_nir")        # generated card if present locally (otherwise None)
+n4ad.card("dryad_walnut_moisture_nir_manual")   # generated card if present locally (otherwise None)
 
-ds = n4ad.get("perten_cereals_nir")    # -> NirsDataset (fetched from origin, checksum-verified, cached)
+ds = n4ad.get("dryad_walnut_moisture_nir_manual")   # -> NirsDataset (fetched from origin, cached)
 ```
 
 `list()` forwards keyword filters to the catalog search, e.g.:
@@ -50,11 +50,19 @@ ds.card()                     # the generated identity card (dict) for this data
 ds.tier                       # the dataset tier (public | private | anonymized)
 ```
 
-Hand a dataset to nirs4all for modelling (needs the `[nirs4all]` extra — see {doc}`installation`):
+Give the dataset to nirs4all (needs the `[nirs4all]` extra, see {doc}`installation`):
 
 ```python
-sd = ds.to_nirs4all()         # -> a nirs4all SpectroDataset (assembled, not re-implemented)
+result = nirs4all.run(recipe, ds)           # every row trains, the scans of a sample stay in one fold
+sd = ds.to_nirs4all()                       # the same rows as a SpectroDataset
+sd = ds.to_nirs4all(apply_split=True)       # with the native split as training and test rows
+sd = ds.to_nirs4all(source="X1")            # one source, when the sources cannot be aligned
 ```
+
+`apply_split` reads `train`, `calibration` or `cal` as training, `test` as test, and `validation` or `val`
+as validation, or as test when the split has no test. It refuses a split with other labels. A native
+split is never applied without it. An anonymized dataset with variables goes through `to_nirs4all()`,
+which masks them.
 
 Hand the same reference dataset to nirs4all-io for pipeline-ready assembly (needs the `[io]` extra):
 
@@ -63,9 +71,34 @@ spec = ds.to_io_spec()        # -> a nirs4all-io DatasetSpec dict over canonical
 pkg = ds.to_dataset_package() # -> nirs4all_io.DatasetPackage
 ```
 
-`to_io_spec()` keeps native split labels as metadata; it does not apply train/test partitions. For
+`to_io_spec()` keeps native split labels as metadata, unless you ask for `apply_split=True`. For
 multi-source datasets with asymmetric repetitions, bridge one source at a time (`source="X1"`) unless
 the sources are uniquely alignable by observation or sample id.
+
+### In R, Octave, JavaScript and Rust
+
+The recipes that assemble an original source run in Python. Once a dataset is on the disk, every language
+reads it. Write its configuration once:
+
+```bash
+n4a-datasets io-spec dryad_walnut_moisture_nir_manual --out walnut.json
+```
+
+R reads this file:
+
+```r
+walnut <- nirs4all_dataset("walnut.json")
+result <- nirs4all_run(recipe, walnut)
+```
+
+For Octave, JavaScript on Node and Rust, the program of Core writes the record of the dataset, which
+`runPipeline` and `run_pipeline` take under `dataset`. `request.json` holds `{"input": "walnut.json"}`:
+
+```bash
+nirs4all-core-archive dataset-read --input request.json --output dataset.json
+```
+
+The configuration names files of this machine: write it again elsewhere.
 
 ### Tokens for protected datasets
 

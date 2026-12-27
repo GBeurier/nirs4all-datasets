@@ -303,6 +303,27 @@ def get(
     typer.echo(f"loaded {dataset_id}: {len(ds.sources())} source(s) {ds.sources()}, {len(ds.sample_ids())} samples, {len(ds.variables())} variable(s), tier={ds.tier.value}")
 
 
+@app.command("io-spec")
+def io_spec_cmd(
+    dataset_id: str,
+    out: Path = typer.Option(..., help="The JSON file to write."),
+    root: Path = typer.Option(Path("."), help="Registry root."),
+    source: str | None = typer.Option(None, help="Single source id (e.g. X1) instead of all sources."),
+    apply_split: bool = typer.Option(False, "--apply-split", help="Apply the native split as training and test rows."),
+    cache_dir: Path | None = typer.Option(None, help="Original-source download and dataset cache."),
+) -> None:
+    """Load a dataset and write the configuration that Core reads in every language."""
+    from nirs4all_datasets.access import get as get_dataset
+
+    try:
+        spec = get_dataset(dataset_id, root=root, cache_dir=cache_dir).to_io_spec(source=source, apply_split=apply_split)
+    except (KeyError, RuntimeError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    out.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"wrote {out}")
+
+
 @app.command("retrieve")
 def retrieve_cmd(
     dataset_id: str,

@@ -11,7 +11,7 @@ pip install 'nirs4all-datasets[nirs4all]'
 ```python
 import nirs4all_datasets as bank
 
-dataset = bank.get("perten_cereals_nir")
+dataset = bank.get("dryad_walnut_moisture_nir_manual")
 X = dataset.x()
 y = dataset.y()
 model_data = dataset.to_nirs4all()

@@ -7,6 +7,11 @@ surface is stable in shape but may still change before `1.0`.
 
 ## [0.5.0] - Unreleased
 
+- `nirs4all.run(recipe, dataset)` takes a dataset of the catalog as it is, with nirs4all 1.11.
+- `to_nirs4all()` reads the files through nirs4all-io. The dataset keeps the names of its samples, observations and sources, and the scans of a sample as repetitions, so that a run keeps them in one fold. It lost them, and it joined several sources by their position: datasets whose sources differ in length were refused. `source=` takes one source.
+- `to_nirs4all(apply_split=True)` and `to_io_spec(apply_split=True)` apply the native split. Without it, a split stays documented only.
+- `n4a-datasets io-spec` writes the configuration of a dataset. R, Octave, JavaScript and Rust read the dataset with it.
+- The first example of the pages takes a public dataset. `perten_cereals_nir` needs a token.
 - Move the optional extras to the tested series Methods 1.11, SDK 1.11, IO 0.8 and Formats 0.6, and the Rust crates to IO 0.8 and Formats 0.6. Building from source needs Rust 1.89.
 - Count spectral outliers with the native `n4m.roles.XOutlierFilter`. SDK 1.11 no longer has the class used before, and the card metric would have been empty with a warning. The filter runs with its scikit-learn preset. Its random draws differ from scikit-learn, so a recomputed count can differ slightly from the stored one. Stored cards are unchanged.
 - State on dataset pages what the X-outliers count measures: a 97.5% chi-square cutoff on a robust distance, which flags about 30% of regular Gaussian data on 100 rows or fewer. The count itself is unchanged.

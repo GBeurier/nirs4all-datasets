@@ -37,7 +37,7 @@ It reuses [`nirs4all`](../nirs4all) only through the optional `[nirs4all]` bridg
 `to_nirs4all()`, and [`nirs4all-io`](../nirs4all-io) / [`nirs4all-formats`](../nirs4all-formats) only
 through the optional `[io]` bridge for raw-origin reproduction. **It never re-implements NIRS/IO logic.**
 
-> Status: **0.3.x, pre-1.0** — the on-disk and API contracts may still change.
+> Status: **0.5.x, pre-1.0** — the on-disk and API contracts may still change.
 
 ## The dataset model
 
@@ -93,20 +93,38 @@ Python assembly recipes are marked as delegate routes in that contract.
 
 ## Quickstart
 
+With `pip install "nirs4all-datasets[nirs4all]"`, a dataset of the catalog goes into a run as it is:
+
 ```python
+import nirs4all
 import nirs4all_datasets as n4ad
 
-n4ad.list()                              # the catalog index
-n4ad.card("perten_cereals_nir")        # generated card if present locally (otherwise None)
+ds = n4ad.get("dryad_walnut_moisture_nir_manual")   # downloaded from Dryad once, then read from the cache
 
-ds = n4ad.get("perten_cereals_nir")    # -> NirsDataset (original resources fetched, assembled, cached)
+recipe = [
+    {"split": "kfold", "params": {"n_splits": 5}},
+    "n4m:preprocessing.scatter.snv",
+    {"model": {"class": "n4m:models.pls.pls_regression", "params": {"n_components": 8}}},
+]
+result = nirs4all.run(recipe, ds, random_state=42)
+print(result.cv_best_score)                         # RMSE of the folds
+```
+
+The scans of one sample stay in one fold. The rows, sources and targets are read by `nirs4all-io`.
+Look at a dataset before you use it:
+
+```python
+n4ad.list()                              # the catalog index
+n4ad.card("dryad_walnut_moisture_nir_manual")   # generated card if present locally (otherwise None)
+
 ds.sources()                             # ['X'] for this dataset
 ds.x("X")                               # one source's spectra as a 2D numpy array
 ds.x(concat=False)                       # {source_id: array} for every source (sample-aligned, not row-aligned)
 ds.y()                                   # all declared targets, per sample
 ds.metadata()                            # the metadata columns (each a potential target)
 ds.split("original")                     # the native split labels, if the source defined one
-ds.to_nirs4all()                         # hand off to nirs4all for modelling
+ds.to_nirs4all()                         # a SpectroDataset, to change it before a run
+ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
 The installed package includes the 242-entry catalog and origin-loading recipes for
@@ -126,6 +144,7 @@ add <raw_source> <id>            one raw source -> canonical + card + index
 qualify <id>                     (re)build a dataset's card  (--anonymize -> card.anon.json)
 health-check                     probe each dataset's open origins -> catalog/health.json
 catalog | list | card | get      regenerate the index / inspect / load a dataset
+io-spec <id> --out <file>        write the configuration that nirs4all reads in R, Octave, JavaScript and Rust
 publish | grant | revoke | restrict   personal-Dataverse governance for protected data (future)
 ```
 

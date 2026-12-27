@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import types
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -183,6 +185,90 @@ def test_to_nirs4all_accepts_metadata_with_an_empty_cell(canonical_dataset: Any)
     assert pd.isna(spectro.metadata_column("site").tolist()[1])
 
 
+def test_to_nirs4all_keeps_names_repetitions_and_a_missing_value(canonical_dataset: Any) -> None:
+    pytest.importorskip("nirs4all")
+    observations = {"o1": "s1", "o2": "s1", "o3": "s2", "o4": "s2"}
+    dataset_dir, desc = canonical_dataset("scans", block_obs={"X": list(observations)}, sample_of=observations, targets={"Moisture": "numeric"})
+    source = dataset_dir / "canonical" / "sources" / "X.parquet"
+    table = pd.read_parquet(source)
+    table.loc[1, "1102"] = np.nan
+    table.to_parquet(source, index=False)
+
+    spectro = NirsDataset(dataset_dir, desc).to_nirs4all()
+
+    assert (spectro.name, spectro.repetition) == ("scans", "sample_id")
+    assert spectro.metadata_column("sample_id").tolist() == ["s1", "s1", "s2", "s2"]
+    np.testing.assert_allclose(spectro.x({"partition": "train"}), [[0.1, 0.2], [0.1, np.nan], [0.1, 0.2], [0.1, 0.2]], rtol=1e-6)
+
+
+def test_to_nirs4all_joins_sources_by_sample_and_not_by_position(canonical_dataset: Any) -> None:
+    pytest.importorskip("nirs4all")
+    dataset_dir, desc = canonical_dataset("pair", blocks=("X1", "X2"), sample_of={"o1": "s1", "o2": "s2"}, targets={"Moisture": "numeric"})
+    source = dataset_dir / "canonical" / "sources" / "X2.parquet"
+    table = pd.read_parquet(source)
+    table["1100"] = [0.5, 0.7]
+    table.iloc[::-1].to_parquet(source, index=False)
+
+    first, second = NirsDataset(dataset_dir, desc).to_nirs4all().x({"partition": "train"}, concat_source=False)
+
+    np.testing.assert_allclose(first, [[0.1, 0.2], [0.1, 0.2]], rtol=1e-6)
+    np.testing.assert_allclose(second[:, 0], [0.5, 0.7], rtol=1e-6)
+
+
+def test_a_native_split_is_applied_on_request_only(canonical_dataset: Any) -> None:
+    pytest.importorskip("nirs4all")
+    observations = {f"o{i}": f"s{i}" for i in range(4)}
+    dataset_dir, desc = canonical_dataset(
+        "parts", block_obs={"X": list(observations)}, sample_of=observations, targets={"Moisture": "numeric"},
+        split={"o0": "cal", "o1": "cal", "o2": "val", "o3": "cal"},
+    )
+    ds = NirsDataset(dataset_dir, desc)
+
+    assert "partitions" not in ds.to_io_spec()
+    assert len(ds.to_nirs4all().x({"partition": "train"})) == 4
+    applied = ds.to_nirs4all(apply_split=True)
+    assert (len(applied.x({"partition": "train"})), len(applied.x({"partition": "test"}))) == (3, 1)
+    assert applied.y({"partition": "test"}).ravel().tolist() == [2.0]
+    with pytest.raises(ValueError, match="no training and test part"):
+        ds.to_nirs4all(split="other", apply_split=True)
+
+
+def test_an_anonymized_dataset_reaches_nirs4all_masked(canonical_dataset: Any) -> None:
+    pytest.importorskip("nirs4all")
+    observations = {f"o{i}": f"s{i}" for i in range(9)}
+    dataset_dir, desc = canonical_dataset("secret", block_obs={"X": list(observations)}, sample_of=observations, targets={"Moisture": "numeric"}, extra_meta=("site",))
+    ds = NirsDataset(dataset_dir, desc.model_copy(update={"tier": Tier.ANONYMIZED}))
+
+    spectro = ds.to_nirs4all()
+
+    assert "site" not in spectro.metadata_columns
+    np.testing.assert_allclose(spectro.y({"partition": "train"}).ravel(), ds.y().iloc[:, 1], rtol=1e-6)
+    with pytest.raises(RuntimeError, match="unmasked canonical variables"):
+        ds.to_io_spec()
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/index.md"])
+def test_the_first_example_of_a_page_runs(page: str, canonical_dataset: Any, monkeypatch: Any, capsys: Any) -> None:
+    nirs4all = pytest.importorskip("nirs4all")
+    if not hasattr(nirs4all, "get_keyword_registry"):
+        pytest.skip("needs nirs4all 1.11")
+    observations = {f"o{i:02d}": f"s{i // 2:02d}" for i in range(60)}
+    dataset_dir, desc = canonical_dataset("walnut", block_obs={"X": list(observations)}, sample_of=observations, targets={"Moisture": "numeric"})
+    values = pd.read_parquet(dataset_dir / "canonical" / "variables.parquet").set_index("sample_id")["Moisture"]
+    rows = pd.DataFrame(list(observations.items()), columns=["observation_id", "sample_id"])
+    axis, draw = np.arange(1100, 1300, 4), np.random.default_rng(3)
+    amount = values.reindex(rows["sample_id"]).to_numpy()[:, None]
+    spectra = 1 + 0.02 * amount * np.exp(-(((axis - 1150) / 20) ** 2)) + np.exp(-(((axis - 1250) / 20) ** 2)) + draw.normal(0, 0.001, (60, 50))
+    pd.concat([rows, pd.DataFrame(spectra, columns=axis.astype(str))], axis=1).to_parquet(dataset_dir / "canonical" / "sources" / "X.parquet", index=False)
+    monkeypatch.setattr("nirs4all_datasets.get", lambda name: NirsDataset(dataset_dir, desc))
+    monkeypatch.chdir(dataset_dir)
+
+    example = (Path(__file__).resolve().parents[1] / page).read_text(encoding="utf-8").split("```python\n")[1].split("```")[0]
+    exec(compile(example, page, "exec"), {})
+
+    assert float(capsys.readouterr().out.split()[-1]) < 0.5 * values.std()
+
+
 def test_to_io_spec_exposes_canonical_parquet_bridge(canonical_dataset: Any) -> None:
     dataset_dir, desc = canonical_dataset(
         "bridge",
@@ -209,6 +295,29 @@ def test_to_io_spec_exposes_canonical_parquet_bridge(canonical_dataset: Any) -> 
     assert {"role": "targets", "select": ["Moisture"]} in by_id["variables"]["columns"]
     assert {"role": "metadata", "select": ["site"]} in by_id["variables"]["columns"]
     assert by_id["split_original"]["columns"] == [{"role": "metadata", "select": ["partition"]}]
+
+
+def test_io_spec_command_writes_what_core_reads(canonical_dataset: Any, monkeypatch: Any, tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from nirs4all_datasets.cli import app
+
+    dataset_dir, desc = canonical_dataset("disk", sample_of={"o1": "s1", "o2": "s2"}, targets={"Moisture": "numeric"})
+    monkeypatch.setattr("nirs4all_datasets.access.get", lambda name, **options: NirsDataset(dataset_dir, desc))
+    out = tmp_path / "disk.json"
+
+    assert CliRunner().invoke(app, ["io-spec", "disk", "--out", str(out)]).exit_code == 0
+    assert json.loads(out.read_text(encoding="utf-8")) == NirsDataset(dataset_dir, desc).to_io_spec()
+    refused = CliRunner().invoke(app, ["io-spec", "disk", "--out", str(out), "--source", "X9"])
+    assert refused.exit_code == 1
+
+    core = pytest.importorskip("nirs4all_core")
+    if not hasattr(core, "run_command"):
+        pytest.skip("needs Core 0.11")
+    (tmp_path / "request.json").write_text(json.dumps({"input": str(out)}), encoding="utf-8")
+    assert core.run_command(["dataset-read", "--input", str(tmp_path / "request.json"), "--output", str(tmp_path / "read.json")]) == 0
+    record = json.loads((tmp_path / "read.json").read_text(encoding="utf-8"))["dataset"]["dataset"]
+    assert (record["sample_ids"], record["y"]["values"]) == (["o1", "o2"], [1.0, 1.5])
 
 
 def test_to_dataset_package_delegates_to_nirs4all_io(canonical_dataset: Any) -> None:
