@@ -8,7 +8,7 @@
 //! before exposing a dataset object.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -261,7 +261,9 @@ fn retrieve_one(
         let meta = fs::metadata(&dest)?;
         let actual = sha256_hex_file(&dest)?;
         if resource.size.map(|size| size == meta.len()).unwrap_or(true)
-            && expected.as_ref().map(|s| s == &actual).unwrap_or(true)
+            && expected
+                .as_ref()
+                .map_or(!is_web_page(&dest, &file_name)?, |s| s == &actual)
         {
             let extracted = extract_if_requested(route_dir, resource, &dest)?;
             return Ok(ResourceStatus {
@@ -438,6 +440,12 @@ fn retrieve_one(
             });
         }
     }
+    if expected.is_none() && is_web_page(&tmp, &file_name)? {
+        remove_partial(&tmp, &sidecar);
+        return Err(Error::NotFetchable(format!(
+            "the origin answered with a web page instead of {file_name}, it may ask to log in"
+        )));
+    }
     fs::rename(&tmp, &dest)?;
     let _ = fs::remove_file(&sidecar);
 
@@ -457,6 +465,22 @@ fn retrieve_one(
         extracted,
         reason: None,
     })
+}
+
+/// An origin that asks to log in answers 200 with its login page.
+fn is_web_page(path: &Path, file_name: &str) -> Result<bool> {
+    let name = file_name.to_ascii_lowercase();
+    if [".htm", ".html", ".xhtml"]
+        .iter()
+        .any(|e| name.ends_with(e))
+    {
+        return Ok(false);
+    }
+    let mut start = Vec::new();
+    fs::File::open(path)?.take(512).read_to_end(&mut start)?;
+    let text = String::from_utf8_lossy(&start).to_ascii_lowercase();
+    let text = text.trim_start_matches('\u{feff}').trim_start();
+    Ok(text.starts_with("<!doctype html") || text.starts_with("<html"))
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1190,6 +1214,28 @@ mod tests {
             .ok
         );
         assert!(!dir.path().join("resume_test/raw/official/raw.csv").exists());
+    }
+
+    #[test]
+    fn a_login_page_is_not_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("resume_test/raw/official/raw.csv");
+        let opts = options_for_test(&dir);
+        let req = request_for_test(None, None);
+        let page = b"\n<!DOCTYPE html>\n<html><title>Login</title></html>";
+        let login = MockHttp::new(|_| MockResponse::ok(page.to_vec()));
+        let answer = retrieve_raw(&req, &opts, &login).unwrap();
+        assert!(!answer.ok);
+        let reason = answer.resources[0].reason.as_deref().unwrap();
+        assert!(reason.contains("web page instead of raw.csv"), "{reason}");
+        assert!(!path.exists());
+
+        // A page that an earlier release kept as the file is downloaded again.
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, page).unwrap();
+        let open = MockHttp::new(|_| MockResponse::ok(b"400,401\n1,2\n".to_vec()));
+        assert!(retrieve_raw(&req, &opts, &open).unwrap().ok);
+        assert_eq!(fs::read(&path).unwrap(), b"400,401\n1,2\n");
     }
 
     #[test]

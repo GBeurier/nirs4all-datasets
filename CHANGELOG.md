@@ -17,6 +17,7 @@ surface is stable in shape but may still change before `1.0`.
 - State on dataset pages what the X-outliers count measures: a 97.5% chi-square cutoff on a robust distance, which flags about 30% of regular Gaussian data on 100 rows or fewer. The count itself is unchanged.
 - Release tags build the browser files `nirs4all-datasets-browser-web-*` and their receipt and attach them to the GitHub Release. They were added by hand before.
 - `to_nirs4all()` accepts metadata with empty cells. 42 of the 222 datasets that were tried stopped there, among them `perten_cereals_nir`, the example of the pages.
+- A download that receives a web page instead of the data file is refused and says so. EcoSIS now asks to log in for some files, and its login page was kept as the dataset.
 
 ## [0.4.0] - 2026-11-26
 
