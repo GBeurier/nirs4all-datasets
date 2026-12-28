@@ -315,7 +315,7 @@ def test_io_spec_command_writes_what_core_reads(canonical_dataset: Any, monkeypa
     if not hasattr(core, "run_command"):
         pytest.skip("needs Core 0.11")
     (tmp_path / "request.json").write_text(json.dumps({"input": str(out)}), encoding="utf-8")
-    assert core.run_command(["dataset-read", "--input", str(tmp_path / "request.json"), "--output", str(tmp_path / "read.json")]) == 0
+    assert core.run_command(["dataset", "--input", str(tmp_path / "request.json"), "--output", str(tmp_path / "read.json")]) == 0
     record = json.loads((tmp_path / "read.json").read_text(encoding="utf-8"))["dataset"]["dataset"]
     assert (record["sample_ids"], record["y"]["values"]) == (["o1", "o2"], [1.0, 1.5])
 

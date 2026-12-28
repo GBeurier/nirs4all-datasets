@@ -84,18 +84,21 @@ reads it. Write its configuration once:
 n4a-datasets io-spec dryad_walnut_moisture_nir_manual --out walnut.json
 ```
 
-R reads this file:
+Each language reads this file:
 
 ```r
-walnut <- nirs4all_dataset("walnut.json")
-result <- nirs4all_run(recipe, walnut)
+result <- nirs4all_run(recipe, "walnut.json")
 ```
 
-For Octave, JavaScript and Rust, the program of Core reads it. `request.json` holds `{"input": "walnut.json"}`,
-and the member `dataset` of the answer is the dataset that `runPipeline` and `run_pipeline` take:
+```javascript
+const result = await run(recipe, 'walnut.json');
+```
+
+Octave writes `nirs4all.run(recipe, 'walnut.json')`. From Rust or a shell, the program of Core reads it.
+`request.json` holds `{"input": "walnut.json"}`, and the answer has the `dataset` of a run:
 
 ```bash
-nirs4all-core-archive dataset-read --input request.json --output dataset.json
+nirs4all-core-archive dataset --input request.json --output dataset.json
 ```
 
 The configuration names files of this machine: write it again elsewhere.
