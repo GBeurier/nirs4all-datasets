@@ -8,8 +8,8 @@ Parquet, never the raw files — so a ``--protocol-refresh`` (bumping :data:`reg
 re-qualifies without rebuilding canonical bytes.
 
 The numerics are not reimplemented here: they are the registered metrics
-(:mod:`nirs4all_datasets.qualify.registry`, wrapping :mod:`metrics`) and nirs4all's
-``compute_pca_projection``. Card invariants: every section key is stable (a failed optional
+(:mod:`nirs4all_datasets.qualify.registry`, wrapping :mod:`metrics`) and the PCA of
+Methods. Card invariants: every section key is stable (a failed optional
 computation becomes ``None`` plus a ``warnings[]`` entry, never a dropped key) and every float is
 finite-sanitized (no NaN/Inf in the JSON). The card is robust to no-Y (``variables == []``) and to
 many-Y (e.g. OSSL's 53 targets + metadata).
@@ -330,14 +330,15 @@ def _source_pca(spectra: np.ndarray, warnings: list[str]) -> dict[str, Any] | No
     if k < 1:
         return None
     try:
-        from nirs4all.analysis.projections import compute_pca_projection
+        from n4m.roles import FlexiblePCA
 
-        proj = compute_pca_projection(np.asarray(sub, dtype="float64"), max_components=k, variance_threshold=0.999)
+        scores = np.asarray(FlexiblePCA(n_components=k).fit_transform(np.asarray(sub, dtype="float64")))
     except Exception as exc:  # noqa: BLE001 - PCA is best-effort
         warnings.append(f"PCA failed: {type(exc).__name__}")
         return None
-    evr = [float(v) for v in proj["explained_variance_ratio"]]
-    return {"n_components": int(proj["n_components"]), "explained_variance_ratio": evr}
+    total = float(sub.var(axis=0).sum())
+    evr = [float(v) / total if total > 0 else math.nan for v in scores.var(axis=0)]
+    return {"n_components": scores.shape[1], "explained_variance_ratio": evr}
 
 
 def _detect_signal_type(spectral_cols: list[str], spectra: np.ndarray, warnings: list[str]) -> tuple[str | None, float]:
@@ -347,10 +348,11 @@ def _detect_signal_type(spectral_cols: list[str], spectra: np.ndarray, warnings:
     if spectra.ndim != 2 or spectra.shape[0] < 1 or spectra.shape[1] < 3:
         return None, 0.0
     try:
-        from nirs4all.data.detection.detector import detect_signal_type
+        import nirs4all
 
-        st, conf = detect_signal_type(header=[str(c) for c in spectral_cols], data=spectra)
-        return (str(st) if st else None), float(conf)
+        dataset = nirs4all.dataset(pd.DataFrame(spectra, columns=spectral_cols))
+        st, conf, _ = dataset.detect_signal_type(force_redetect=True)
+        return st.value, conf
     except Exception as exc:  # noqa: BLE001 - detection is best-effort
         warnings.append(f"signal-type detection failed: {type(exc).__name__}")
         return None, 0.0

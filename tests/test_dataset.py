@@ -16,20 +16,6 @@ from nirs4all_datasets.dataset import NirsDataset
 from nirs4all_datasets.schema import Tier, Variable, VariableRole
 
 
-def _require_io_with_dataset_package() -> Any:
-    nirs4all_io = pytest.importorskip("nirs4all_io")
-    if not callable(getattr(nirs4all_io, "to_dataset_package", None)):
-        pytest.skip("installed nirs4all_io does not expose DatasetPackage support")
-    return nirs4all_io
-
-
-def _require_io_load() -> Any:
-    nirs4all_io = pytest.importorskip("nirs4all_io")
-    if not callable(getattr(nirs4all_io, "load", None)):
-        pytest.skip("installed nirs4all_io does not expose load()")
-    return nirs4all_io
-
-
 def _assert_loaded_as_assembled_contract(assembled: Any) -> None:
     if isinstance(assembled, dict):
         block = assembled["blocks"]["train"]
@@ -249,9 +235,7 @@ def test_an_anonymized_dataset_reaches_nirs4all_masked(canonical_dataset: Any) -
 
 @pytest.mark.parametrize("page", ["README.md", "docs/index.md"])
 def test_the_first_example_of_a_page_runs(page: str, canonical_dataset: Any, monkeypatch: Any, capsys: Any) -> None:
-    nirs4all = pytest.importorskip("nirs4all")
-    if not hasattr(nirs4all, "get_keyword_registry"):
-        pytest.skip("needs nirs4all 1.11")
+    pytest.importorskip("nirs4all")
     observations = {f"o{i:02d}": f"s{i // 2:02d}" for i in range(60)}
     dataset_dir, desc = canonical_dataset("walnut", block_obs={"X": list(observations)}, sample_of=observations, targets={"Moisture": "numeric"})
     values = pd.read_parquet(dataset_dir / "canonical" / "variables.parquet").set_index("sample_id")["Moisture"]
@@ -311,17 +295,13 @@ def test_io_spec_command_writes_what_core_reads(canonical_dataset: Any, monkeypa
     refused = CliRunner().invoke(app, ["io-spec", "disk", "--out", str(out), "--source", "X9"])
     assert refused.exit_code == 1
 
-    core = pytest.importorskip("nirs4all_core")
-    if not hasattr(core, "run_command"):
-        pytest.skip("needs Core 0.11")
-    (tmp_path / "request.json").write_text(json.dumps({"input": str(out)}), encoding="utf-8")
-    assert core.run_command(["dataset", "--input", str(tmp_path / "request.json"), "--output", str(tmp_path / "read.json")]) == 0
-    record = json.loads((tmp_path / "read.json").read_text(encoding="utf-8"))["dataset"]["dataset"]
+    sdk = pytest.importorskip("nirs4all")
+    record = sdk.command("dataset", record={"input": str(out)})["dataset"]["dataset"]
     assert (record["sample_ids"], record["y"]["values"]) == (["o1", "o2"], [1.0, 1.5])
 
 
 def test_to_dataset_package_delegates_to_nirs4all_io(canonical_dataset: Any) -> None:
-    _require_io_with_dataset_package()
+    pytest.importorskip("nirs4all_io")
     dataset_dir, desc = canonical_dataset(
         "bridge_pkg",
         blocks=("X",),
@@ -350,7 +330,7 @@ def test_to_dataset_package_rejects_io_without_package_helper(canonical_dataset:
 
 
 def test_nirs4all_io_load_accepts_real_reference_dataset(canonical_dataset: Any) -> None:
-    nirs4all_io = _require_io_with_dataset_package()
+    nirs4all_io = pytest.importorskip("nirs4all_io")
     dataset_dir, desc = canonical_dataset(
         "bridge_load",
         blocks=("X",),
@@ -370,7 +350,7 @@ def test_nirs4all_io_load_accepts_real_reference_dataset(canonical_dataset: Any)
 
 
 def test_nirs4all_io_load_accepts_to_io_spec_as_assembled(canonical_dataset: Any) -> None:
-    nirs4all_io = _require_io_load()
+    nirs4all_io = pytest.importorskip("nirs4all_io")
     dataset_dir, desc = canonical_dataset(
         "bridge_assembled",
         blocks=("X",),

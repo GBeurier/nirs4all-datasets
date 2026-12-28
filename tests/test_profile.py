@@ -183,3 +183,35 @@ def test_qualify_writes_artifacts_and_freshness(canonical_dataset: Any) -> None:
     assert card_metadata_fresh(dataset_dir, edited) is False
     # accepts the card.json path directly too.
     assert card_metadata_fresh(dataset_dir / "card.json", descriptor) is True
+
+
+def test_signal_type_uses_sdk_detector():
+    import numpy as np
+    import pandas as pd
+    import pytest
+
+    sdk = pytest.importorskip("nirs4all")
+    from nirs4all_datasets.qualify.profile import _detect_signal_type
+
+    columns = [str(1150 + i) for i in range(100)]
+    spectra = np.random.default_rng(42).uniform(0.05, 0.4, (30, 100))
+    expected, confidence, _ = sdk.dataset(pd.DataFrame(spectra, columns=columns)).detect_signal_type(force_redetect=True)
+    warnings = []
+    assert _detect_signal_type(columns, spectra, warnings) == (expected.value, confidence)
+    assert not warnings
+
+
+def test_pca_summary_equals_scikit_learn():
+    import numpy as np
+    import pytest
+
+    pytest.importorskip("n4m")
+    decomposition = pytest.importorskip("sklearn.decomposition")
+    from nirs4all_datasets.qualify.profile import _source_pca
+
+    spectra = np.random.default_rng(1).normal(size=(40, 100)).cumsum(axis=1)
+    warnings = []
+    summary = _source_pca(spectra, warnings)
+    expected = decomposition.PCA(n_components=30).fit(spectra).explained_variance_ratio_
+    assert summary["n_components"] == 30 and not warnings
+    np.testing.assert_allclose(summary["explained_variance_ratio"], expected, rtol=1e-9, atol=1e-12)

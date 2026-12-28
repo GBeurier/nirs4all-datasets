@@ -594,7 +594,7 @@ class NirsDataset:
         Raises:
             ValueError: If the sources cannot be aligned, or if there is no split to apply.
         """
-        from nirs4all.data import DatasetConfigs
+        import nirs4all
 
         spec = self._io_spec(source, split if apply_split else None, apply_split)
-        return DatasetConfigs({**spec, "params": {"na": {"policy": "ignore"}}}).get_dataset_at(0)
+        return nirs4all.dataset({**spec, "params": {"na": {"policy": "ignore"}}})
