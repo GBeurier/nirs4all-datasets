@@ -146,8 +146,8 @@ class NirsDataset:
         return list(self._public_descriptor.variables)
 
     def _source_entry(self, source_id: str) -> dict[str, Any]:
-        entry: dict[str, Any]
-        for entry in self._config["sources"]:
+        entries: list[dict[str, Any]] = self._config["sources"]
+        for entry in entries:
             if str(entry["source_id"]) == source_id:
                 return entry
         raise KeyError(f"unknown source {source_id!r}; available: {self.sources()}")
