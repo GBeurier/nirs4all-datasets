@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_CLOSURE = "22e4b3c4bf2df4eb0a1fced3bd333923a25a2611f57209fefc8b349ed3683de4"
+EXPECTED_CLOSURE = "bf6102a4dcbdc11792e961c9f96720b805ac2f8db4e99fa5f62bba4039ebec13"
 
 
 def digest(data: bytes) -> str:
