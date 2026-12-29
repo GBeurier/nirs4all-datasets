@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -49,7 +50,13 @@ def prepare(tmp_path: Path, *, service: bool, win: str, target: str, fail: bool 
     cargo.write_text("#!/bin/sh\necho unexpected-service-shim >&2\nexit 91\n" if service else host.read_text())
     cargo.chmod(0o755)
     rustc = bin_dir / "rustc"
-    rustc.write_text("#!/bin/sh\necho 'rustc 1.89.0'\n")
+    rustc.write_text(r"""#!/bin/sh
+if [ "$1" = "--print" ] && [ "$2" = "target-libdir" ]; then
+    printf '%s\n' 'C:\Rust Tools\lib'
+else
+    echo 'rustc 1.89.0'
+fi
+""")
     rustc.chmod(0o755)
     # Exercise the installed, vendored (offline) branch, rather than a dev fallback.
     vendor = tmp_path / "vendor"
@@ -60,7 +67,7 @@ def prepare(tmp_path: Path, *, service: bool, win: str, target: str, fail: bool 
     private = tmp_path / "private"
     private.mkdir()
     makefile = source / "witness.mk"
-    makefile.write_text(f'SHLIB = package.dll\ninclude {MAKEVARS}\n.PHONY: witness\nwitness: $(STATLIB)\n\t@test -f "$(STATLIB)"\n\t@printf \'%s\\n\' "PKG_LIBS=$(PKG_LIBS)"\n')
+    makefile.write_text(f'SHLIB = package.dll\ninclude {MAKEVARS}\n.PHONY: witness\nwitness: $(STATLIB)\n\t@test -f "$(STATLIB)"\n\t@printf \'%s\\n\' \'PKG_LIBS=$(PKG_LIBS)\'\n')
     env = os.environ.copy()
     for key in ["HOST_CARGO", "CARGO_BUILD_TARGET", "TARGET", "CARGO_TARGET_DIR", "MAKEFLAGS", "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER"]:
         env.pop(key, None)
@@ -114,13 +121,16 @@ def test_recorded_artifact_is_the_library_used_by_r(tmp_path: Path, service: boo
     assert "unexpected-service-shim" not in result.stderr
     # Independently measured rustc native-static-libs: LLVM gnullvm uses unwind,
     # while the historical GNU target keeps gcc. Neither may borrow the other.
-    link_flags = next(line.split("=", 1)[1].split() for line in result.stdout.splitlines() if line.startswith("PKG_LIBS="))
+    link_flags = next(shlex.split(line.split("=", 1)[1]) for line in result.stdout.splitlines() if line.startswith("PKG_LIBS="))
     if target.endswith("-windows-gnullvm"):
         assert "-lunwind" in link_flags
         assert "-lgcc" not in link_flags
+        assert "-fuse-ld=lld" not in link_flags
     else:
         assert "-lgcc" in link_flags
         assert "-lunwind" not in link_flags
+        assert "-BC:/Rust Tools/lib/../bin/gcc-ld/" in link_flags
+        assert "-fuse-ld=lld" in link_flags
     # Rust >= 1.100 lists synchronization (WaitOnAddress/WakeByAddress*) for both targets.
     assert "-lsynchronization" in link_flags
 

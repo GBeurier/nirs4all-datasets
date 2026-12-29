@@ -62,6 +62,12 @@ PKG_CPPFLAGS = -I$(CURDIR)
 RUST_UNWIND_LIB = $(if $(filter %-windows-gnullvm,$(TARGET)),-lunwind,-lgcc)
 PKG_LIBS = $(STATLIB) \
   -lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt -lcrypt32 -lsecur32 -lncrypt -ldbghelp -lole32 -lshell32 -lsynchronization $(RUST_UNWIND_LIB)
+ifeq ($(TARGET),x86_64-pc-windows-gnu)
+# Rust 1.101 uses native TLS. Link with Rust's bundled LLD to preserve TLS
+# offsets when Windows loads the R DLL at a different base address.
+RUST_LLD_DIR := $(subst \,/,$(shell "$(N4DS_RUSTC)" --print target-libdir))/../bin/gcc-ld
+PKG_LIBS += -B"$(RUST_LLD_DIR)/" -fuse-ld=lld
+endif
 
 all: $(SHLIB) rust_clean
 
