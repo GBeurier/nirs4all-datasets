@@ -16,8 +16,8 @@ Two separate concerns are preserved from the prior schema:
   and anonymized tiers are *valid* in the catalog; they are simply token-gated, never published openly.
 
 The acquisition vocabulary (``SourceKind``/``SourceMode``/``SourceAccess``/``VariableRole``/``VarType``/
-``Tier``) is this package's OWN domain. ``AxisUnit``/``SignalType``/``Modality`` mirror nirs4all's
-vocabulary by value (kept import-light); ``tests/test_schema.py`` guards against drift.
+``Tier``) belongs to this package. The optional IO binding checks in ``tests/test_schema.py``
+verify that IO recognizes each descriptor axis unit and signal type in its canonical form.
 """
 from __future__ import annotations
 
@@ -89,9 +89,8 @@ def _normalize_doi(value: str | None) -> str | None:
 # =============================================================================
 # Enums
 # =============================================================================
-# --- mirror nirs4all.data.schema.config (guarded by tests) ---------------------------------------
 class AxisUnit(StrEnum):
-    """Spectral axis unit (mirrors ``nirs4all`` ``HeaderUnit``)."""
+    """Spectral axis unit in a dataset descriptor."""
 
     WAVENUMBER = "cm-1"
     WAVELENGTH = "nm"
@@ -101,7 +100,7 @@ class AxisUnit(StrEnum):
 
 
 class SignalType(StrEnum):
-    """Signal type (mirrors ``nirs4all`` ``SignalTypeEnum``)."""
+    """Signal type in a dataset descriptor."""
 
     AUTO = "auto"
     ABSORBANCE = "absorbance"

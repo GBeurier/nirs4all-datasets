@@ -244,9 +244,10 @@ def test_json_schema_export() -> None:
     assert js["title"] == "DatasetDescriptor" and "properties" in js
 
 
-def test_enum_alignment_with_nirs4all() -> None:
-    """Guard the nirs4all-mirrored enums against drift (skips if nirs4all absent). Acquisition enums
-    (SourceKind/SourceAccess/Tier/VariableRole/VarType) are this package's own and are NOT mirrored."""
-    cfg = pytest.importorskip("nirs4all.data.schema.config")
-    assert {e.value for e in s.AxisUnit} == {e.value for e in cfg.HeaderUnit}
-    assert {e.value for e in s.SignalType} == {e.value for e in cfg.SignalTypeEnum}
+def test_descriptor_units_and_signals_are_canonical_in_io() -> None:
+    """Every descriptor value must round-trip through the public IO binding."""
+    io = pytest.importorskip("nirs4all_io")
+    for unit in s.AxisUnit:
+        assert io.header_unit(unit.value) == unit.value
+    for signal in s.SignalType:
+        assert io.normalize_signal_type(signal.value) == signal.value

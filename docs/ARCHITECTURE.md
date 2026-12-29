@@ -157,8 +157,8 @@ for private/anonymized) or an open origin, verifies SHA‑256, and caches. The t
 Python 3.11+, Google docstrings, ruff (line length 220) + mypy, type hints on public APIs, `py.typed`.
 nirs4all is an **optional** extra (`[nirs4all]`) — imported lazily, degrading gracefully when absent. Each
 green gate: `ruff check .` + `mypy --config-file pyproject.toml src` + `validate.py` (+ `--check-publish`)
-+ `pytest`. The enum mirror (`AxisUnit`/`SignalType`/`Modality` mirror nirs4all by value) is guarded by
-`tests/test_schema.py`.
++ `pytest`. With the `[io]` extra, `tests/test_schema.py` checks that the public IO binding
+preserves every `AxisUnit` and `SignalType` value declared by the descriptor schema.
 
 
 ## Optional external assessments and curation protocol

@@ -464,7 +464,7 @@ import nirs4all_datasets.project_service
 assert PrivateStore(root).begin(StoreContext('offline','operator'),manifest)['status']=='created'
 """
     repo = Path(__file__).resolve().parents[1]
-    result = subprocess.run([str(repo / ".venv/bin/python"), "-I", "-B", "-c", script], input=json.dumps([str(tmp_path / "offline"), str(repo / "src"), manifest]), capture_output=True, text=True, timeout=10)
+    result = subprocess.run([sys.executable, "-I", "-B", "-c", script], input=json.dumps([str(tmp_path / "offline"), str(repo / "src"), manifest]), capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr
 
 
