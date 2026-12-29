@@ -22,7 +22,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from nirs4all_datasets.private_store import PrivateStore, PrivateStoreError, StoreContext, StoreLimits
+from nirs4all_datasets.private_store import PrivateStore, PrivateStoreError, StoreContext, StoreLimits, _decode
 
 Scope = dict[str, Any]
 Message = dict[str, Any]
@@ -44,6 +44,8 @@ class Route:
 
 
 ROUTES = (
+    Route("GET", r"/v1/principal", "datasets.read", "principal"),
+    Route("POST", r"/v1/resolve", "datasets.read", "resolve_record"),
     Route("POST", r"/v1/submissions", "datasets.add", "begin"),
     Route("PUT", rf"/v1/submissions/(?P<submission_id>{_SUBMISSION})/files/(?P<sha256>{_HASH})", "datasets.add", "put_file"),
     Route("POST", rf"/v1/submissions/(?P<submission_id>{_SUBMISSION})/commit", "datasets.add", "commit"),
@@ -432,6 +434,10 @@ class ProjectService:
     async def _authorized(self, route: Route, params: dict[str, str], principal: Any, context: StoreContext, scope: Scope, headers: dict[bytes, list[bytes]], receive: Receive, response: _Response) -> None:
         send = response.send
         try:
+            if route.operation == "principal":
+                self._request_headers(scope, headers, 0)
+                await self._respond(send, 200, {"project_id": principal.project_id, "principal_id": principal.principal_id})
+                return
             if route.operation == "read_file":
                 self._request_headers(scope, headers, 0)
                 await self._download(context, params, send)
@@ -457,15 +463,25 @@ class ProjectService:
         await self._respond(send, status, result)
 
     async def _dispatch(self, operation: str, params: dict[str, str], context: StoreContext, scope: Scope, headers: dict[bytes, list[bytes]], receive: Receive) -> tuple[int, Any]:
-        cap = self.store.limits.max_file_bytes if operation == "put_file" else self.store.limits.max_manifest_bytes if operation == "begin" else 0
+        cap = self.store.limits.max_file_bytes if operation == "put_file" else self.store.limits.max_manifest_bytes if operation in {"begin", "resolve_record"} else 0
         self._request_headers(scope, headers, cap)
         body = _Body(receive, cap, self.body_timeout)
-        if operation == "begin":
+        if operation in {"begin", "resolve_record"}:
             content_type = headers.get(b"content-type", [])
             if len(content_type) != 1 or content_type[0].split(b";", 1)[0].strip().lower() != b"application/json":
                 raise PrivateStoreError("unsupported_media_type", 415)
             manifest = await body.collect()
-            result = await self._run_transfer(self._store_executor, self.store.begin, context, manifest)
+            if operation == "resolve_record":
+                try:
+                    selection = _decode(manifest)
+                except (PrivateStoreError, ValueError, UnicodeError):
+                    raise PrivateStoreError("invalid_selection") from None
+                if not isinstance(selection, dict) or "code" not in selection or set(selection) - {"code", "version", "record_id"}:
+                    raise PrivateStoreError("invalid_selection")
+                resolve = partial(self.store.resolve_record, context, selection["code"], version=selection.get("version"), record_id=selection.get("record_id"), max_metadata_bytes=self.transfers.json_bytes)
+                result = await self._run_transfer(self._store_executor, resolve)
+            else:
+                result = await self._run_transfer(self._store_executor, self.store.begin, context, manifest)
         elif operation == "put_file":
             with self._uploads.reserve(context.project_id):
                 worker = asyncio.get_running_loop().run_in_executor(self._upload_executor, self.store.put_file, context, params["submission_id"], params["sha256"], body.iterate(asyncio.get_running_loop()))
