@@ -1,0 +1,649 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Moreno Cuesta et al. (2026). Citrus leaf nitrogen and VNIR hyperspectral reflectance. Zenodo, version 1.0.0. https://doi.org/10.5281/zenodo.22764834",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "684 composite leaf samples from nine citrus orchards in Huelva, Spain. Capture identifiers index fresh spectra. Sample identifiers link the analytical table to the laboratory audit. Keep orchards together when evaluating transfer to unseen farms. Exclude the instrument prediction N_MV_NIR from predictors and responses when modelling nitrogen. Mean_Channels_fresca is a derived signal summary.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Fresh leaf composite reflectance",
+      "sha256": "3bbea0ab0d60cb7fa4550fcb8c46283ff41ea5d01ced8c75a519aaaf849eecc7"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5844376958e205cb5c2f0705775ee6c36c7bf6f8471b26fcd7ebc644f460f041"
+    }
+  ],
+  "keywords": [
+    "citrus",
+    "leaf",
+    "nitrogen",
+    "Huelva",
+    "VNIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "huelva_citrus_leaf_nitrogen",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Fresh leaf composite reflectance' (684 observations x 204 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_Dumas",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_Dumas' (role target, type numeric, unit %).",
+          "name": "N_Dumas",
+          "source": {
+            "extract": {
+              "column": "N_Dumas"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID_captura_seca",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Variable 'ID_captura_seca' (role metadata, type identifier).",
+          "name": "ID_captura_seca",
+          "source": {
+            "extract": {
+              "column": "ID_captura_seca"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fecha_muestra",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fecha_muestra' (role metadata, type categorical).",
+          "name": "fecha_muestra",
+          "source": {
+            "extract": {
+              "column": "fecha_muestra"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/finca",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'finca' (role metadata, type categorical).",
+          "name": "finca",
+          "source": {
+            "extract": {
+              "column": "finca"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/variedad",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'variedad' (role metadata, type categorical).",
+          "name": "variedad",
+          "source": {
+            "extract": {
+              "column": "variedad"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/patron",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'patron' (role metadata, type categorical).",
+          "name": "patron",
+          "source": {
+            "extract": {
+              "column": "patron"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/muestreador",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'muestreador' (role metadata, type categorical).",
+          "name": "muestreador",
+          "source": {
+            "extract": {
+              "column": "muestreador"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fruto",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fruto' (role metadata, type categorical).",
+          "name": "fruto",
+          "source": {
+            "extract": {
+              "column": "fruto"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tipo_hoja",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tipo_hoja' (role metadata, type categorical).",
+          "name": "tipo_hoja",
+          "source": {
+            "extract": {
+              "column": "tipo_hoja"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tipo_hoja2",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tipo_hoja2' (role metadata, type categorical).",
+          "name": "tipo_hoja2",
+          "source": {
+            "extract": {
+              "column": "tipo_hoja2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tipo_hoja3",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tipo_hoja3' (role metadata, type categorical).",
+          "name": "tipo_hoja3",
+          "source": {
+            "extract": {
+              "column": "tipo_hoja3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/n_hojas",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'n_hojas' (role metadata, type numeric).",
+          "name": "n_hojas",
+          "source": {
+            "extract": {
+              "column": "n_hojas"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/peso_f",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'peso_f' (role metadata, type numeric, unit g).",
+          "name": "peso_f",
+          "source": {
+            "extract": {
+              "column": "peso_f"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/peso_s",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'peso_s' (role metadata, type numeric, unit g).",
+          "name": "peso_s",
+          "source": {
+            "extract": {
+              "column": "peso_s"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lote",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'lote' (role metadata, type categorical).",
+          "name": "lote",
+          "source": {
+            "extract": {
+              "column": "lote"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fecha_envio",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fecha_envio' (role metadata, type categorical).",
+          "name": "fecha_envio",
+          "source": {
+            "extract": {
+              "column": "fecha_envio"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID_laboratorio",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Variable 'ID_laboratorio' (role metadata, type identifier).",
+          "name": "ID_laboratorio",
+          "source": {
+            "extract": {
+              "column": "ID_laboratorio"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fecha_analisis",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fecha_analisis' (role metadata, type categorical).",
+          "name": "fecha_analisis",
+          "source": {
+            "extract": {
+              "column": "fecha_analisis"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/S",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'S' (role metadata, type numeric, unit %).",
+          "name": "S",
+          "source": {
+            "extract": {
+              "column": "S"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/B",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'B' (role metadata, type numeric, unit mg/kg).",
+          "name": "B",
+          "source": {
+            "extract": {
+              "column": "B"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Ca",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Ca' (role metadata, type numeric, unit %).",
+          "name": "Ca",
+          "source": {
+            "extract": {
+              "column": "Ca"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Cl",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Cl' (role metadata, type numeric).",
+          "name": "Cl",
+          "source": {
+            "extract": {
+              "column": "Cl"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Cu",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Cu' (role metadata, type numeric, unit mg/kg).",
+          "name": "Cu",
+          "source": {
+            "extract": {
+              "column": "Cu"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/P",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'P' (role metadata, type numeric, unit %).",
+          "name": "P",
+          "source": {
+            "extract": {
+              "column": "P"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Fe",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Fe' (role metadata, type numeric, unit mg/kg).",
+          "name": "Fe",
+          "source": {
+            "extract": {
+              "column": "Fe"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mg' (role metadata, type numeric, unit %).",
+          "name": "Mg",
+          "source": {
+            "extract": {
+              "column": "Mg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mn",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mn' (role metadata, type numeric, unit mg/kg).",
+          "name": "Mn",
+          "source": {
+            "extract": {
+              "column": "Mn"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mo",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mo' (role metadata, type numeric).",
+          "name": "Mo",
+          "source": {
+            "extract": {
+              "column": "Mo"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_MV_NIR",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_MV_NIR' (role metadata, type numeric, unit %).",
+          "name": "N_MV_NIR",
+          "source": {
+            "extract": {
+              "column": "N_MV_NIR"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/K",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'K' (role metadata, type numeric, unit %).",
+          "name": "K",
+          "source": {
+            "extract": {
+              "column": "K"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Na",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Na' (role metadata, type numeric, unit mg/kg).",
+          "name": "Na",
+          "source": {
+            "extract": {
+              "column": "Na"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Zn",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Zn' (role metadata, type numeric, unit mg/kg).",
+          "name": "Zn",
+          "source": {
+            "extract": {
+              "column": "Zn"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mean_Channels_fresca",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mean_Channels_fresca' (role metadata, type numeric).",
+          "name": "Mean_Channels_fresca",
+          "source": {
+            "extract": {
+              "column": "Mean_Channels_fresca"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "10.5281/zenodo.22764834"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

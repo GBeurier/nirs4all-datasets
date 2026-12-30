@@ -1,20 +1,20 @@
 schema_version: '2.0'
-n_datasets: 242
+n_datasets: 244
 summary:
-  n_datasets: 242
-  n_with_card: 241
+  n_datasets: 244
+  n_with_card: 243
   n_stale: 0
-  n_publishable: 242
+  n_publishable: 244
   n_multi_source: 23
-  n_with_targets: 224
+  n_with_targets: 226
   n_metadata_only: 18
   n_with_split: 26
   n_degraded: 0
   by_tier:
     private: 146
-    public: 96
+    public: 98
   by_spectro_family:
-    NIR: 153
+    NIR: 155
     mixed: 52
     MIR: 20
     Raman: 14
@@ -38,6 +38,7 @@ summary:
     openspecy: 2
     plastic: 2
     rruff: 2
+    agriculture: 1
     canopy: 1
     cartilage: 1
     cgl: 1
@@ -50,6 +51,7 @@ summary:
     figshare: 1
     flanagan: 1
     grapevine: 1
+    lacustrine sediments: 1
     leaf: 1
     perten: 1
     pharmaceutical: 1
@@ -59,9 +61,9 @@ summary:
     wiley: 1
   by_application_domain:
     Plant ecology & vegetation: 67
-    Geology & planetary materials: 45
+    Geology & planetary materials: 46
     Food & beverages: 32
-    Agriculture: 27
+    Agriculture: 28
     Soil science: 27
     Polymers & manufactured materials: 16
     Zoology: 10
@@ -71,40 +73,40 @@ summary:
     Fuels: 2
     Water: 1
   by_retrieval_status:
-    raw_reproducible: 182
+    raw_reproducible: 184
     missing_delegate: 49
-    manual_only: 6
+    manual_only: 7
     blocked_parser: 2
-    token_required: 2
     documented_only: 1
+    token_required: 1
   license_mix:
     LicenseRef-not-cleared: 146
-    CC-BY-4.0: 43
-    CC0-1.0: 31
+    CC-BY-4.0: 44
+    CC0-1.0: 32
     CC-BY-SA-4.0: 8
     ODC-By-1.0: 7
     ODbL-1.0: 5
     PDDL-1.0: 2
   origin_kinds:
-    url: 228
+    url: 229
     script: 225
-    zenodo: 8
-    dataverse: 7
+    zenodo: 9
+    dataverse: 8
     figshare: 6
   samples:
     min: 2
-    median: 108
+    median: 111
     max: 85669
-    total: 258793
+    total: 260013
   n_unknown_sample_identity: 28
   features:
     min: 5
     median: 2051
     max: 11311
-    total: 433092
-  total_sources: 279
-  total_targets: 1671
-  total_publications: 244
+    total: 435447
+  total_sources: 281
+  total_targets: 1673
+  total_publications: 245
 datasets:
 - id: canopy_treatment_2009_2016_to_cedar_ecosis
   name: Cedar Creek enemy removal 2009–2016 — canopy reflectance
@@ -352,7 +354,7 @@ datasets:
   retrieval_public_retrievable: false
   retrieval_public_redistributable: false
   retrieval_canonical_hosted: false
-  retrieval_route_count: 1
+  retrieval_route_count: 2
   origin_kinds:
   - script
   - url
@@ -900,7 +902,7 @@ datasets:
   retrieval_public_retrievable: false
   retrieval_public_redistributable: false
   retrieval_canonical_hosted: false
-  retrieval_route_count: 1
+  retrieval_route_count: 2
   origin_kinds:
   - script
   - url
@@ -14552,13 +14554,15 @@ datasets:
   splits: []
   n_samples: 556
   doi: null
-  retrieval_status: token_required
+  retrieval_status: manual_only
   retrieval_public_retrievable: false
   retrieval_public_redistributable: false
   retrieval_canonical_hosted: false
-  retrieval_route_count: 0
-  origin_kinds: []
-  origin_access: []
+  retrieval_route_count: 1
+  origin_kinds:
+  - url
+  origin_access:
+  - manual
   n_publications: 0
   card_protocol: '7'
   content_hash: cbfee889281bf3c6c1740ee0dd968502878ff1958f6c46f9e8519331c59b3e67
@@ -14758,7 +14762,7 @@ datasets:
   - script
   origin_access:
   - manual
-  n_publications: 0
+  n_publications: 1
   card_protocol: '7'
   content_hash: a179d6405b62f608462d219f96be4e5a5a571a0c80a593e7018c20a57aa74618
   processing_hash: 089c1bafd3012504f217783107ac254a5faef66d295001cb61b16ca0fa64d187
@@ -14977,6 +14981,156 @@ datasets:
   identity_status: unavailable
   technical_repetitions: null
   application_domain: Biomedical
+- id: huelva_citrus_leaf_nitrogen
+  name: Huelva citrus leaves — fresh VNIR reflectance and Dumas nitrogen
+  domain: agriculture
+  tier: public
+  license: CC-BY-4.0
+  content_version: 1.0.0
+  schema_protocol: '2.0'
+  spectro_family: NIR
+  modalities:
+  - hyperspectral
+  n_sources: 1
+  source_ids:
+  - X
+  n_features_total: 204
+  alignment_level: sample
+  n_targets: 1
+  targets:
+  - N_Dumas
+  task: regression
+  signal_types: []
+  profile_scores:
+    integrity_risk: 0.0
+    local_artefact_risk: 1.0
+    noise_risk: 0.016459339475905166
+    outlier_pressure: 0.6666141408774058
+    reference_spread: 0.4316445079385766
+    repeatability_risk: null
+    shape_drift: 1.0
+    structure_complexity: 1.0
+  n_metadata: 32
+  has_split: false
+  splits: []
+  n_samples: 684
+  doi: null
+  retrieval_status: raw_reproducible
+  retrieval_public_retrievable: true
+  retrieval_public_redistributable: null
+  retrieval_canonical_hosted: false
+  retrieval_route_count: 1
+  origin_kinds:
+  - zenodo
+  origin_access:
+  - open
+  n_publications: 0
+  card_protocol: '7'
+  content_hash: c827b584e7940e25376278bfe164a10818b62adc5a682a7d47af2df6e87473d3
+  processing_hash: 90fb4d8a0d879036d4614f5450eae99f82f832b6fbdf4d6a1929ac8a0afe7c18
+  has_card: true
+  has_manifest: true
+  is_stale: false
+  publishable: true
+  n_curated_metadata: 30
+  n_curated_targets: 1
+  curated_metadata:
+  - id_captura_seca
+  - fecha_muestra
+  - finca
+  - variedad
+  - muestreador
+  - fruto
+  - tipo_hoja
+  - tipo_hoja2
+  - tipo_hoja3
+  - n_hojas
+  - peso_f
+  - peso_s
+  - lote
+  - fecha_envio
+  - id_laboratorio
+  - fecha_analisis
+  - s
+  - b
+  - ca
+  - cl
+  - cu
+  - p
+  - fe
+  - mg
+  - mn
+  - n_mv_nir
+  - k
+  - na
+  - zn
+  - mean_channels_fresca
+  curated_targets:
+  - n_dumas
+  identity_status: available
+  technical_repetitions: null
+  application_domain: Agriculture
+- id: lake_sediment_loi
+  name: Lake sediment reflectance and loss on ignition
+  domain: lacustrine sediments
+  tier: public
+  license: CC0-1.0
+  content_version: 1.0.0
+  schema_protocol: '2.0'
+  spectro_family: NIR
+  modalities:
+  - NIR
+  n_sources: 1
+  source_ids:
+  - X
+  n_features_total: 2151
+  alignment_level: sample
+  n_targets: 1
+  targets:
+  - LOI
+  task: regression
+  signal_types: []
+  profile_scores:
+    integrity_risk: 0.0
+    local_artefact_risk: 1.0
+    noise_risk: 0.0005007441310572787
+    outlier_pressure: 0.8488420375258321
+    reference_spread: 1.0
+    repeatability_risk: 0.7611450699387958
+    shape_drift: 1.0
+    structure_complexity: 0.7920323374731758
+  n_metadata: 2
+  has_split: false
+  splits: []
+  n_samples: 536
+  doi: null
+  retrieval_status: raw_reproducible
+  retrieval_public_retrievable: true
+  retrieval_public_redistributable: null
+  retrieval_canonical_hosted: false
+  retrieval_route_count: 1
+  origin_kinds:
+  - dataverse
+  origin_access:
+  - open
+  n_publications: 0
+  card_protocol: '7'
+  content_hash: 818bf47900c3c2a7d6aff1fbf0f03984940859ea05b710bfd72ffcdb0968877b
+  processing_hash: 55a524a224a4457daca21c58abf404be9a9f5886d50e3048d60c4aabb92189d5
+  has_card: true
+  has_manifest: true
+  is_stale: false
+  publishable: true
+  n_curated_metadata: 2
+  n_curated_targets: 1
+  curated_metadata:
+  - lake
+  - key_conflict
+  curated_targets:
+  - loi
+  identity_status: available
+  technical_repetitions: null
+  application_domain: Geology & planetary materials
 - id: leaf_sample_category_fresh_dry_ecosis
   name: Plant tissues — fresh + dry reflectance (EcoSIS)
   domain: leaf
@@ -19886,7 +20040,7 @@ datasets:
   retrieval_public_retrievable: false
   retrieval_public_redistributable: false
   retrieval_canonical_hosted: false
-  retrieval_route_count: 1
+  retrieval_route_count: 2
   origin_kinds:
   - script
   - url

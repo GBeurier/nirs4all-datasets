@@ -46,6 +46,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ### Origin sources (where the bytes live)
 
+- Provider page and access terms — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/resources/data-sets/`
 - *Not specified.* — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/wp-content/uploads/2019/06/nir_shootout_2002.mat_.zip`
 - standardization script (maintainer-only) — kind `script`, access `manual`, license *Not specified.*: `source_to_standard.py`
 
@@ -74,4 +75,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `05a1df76bc03bee4e043088315c09b5710c4c0b29f3ae090a776a53ed50682ab`
-- **Processing hash:** `e2e606d825bcf1b6b09a349603a506ce1e5d807122e1ac3083c01a7fcaf4f101` | **metadata hash:** `f47cc29e4a07b8cf50f6ceb25c71ff45deb128f159cd66b4d54db5866ecf3608`
+- **Processing hash:** `e2e606d825bcf1b6b09a349603a506ce1e5d807122e1ac3083c01a7fcaf4f101` | **metadata hash:** `fa53abf249beb5c1e2ff6edebd019e904751343563f0e46f97d70599867a7c90`

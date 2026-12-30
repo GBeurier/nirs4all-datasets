@@ -1,0 +1,169 @@
+schema_version: '2.0'
+id: huelva_citrus_leaf_nitrogen
+name: Huelva citrus leaves — fresh VNIR reflectance and Dumas nitrogen
+description: >-
+  684 composite leaf samples from nine citrus orchards in Huelva, Spain.
+  Capture identifiers index fresh spectra. Sample identifiers link the analytical
+  table to the laboratory audit. Keep orchards together when evaluating transfer
+  to unseen farms. Exclude the instrument prediction N_MV_NIR from predictors
+  and responses when modelling nitrogen. Mean_Channels_fresca is a derived signal summary.
+domain: agriculture
+keywords: [citrus, leaf, nitrogen, Huelva, VNIR]
+citation: >-
+  Moreno Cuesta et al. (2026). Citrus leaf nitrogen and VNIR hyperspectral reflectance.
+  Zenodo, version 1.0.0. https://doi.org/10.5281/zenodo.22764834
+sources:
+- source_id: X
+  name: Fresh leaf composite reflectance
+  instrument_name: Specim IQ
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: reflectance
+  n_observations: 684
+  n_variables: 204
+variables:
+- name: N_Dumas
+  role: target
+  type: numeric
+  unit: '%'
+- name: ID_captura_seca
+  role: metadata
+  type: identifier
+- name: fecha_muestra
+  role: metadata
+  type: categorical
+- name: finca
+  role: metadata
+  type: categorical
+- name: variedad
+  role: metadata
+  type: categorical
+- name: patron
+  role: metadata
+  type: categorical
+- name: muestreador
+  role: metadata
+  type: categorical
+- name: fruto
+  role: metadata
+  type: categorical
+- name: tipo_hoja
+  role: metadata
+  type: categorical
+- name: tipo_hoja2
+  role: metadata
+  type: categorical
+- name: tipo_hoja3
+  role: metadata
+  type: categorical
+- name: n_hojas
+  role: metadata
+  type: numeric
+- name: peso_f
+  role: metadata
+  type: numeric
+  unit: g
+- name: peso_s
+  role: metadata
+  type: numeric
+  unit: g
+- name: lote
+  role: metadata
+  type: categorical
+- name: fecha_envio
+  role: metadata
+  type: categorical
+- name: ID_laboratorio
+  role: metadata
+  type: identifier
+- name: fecha_analisis
+  role: metadata
+  type: categorical
+- name: S
+  role: metadata
+  type: numeric
+  unit: '%'
+- name: B
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: Ca
+  role: metadata
+  type: numeric
+  unit: '%'
+- name: Cl
+  role: metadata
+  type: numeric
+- name: Cu
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: P
+  role: metadata
+  type: numeric
+  unit: '%'
+- name: Fe
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: Mg
+  role: metadata
+  type: numeric
+  unit: '%'
+- name: Mn
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: Mo
+  role: metadata
+  type: numeric
+- name: N_MV_NIR
+  role: metadata
+  type: numeric
+  unit: '%'
+  semantic_role: derived
+- name: K
+  role: metadata
+  type: numeric
+  unit: '%'
+- name: Na
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: Zn
+  role: metadata
+  type: numeric
+  unit: mg/kg
+- name: Mean_Channels_fresca
+  role: metadata
+  type: numeric
+  semantic_role: derived
+alignment_level: sample
+tier: public
+versions:
+  content: 1.0.0
+provenance:
+  contributor: Eduardo Moreno Cuesta et al.
+  collection_date: March to June 2025
+  reference_method: Dumas combustion on dry matter (LECO 828)
+  raw_sha256: [0ac8a1336d503ad86d9dd774d9225877a134e4d9545f8911e7c9d1340e281836]
+  ingest_reader: public_pull.huelva
+  ingest_reader_version: 1.0.0
+  known_exclusions: Free-text notes are excluded. The archive scripts are never executed.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Eduardo Moreno Cuesta and coauthors
+  redistribution_rights: The data files are CC BY 4.0. The archive separately licenses scripts under MIT.
+  consent_ethics_status: Plant measurements. Operator labels are pseudonyms in the deposit.
+  anonymization_status: Orchard and operator labels are recoded. Free-text notes are omitted.
+  permitted_use: Attribute the authors and source, link the license and indicate modifications.
+  access_policy: Open download from the pinned Zenodo record.
+origin_sources:
+- kind: zenodo
+  mode: raw
+  locator: 10.5281/zenodo.22764834
+  access: open
+  license: CC-BY-4.0
+  expected_files: [reproducibility_package.zip]

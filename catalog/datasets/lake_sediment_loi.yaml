@@ -1,0 +1,62 @@
+schema_version: '2.0'
+id: lake_sediment_loi
+name: Lake sediment reflectance and loss on ignition
+description: >-
+  Reflectance spectra and gravimetric organic matter references from six lakes.
+  The source reports 537 observations and 536 distinct sample codes.
+  Both rows sharing a disputed code keep their spectra and have a missing LOI target.
+  Group by sample code and hold out entire lakes when assessing transfer across lakes.
+domain: lacustrine sediments
+keywords: [sediment, lakes, loss on ignition, organic matter, NIR]
+citation: >-
+  Ancin-Murguzur, Francisco Javier et al. (2020). Replication Data for: How well can
+  near infrared reflectance spectroscopy (NIRS) measure sediment organic matter in
+  multiple lakes? DataverseNO, version 1.2. https://doi.org/10.18710/OJC4TH
+sources:
+- source_id: X
+  name: Sediment reflectance
+  modality: NIR
+  axis_unit: nm
+  axis_min: 350
+  axis_max: 2500
+  signal_type: reflectance
+  n_observations: 537
+  n_variables: 2151
+variables:
+- name: LOI
+  role: target
+  type: numeric
+  unit: '%'
+- name: Lake
+  role: metadata
+  type: categorical
+- name: key_conflict
+  role: metadata
+  type: categorical
+alignment_level: sample
+tier: public
+versions:
+  content: 1.0.0
+provenance:
+  contributor: Francisco Javier Ancin-Murguzur et al.
+  reference_method: Gravimetric loss on ignition at 550 °C
+  raw_sha256: [87036f6c7167f0b0755f2016f85a4afc3c31ff4fe01f95dd028e48ad232773da]
+  ingest_reader: public_pull.sediment
+  ingest_reader_version: 1.0.0
+  known_exclusions: Two conflicting LOI measurements are masked. The companion R script is excluded.
+governance:
+  license: CC0-1.0
+  owner_steward: Francisco Javier Ancin-Murguzur and coauthors
+  redistribution_rights: CC0 1.0 as declared by DataverseNO version 1.2.
+  permitted_use: Cite the deposit and report the two masked references.
+  access_policy: Open download from DataverseNO.
+  consent_ethics_status: Sediment measurements.
+  anonymization_status: No human subject data.
+origin_sources:
+- kind: dataverse
+  mode: raw
+  locator: 10.18710/OJC4TH
+  title: DataverseNO version 1.2
+  access: open
+  license: CC0-1.0
+  expected_files: [LOI_Reference_Dataset.txt]

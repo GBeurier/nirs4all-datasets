@@ -5,12 +5,12 @@ automatically from the catalog + health probe; **validation** is the human revie
 `catalog/validation.yaml` (hand-edited, never overwritten by `bootstrap`)._
 
 ## Summary
-- **241 datasets** — 146 private, 95 public
-- **Processing:** 241 qualified (qualified = metrics computed)
-- **Origin:** 10 unreachable, 7 unverified, 224 verified
-- **Validation (human):** 241 pending
-- **Distribution:** 95 public tier, 146 no personal DOI
-- **Retrieval:** 2 blocked_parser, 6 manual_only, 49 missing_delegate, 182 raw_reproducible, 2 token_required
+- **244 datasets** — 146 private, 98 public
+- **Processing:** 1 described, 243 qualified (qualified = metrics computed)
+- **Origin:** 10 unreachable, 10 unverified, 224 verified
+- **Validation (human):** 244 pending
+- **Distribution:** 98 public tier, 146 no personal DOI
+- **Retrieval:** 2 blocked_parser, 1 documented_only, 7 manual_only, 49 missing_delegate, 184 raw_reproducible, 1 token_required
 
 ## Legend
 - **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed)
@@ -18,7 +18,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 - **origin** — ✅ reachable · ⚠️ degraded (public, all open origins dead) · ❌ unreachable · — not probed
 - **validation** — ⏳ pending · 👁 reviewed · ✅ approved (human sign-off)
 - **distribution** — governance tier and personal Dataverse DOI status; this does not determine original-source access
-- **retrieval** — `raw_reproducible`: raw route available; `missing_delegate`: raw route available but canonical assembly needs a delegate; `token_required`: hosted canonical access needs a configured DOI and token; `manual_only`: manual retrieval. Other values describe their specific retrieval state.
+- **retrieval** — `raw_reproducible`: raw route available; `missing_delegate`: raw route available but canonical assembly needs a delegate; `token_required`: consult the provider or an authorized project; `manual_only`: manual retrieval. Other values describe their specific retrieval state.
 
 ## Datasets
 | id | tier | state | mat. | origin | validation | distribution | retrieval | samples |
@@ -170,11 +170,13 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `fairdata_bovine_knee_ligament_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 50 |
 | `figshare_uva_illicit_drugs_avg_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 599 |
 | `flanagan_api_compounds_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 32 |
-| `github_grapevine_chloride_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `token_required` | 556 |
+| `github_grapevine_chloride_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 556 |
 | `github_streptanthus_leaf_reflectance_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 51 |
 | `grapevine_leaftraits_multisensor_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `token_required` | 2079 |
 | `harvard_dataverse_forage_quality_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
 | `harvard_dataverse_malaria_anopheles_gambiae_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `manual_only` | — |
+| `huelva_citrus_leaf_nitrogen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 684 |
+| `lake_sediment_loi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 536 |
 | `leaf_sample_category_fresh_dry_ecosis` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 74 |
 | `mendeley_agricultural_soil_fertility_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 40 |
 | `mendeley_animal_feed_quality_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 25 |
@@ -259,6 +261,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ucph_tablet_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 310 |
 | `ucph_wheat_kernel_nit` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 523 |
 | `wiley_blueberry_phenomics_nir_manual` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `zenodo_lyonia_petal_transmission_uvvisnir_wave3` | public | described | — | — | ⏳ pending | public tier | `documented_only` | — |
 | `zenodo_milk_composition_transmittance_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1224 |
 | `zenodo_neospectra_soil_nir_ccby` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 7790 |
 | `zenodo_tomato_leaf_stress_visnir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 216 |

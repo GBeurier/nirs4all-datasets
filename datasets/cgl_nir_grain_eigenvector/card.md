@@ -44,6 +44,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ### Origin sources (where the bytes live)
 
+- Provider page and access terms — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/resources/data-sets/`
 - *Not specified.* — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/wp-content/uploads/2021/04/CGL_nir.mat_.zip`
 - standardization script (maintainer-only) — kind `script`, access `manual`, license *Not specified.*: `source_to_standard.py`
 
@@ -72,4 +73,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `f398599d3eda6ded375894001ac030f32fd097c6e9fb77432dcca21b3b95cc66`
-- **Processing hash:** `347829631a6cab1c4d66f2e17e2c3dfd8553e672f24806cf31fb4e4980d060c0` | **metadata hash:** `906217e3fa63e2a04c8a8bad7eec94fbc7b0cc3cc91cf84347a9ac037c4e7524`
+- **Processing hash:** `347829631a6cab1c4d66f2e17e2c3dfd8553e672f24806cf31fb4e4980d060c0` | **metadata hash:** `6a904a6dddc751e602ba950b557bc55eaa34ec69ba6c7b8d6a888680dd15af0a`

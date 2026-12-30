@@ -65,7 +65,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ### Origin sources (where the bytes live)
 
-- *No origin source recorded.*
+- Provider page and access terms — kind `url`, access `manual`, license *Not specified.*: `https://github.com/diazgarcialab/grapevine-chloride-prediction`
 
 ## Preprocessing / cleaning / labeling
 
@@ -92,4 +92,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.1.0 | **schema/protocol:** 2.0
 - **Content hash:** `cbfee889281bf3c6c1740ee0dd968502878ff1958f6c46f9e8519331c59b3e67`
-- **Processing hash:** `083037fda0c039421a18f9ed0425f8b9b2be1221ae2abdb580e262acc729ec45` | **metadata hash:** `ac7725fc80a3f793a190cf352099a1c3e8a236b1ef033e6ad76546a67e44ff01`
+- **Processing hash:** `083037fda0c039421a18f9ed0425f8b9b2be1221ae2abdb580e262acc729ec45` | **metadata hash:** `8aee079a4849ef57d4ae178ec2ec6f18aee921403b274eaf52b798568730aa90`

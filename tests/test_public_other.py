@@ -168,3 +168,72 @@ def test_origin_metadata_uses_names_visible_after_canonical_conversion(tmp_path)
     assert metadata["origin_file"].tolist() == ["raw.spc"]
     assert metadata["origin_split_index"].tolist() == [12]
     assert metadata["origin_url"].tolist() == ["https://origin.example/raw.spc"]
+
+
+def test_huelva_audit_joins_by_id_and_refuses_permuted_nitrogen():
+    import pytest
+
+    from nirs4all_datasets.public_pull.huelva import _check_audit
+
+    frame = pd.DataFrame({"ID_muestra": ["1", "3"], "N_Dumas": ["1,2", "2,3"], "ID_laboratorio": ["a", "b"], "lote": "1", "fecha_muestra": "a", "fecha_envio": "b", "fecha_analisis": "c"})
+    audit = frame.rename(columns={"N_Dumas": "N_Dumas_pct_DM"}).iloc[::-1]
+    _check_audit(frame, audit)
+    with pytest.raises(ValueError, match="N_Dumas"):
+        _check_audit(frame, audit.assign(N_Dumas_pct_DM=frame.N_Dumas.tolist()))
+    with pytest.raises(ValueError, match="sample sets"):
+        _check_audit(frame, audit.iloc[:1])
+    with pytest.raises(ValueError, match="repeated"):
+        _check_audit(frame, audit.assign(ID_muestra="3"))
+
+
+def test_sediment_recipe_preserves_duplicate_spectra_and_masks_both_targets(tmp_path, monkeypatch):
+    from nirs4all_datasets.public_pull import sediment
+
+    context = Context(tmp_path / "sediments.txt")
+    frame = pd.DataFrame(np.zeros((537, 2151)), columns=[str(i) for i in range(350, 2501)])
+    frame.insert(0, "Sample_ID", [str(i) for i in range(536)] + ["3"])
+    frame["LOI"] = np.arange(537) / 10
+    frame["Lake"] = np.arange(537) % 6
+    frame.loc[536, "350"] = 0.25
+    monkeypatch.setattr(context, "download", lambda url, **kwargs: context.path)
+    monkeypatch.setattr(pd, "read_csv", lambda *args, **kwargs: frame)
+    sediment.build(SimpleNamespace(id="lake_sediment_loi"), context)
+    sources, targets, metadata = context.result
+    assert sources["X"].observation_id.is_unique
+    assert sources["X"].loc[536, "350"] == 0.25
+    assert metadata.sample_id.nunique() == 536
+    assert metadata.index[metadata.key_conflict == 1].tolist() == [3, 536]
+    assert targets.index[targets.LOI.isna()].tolist() == [3, 536]
+    assert targets.LOI.count() == 535
+
+
+def test_huelva_reads_only_pinned_tables_and_keeps_capture_identity(tmp_path, monkeypatch):
+    import zipfile
+
+    from nirs4all_datasets.public_pull import huelva
+
+    n = 684
+    archive = tmp_path / "package.zip"
+    ids = [f"leaf-{i}" for i in range(n)]
+    audit = pd.DataFrame({"ID_muestra": ids, "ID_laboratorio": ids, "lote": "1", "fecha_muestra": "a", "fecha_envio": "b",
+                          "fecha_analisis": "c", "N_Dumas_pct_DM": ["1,2"] * n})
+    captures = [f"photo-{i}" for i in range(n)]
+    data = audit.rename(columns={"N_Dumas_pct_DM": "N_Dumas"}).assign(ID_captura_fresca=captures, finca="A", muestreador="B", observaciones="free text")
+    data = pd.concat([data, pd.DataFrame(np.ones((n, 204)), columns=list(range(400, 604)))], axis=1)
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr(huelva._FOLDER + "citrus_leaf_nitrogen_VNIR_fresh.csv", data.to_csv(index=False, sep=";"))
+        z.writestr(huelva._FOLDER + "Dumas_traceability_audit.csv", audit.iloc[::-1].to_csv(index=False, sep=";"))
+    context = Context(archive)
+
+    def download(url, *, sha256, size):
+        assert url == huelva._URL and sha256 == huelva._SHA256 and size == 772714
+        return archive
+
+    monkeypatch.setattr(context, "download", download)
+    variable = SimpleNamespace(name="N_Dumas", type=SimpleNamespace(value="numeric"))
+    huelva.build(SimpleNamespace(variables=[variable]), context)
+    sources, targets, metadata = context.result
+    assert sources["X"].observation_id.tolist() == targets.observation_id.tolist() == captures
+    assert metadata.sample_id.tolist() == ids
+    assert targets.N_Dumas.eq(1.2).all() and "N_Dumas" not in metadata
+    assert "observaciones" not in metadata and metadata.muestreador.eq("operator_1").all()

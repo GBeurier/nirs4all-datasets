@@ -48,6 +48,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ### Origin sources (where the bytes live)
 
+- Provider page and access terms — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/resources/data-sets/`
 - *Not specified.* — kind `url`, access `manual`, license *Not specified.*: `https://eigenvector.com/wp-content/uploads/2019/06/SWRI_Diesel_NIR_CSV.zip`
 - standardization script (maintainer-only) — kind `script`, access `manual`, license *Not specified.*: `source_to_standard.py`
 
@@ -76,4 +77,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `9f00c564cc9223f3d8e28be547fad99da5f18589166d1f95c889cc057cbc093c`
-- **Processing hash:** `33e1a14e2f0d6a3edf6a888475656e5c4c3c5caa59e6a270a5b021c5cd7d377c` | **metadata hash:** `282c4132f7f726a0c98770fb7395078b8a3449a265b0eb9e55c56ac32c4b5d71`
+- **Processing hash:** `33e1a14e2f0d6a3edf6a888475656e5c4c3c5caa59e6a270a5b021c5cd7d377c` | **metadata hash:** `b075c50fe73bba5ba644abec7e9565d44aeb48ab4ce3751822c58174ac9abeb6`

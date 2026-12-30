@@ -15,7 +15,7 @@ from filelock import FileLock
 from nirs4all_datasets.public_pull.common import PullContext
 from nirs4all_datasets.schema import AlignmentLevel, AxisUnit, ConversionStatus, DatasetDescriptor, Tier, Variable, VariableRole, VarType
 
-_FAMILIES = ("ecosis", "dryad", "mendeley", "fairdata", "harvard_forage", "other")
+_FAMILIES = ("ecosis", "dryad", "mendeley", "fairdata", "harvard_forage", "huelva", "sediment", "other")
 
 
 def _recipe(dataset_id: str) -> Any:

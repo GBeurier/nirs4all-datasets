@@ -1,7 +1,7 @@
 # Loading public datasets from their origins
 
 Install `nirs4all-datasets` and call `get()` from any directory. The wheel contains
-the catalog and the recipes for all 95 public datasets; a repository checkout,
+the catalog and 97 public-origin recipes. A repository checkout,
 the CIRAD source bundle, and historical `convert_*.py` files are unnecessary.
 
 ```bash
@@ -25,7 +25,7 @@ and output checksums. Cached canonical files are checked before reuse.
 Original sample identifiers and native partitions are retained where available.
 No dataset bytes are hosted by this project.
 
-There are 94 recipes without a personal-profile requirement, and one Harvard
+There are 96 recipes without a personal-profile requirement, and one Harvard
 malaria recipe requiring explicit guestbook responses. Provider availability,
 terms, and rate limits still apply. HTTP 429 is retried with backoff; if the
 provider continues refusing requests, the exception is reported to the caller.

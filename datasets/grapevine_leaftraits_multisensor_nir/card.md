@@ -95,7 +95,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ### Related publications
 
-- *No related publication.*
+- Robustness of high-throughput prediction of leaf ecophysiological traits using near infrared spectroscopy and poro-fluorometry — [10.1002/ppj2.70059](https://doi.org/10.1002/ppj2.70059)
 
 ## Distribution
 
@@ -108,4 +108,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `a179d6405b62f608462d219f96be4e5a5a571a0c80a593e7018c20a57aa74618`
-- **Processing hash:** `089c1bafd3012504f217783107ac254a5faef66d295001cb61b16ca0fa64d187` | **metadata hash:** `72f1f02ae8af5224ba7e87abf98f7679144c10fb1f07a1357db1e3a4e0d2bc48`
+- **Processing hash:** `089c1bafd3012504f217783107ac254a5faef66d295001cb61b16ca0fa64d187` | **metadata hash:** `e762426e682e9f019c309b0b34a524b1d7cde5329bffdd52a42944a07d5d8190`

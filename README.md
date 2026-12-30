@@ -49,10 +49,9 @@ through the optional `[io]` bridge for raw-origin reproduction. **It never re-im
   targets are flagged; everything else is kept as metadata, with full per-variable dataviz either way.
 - **Splits — documented, never auto-applied.** Native train/test/fold partitions are recorded so you can
   reproduce a paper's split, but `get()` never silently applies one.
-- **Tiers — how a dataset is shown and exported.** `public` (everything shown, openly fetchable from the
-  origin), `private` (everything shown; export needs a token), `anonymized` (variable names masked +
-  targets normalized; export needs a token). **Bytes are never served from git or the site** — the catalog
-  points at the origin DOI/URL; a personal Dataverse is only a *future* fallback for protected datasets.
+- **Tiers** govern display and redistribution. The public and private tiers show full metadata.
+  The anonymized tier masks variable names and normalizes targets. An origin can allow individual
+  downloads even when redistribution is restricted. Git and the site contain metadata only.
 - **Versions — two axes.** A **content** version (bumps when the dataset bytes change) and a
   **metric-protocol** version (lets the cards be re-qualified under a new protocol without rebuilding the
   data).
@@ -127,13 +126,46 @@ ds.to_nirs4all()                         # a SpectroDataset, to change it before
 ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
-The installed package includes the 242-entry catalog and origin-loading recipes for
-95 reproducible public-origin recipes. Run from any directory; no checkout or CIRAD source bundle
-is needed. The malaria database requires an explicit optional guestbook profile.
-See [public-origin loading](docs/PUBLIC_ORIGIN_LOADING.md) for the profile option,
-provider limits, and the native ChEMBL peak-list representation.
+The installed package includes 244 catalog entries and 97 public-origin recipes.
+The malaria database requires your own guestbook responses.
+See [public-origin loading](docs/PUBLIC_ORIGIN_LOADING.md) for provider limits and representations.
+For Huelva citrus leaves use `get("huelva_citrus_leaf_nitrogen")`. Model Dumas nitrogen from
+the fresh spectra and keep orchard groups intact for cross-orchard evaluation. Exclude the
+instrument prediction `N_MV_NIR` from predictors. For `lake_sediment_loi`, two rows
+share a disputed sample code. Both LOI targets are masked. The other 535 observations
+retain their original references.
 
-Private / anonymized datasets need a Dataverse token: `n4ad.get("name", token=...)`.
+### Access through a provider or a private project
+
+When automatic download is unavailable, follow the source link on the card or in the error
+message. Some providers require a request or registration. For a dataset already hosted by
+your project, pass its platform URL and a **project** credential.
+
+```bash
+n4a-datasets get private_cohort --server-url https://platform.example --token-file ~/.config/project.token
+```
+
+```python
+import nirs4all_datasets as n4ad
+
+# Read NIRS4ALL_PROJECT_TOKEN from the environment.
+files = n4ad.get("private_cohort", server_url="https://platform.example")
+print(files.directory)
+```
+
+This returns verified files. Use `files.load()` only for a declared, supported IO profile.
+An explicit server request stays on that server even after a refusal. See the
+[project client guide](docs/PROJECT_CLIENT.md) for credentials, version pinning and local tests.
+
+### Inspect a private documentary export
+
+`n4a-datasets passport S0002 --root /path/to/checkout` reads one record from a separate
+ABC export with `integration/abc` and `integration/passport_review`. Add `--search` to
+match names or codes, or use `--markdown` to print the original passage. The export stays outside the package. Its access status describes
+the source workstation. A draft passport alone cannot establish local availability,
+redistribution rights or a training target. On a local canonical dataset,
+`ds.archived_x(source)` reads a verified double-precision sidecar when present and
+otherwise preserves the precision stored in the canonical table.
 
 ## CLI (`n4a-datasets`)
 
@@ -159,10 +191,10 @@ publish | grant | revoke | restrict   personal-Dataverse governance for protecte
 - **local cache** (downloaded on demand): the verified canonical Parquet under the native acquisition
   core's platform cache root.
 
-## API token — where to put it
+## Dataverse credentials
 
-A Dataverse API token is **only** needed to fetch **private/anonymized** datasets or to publish to a
-personal Dataverse; public datasets need none. Resolution order:
+For a configured protected Dataverse DOI or a Dataverse publication, use the Dataverse
+API token. Keep this credential separate from the project token. Resolution order follows.
 
 1. Environment variable `NIRS4ALL_DATAVERSE_TOKEN` (recommended; required in CI).
 2. `~/.config/nirs4all-datasets/config.toml` (`chmod 600`):
