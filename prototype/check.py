@@ -85,7 +85,11 @@ def browse(records: list[dict], every: bool) -> None:
         assert "S0002" in selection and "S0005" not in selection
         page.locator(".rowname").click()
         page.locator(".plot").wait_for()
-        assert page.locator(".plot .n4viz-band").evaluate("el=>getComputedStyle(el).fill") == "rgb(20, 184, 166)"
+        assert page.locator(".plot .n4viz-band").evaluate("el=>getComputedStyle(el).fill") == "rgb(76, 216, 189)"
+        assert "95.9%" in page.locator(".insights").inner_text()
+        assert "723.53" in page.locator(".insights").inner_text()
+        for chart in ("binned", "pca", "correlation"):
+            assert page.locator(".insights .n4viz-" + chart).count() == 1
         page.locator(".plot").press("ArrowRight")
         assert page.locator(".tip").is_visible()
         page.get_by_label("Envelope").select_option("off")
@@ -96,6 +100,9 @@ def browse(records: list[dict], every: bool) -> None:
         page.get_by_role("button", name="Get dataset").click()
         assert "bank.get" in page.locator("dialog").inner_text()
         page.keyboard.press("Escape")
+        page.locator("a.sourceJump[href$='variables.reference_method']").click()
+        page.locator(".disclosure[open] .fact").first.wait_for()
+        assert "Reported" in page.locator(".disclosure[open]").first.inner_text()
         page.goto(BASE + "catalog")
         page.get_by_label("Clear", exact=True).click()
         picks = page.locator('button[aria-label^="Compare "]')
@@ -112,13 +119,13 @@ def browse(records: list[dict], every: bool) -> None:
         h = "huelva_citrus_leaf_nitrogen"
         for width in (1440, 390):
             page.set_viewport_size({"width": width, "height": 900})
-            for tab in ("Overview", "Signals", "Variables", "Design", "Quality", "Evidence", "Access"):
+            for tab in ("Overview", "Signals", "Variables", "Design", "Quality", "Sources", "Access"):
                 record(h, tab)
                 if tab == "Quality":
                     page.locator(".search input").fill("spike_rate")
                     page.get_by_text("Spike rate", exact=True).click()
                     assert "Exact value" in page.locator("main").inner_text()
-                if tab == "Evidence":
+                if tab == "Sources":
                     page.get_by_text("Documents, subjects, computations and content bindings").wait_for()
                     page.get_by_label("Field status").select_option("all")
                     assert "173 fields" in page.locator("main").inner_text()
@@ -127,6 +134,10 @@ def browse(records: list[dict], every: bool) -> None:
             page.goto(BASE + "catalog")
             page.locator(".rowname").first.wait_for()
             fits()
+            record("acetylated_pine")
+            assert page.locator(".ministats b").all_text_contents()[:2] == ["8", "12"]
+            record("S0345")
+            assert not page.locator(".identity, .n4viz-pca, .n4viz-correlation").count()
             record("S0345", "Access")
             assert "2027-04-10" in page.locator("main").inner_text()
             assert "dataverse.cirad.fr" in page.locator("a.btn").first.get_attribute("href")
@@ -142,10 +153,15 @@ def browse(records: list[dict], every: bool) -> None:
             page.locator(".search input").fill("030e92522246bfe4")
             assert "64x64x421" in page.locator("main").inner_text()
             record("padua_butter_nir")
+            assert page.locator(".n4viz-intervals").count() == 2
+            assert "0.491" in page.locator(".insights").inner_text()
             page.get_by_label("Source", exact=True).select_option("1")
+            assert "0.311" in page.locator(".insights").inner_text()
             page.get_by_label("Target", exact=True).select_option("2")
             fits()
-            record("new_dec26_s0054", "Evidence")
+            assert "0.345" in page.locator(".insights").inner_text()
+            assert "c4_0" in page.locator(".insights").inner_text()
+            record("new_dec26_s0054", "Sources")
             page.get_by_label("Field status").select_option("conflict")
             assert page.locator(".tag.red").count() > 0
             record("new_dec26_s0413")
@@ -157,8 +173,14 @@ def browse(records: list[dict], every: bool) -> None:
             assert page.locator(".disclosure").count() == 175
             fits()
         if every:
+            pairs = 0
             for r in records:
                 record(r["id"])
+                if {"PCA scores", "Target histogram"}.issubset(r["features"]):
+                    assert page.locator(".insights .n4viz-pca").count() == 1, r["id"]
+                    assert page.locator(".insights .n4viz-binned").count() == 1, r["id"]
+                    pairs += 1
+            assert pairs == 114
         fits()
         print("Browser checks passed", "including all mobile overviews" if every else "")
         browser.close()

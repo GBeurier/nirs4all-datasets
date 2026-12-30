@@ -34,14 +34,19 @@ import {
     X,
     ZoomIn,
     ScanLine,
-    CircleDot,
-    Ruler,
     ChartScatter,
     Info,
     ClipboardList,
     BookMarked,
 } from "lucide-react";
-import { SpectraPlot, BinnedDistribution, PcaScatter, Histogram } from "nirs4all-ui/viz/index.js";
+import {
+    IntervalPlot,
+    CorrelationProfile,
+    SpectraPlot,
+    BinnedDistribution,
+    PcaScatter,
+    Histogram,
+} from "nirs4all-ui/viz/index.js";
 import { ImagePixels } from "nirs4all-ui/multimodal/index.js";
 import { createPortal } from "react-dom";
 
@@ -68,9 +73,10 @@ const viz = "#07867e",
 const name = (r) => r.sid || r.id;
 const href = (r, t = "Overview") => "#/record/" + r.id + "/" + t;
 const go = (path) => (location.hash = path);
-const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results", "Evidence", "Access"];
-const demo = ["S0002", "perten_cereals_nir", "S0688", "S0005", "S0265", "S0345", "S0054", "S0004", "S0043", "S0001"];
-const compact = (r) => (r.sid === "S0002" ? "Huelva citrus leaves" : r.name);
+const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results", "Sources", "Access"];
+const compact = (r) => (r.name.length > 55 ? r.name.split(" — ")[0] || r.name : r.name);
+const fieldTitle = (k) => text(k.split(".").slice(1).join(" "));
+const tabName = (t) => (t === "Sources" ? "Sources & notes" : t);
 const classes = {
     Recipe: "teal",
     Files: "blue",
@@ -85,9 +91,9 @@ const classes = {
 const labels = { Recipe: "Open recipe", Files: "Original files", Provider: "Provider page", Request: "By request" };
 const label = (k) => labels[k] || k;
 const stateNames = {
-    prior: "Prior evidence",
-    revisited: "Revisited",
-    added: "New evidence",
+    prior: "Previously documented",
+    revisited: "Reviewed again",
+    added: "Newly documented",
     candidate: "Lead only",
     not_extracted: "Unrecorded",
     not_applicable: "Not applicable",
@@ -356,7 +362,7 @@ function Catalog({ compare, toggle, query, update }) {
         domain = "",
         tech = "",
         feature = "",
-        sort = "Examples",
+        sort = "Analyses",
         page = 0,
     } = query;
     const [mobile, setMobile] = useState(false);
@@ -394,11 +400,14 @@ function Catalog({ compare, toggle, query, update }) {
                         .includes(w),
                 ),
         );
-        const rank = (r) => (demo.includes(name(r)) ? demo.indexOf(name(r)) : 999);
+        const rank = (r) =>
+            ["Quantile curve", "Target histogram", "PCA scores", "Channel correlations", "Postharvest tasks"].filter(
+                (k) => r.features.includes(k),
+            ).length;
         return hits.sort(
             (a, b) =>
-                (sort === "Examples"
-                    ? rank(a) - rank(b)
+                (sort === "Analyses"
+                    ? rank(b) - rank(a)
                     : sort === "Samples"
                       ? (b.n ?? -1) - (a.n ?? -1)
                       : sort === "Sources"
@@ -537,7 +546,7 @@ function Catalog({ compare, toggle, query, update }) {
                             label="Sort by"
                             value={sort}
                             options={[
-                                ["Examples", "Featured first"],
+                                ["Analyses", "Most analysis types"],
                                 ["Name", "Name A–Z"],
                                 ["Samples", "Most samples"],
                                 ["Sources", "Most sources"],
@@ -558,7 +567,7 @@ function Catalog({ compare, toggle, query, update }) {
                             <div key={r.id} className="row">
                                 <div>
                                     <a className="rowname" href={href(r)}>
-                                        {compact(r)}
+                                        {r.name}
                                     </a>
                                     <div className="metadata">
                                         {r.sid && <code>{r.sid}</code>}
@@ -621,7 +630,7 @@ function Compare({ compare, toggle }) {
         ["Sources / blocks", (r) => num(r.sources)],
         ["Declared targets", (r) => r.targets?.join(", ") || (r.targetCount === 0 ? "None" : "—")],
         ["Native split", (r) => (r.features.includes("Supplied split") ? "Supplied" : "Unconfirmed")],
-        ["Evidence fields", (r) => r.covered],
+        ["Documented fields", (r) => r.covered],
         ["Precaution group", (r) => r.group],
         ["Redistribution", (r) => r.tier],
     ];
@@ -641,7 +650,7 @@ function Compare({ compare, toggle }) {
                                 <th>Property</th>
                                 {selected.map((r) => (
                                     <th key={r.id}>
-                                        <a href={href(r)}>{compact(r)}</a>
+                                        <a href={href(r)}>{r.name}</a>
                                         <button onClick={() => toggle(r.id)} aria-label={"Remove " + r.name}>
                                             <X />
                                         </button>
@@ -754,7 +763,7 @@ function Curve({ source, declared, expanded = false }) {
             : source.signal_type;
     const yLabel = signal && signal !== "unknown" ? text(signal) : "Signal";
     const width = expanded ? 1000 : 700,
-        height = expanded ? 305 : 246;
+        height = expanded ? 305 : 206;
     const range = band === "90" ? ["q05", "q95"] : ["q25", "q75"];
     const lower = c[range[0]],
         upper = c[range[1]];
@@ -894,7 +903,7 @@ function Curve({ source, declared, expanded = false }) {
         </>
     );
 }
-function Distribution({ v }) {
+function Distribution({ v, summary = false }) {
     const { histogram: h, stats: s = {} } = v;
     const edges = h?.edges,
         counts = h?.counts;
@@ -909,15 +918,20 @@ function Distribution({ v }) {
                 Math.abs(x - edges[0] - (i * (edges.at(-1) - edges[0])) / counts.length) <
                 ((edges.at(-1) - edges[0]) * 1e-6) / counts.length,
         );
+    const quartiles = [s.min, s.q1, s.median, s.q3, s.max].every(
+        (v, i, a) => Number.isFinite(v) && (!i || v >= a[i - 1]),
+    );
     const u = v.unit ? " (" + v.unit + ")" : "";
     return (
         <div className="dist">
-            <div className="varlabel">
-                <b>{v.name}</b>
-                <small>
-                    {v.type} {u}
-                </small>
-            </div>
+            {(!summary || s.median == null) && (
+                <div className="varlabel">
+                    <b>{v.name}</b>
+                    <small>
+                        {v.type} {u}
+                    </small>
+                </div>
+            )}
             {numeric ? (
                 <BinnedDistribution
                     title={v.name + " · observed counts"}
@@ -925,10 +939,34 @@ function Distribution({ v }) {
                     counts={counts}
                     xLabel={v.name + u}
                     color={coral}
-                    reference={s.median == null ? undefined : { value: s.median, label: "Median " + num(s.median, 2) }}
+                    reference={s.median == null ? undefined : { value: s.median, label: "Median " + num(s.median, 3) }}
                     width={415}
-                    height={211}
+                    height={summary ? 195 : 211}
                 />
+            ) : quartiles ? (
+                <>
+                    <IntervalPlot
+                        title={v.name + " · reported quartiles and range"}
+                        intervals={[
+                            { label: v.name, min: s.min, max: s.max, quartiles: [s.q1, s.median, s.q3], color: coral },
+                        ]}
+                        xLabel={v.name + u}
+                    />
+                    <div className="quartiles">
+                        {[
+                            ["Min", s.min],
+                            ["Q1", s.q1],
+                            ["Median", s.median],
+                            ["Q3", s.q3],
+                            ["Max", s.max],
+                        ].map(([k, x]) => (
+                            <span key={k}>
+                                <small>{k}</small>
+                                <b>{num(x, 3)}</b>
+                            </span>
+                        ))}
+                    </div>
+                </>
             ) : s.top_classes?.length && s.n_classes <= 10 ? (
                 <Histogram
                     bins={s.top_classes.map((t) => ({ label: String(t.name), count: t.count }))}
@@ -936,7 +974,7 @@ function Distribution({ v }) {
                     barColor={coral}
                     title={v.name + " · reported classes"}
                     width={410}
-                    height={212}
+                    height={summary ? 195 : 212}
                 />
             ) : (
                 <KV
@@ -951,7 +989,7 @@ function Distribution({ v }) {
             )}
             <div className="ministats">
                 {[
-                    ["Present", s.n],
+                    ["Present", s.n != null && s.n_missing != null ? s.n - s.n_missing : null],
                     ["Missing", s.n_missing],
                     ...(s.mean == null
                         ? [["Classes", s.n_classes]]
@@ -1024,10 +1062,10 @@ function Structure({ r, d }) {
                         ["Record type", r.material],
                         ["Technique", r.technique],
                         ["Field", r.domain],
-                        ["Reference evidence", d.study.reference],
+                        ["Reference sources", d.study.reference],
                         ["Declared signals", d.study.signals?.join(", ")],
                         ["Instruments", d.study.devices?.join(", ")],
-                        ["Evidence fields", r.covered],
+                        ["Documented fields", r.covered],
                     ]}
                 />
             )}
@@ -1087,7 +1125,7 @@ function Command({ r, d }) {
     );
 }
 function Scene({ scene }) {
-    const [plane, setPlane] = useState(3);
+    const [plane, setPlane] = useState(Math.min(3, scene.axis.length - 1));
     const [height, width, bands] = scene.shape;
     return (
         <Panel title="Hyperspectral scene" icon={Grid2X2} action={<Tag color="teal">Local preview</Tag>}>
@@ -1099,23 +1137,29 @@ function Scene({ scene }) {
                     channels={1}
                     size={242}
                     values={scene.pixels[plane]}
-                    title={"Sample " + scene.sample + " at " + scene.axis[plane] + " nm"}
+                    title={"Sample " + scene.sample + " at " + scene.axis[plane] + " " + scene.unit}
                 />
                 <div>
-                    <small>SIMULATED CANOPY · ONE SCENE</small>
-                    <h2>{scene.axis[plane]} nm</h2>
+                    <small>ONE SCENE · BAND PREVIEW</small>
+                    <h2>
+                        {scene.axis[plane]} {scene.unit}
+                    </h2>
                     <input
-                        aria-label="Wavelength"
+                        aria-label={scene.unit === "nm" ? "Wavelength" : "Band"}
                         type="range"
                         min={0}
                         max={scene.axis.length - 1}
                         value={plane}
-                        aria-valuetext={scene.axis[plane] + " nm"}
+                        aria-valuetext={scene.axis[plane] + " " + scene.unit}
                         onChange={(e) => setPlane(+e.target.value)}
                     />
                     <div className="ph">
-                        <small>{scene.axis[0]} nm</small>
-                        <small>{scene.axis.at(-1)} nm</small>
+                        <small>
+                            {scene.axis[0]} {scene.unit}
+                        </small>
+                        <small>
+                            {scene.axis.at(-1)} {scene.unit}
+                        </small>
                     </div>
                     <div className="grayramp" />
                     <div className="ph">
@@ -1137,122 +1181,431 @@ function Scene({ scene }) {
         </Panel>
     );
 }
-function Overview({ r, d, source, declared, target }) {
-    const meta = d.card,
-        sp = source?.spectral,
-        ref = meta.provenance?.reference_method;
-    const note =
-        r.sid === "S0002"
-            ? "Keep orchards together when testing transfer to unseen farms. Exclude N_MV_NIR, an instrument prediction, from both inputs and responses."
-            : d.study.group && rows.some((x) => x.group === d.study.group && x.id !== r.id)
-              ? "Related sources share a precaution group. Review overlap before splitting."
-              : null;
+function AxisProfile({ r, d, source, declared }) {
+    const sp = source.spectral || {},
+        curve = sp.curve;
+    const instrument = source.instrument_name || source.name || source.source_id;
+    const comparable =
+        source.axis_unit && !["index", "unknown"].includes(source.axis_unit)
+            ? d.card.sources.filter(
+                  (s) =>
+                      s.axis_unit === source.axis_unit &&
+                      Number.isFinite(s.axis_min) &&
+                      Number.isFinite(s.axis_max) &&
+                      s.axis_min <= s.axis_max,
+              )
+            : [];
+    const ranges = [source, ...comparable.filter((s) => s !== source)].slice(0, 5).map((s) => ({
+        label: s.source_id + " · " + (s.instrument_name || s.name || ""),
+        min: s.axis_min,
+        max: s.axis_max,
+        color: s === source ? "#72efd4" : "#6296b6",
+    }));
+    const axis =
+        source.axis_min != null && source.axis_max != null
+            ? num(source.axis_min, 2) + " – " + num(source.axis_max, 2) + " " + (source.axis_unit || "")
+            : null;
+    const facts = [
+        ["Sample IDs", r.n ?? "Unknown"],
+        [d.card.sources.length > 1 ? "Rows · this source" : "Observations", source.n_observations],
+        ["Channels", source.n_variables],
+        [r.targetCount === 1 ? "Target" : "Targets", r.targetCount],
+    ].filter(([, n]) => n != null);
+    const fin = sp.profile?.integrity?.finite_ratio;
+    return (
+        <section className="identity">
+            <div className="idLeft">
+                <div className="idTop">
+                    <span>
+                        <Fingerprint /> Dataset ID
+                    </span>
+                    <code>{name(r)}</code>
+                </div>
+                <h2>{instrument}</h2>
+                <div className="idAxis">
+                    {[axis, source.modality && text(source.modality)].filter(Boolean).join(" · ")}
+                </div>
+                <div className="idValues">
+                    {facts.map(([k, n]) => (
+                        <div key={k}>
+                            <b>{num(n)}</b>
+                            <span>{k}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="idFoot">
+                    <a href={href(r, "Design")}>
+                        {num(d.card.sources.length)} {d.card.sources.length === 1 ? "source" : "sources"}
+                        {r.obs != null && d.card.sources.length > 1
+                            ? " · " + num(r.obs) + " total rows"
+                            : sp.spacing?.median != null
+                              ? " · " + num(sp.spacing.median) + " " + (source.axis_unit || "") + " median step"
+                              : ""}
+                    </a>
+                    {fin != null && (
+                        <a href={href(r, "Quality")}>
+                            {fin < 1 && fin > 0.999999 ? "<100" : num(100 * fin, 4)}% finite cells <ArrowRight />
+                        </a>
+                    )}
+                </div>
+            </div>
+            {curve?.median ? (
+                <div className="idTrace">
+                    <div className="charttop">
+                        <Jump row={r} tab="Signals">
+                            Spectral profile
+                        </Jump>
+                    </div>
+                    <Curve key={source.source_id} source={source} declared={declared} />
+                </div>
+            ) : (
+                <div className="idFallback">
+                    {comparable.length > 1 && comparable.includes(source) ? (
+                        <>
+                            <div className="ph">
+                                <h3>Channel ranges</h3>
+                                <Jump row={r} tab="Design">
+                                    All sources
+                                </Jump>
+                            </div>
+                            <IntervalPlot
+                                intervals={ranges}
+                                title="Reported bounds by source"
+                                xLabel={source.axis_unit}
+                            />
+                            <small>
+                                Selected source first · {ranges.length} of {comparable.length} in {source.axis_unit} ·
+                                Equal bounds can have different sampling grids.
+                            </small>
+                        </>
+                    ) : (
+                        <>
+                            <h3>Measurement details</h3>
+                            <KV
+                                pairs={[
+                                    ["Signal", declared?.signal_type || source.signal_type],
+                                    ["Source", source.source_id],
+                                    [
+                                        "Median step",
+                                        sp.spacing?.median != null
+                                            ? num(sp.spacing.median) + " " + (source.axis_unit || "")
+                                            : null,
+                                    ],
+                                    [
+                                        "Reported range",
+                                        sp.value_min != null && sp.value_max != null
+                                            ? num(sp.value_min) + " – " + num(sp.value_max)
+                                            : null,
+                                    ],
+                                    ["Reference variables", d.references.length || null],
+                                ]}
+                            />
+                            <Jump row={r} tab="Design">
+                                Source inventory
+                            </Jump>
+                        </>
+                    )}
+                </div>
+            )}
+        </section>
+    );
+}
+function Association({ row: xy, unit, wide = false }) {
+    const c = xy.curve;
     return (
         <>
-            <div className="mainGrid">
-                {d.scene ? (
-                    <Scene scene={d.scene} />
-                ) : sp?.curve?.median ? (
-                    <Panel
-                        title="Spectral profile"
-                        icon={Activity}
-                        action={
-                            <Jump row={r} tab="Signals">
-                                Inspect signal
-                            </Jump>
-                        }
-                    >
-                        <Curve key={source.source_id} source={source} declared={declared} />
-                    </Panel>
-                ) : (
-                    <Structure r={r} d={d} />
-                )}
-                {target ? (
-                    <Panel
-                        title="Target distribution"
-                        icon={ChartNoAxesColumn}
-                        action={
-                            <Jump row={r} tab="Variables">
-                                All variables
-                            </Jump>
-                        }
-                    >
-                        <Distribution v={target} />
-                    </Panel>
-                ) : (
-                    <Panel title="Source access" icon={FolderOpen} action={<Route row={r} />}>
-                        <Command r={r} d={d} />
-                    </Panel>
-                )}
-            </div>
-            <div className="mainGrid">
-                {d.scene ? (
-                    <Structure r={r} d={d} />
-                ) : (
-                    <Panel
-                        title="Experimental design"
-                        icon={FlaskConical}
-                        action={
-                            <Jump row={r} tab="Design">
-                                See design
-                            </Jump>
-                        }
-                    >
-                        <KV
-                            pairs={[
-                                ["Measurement", source?.name],
-                                ["Instrument", source?.instrument_name],
-                                ["Reference method", ref || d.study.reference],
-                                ["Alignment level", meta.alignment?.level],
-                                [
-                                    "Supplied split",
-                                    r.features.includes("Supplied split") ? "Available" : "None recorded",
-                                ],
-                                ["Precaution group", r.group || null],
-                            ]}
-                        />
-                        {note && <Notice flag>{note}</Notice>}
-                        {d.limitations && (
-                            <Disclosure title="Original review notes">
-                                <blockquote lang="fr">{d.limitations}</blockquote>
-                            </Disclosure>
+            {xy.max_abs_corr != null && (
+                <div className="reading">
+                    <strong>{num(xy.max_abs_corr)}</strong>
+                    <span>
+                        peak |r|
+                        {xy.argmax_axis != null && (
+                            <>
+                                {" "}
+                                at{" "}
+                                <b>
+                                    {num(xy.argmax_axis)} {unit}
+                                </b>
+                            </>
                         )}
-                    </Panel>
-                )}
-                <Panel
-                    title="Evidence"
-                    icon={BookOpen}
-                    action={
-                        <Jump row={r} tab="Evidence">
-                            Read passport
-                        </Jump>
-                    }
-                >
-                    <div className="coverageStat">
-                        <strong>{r.covered}</strong> documented fields
-                    </div>
-                    <KV
-                        pairs={[
-                            ["Observed evidence rows", num(d.review.observed)],
-                            ["Documented statements", num(d.review.documented)],
-                            ["Unconfirmed leads", num(d.review.candidates)],
-                            ["Fields in conflict", r.conflicts],
-                        ]}
-                    />
-                    <p className="fine">Several statements may describe one field.</p>
-                </Panel>
-            </div>
-            {d.experiments.tasks && (
-                <a className="notice" href={href(r, "Results")}>
-                    <ChartScatter />
-                    {d.experiments.tasks.length} postharvest evaluation tasks · Review methods, splits and scores{" "}
-                    <ArrowRight />
-                </a>
+                    </span>
+                </div>
             )}
+            {c?.corr?.some(Number.isFinite) && (
+                <CorrelationProfile
+                    axis={c.axis}
+                    values={c.corr}
+                    title={"Pearson correlation with " + xy.target}
+                    xLabel={
+                        unit === "nm" ? "Wavelength (nm)" : unit === "cm-1" ? "Wavenumber (cm⁻¹)" : unit || "Channel"
+                    }
+                    marker={xy.argmax_axis}
+                    width={wide ? 950 : 410}
+                    height={wide ? 245 : 192}
+                    color="#6757b7"
+                />
+            )}
+            <p className="fine">
+                {xy.target} · {num(xy.n)} pairs · Pearson r
+                {xy.argmax_axis != null &&
+                    c?.corr?.some(Number.isFinite) &&
+                    xy.argmax_axis >= Math.min(...c.axis) &&
+                    xy.argmax_axis <= Math.max(...c.axis) &&
+                    " · Dashed line marks the reported peak in the full grid."}
+            </p>
         </>
     );
 }
-function Signals({ r, d, source: s, declared }) {
+function Projection({ projection: p }) {
+    const ratios = p.explained_variance_ratio;
+    const pair = ratios?.length >= 2 && ratios.slice(0, 2).every(Number.isFinite);
+    return (
+        <>
+            {pair && (
+                <div className="reading">
+                    <strong>{num((ratios[0] + ratios[1]) * 100, 1)}%</strong>
+                    <span>of variance in PC1 + PC2</span>
+                </div>
+            )}
+            <PcaScatter
+                width={410}
+                height={192}
+                padding={{ left: 62, right: 20, top: 14, bottom: 40 }}
+                points={p.points}
+                pointRadius={2.2}
+                pointOpacity={0.55}
+                explained={pair ? ratios : undefined}
+                legend={false}
+                title="Spectra projected onto PC1 and PC2"
+            />
+            <p className="fine">{num(p.points.length)} projected points · Spectra only</p>
+        </>
+    );
+}
+function Integrity({ r, sp }) {
+    const profile = sp.profile || {},
+        health = profile.integrity || {},
+        art = profile.artefacts || {};
+    const measures = [
+        ["Missing spectral cells", health.nan_ratio],
+        ["Infinite cells", health.inf_count, "count"],
+        ["Zero cells", health.zero_ratio],
+        ["Flagged jumps", art.jump_rate],
+        ["Flagged spikes", art.spike_rate],
+        ["Repeat groups", profile.repeatability?.n_repeat_groups, "count"],
+        ["Noise proxy", sp.quality?.noise_proxy_db, "dB"],
+        ["Effective rank", sp.dimensionality?.effective_rank, "count"],
+    ].filter(([, value]) => Number.isFinite(value));
+    if (!measures.length) return null;
+    return (
+        <Panel title="Signal checks" icon={ScanLine} action={<Jump row={r} tab="Quality" />}>
+            <KV
+                pairs={measures.map(([title, v, unit]) => [
+                    title,
+                    unit ? num(v) + (unit === "dB" ? " dB" : "") : num(100 * v, 4) + "%",
+                ])}
+            />
+            {(art.jump_rate != null || art.spike_rate != null) && (
+                <p className="fine">
+                    Jump and spike rates describe flagged differences along the spectral axis. Real spectral features
+                    can also trigger these checks.
+                </p>
+            )}
+        </Panel>
+    );
+}
+function SourceSummary({ r, d }) {
+    const keys = Object.keys(d.coverage);
+    const conflicts = keys.filter((k) => d.coverage[k] === "conflict");
+    const preferred = [
+        "variables.reference_method",
+        "design.observation_unit",
+        "design.study_objective",
+        "acquisition.axis_sampling_resolution",
+        "material.preparation_summary",
+        "validation.dependency_policy",
+        "acquisition.model",
+        "material.product",
+        "variables.definition",
+        "identity.access_and_license",
+    ];
+    const highlights = [...new Set([...conflicts, ...preferred, ...keys])]
+        .filter((k) => ["prior", "added", "revisited", "conflict"].includes(d.coverage[k]))
+        .slice(0, 4);
+    return (
+        <Panel
+            title="Sources & notes"
+            icon={BookOpen}
+            action={
+                <Jump row={r} tab="Sources">
+                    All sources
+                </Jump>
+            }
+        >
+            <p className="fine">
+                Trace a statement to a document or a file check. {num(d.review.documents)} linked documents ·{" "}
+                {r.covered} documented fields.
+            </p>
+            {highlights.map((k) => (
+                <a className="sourceJump" key={k} href={href(r, "Sources") + "/" + k}>
+                    <span>{fieldTitle(k)}</span>
+                    {conflicts.includes(k) && <Tag color="red">Conflict</Tag>}
+                    <ChevronRight />
+                </a>
+            ))}
+        </Panel>
+    );
+}
+function EvaluationPreview({ r, d, target, source }) {
+    const tasks = d.experiments.tasks || [],
+        external = tasks.filter((t) => t.kind === "external");
+    const related = external.filter((t) => t.y.toLowerCase() === target?.name.toLowerCase());
+    const first =
+        related.find((t) => t.source.toLowerCase() === source?.instrument_name?.toLowerCase()) ||
+        related[0] ||
+        external[0] ||
+        tasks[0];
+    if (!first) return null;
+    return (
+        <Panel
+            title="Archived evaluations"
+            icon={FlaskConical}
+            action={
+                <Jump row={r} tab="Results">
+                    All {tasks.length} tasks
+                </Jump>
+            }
+        >
+            <p className="fine">
+                {external.length} external · {tasks.length - external.length} internal ·{" "}
+                {related.length ? "Matching target name" : "Example from the archive"}
+            </p>
+            <div className="reading">
+                <strong>
+                    {num(first.selected)} {first.unit}
+                </strong>
+                <span>
+                    {first.score.toUpperCase()} · {first.y}
+                </span>
+            </div>
+            <KV
+                pairs={[
+                    ["Source → test", first.source + " → " + first.target],
+                    ["Contrast", first.task],
+                    ["Train / test units", first.train_units + " / " + first.test_units],
+                    ["Selected treatment", first.chosen],
+                    ["Baseline", num(first.baseline)],
+                ]}
+            />
+        </Panel>
+    );
+}
+function Overview({ r, d, source, declared, target }) {
+    const meta = d.card,
+        sp = source?.spectral || {},
+        p = sp.score_plot;
+    const xy = target && sp.xy?.find((x) => x.target === target.name);
+    const shared = r.group && rows.some((x) => x.group === r.group && x.id !== r.id);
+    return (
+        <>
+            {source ? (
+                <AxisProfile {...{ r, d, source, declared }} />
+            ) : (
+                <div className="mainGrid">
+                    {d.scene ? <Scene scene={d.scene} /> : <Structure r={r} d={d} />}
+                    {d.scene ? (
+                        <Structure r={r} d={d} />
+                    ) : (
+                        <Panel title="Source access" icon={FolderOpen} action={<Route row={r} />}>
+                            <Command r={r} d={d} />
+                        </Panel>
+                    )}
+                </div>
+            )}
+            <div className="insights">
+                {target && (
+                    <Panel title="Target distribution" icon={Target} action={<Jump row={r} tab="Variables" />}>
+                        {target.stats?.median != null && (
+                            <div className="reading">
+                                <strong>
+                                    {num(target.stats.median, 3)}
+                                    {target.unit && " " + target.unit}
+                                </strong>
+                                <span>median · {target.name}</span>
+                            </div>
+                        )}
+                        <Distribution v={target} summary />
+                    </Panel>
+                )}
+                {p?.points?.length > 0 && (
+                    <Panel
+                        title="PCA projection"
+                        icon={ChartScatter}
+                        action={
+                            <Jump row={r} tab="Signals">
+                                Inspect
+                            </Jump>
+                        }
+                    >
+                        <Projection projection={p} />
+                    </Panel>
+                )}
+                {xy && (
+                    <Panel
+                        title="Channel correlation"
+                        icon={Waves}
+                        action={
+                            <Jump row={r} tab="Signals">
+                                Inspect
+                            </Jump>
+                        }
+                    >
+                        <Association row={xy} unit={source.axis_unit} />
+                    </Panel>
+                )}
+                <EvaluationPreview {...{ r, d, target, source }} />
+                <Integrity r={r} sp={sp} />
+                <Panel
+                    title="Experimental design"
+                    icon={FlaskConical}
+                    action={
+                        <Jump row={r} tab="Design">
+                            Details
+                        </Jump>
+                    }
+                >
+                    <KV
+                        pairs={[
+                            ["Measurement", source?.name],
+                            ["Reference method", meta.provenance?.reference_method || d.study.reference],
+                            ["Alignment", meta.alignment?.level],
+                            ["Supplied split", r.features.includes("Supplied split") ? "Available" : "None recorded"],
+                            [
+                                "Related records",
+                                shared ? rows.filter((x) => x.group === r.group && x.id !== r.id).length : null,
+                            ],
+                            ["Source blocks", !source ? r.sources : null],
+                            ["Review scope", !source ? r.material : null],
+                        ]}
+                    />
+                    {shared && (
+                        <Notice flag>Related records may share samples. Review overlap before splitting.</Notice>
+                    )}
+                    {meta.identity?.description && !meta.identity.description.includes("Auto-generated") && (
+                        <Disclosure title="Full description and study notes">{meta.identity.description}</Disclosure>
+                    )}
+                    {d.limitations && (
+                        <Disclosure title="Original review notes">
+                            <blockquote lang="fr">{d.limitations}</blockquote>
+                        </Disclosure>
+                    )}
+                </Panel>
+                <SourceSummary r={r} d={d} />
+            </div>
+        </>
+    );
+}
+function Signals({ r, d, source: s, declared, target }) {
     const sp = s?.spectral || {},
         p = sp.score_plot;
     if (!s) return <Structure r={r} d={d} />;
@@ -1297,18 +1650,12 @@ function Signals({ r, d, source: s, declared }) {
                         correlation is not a validated predictor.
                     </p>
                     {sp.xy.map((x, i) => (
-                        <Disclosure key={i} open={!i} title={x.target + " · " + num(x.n) + " pairs"}>
-                            {x.curve?.corr && (
-                                <SpectraPlot
-                                    wavelengths={x.curve.axis}
-                                    series={[{ id: x.target, values: x.curve.corr, color: viz, opacity: 1 }]}
-                                    width={950}
-                                    height={236}
-                                    xLabel={"Axis · " + s.axis_unit}
-                                    yLabel="Correlation"
-                                    title={x.target}
-                                />
-                            )}
+                        <Disclosure
+                            key={i}
+                            open={sp.xy.some((a) => a.target === target?.name) ? x.target === target.name : !i}
+                            title={x.target + " · " + num(x.n) + " pairs"}
+                        >
+                            <Association row={x} unit={s.axis_unit} wide />
                             <Tree data={x} />
                         </Disclosure>
                     ))}
@@ -1318,11 +1665,11 @@ function Signals({ r, d, source: s, declared }) {
         </>
     );
 }
-function Variables({ d }) {
+function Variables({ d, target }) {
     const all = d.card.variables || [],
         [q, setQ] = useState(""),
         [role, setRole] = useState(""),
-        [which, set] = useState(all.find((v) => v.role === "target")?.name || all[0]?.name);
+        [which, set] = useState(target?.name || all[0]?.name);
     const list = all.filter((v) => (!role || v.role === role) && v.name.toLowerCase().includes(q.toLowerCase())),
         v = list.find((t) => t.name === which) || list[0];
     return (
@@ -1378,7 +1725,7 @@ function Variables({ d }) {
                     </Notice>
                 )}
             </div>
-            <Panel title="Reference evidence" icon={BookOpen}>
+            <Panel title="Reference sources" icon={BookOpen}>
                 <p>
                     References reported by the review may describe a different version or a separate table. Only
                     declared targets belong to this conversion.
@@ -1533,7 +1880,7 @@ function Quality({ r, d, source }) {
         </>
     );
 }
-function Evidence({ d, r }) {
+function Sources({ d, r, field }) {
     const [original, loaded] = useState(null);
     useEffect(() => {
         const controller = new AbortController();
@@ -1558,8 +1905,8 @@ function Evidence({ d, r }) {
         return () => controller.abort();
     }, [d]);
     const abc = useMemo(() => grouped(d.science.evidence || [], (e) => e.field_path), [d]);
-    const [q, set] = useState(""),
-        [filter, choose] = useState("available");
+    const [q, set] = useState(fields.includes(field) ? fieldTitle(field) : ""),
+        [filter, choose] = useState(field === "conflict" ? "conflict" : "available");
     const subset = fields.filter((k) => {
         const state = d.coverage[k];
         return (
@@ -1583,14 +1930,35 @@ function Evidence({ d, r }) {
     const groups = grouped(subset, (k) => k.split(".")[0]);
     return (
         <Panel
-            title="Scientific passport"
+            title="Sources & notes"
             icon={BookOpen}
             action={<Tag color="blue">December review · {d.review.version}</Tag>}
         >
             <p>
+                Where does each fact come from? Open a field to see the original statement, who or what it describes and
+                where to find it.
+            </p>
+            <div className="sourceKey">
+                <div>
+                    <Tag color="blue">Reported</Tag>
+                    <span>A publication, record or author states it.</span>
+                </div>
+                <div>
+                    <Tag color="teal">Observed</Tag>
+                    <span>A check of the files or their structure found it.</span>
+                </div>
+                <div>
+                    <Tag color="amber">Lead</Tag>
+                    <span>A possible match still needs verification.</span>
+                </div>
+                <div>
+                    <Tag color="red">Conflict</Tag>
+                    <span>Sources disagree on this field.</span>
+                </div>
+            </div>
+            <p className="fine">
                 {r.covered} documented fields · {d.review.candidate_only} fields with leads only · {r.conflicts}{" "}
-                conflicts. The original source wording and evidence locators are preserved. Field applicability varies
-                by experiment.
+                conflicts
             </p>
             <div className="findline">
                 <SearchBox value={q} set={set} placeholder="Find a field, statement or subject" />
@@ -1599,18 +1967,20 @@ function Evidence({ d, r }) {
                     value={filter}
                     set={choose}
                     options={[
-                        ["available", "Evidence & conflicts"],
-                        ["all", "All 173 fields"],
+                        ["available", "Documented & conflicting"],
+                        ["all", "All " + fields.length + " fields"],
                         ...Object.entries(stateNames),
                     ]}
                 />
             </div>
             <div className="ph">
-                <strong>{subset.length} fields</strong>
+                <strong>
+                    {subset.length} {subset.length === 1 ? "field" : "fields"}
+                </strong>
                 <small>Machine draft · {d.review.documents} linked documents</small>
             </div>
             {!original ? (
-                <p>Loading original assertions…</p>
+                <p>Loading original statements…</p>
             ) : original.error ? (
                 <Notice flag>Original claims could not be opened.</Notice>
             ) : null}
@@ -1622,18 +1992,30 @@ function Evidence({ d, r }) {
                     {keys.map((k) => (
                         <Disclosure
                             key={k}
+                            open={field === k}
                             title={
                                 <>
-                                    <span>{text(k.split(".").slice(1).join(" "))}</span>
-                                    <Tag color={stateColor[d.coverage[k]]}>{stateNames[d.coverage[k]]}</Tag>
+                                    <span>{fieldTitle(k)}</span>
+                                    <Tag color={stateColor[d.coverage[k]]}>
+                                        {["prior", "revisited", "added"].includes(d.coverage[k])
+                                            ? "Documented"
+                                            : stateNames[d.coverage[k]]}
+                                    </Tag>
                                 </>
                             }
                         >
                             <p>{audit.fields[k][0]}</p>
-                            <code>{k}</code>
+                            <small>
+                                {stateNames[d.coverage[k]]} · <code>{k}</code>
+                            </small>
                             {d.facts[k]?.map(([state, subject, val, citation, sha, src, locator, url], i) => (
                                 <div className="fact" key={i}>
-                                    <Tag color={stateColor[state]}>{text(state)}</Tag> <small>{subject}</small>
+                                    <Tag color={stateColor[state]}>
+                                        {{ documented: "Reported", candidate: "Lead", prior: "Earlier review" }[
+                                            state
+                                        ] || text(state)}
+                                    </Tag>{" "}
+                                    <small>{subject}</small>
                                     <blockquote>{val}</blockquote>
                                     <small>
                                         {src && (
@@ -1646,23 +2028,23 @@ function Evidence({ d, r }) {
                                     </small>
                                     {link(url) && (
                                         <a className="jump" target="_blank" rel="noreferrer" href={link(url)}>
-                                            Open evidence <ExternalLink />
+                                            Open source <ExternalLink />
                                         </a>
                                     )}
                                     {sha && (
                                         <details>
-                                            <summary>Evidence SHA-256</summary>
+                                            <summary>Source SHA-256</summary>
                                             <code>{sha}</code>
                                         </details>
                                     )}
                                 </div>
                             ))}
                             {abc[k] && (
-                                <Disclosure title={"Block and source evidence · " + abc[k].length} data={abc[k]} />
+                                <Disclosure title={"File checks and references · " + abc[k].length} data={abc[k]} />
                             )}
                             {original?.byField?.[k] && (
                                 <Disclosure
-                                    title={"Original assertions · " + original.byField[k].length}
+                                    title={"Original statements · " + original.byField[k].length}
                                     data={original.byField[k]}
                                 />
                             )}
@@ -1980,15 +2362,28 @@ function Access({ r, d }) {
         </>
     );
 }
-function Record({ r, d, tab, compare, toggle }) {
+function Record({ r, d, tab, field, compare, toggle }) {
     const sources = d.card.sources || [],
         targets = (d.card.variables || []).filter((v) => v.role === "target");
-    const [si, setSi] = useState(0),
-        [vi, setVi] = useState(0),
+    // Prefer available plots, preserving the catalog order within each group. Never rank by score.
+    const [si, setSi] = useState(() => {
+            const projected = sources.findIndex((s) => s.spectral?.score_plot?.points?.length);
+            if (projected >= 0) return projected;
+            return Math.max(
+                0,
+                sources.findIndex((s) => s.spectral?.curve?.median?.length),
+            );
+        }),
+        [vi, setVi] = useState(() =>
+            Math.max(
+                0,
+                targets.findIndex((t) => t.histogram?.counts?.length),
+            ),
+        ),
         [action, setAction] = useState(false);
     const source = sources[si],
         declared = d.descriptor?.sources?.find((s) => s.source_id === source?.source_id);
-    const props = { r, d, source, declared, target: targets[vi] };
+    const props = { r, d, source, declared, target: targets[vi], field };
     const tabs = paths.filter(
         (k) =>
             ({
@@ -2000,55 +2395,20 @@ function Record({ r, d, tab, compare, toggle }) {
                 Results: !!d.experiments.manifest?.length,
             })[k] ?? true,
     );
-    const active = tabs.includes(tab) ? tab : "Overview";
+    const active = tab === "Evidence" ? "Sources" : tabs.includes(tab) ? tab : "Overview";
     useEffect(() => {
         const el = document.querySelector(".tabs [aria-current]");
         if (el) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 16;
     }, [active]);
-    const View = { Overview, Signals, Variables, Quality, Design, Results, Evidence, Access }[active];
+    const View = { Overview, Signals, Variables, Quality, Design, Results, Sources, Access }[active];
     const mainAction = r.access === "Recipe" ? "Get dataset" : r.access === "Files" ? "Get files" : "View access";
     const title = compact(r);
     const description = d.card.identity?.description;
+    const subtitle = r.name !== title ? r.name.slice(title.length + 3) : null;
     const sub =
-        r.id === "perten_cereals_nir"
-            ? "Whole barley, maize and wheat lots with moisture and protein references across years, countries and instrument models."
-            : r.sid === "S0002"
-              ? "Fresh leaf reflectance and Dumas nitrogen from nine citrus orchards in Huelva, Spain."
-              : description?.includes("Auto-generated")
-                ? null
-                : description;
-    const stats = sources.length
-        ? [
-              [Layers, "Samples", num(r.n), r.n == null ? "Count unavailable" : "Declared IDs"],
-              [
-                  ScanLine,
-                  "Observations",
-                  num(r.obs),
-                  sources.length === 1 ? "One source" : num(sources.length) + " sources",
-              ],
-              [Waves, "Channels", num(source.n_variables), source.instrument_name || source.source_id],
-              [
-                  Ruler,
-                  "Axis range",
-                  source.axis_min != null && source.axis_max != null
-                      ? num(source.axis_min, 2).replaceAll(",", "") + "–" + num(source.axis_max, 2).replaceAll(",", "")
-                      : "—",
-                  source.axis_unit,
-              ],
-              [
-                  Target,
-                  "Targets",
-                  num(r.targetCount),
-                  targets.length === 1 ? targets[0].name : r.task || "Declared targets",
-              ],
-          ]
-        : [
-              [Layers, "Material", r.material, "Review scope"],
-              [Boxes, "Blocks", num(r.sources), "Reported"],
-              [Grid2X2, "Shapes", num(d.study.dimensions?.shape_count), "Distinct arrays"],
-              [BookOpen, "Evidence", r.covered, "Fields"],
-              [CircleDot, "Conflicts", r.conflicts, "Fields"],
-          ];
+        (!description || description.includes("Auto-generated")
+            ? null
+            : description.match(/^.{1,190}?[.!?](?=\s|$)/)?.[0]) || subtitle;
     return (
         <main className="record">
             <div className="crumb">
@@ -2064,10 +2424,11 @@ function Record({ r, d, tab, compare, toggle }) {
                         <Route row={r} />
                         <Tag color="mint">{r.technique || r.material}</Tag>
                         {!r.tier && r.technique && <Tag>{r.material}</Tag>}
-                        {r.version && <span className="fine">v{r.version}</span>}
+                        {r.version && <span className="fine">v{r.version}</span>}{" "}
+                        {active === "Overview" && r.scope && <span className="fine">{r.scope}</span>}
                         {d.card.governance?.license && <span className="fine">{d.card.governance.license}</span>}
                         {r.conflicts > 0 && (
-                            <a href={href(r, "Evidence")}>
+                            <a href={href(r, "Sources") + "/conflict"}>
                                 <Tag color="red">{r.conflicts} conflicts</Tag>
                             </a>
                         )}
@@ -2101,10 +2462,10 @@ function Record({ r, d, tab, compare, toggle }) {
             <div className="tabs">
                 {tabs.map((t) => (
                     <a key={t} href={href(r, t)} aria-current={t === active ? "page" : undefined}>
-                        {t}
+                        {tabName(t)}
                         {t === "Variables" && <small>{d.card.variables?.length || d.references.length}</small>}
                         {t === "Results" && <small>{d.experiments.tasks?.length || 0}</small>}
-                        {t === "Evidence" && <small>{r.covered}</small>}
+                        {t === "Sources" && r.conflicts > 0 && <small>{r.conflicts} conflicts</small>}
                     </a>
                 ))}
             </div>
@@ -2135,12 +2496,12 @@ function Record({ r, d, tab, compare, toggle }) {
                             />
                         </>
                     )}
-                    {r.scope && <small>Analysis · {r.scope}</small>}
+                    {r.scope && active !== "Overview" && <small>Analysis · {r.scope}</small>}
                 </div>
             )}
-            {active === "Overview" && <Stats list={stats} />}
-            <View {...props} key={active + si} />
-            <Disclosure title="Complete record · card, descriptor, evidence and original metrics">
+
+            <View {...props} key={active + si + (field || "")} />
+            <Disclosure title="Complete record · card, descriptor, sources and original metrics">
                 <Tree data={d} />
             </Disclosure>
             <div className="endline">
@@ -2319,7 +2680,7 @@ function App() {
         [data, load] = useState(null),
         [compare, updateList] = useState([]),
         [query, update] = useState({});
-    const [, screen = "catalog", key, tab] = hash.split("/");
+    const [, screen = "catalog", key, tab, field] = hash.split("/");
     const r = screen === "record" ? find(key) : null;
     useEffect(() => {
         const handler = () => {
@@ -2331,7 +2692,7 @@ function App() {
     }, []);
     useEffect(() => {
         let active = true;
-        document.title = (r ? compact(r) : text(screen)) + " · Datasets · nirs4all";
+        document.title = (r ? r.name : text(screen)) + " · Datasets · nirs4all";
         if (r)
             read(r.id)
                 .then((d) => {
@@ -2380,7 +2741,7 @@ function App() {
                 ) : data.error ? (
                     <main>{data.error}</main>
                 ) : (
-                    <Record key={r.id} r={r} d={data.d} tab={tab} {...props} />
+                    <Record key={r.id} r={r} d={data.d} tab={tab} field={field} {...props} />
                 )
             ) : screen === "coverage" ? (
                 <Coverage />

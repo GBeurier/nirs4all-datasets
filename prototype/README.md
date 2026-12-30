@@ -10,7 +10,7 @@ This is a local design review for datasets.nirs4all.org. Keep the existing landi
 | How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Filter to records with evaluations, search for a target, add up to four entries to Compare, or export the filtered metadata to CSV. |
 | How do I read a cube? | [S0265](http://127.0.0.1:18470/#/record/S0265/Overview) | Scrub the local canopy scene, then open Design and inspect the other source shapes. |
 | Which prediction result applies? | [Perten cereals](http://127.0.0.1:18470/#/record/perten_cereals_nir/Results) | Compare the archived treatments for the same year contrast. Inspect the selected dimension, interval, split digest and underlying metric rows. |
-| Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Evidence) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
+| Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Sources) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
 | How should access work? | [S0345](http://127.0.0.1:18470/#/record/S0345/Access) and [project access](http://127.0.0.1:18470/#/record/grapevine_leaftraits_multisensor_nir/Access) | Distinguish the dated CIRAD embargo from a project client template. Neither sends a token from the browser. |
 | How much of the collection supports an analysis? | [Coverage](http://127.0.0.1:18470/#/coverage) | Inspect counts by analysis scope, primary route and local availability. Search definitions and review the field states. |
 
@@ -65,15 +65,32 @@ The optional local inventory dated 30 December records 375 recent canonical copi
 
 Counts refer to records out of 1,018 and overlap. A single qualifying source or target suffices for an availability flag. A dash means information is unavailable. The sizes of a profile, a file and an evidence bundle measure different things.
 
+## How the overview adapts
+
+Every record uses the same view. The renderer makes its choices from the card, source, variable, review and experiment fields. It contains no switches for particular dataset IDs. It initially selects the first source with PCA scores, otherwise the first with a median curve, otherwise the first source. The first target with a histogram is shown when possible. These defaults use availability alone, independent of the numerical results. The selectors remain editable.
+
+| Inputs | Summary |
+| --- | --- |
+| Source and native grid | Instrument, axis, sample IDs, total rows, selected source rows, channels, target count and fraction of finite cells |
+| Reported median curve | Interactive mean or median, central interval, displayed and original channel counts |
+| Multiple sources with matching axis units and no curve | Bounds for up to five sources on the same axis, selected source first |
+| Target histogram or five-number summary | Original bin counts when provided, otherwise the reported quartiles with minimum and maximum. Present equals total minus missing. |
+| PCA projection | PC1 and PC2 scores with their joint explained variance. The exported points contain x and y coordinates only. Individual points cannot be linked to target values by position. |
+| Matching target and channel measurements | Signed Pearson coefficients on a fixed −1 to +1 axis. A vertical line locates the reported absolute peak, even if its exact channel was omitted from the displayed subset. Missing values break the curve. |
+| Source profile, review or archived evaluations | Signal checks, design, partitions, direct links to supporting statements and a named archive scenario where available |
+| Source-only record | Recorded dimensions or source inventory, access and documentary context. A local cube preview requires an explicit cohort binding. |
+
+In this snapshot 114 records support both PCA and target histograms. They appear side by side for exploration, with independent denominators. A further 125 records have sufficient statistics for a target interval and no target histogram. The [four-instrument example](http://127.0.0.1:18470/#/record/padua_butter_nir/Overview) illustrates how switching source or target changes the reported association. The [reference method](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Sources/variables.reference_method) illustrates a link directly to the statement and its locator.
+
 ## Scientific hierarchy
 
-1. **Overview** places the access route, version and license alongside the question being studied. The five figures separate sample IDs, observation rows, channels, bounds with units and targets. Source-only records show actual block and shape counts. Sparklines use independent scales. Compare lists units and grids without overlaying incompatible signals.
+1. **Overview** places the access route, version and license alongside the question being studied. The identity card separates sample IDs, observation rows, channels, bounds with units and targets. Source-only records show actual block and shape counts. Sparklines use independent scales. Compare lists units and grids without overlaying incompatible signals.
 2. **Signals** exposes the selected source's reported mean, median, interquartile and 5th–95th percentile envelopes. These describe observations, without implying a confidence interval. A cursor reports displayed coordinates. The horizontal scale increases to the right, and descending native storage is labelled. PCA and channel–target associations retain their source arrays.
 3. **Variables** separates loaded targets, metadata and references in other documents. Show distributions, quartiles, missingness, denominator, original name, normalization, aliases and dependencies where supplied. For S0002 the response is N_Dumas. N_MV_NIR is already an instrument prediction. Exclude it from predictors and responses. Keep orchards together when evaluating generalization to unseen farms.
 4. **Quality** provides a variance plot and grouped exact values for integrity, amplitude, derivatives, noise proxies, artefacts, repeatability, structure, outliers, reference comparisons and spacing. Expose nulls, units, evidence and interpretation limits. The searchable inventory has 175 rows, including aliases and migration records. It is not a set of 175 independent measurements per source. A diagnostic score is an uncalibrated prompt for verification.
 5. **Design** preserves identity, grouping, joins, repetitions, masks, partitions, potential overlap and scientific decisions, including the 16 priority questions across 13 records. The native block inventory is searchable by source, shape and instrument. A reported split and a recommended grouping policy stay distinct.
 6. **Results** includes 311 external and 191 internal tasks and 2,776 metric rows from [the postharvest study](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/parsing/enrichment/food_post_recolte/REPORT.md). Match by record, source, target, task, domain, response, evaluation kind and unit. The archive selected preprocessing and dimension internally. For Perten barley moisture transferred to 2011, training and test contain 73 and 19 units. Selected SNV with 10 components gives RMSE 2.207 percentage points, compared with 1.592 for raw and 7.057 for the baseline. Selecting raw after seeing this test would change the experiment. Other factors can change with year. The bread classification uses balanced accuracy. Scenarios can share observations. The preview displays archived values without refitting.
-7. **Evidence** exposes a searchable grid and loads the original compressed documentary bundle only on that tab. The [December review](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/passport_review/BILAN.md) adds evidence to 9,922 fields across 985 passports. The preview retains 51,020 review rows, 26,707 ABC evidence rows and 240,445 original or retained assertions. These layers overlap. Original quotations keep their source language. An item can be reported and still await human review.
+7. **Sources & notes** distinguishes reported statements, file observations, leads and conflicts. The overview opens the corresponding field directly. This section exposes a searchable grid and loads the original compressed documentary bundle only on that tab. The [December review](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/passport_review/BILAN.md) adds evidence to 9,922 fields across 985 passports. The preview retains 51,020 review rows, 26,707 ABC evidence rows and 240,445 original or retained assertions. These layers overlap. Original quotations keep their source language. An item can be reported and still await human review.
 8. **Access** distinguishes 329 recipe routes, 319 original-file routes, 319 provider pages, 31 requests, 14 embargoes, three duplicate notices, one guestbook, one withdrawal and one project route. Original files can cover only a subset. Project credentials belong in the client. A provider restriction remains in force independently of local possession.
 
 ### Registry and implementation gaps
@@ -87,23 +104,23 @@ The Python variable model and the external dataset schema need reconciliation fo
 ## Boundaries for implementation
 
 - Keep the landing page and static indexable record URLs, canonical links and Dataset structured data. Map former Studies URLs to the same record or to its source-only view. Preserve keyboard navigation, direct section links and an accessible static summary. The preview uses hash routes and client-side filtering. Production should encode filter and compare state in links.
-- Reuse the Datasets brand, `SpectraPlot`, `PcaScatter`, `Histogram`, `ImagePixels` and new `BinnedDistribution` from nirs4all-ui. The latter accepts precomputed equal-width bins and an optional reference. Keep scientific calculations in their existing owners. Datasets resolves source identity, rights, metadata, tabs and routes.
+- Reuse the Datasets brand, `SpectraPlot`, `PcaScatter`, `Histogram`, `ImagePixels` `BinnedDistribution`, `IntervalPlot` and `CorrelationProfile` from nirs4all-ui. Their inputs are supplied by the host. Keep scientific calculations in their existing owners. Datasets resolves source identity, rights, metadata, tabs and routes.
 - Require an explicit publication projection before deploying. Exclude private evidence, contact details, local holdings, non-cleared previews, project metadata and private file locations. Review the license and disclosure scope of each derivative. Preserve anonymized boundaries. The local exporter rejects anonymized cross-links. Never publish this output directory.
 - S0265 illustrates one verified 64 × 64 × 421 simulated scene among 50 inventory blocks. Fifteen planes from 400 to 2500 nm use one linear 8-bit display range based on those planes. It is a display derivative. Future image, time-series, marker and sequence panels should use IO-provided axes, masks, units, grouping and provenance. No additional reader or execution capability is implied by a modality label.
 - A production handoff to IO or Preflight should require an explicit user action, an authorized materialization and a version-matched owner contract. The design preview provides inspection, source links, copyable commands and metadata CSV. It does not start downloads, training, remote execution or login.
 
 ## Reproduce the private preview
 
-Use the project Python environment with the Datasets checkout, IO and NumPy, Node 24, and a sibling nirs4all-ui checkout containing commit `8e5bc07`. From the Datasets root run the following commands with an authorized local documentary checkout.
+Use the project Python environment with the Datasets checkout, IO and NumPy, Node 24, and a sibling nirs4all-ui checkout containing commit `1ae937a`. From the Datasets root run the following commands with an authorized local documentary checkout.
 
 ```bash
 (cd ../nirs4all-ui && npm run build)
 (cd prototype && npm ci && npm run build)
-python prototype/export.py "$DOCUMENTARY_CHECKOUT" --scene-root "$LOCAL_BANK"
+python prototype/export.py "$DOCUMENTARY_CHECKOUT" --scene-root "$LOCAL_BANK" --scene S0265 hyperblend_s0265_scene
 python prototype/serve.py
 ```
 
-Omit `--scene-root` to skip the private local inventory and image. The server binds to 127.0.0.1 on port 18470 and refuses other host names. Files in `out/` are ignored. The static preview uses bundled fonts and no third-party scripts.
+The optional `--scene STUDY COHORT` binding checks the sample identifier, cube shape, axis bounds and units against the reviewed record. Omit both optional arguments to skip the local inventory and image. The server binds to 127.0.0.1 on port 18470 and refuses other host names. Files in `out/` are ignored. The static preview uses bundled fonts and no third-party scripts.
 
 In a second terminal, use a Python environment with Playwright and its Chromium installation. The optional CHROMIUM environment variable selects a local executable.
 

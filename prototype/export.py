@@ -128,35 +128,46 @@ def claim_files(source: Path, review: dict) -> int:
     return total
 
 
-def scene_preview(root: Path) -> dict:
-    """Render a fixed selection of display planes from the local review scene."""
+def scene_preview(root: Path, name: str, blocks: list[dict]) -> dict:
+    """Bind an explicitly selected local cube to one reviewed block by identity and geometry."""
     import numpy as np
 
     from nirs4all_datasets import get
 
-    name = "hyperblend_s0265_scene"
-    if not (root / "multimodal" / name / "cohort.json").is_file():
-        raise FileNotFoundError("The optional local review scene is missing.")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", name) or not (root / "multimodal" / name / "cohort.json").is_file():
+        raise FileNotFoundError("The requested local review scene is missing.")
     ds = get(name, root=root)
-    src = ds.sources["scene"]
+    cubes = [s for s in ds.sources.values() if s.representation_id == "cube_hwb"]
+    if len(cubes) != 1 or len(ds.sample_ids) != 1:
+        raise ValueError("Select a single-scene cohort with one hyperspectral source")
+    src = cubes[0]
     cube = src.values[0]
     axis = np.asarray(src.axis_coordinates["band"])
-    if ds.sample_ids != ("030e92522246bfe4",) or cube.shape != (64, 64, 421) or not np.array_equal(axis, np.arange(400, 2501, 5)):
-        raise ValueError("Unexpected S0265 scene identity or grid")
-    planes = cube[:, :, ::30].transpose(2, 0, 1)
+    sample = ds.sample_ids[0]
+    matches = [b for b in blocks if sample in b["source"].split("/") and b["shape"] == "x".join(map(str, cube.shape))]
+    if len(matches) != 1 or axis.shape != (cube.shape[2],) or not axis.size or not np.isfinite(axis).all():
+        raise ValueError("Missing or ambiguous source scene or band grid")
+    block = matches[0]
+    unit = src.axis_units["band"]
+    if unit != block["axis_unit"] or (axis[0], axis[-1]) != (float(block["first"]), float(block["last"])):
+        raise ValueError("Scene axis does not match the reviewed bounds and units")
+    indices = np.linspace(0, len(axis) - 1, min(15, len(axis))).round().astype(int)
+    planes = cube[:, :, indices].transpose(2, 0, 1)
     if not np.isfinite(planes).all():
         raise ValueError("Display planes contain missing pixels")
     lo, hi = float(planes.min()), float(planes.max())
-    pixels = np.rint(255 * (planes - lo) / (hi - lo)).astype("uint8")
-    return {"sample": ds.sample_ids[0], "axis": axis[::30].tolist(), "shape": cube.shape, "lo": lo, "hi": hi, "pixels": pixels.reshape(len(planes), -1).tolist()}
+    pixels = np.rint(255 * (planes - lo) / (hi - lo or 1)).astype("uint8")
+    return {"sample": sample, "unit": unit, "axis": axis[indices].tolist(), "shape": cube.shape, "lo": lo, "hi": hi, "pixels": pixels.reshape(len(planes), -1).tolist()}
 
 
-def export(source: Path, scene_root: Path | None) -> None:
+def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> None:
     OUT.mkdir(exist_ok=True, parents=True, mode=0o700)
     doc = read(ROOT / "catalog/studies.json")
     bank = yaml.load((ROOT / "catalog/datasets.yaml").read_text(), Loader=yaml.CSafeLoader)
     index = read(ROOT / "catalog/index.json")["datasets"]
     studies = {r["id"]: r for r in doc["studies"]}
+    if scenes and (not scene_root or scenes.keys() - studies.keys()):
+        raise ValueError("A local root and known study identifiers are required for scene previews")
     entries = catalog_entries(bank["datasets"], doc["studies"])
     reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
     fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
@@ -233,8 +244,8 @@ def export(source: Path, scene_root: Path | None) -> None:
             "papers": (study.get("review") or doc["historical"][slug])["papers"],
         }
         detail.update(blocks=review_data["blocks"], science=abc[key])
-        if key == "S0265" and scene_root:
-            detail["scene"] = scene_preview(scene_root)
+        if key in scenes and scene_root:
+            detail["scene"] = scene_preview(scene_root, scenes[key], review_data["blocks"])
         write(slug, detail)
         first = block[0] if block else {}
         preview = curves[0] if curves else {}
@@ -310,5 +321,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--scene-root", type=Path)
+    parser.add_argument("--scene", nargs=2, metavar=("STUDY", "COHORT"), action="append", default=[])
     args = parser.parse_args()
-    export(args.source, args.scene_root)
+    export(args.source, args.scene_root, dict(args.scene))
