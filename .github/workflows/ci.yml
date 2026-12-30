@@ -67,6 +67,8 @@ jobs:
           node -e 'const p = require("./package.json"); if (p.name !== "@nirs4all/datasets-wasm") throw new Error(p.name)'
       - name: Smoke-test Node WASM package
         run: node bindings/wasm/tests/node_smoke.cjs
+      - name: Check published native capabilities
+        run: node scripts/display_native.cjs --check
       - name: Stage the locked WASM license closure
         run: python3 scripts/stage_wasm_package.py bindings/wasm/pkg-node
       - name: npm pack dry-run
@@ -112,7 +114,7 @@ jobs:
       - name: Catalog index is up to date
         run: |
           uv run --no-sync python -m nirs4all_datasets.cli catalog --root .
-          git diff --exit-code catalog/datasets.yaml
+          git diff --exit-code catalog/datasets.yaml catalog/index.json
       - name: Pytest (no network)
         run: uv run --no-sync python -m pytest -m "not network"
       - name: R build recipes (native, Windows ARM64, WebR)
