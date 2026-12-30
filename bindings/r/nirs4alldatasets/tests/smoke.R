@@ -103,7 +103,10 @@ table_smoke <- function() {
   )
   writeBin(charToRaw(csv), original)
   raw <- n4ds_originals(id, path = root)
-  stopifnot(raw$ok, !raw$verified, identical(raw$resources[[1L]]$path, original))
+  stopifnot(raw$ok, !raw$verified, identical(
+    normalizePath(raw$resources[[1L]]$path, winslash = "/", mustWork = TRUE),
+    normalizePath(original, winslash = "/", mustWork = TRUE)
+  ))
   out <- file.path(root, "prepared")
   ds <- n4ds_get(id, path = root, output_dir = out, timeout_secs = 30, max_total_bytes = 1024^3)
   x <- ds$data
