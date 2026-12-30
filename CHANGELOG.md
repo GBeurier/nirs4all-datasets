@@ -5,7 +5,7 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-30
 
 - Support explicit local preparation, raw file selection, IO and nirs4all outputs, and versioned standard exports in Python. Preserve authorization on private service reads, including cache hits.
 - Add an instrument signal export through the embedded Formats readers and private snapshot comparisons that distinguish ZIP repacking from changed measurements.
