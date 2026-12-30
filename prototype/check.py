@@ -11,13 +11,11 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
-
 DATA = Path(__file__).parent / "out" / "data"
 BASE = "http://127.0.0.1:18470/#/"
 
 
-def check_record(row: dict, detail: dict) -> None:
+def check_record(row: dict, detail: dict, *, public_site: Path | None = None) -> None:
     """Check joins, measurement grids and denominators without recomputing results in the UI."""
     slug = row["id"]
     card, descriptor, study = detail["card"], detail["descriptor"], detail["study"]
@@ -43,7 +41,7 @@ def check_record(row: dict, detail: dict) -> None:
             source = next(s for s in (card.get("sources") or detail["visualSources"]) if s["source_id"] == key)
             assert image["shape"][2] == source["n_variables"] and len(image["planes"]) == len(image["axis"]) == 9, slug
             for file in [image["composite"], *image["planes"]]:
-                assert (DATA.parent / file).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), slug
+                assert ((public_site or DATA.parent) / file).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), slug
     if study:
         assert study["id"] == row["sid"] and study["url"].startswith(("https://", "http://", "10.")), slug
     if not descriptor:
@@ -58,11 +56,12 @@ def check_record(row: dict, detail: dict) -> None:
             assert not row["curveCount"] and not row["pcaCount"], slug
             return
         sources = detail["visualSources"]
-        shapes = [tuple(map(int, b["shape"].split("x"))) for b in detail["blocks"]]
-        assert (row["cubeCount"] or 0) == sum(len(shape) == 3 for shape in shapes), slug
-        assert (row["matrixRows"] or 0) == sum(shape[0] for shape in shapes if len(shape) == 2), slug
+        if public_site is None:
+            shapes = [tuple(map(int, b["shape"].split("x"))) for b in detail["blocks"]]
+            assert (row["cubeCount"] or 0) == sum(len(shape) == 3 for shape in shapes), slug
+            assert (row["matrixRows"] or 0) == sum(shape[0] for shape in shapes if len(shape) == 2), slug
+            assert {s["source_id"] for s in sources} <= {b["source"] for b in detail["blocks"]}, slug
         assert row["signalStatus"] == "Selected blocks" and row["obs"] is None, slug
-        assert {s["source_id"] for s in sources} <= {b["source"] for b in detail["blocks"]}, slug
         assert all(s["previewUnit"] in ("rows", "pixels", "scene means") for s in sources), slug
         targets = []
     else:
@@ -79,15 +78,20 @@ def check_record(row: dict, detail: dict) -> None:
         assert row["n"] == card["alignment"].get("n_samples"), slug
         targets = [v for v in card["variables"] if v["role"] == "target"]
         assert [v["name"] for v in targets] == row["targets"], slug
-        if card["variables"]:
+        if card["variables"] and not (public_site and row["accessMode"] == "private"):
             key = card.get("variable_join_key")
             assert key in ("sample_id", "observation_id"), slug
-            directory = DATA.parents[2] / "datasets" / slug
-            assert f"Variable grain / join key:** {key}." in (directory / "card.md").read_text(), slug
-            croissant = json.loads((directory / "croissant.json").read_text())
-            variables = next(section for section in croissant["recordSet"] if section["@id"] == "variables")
-            assert variables["key"]["@id"] == "variables/" + key, slug
-            assert variables["field"][0]["source"]["extract"]["column"] == key, slug
+            if public_site is None:
+                directory = DATA.parents[2] / "datasets" / slug
+                assert f"Variable grain / join key:** {key}." in (directory / "card.md").read_text(), slug
+            else:
+                directory = public_site / "data"
+            file = directory / (f"{slug}.croissant.json" if public_site else "croissant.json")
+            if public_site is None or file.is_file():
+                croissant = json.loads(file.read_text())
+                variables = next(section for section in croissant["recordSet"] if section["@id"] == "variables")
+                assert variables["key"]["@id"] == "variables/" + key, slug
+                assert variables["field"][0]["source"]["extract"]["column"] == key, slug
     for v in targets:
         if h := v.get("histogram"):
             edges, stats = h["edges"], v["stats"]
@@ -110,9 +114,12 @@ def check_record(row: dict, detail: dict) -> None:
                     assert all(x is None for x in values) or list(values) == sorted(values), slug
             if any(x is not None for x in curve["median"]):
                 visible.append(source["source_id"])
-        if plot := sp.get("score_plot"):
+        if (plot := sp.get("score_plot")) and plot.get("points"):
             if plot.get("grid"):
-                assert sum(p["count"] for p in plot["points"]) == plot["projected"] <= min(800, source["n_observations"]), slug
+                represented = sum(p["count"] for p in plot["points"])
+                assert 0 < represented <= plot["projected"] <= min(800, source["n_observations"]), slug
+                if public_site is None or row["tier"] != "private":
+                    assert represented == plot["projected"], slug
                 assert all(set(p) == {"x", "y", "count"} and p["count"] > 0 for p in plot["points"]), slug
             assert len(plot["points"]) <= source["n_observations"], slug
             assert all(math.isfinite(pt["x"]) and math.isfinite(pt["y"]) for pt in plot["points"]), slug
@@ -124,7 +131,7 @@ def check_record(row: dict, detail: dict) -> None:
             assert all(v is None or abs(v) <= xy["max_abs_corr"] + 1e-10 for v in xy["curve"]["corr"]), slug
     assert row["curveCount"] == len(visible) and row["previewSource"] == next(iter(visible), None), slug
     assert bool(visible) == ("Quantile curve" in row["features"]), slug
-    assert row["pcaCount"] == sum(bool(s["spectral"].get("score_plot")) for s in sources), slug
+    assert row["pcaCount"] == sum(bool((s["spectral"].get("score_plot") or {}).get("points")) for s in sources), slug
     if row["tier"] == "public" or detail.get("supplement"):
         assert len(visible) == len(sources), slug
 
@@ -178,6 +185,8 @@ def snapshot() -> list[dict]:
 
 
 def browse(records: list[dict], every: bool) -> None:
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         page = browser.new_page(viewport={"width": 1440, "height": 960})

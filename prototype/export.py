@@ -1,4 +1,4 @@
-"""Build the private, offline design review using approved local catalog metadata."""
+"""Build the offline review or project the public catalog from versioned statistics."""
 
 from __future__ import annotations
 
@@ -27,6 +27,11 @@ from nirs4all_datasets.site.model import _dataset_view
 from nirs4all_datasets.site.pages import _dataviz, _index_kpis
 from nirs4all_datasets.studies import catalog_entries
 
+if __package__:
+    from .public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics
+else:
+    from public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "prototype/out/data"
 
@@ -49,13 +54,26 @@ def rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream, delimiter=";"))
 
 
-def access_info(entry: dict, index: dict, rights: dict) -> dict:
+def access_info(entry: dict, index: dict, study_record: dict, rights: dict) -> dict:
     """Distinguish a callable preparation recipe from raw retrieval and redistribution rights."""
     study = entry.get("access")
     plan = index.get("retrieval", {})
     routes = plan.get("routes", [])
     recipe = next((r for r in routes if r["id"] == "public_origin_recipe" and r["method"] == "delegate"), None)
-    local_recipe = entry["tier"] == "public" and public_pull.available(entry["id"])
+    descriptor_tier = (index.get("descriptor") or {}).get("tier")
+    local_recipe = descriptor_tier == "public" and public_pull.available(entry["id"])
+    # The raw API resolves study-only originals from the bundled study registry.
+    # Dataset IDs instead use the bundled index and its open routes.
+    if not study_record.get("dataset") and study_record.get("raw_count") and study_record.get("id") == entry["id"]:
+        raw_routes = [study_record.get("route") or {}]
+    else:
+        raw_routes = routes
+    has_open_originals = any(
+        route.get("method") == "raw_retrieve"
+        and route.get("access", "open") == "open"
+        and route.get("automated_download_allowed", True)
+        for route in raw_routes
+    )
     mode = "external"
     if study in ("Duplicate", "Embargo", "Withdrawn"):
         mode, action = "archive", study
@@ -65,12 +83,12 @@ def access_info(entry: dict, index: dict, rights: dict) -> dict:
         mode, action = "private", "Provider"
     elif study == "Request access":
         action = "Request"
-    elif recipe and local_recipe:
-        if plan.get("status") == "raw_reproducible" and plan.get("public_retrievable") and recipe["access"] == "open" and recipe.get("automated_download_allowed"):
+    elif recipe:
+        if local_recipe and plan.get("status") == "raw_reproducible" and plan.get("public_retrievable") and recipe["access"] == "open" and recipe.get("automated_download_allowed"):
             mode, action = "direct", "Recipe"
         else:
             action = "Guestbook" if plan.get("status") == "manual_only" else "Provider"
-    elif study == "Original files" or any(item["method"] == "raw_retrieve" and item["access"] == "open" and item.get("automated_download_allowed", True) for item in routes):
+    elif not local_recipe and has_open_originals:
         action = "Files"
     else:
         action = "Provider"
@@ -327,7 +345,7 @@ def inventory_counts(blocks: list[dict]) -> dict:
     }
 
 
-def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visuals: Path | None = None) -> None:
+def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str], visuals: Path | None = None) -> None:
     OUT.mkdir(exist_ok=True, parents=True, mode=0o700)
     doc = read(ROOT / "catalog/studies.json")
     bank = yaml.load((ROOT / "catalog/datasets.yaml").read_text(), Loader=yaml.CSafeLoader)
@@ -336,37 +354,57 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
     if scenes and (not scene_root or scenes.keys() - studies.keys()):
         raise ValueError("A local root and known study identifiers are required for scene previews")
     entries = catalog_entries(bank["datasets"], doc["studies"])
-    reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
-    fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
-    terms = {r["ID"]: r for r in rows(source / "integration/abc/terms.csv")}
-    # Product codes were reconciled across sensors against the same reference table.
-    matched = {
-        r["ID"]: int(r["matched"]) for r in rows(source / "integration/abc/spectrofood.csv") if r["complete"] == "True" and r["matched"] == r["references"] and all(r[k] == "0" for k in ("extra", "absent", "ambiguous"))
-    }
-    catalog = PassportCatalog(source)
-    modes = {x["ID"]: x for x in rows(source / "integration/decisions.csv") if x["conversion"] == "modes"}
-    if visuals:
-        required = {e["id"] for e in entries if e.get("analysis_scope") or studies.get(e.get("study_id"), {}).get("representation") in ("Specialized", "Discrete modes")}
-        if missing := sorted(name for name in required if not (visuals / (name + ".json")).is_file()):
-            raise ValueError(f"Missing display summaries for {len(missing)} records, starting with {missing[:3]}")
-    coverage = {r.pop("dataset_id"): r for r in rows(source / "integration/passport_review/coverage.csv")}
-    facts = evidence(source, coverage, catalog)
-    review = {r["ID"] or r["dataset_id"]: r for r in rows(source / "integration/passport_review/passports.csv")}
-    local = read(scene_root / "inventory.json") if scene_root and (scene_root / "inventory.json").is_file() else {}
-    copies = {r["ID"] or r["dataset_id"]: r["local"] for r in local.get("datasets", [])}
-    if copies and set(copies) != set(review):
-        raise ValueError("Local inventory does not match the reviewed edition")
-    abc: dict = defaultdict(lambda: defaultdict(list))
-    for name in ("instruments", "priority_a", "units", "analytical_units", "science_review", "series_checks", "series", "series_folds", "populations", "partitions", "evidence"):
-        for record in rows(source / f"integration/abc/{name}.csv"):
-            abc[record["ID"]][name].append(record)
-            if name in ("series", "series_folds"):
-                abc[record["other"]][name].append(record)
-    food = source / "parsing/enrichment/food_post_recolte"
-    panels: dict = defaultdict(lambda: defaultdict(list))
-    for name in ("tasks", "metrics", "manifest", "targets", "proofs", "domains", "blocks", "exclusions", "duplicates", "provenance"):
-        for record in rows(food / (name + ".csv")):
-            panels[record["ID"]][name].append(record)
+    public = source is None
+    if public:
+        if scenes or visuals or scene_root:
+            raise ValueError("The public catalog uses only versioned inputs")
+        metadata = read(META / "coverage.json")
+        displays = read(META / "summaries.json")
+        records = metadata["records"]
+        if metadata["date"] != doc["as_of"] or set(records) != {e["id"] for e in entries} - WITHHELD or displays.keys() - records.keys():
+            raise ValueError("Refresh the reviewed catalog statistics")
+        fields = metadata["fields"]
+        coverage = {k: {f: r["coverage"].get(f, "not_extracted") for f in fields} for k, r in records.items()}
+        registry_size = metadata["registry"]
+        review = {k: r["review"] for k, r in records.items()}
+        terms = {k: {"license": r["originLicense"], "category": r["originReview"]} for k, r in records.items()}
+        copies, local, matched = {}, {}, {k: r.get("productIDs") for k, r in records.items()}
+        panels = defaultdict(dict)
+        facts = defaultdict(dict)
+        abc = defaultdict(dict)
+    else:
+        reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
+        fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
+        terms = {r["ID"]: r for r in rows(source / "integration/abc/terms.csv")}
+        # Product codes were reconciled across sensors against the same reference table.
+        matched = {
+            r["ID"]: int(r["matched"]) for r in rows(source / "integration/abc/spectrofood.csv") if r["complete"] == "True" and r["matched"] == r["references"] and all(r[k] == "0" for k in ("extra", "absent", "ambiguous"))
+        }
+        catalog = PassportCatalog(source)
+        modes = {x["ID"]: x for x in rows(source / "integration/decisions.csv") if x["conversion"] == "modes"}
+        if visuals:
+            required = {e["id"] for e in entries if e.get("analysis_scope") or studies.get(e.get("study_id"), {}).get("representation") in ("Specialized", "Discrete modes")}
+            if missing := sorted(name for name in required if not (visuals / (name + ".json")).is_file()):
+                raise ValueError(f"Missing display summaries for {len(missing)} records, starting with {missing[:3]}")
+        coverage = {r.pop("dataset_id"): r for r in rows(source / "integration/passport_review/coverage.csv")}
+        facts = evidence(source, coverage, catalog)
+        review = {r["ID"] or r["dataset_id"]: r for r in rows(source / "integration/passport_review/passports.csv")}
+        local = read(scene_root / "inventory.json") if scene_root and (scene_root / "inventory.json").is_file() else {}
+        copies = {r["ID"] or r["dataset_id"]: r["local"] for r in local.get("datasets", [])}
+        if copies and set(copies) != set(review):
+            raise ValueError("Local inventory does not match the reviewed edition")
+        abc: dict = defaultdict(lambda: defaultdict(list))
+        for name in ("instruments", "priority_a", "units", "analytical_units", "science_review", "series_checks", "series", "series_folds", "populations", "partitions", "evidence"):
+            for record in rows(source / f"integration/abc/{name}.csv"):
+                abc[record["ID"]][name].append(record)
+                if name in ("series", "series_folds"):
+                    abc[record["other"]][name].append(record)
+        food = source / "parsing/enrichment/food_post_recolte"
+        panels: dict = defaultdict(lambda: defaultdict(list))
+        for name in ("tasks", "metrics", "manifest", "targets", "proofs", "domains", "blocks", "exclusions", "duplicates", "provenance"):
+            for record in rows(food / (name + ".csv")):
+                panels[record["ID"]][name].append(record)
+        registry_size = len(reg["fields"])
     inventory = read(ROOT / "src/nirs4all_datasets/qualify/metric_inventory.json")
     summary: list = []
     views = []
@@ -376,8 +414,13 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
         slug = entry["id"]
         key = entry.get("study_id", slug)
         study = studies.get(key, {})
-        info = review[key]
-        rid = info["dataset_id"]
+        if public and slug in WITHHELD:
+            if entry.get("has_card"):
+                raise ValueError(f"{slug} has a new card. Reassess the catalog hold.")
+            continue
+        review_key = slug if public else key
+        info = review[review_key]
+        rid = slug if public else info["dataset_id"]
         covered = coverage[rid]
         if set(covered) != set(fields):
             raise ValueError(f"{key} field registry mismatch")
@@ -399,26 +442,53 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
                 (OUT / filename).unlink(missing_ok=True)
             continue
         block = card.get("sources") or []
+        access = access_info(entry, desc, study, terms.get(review_key, {}))
+        tier = entry["tier"] if desc else None
+        access_mode = access["accessMode"]
         declared_channels = entry.get("n_features_total")
         if block and all(src.get("n_variables") is not None for src in block):
             # Report the analyzed grid in both the landing charts and the catalog.
             entry = {**entry, "n_features_total": sum(src["n_variables"] for src in block)}
         if descriptor:
             views.append(_dataset_view(ROOT, entry, index))
-        review_data = catalog.lookup(rid)
-        extra = visuals / (slug + ".json") if visuals else None
-        display = read(extra) if extra and extra.is_file() else {}
-        mode_summary = display.get("modes")
-        if mode_summary:
-            if display["id"] != slug or mode_summary["count"] != int(modes[key]["modes"]) or mode_summary["structures"] != int(modes[key]["structures"]):
-                raise ValueError(f"{slug} mode summary mismatch")
-        elif display:
-            block = attach_visuals(slug, display, card, review_data)
-        selected = bool(block and not card)
-        images = bind_images(visuals, slug, key, review_data["blocks"], block)
-        inventory_facts = inventory_counts(review_data["blocks"]) if not descriptor and review_data["blocks"] else {}
-        devices = sorted({x["model"].strip() for x in abc[key].get("instruments", []) if x["model"].strip()})
-        references = len({x["variable"] for x in review_data["references"] if x.get("variable")})
+        credit = None
+        if public:
+            record = records[slug]
+            review_data = {"blocks": [], "references": [], "registry": {}}
+            display = displays.get(slug, {})
+            mode_summary = display.get("modes")
+            block = apply_display(slug, card, display, study)
+            selected = bool(block and not card)
+            project_card(card, tier, access_mode)
+            project_descriptor(descriptor, access_mode)
+            if selected:
+                block = [
+                    {**s, "spectral": public_statistics(s["spectral"], tier, access_mode)}
+                    for s in block
+                ]
+            images = {}
+            if "images" in display:
+                credit = image_credit(tier, access_mode, record["originLicense"], study, descriptor)
+                if not credit or display["images"].keys() - {s["source_id"] for s in block}:
+                    raise ValueError(f"{slug} has an unauthorized or unbound preview")
+                images = copy_images(slug, display, OUT)
+            inventory_facts = {k: record[k] for k in ("matrixRows", "cubeCount", "bandCounts") if k in record}
+            devices, references = record["reportedDevices"], record["referenceVariables"]
+        else:
+            review_data = catalog.lookup(rid)
+            extra = visuals / (slug + ".json") if visuals else None
+            display = read(extra) if extra and extra.is_file() else {}
+            mode_summary = display.get("modes")
+            if mode_summary:
+                if display["id"] != slug or mode_summary["count"] != int(modes[key]["modes"]) or mode_summary["structures"] != int(modes[key]["structures"]):
+                    raise ValueError(f"{slug} mode summary mismatch")
+            elif display:
+                block = attach_visuals(slug, display, card, review_data)
+            selected = bool(block and not card)
+            images = bind_images(visuals, slug, key, review_data["blocks"], block)
+            inventory_facts = inventory_counts(review_data["blocks"]) if not descriptor and review_data["blocks"] else {}
+            devices = sorted({x["model"].strip() for x in abc[key].get("instruments", []) if x["model"].strip()})
+            references = len({x["variable"] for x in review_data["references"] if x.get("variable")})
         metrics = [s.get("spectral") or {} for s in block]
         profiled = [x for x in block if any(v is not None for v in ((x.get("spectral") or {}).get("curve") or {}).get("median", []))]
         variables = card.get("variables") or []
@@ -481,12 +551,13 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
         row = {
             "id": slug,
             **inventory_facts,
-            "productIDs": matched.get(key),
+            "productIDs": matched.get(review_key),
             "reportedDevices": devices,
             "referenceVariables": references or None,
             "documents": int(info["documents"]),
             "imageSource": spatial,
             "image": images[spatial]["composite"] if spatial else None,
+            "imageCredit": credit,
             "imageShape": images[spatial]["shape"] if spatial else None,
             "cropped": images[spatial]["window"][2:] != images[spatial]["shape"][:2] if spatial else False,
             "modeSummary": {"structures": mode_summary["structures"], "count": mode_summary["count"], "bins": mode_summary["columns"]["frequency"]["histogram"]["counts"]} if mode_summary else None,
@@ -518,14 +589,14 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "targets": entry.get("targets"),
             "targetCount": entry.get("n_targets"),
             "task": entry.get("task"),
-            **access_info(entry, desc, terms.get(key, {})),
-            "tier": entry["tier"] if desc else None,
+            **access,
+            "tier": tier,
             "covered": int(info["combined"]),
             "conflicts": int(info["conflicts"]),
             "conflictFields": [k for k, state in covered.items() if state == "conflict"],
             "features": [k for k in features if features[k]],
-            "originLicense": terms.get(key, {}).get("license") or study.get("source_license") or (licenses.pop() if len(licenses) == 1 else None),
-            "originReview": terms.get(key, {}).get("category"),
+            "originLicense": terms.get(review_key, {}).get("license") or study.get("source_license") or (licenses.pop() if len(licenses) == 1 else None),
+            "originReview": terms.get(review_key, {}).get("category"),
             "scope": "Calculated modes"
             if mode_summary
             else "Selected blocks"
@@ -552,11 +623,12 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
         "documented": sum(field_states[k] for k in ("prior", "revisited", "added")),
         "added": field_states["added"],
         "gained": sum("added" in v.values() for v in coverage.values()),
-        "registry": len(reg["fields"]),
+        "registry": registry_size,
         "tasks": sum(len(v.get("tasks", [])) for v in panels.values()),
     }
-    totals["claims"] = claim_files(source, review)
-    print("assertions", totals["claims"])
+    if not public:
+        totals["claims"] = claim_files(source, review)
+        print("assertions", totals["claims"])
     # Use the same SVG charts and scientific groupings as the production landing page.
     # Only structured datasets participate in the bank statistics.
     bank_stats = bank_summary([v.entry for v in views])
@@ -574,7 +646,8 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "metrics": inventory["metrics"],
             "help": COMPUTED_METRIC_HELP,
             "date": doc["as_of"],
-            "policy": read(food / "protocol.json"),
+            "public": public,
+            "policy": None if public else read(food / "protocol.json"),
         },
     )
 
