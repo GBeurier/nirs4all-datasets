@@ -105,7 +105,7 @@ def _read_json(path: Path) -> dict[str, Any] | None:
     return data
 
 
-def _dataset_view(root: Path, entry: dict[str, Any]) -> DatasetView:
+def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any]) -> DatasetView:
     """Resolve one catalog entry into its tier-gated view (card.json is already anon for anonymized)."""
     dataset_id = str(entry["id"])
     tier = str(entry.get("tier") or PUBLIC)
@@ -132,7 +132,19 @@ def _dataset_view(root: Path, entry: dict[str, Any]) -> DatasetView:
                 entry = {**entry, "task": "+".join(sorted(tasks)) or None}
         asset_id = dataset_id if (card is not None and tier != ANONYMIZED) else ""
 
-    declared_sources = []
+    # A numerical estimate cannot establish the acquisition mode. Keep the
+    # estimate on the card and use reviewed declarations for the site badges.
+    declared_sources: list[dict[str, Any]] = []
+    if card is not None and tier != ANONYMIZED:
+        descriptor_data = index.get(dataset_id, {}).get("descriptor") or {}
+        declared_sources = descriptor_data.get("sources") or []
+        declared = {s["source_id"]: s["signal_type"] for s in declared_sources if s.get("signal_type") not in (None, "auto")}
+        if declared:
+            signals = set(declared.values())
+            for source in card.get("sources") or []:
+                if source.get("source_id") not in declared and source.get("signal_type") and (source.get("signal_type_confidence") or 0) >= 0.5:
+                    signals.add(source["signal_type"])
+            entry = {**entry, "signal_types": sorted(signals)}
     descriptor_path = root / "catalog/datasets" / f"{dataset_id}.yaml"
     if card is None and descriptor_path.is_file():
         from nirs4all_datasets.qualify.anonymize import public_descriptor
@@ -161,7 +173,8 @@ def load_catalog(root: str | Path) -> Catalog:
     raw = yaml.safe_load((root / "catalog" / "datasets.yaml").read_text(encoding="utf-8")) if (root / "catalog" / "datasets.yaml").exists() else {}
     raw = raw or {}
     entries: list[dict[str, Any]] = raw.get("datasets") or []
-    views = [_dataset_view(root, e) for e in entries]
+    index = (_read_json(root / "catalog/index.json") or {}).get("datasets") or {}
+    views = [_dataset_view(root, e, index) for e in entries]
     return Catalog(
         root=root,
         schema_version=str(raw.get("schema_version") or "2.0"),

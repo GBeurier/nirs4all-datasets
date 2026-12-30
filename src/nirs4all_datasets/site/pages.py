@@ -610,6 +610,7 @@ def _sources_panel(view: DatasetView, rel: str) -> str:
     if not sources:
         return f'<section class="panel wide"><h2>Spectral sources</h2><div class="panel-body">{C.panel_intro("Spectral sources")}<p class="dl-note">No spectral source summaries are recorded in this identity card.</p></div></section>'
     blocks: list[str] = []
+    declarations = {source["source_id"]: source.get("signal_type") for source in view.declared_sources}
     for s in sources:
         spec = s.get("spectral") or {}
         unit = s.get("axis_unit") or ""
@@ -632,10 +633,15 @@ def _sources_panel(view: DatasetView, rel: str) -> str:
             f'<span class="src-meta">{esc(s.get("source_id"))} · {esc(s.get("modality") or "—")}'
             f'{(" · " + esc(s.get("instrument_name"))) if s.get("instrument_name") else ""}</span></div>'
         )
-        source_context = (
-            "Read the signal and variation summaries for this source. "
-            f"Axis unit: {unit or 'not recorded'}; signal representation: {s.get('signal_type') or 'not recorded'}."
-        )
+        declared = declarations.get(s.get("source_id"))
+        estimate = s.get("signal_type")
+        source_context = f"Read the signal and variation summaries for this source. Axis unit · {unit or 'not recorded'}. "
+        if declared and declared != "auto":
+            source_context += f"Declared signal · {declared}. "
+        if estimate and estimate != declared:
+            source_context += f"Automatic estimate · {estimate}. "
+        if not estimate and declared in {None, "auto"}:
+            source_context += "Signal representation unavailable."
         head += C.panel_intro("Source summary", text=source_context, guide=False)
         curve = spec.get("curve")
         chart = ""

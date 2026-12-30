@@ -902,3 +902,19 @@ def test_site_reports_missing_ui_package_resources(tmp_path: Path, monkeypatch: 
     monkeypatch.setattr(build, "files", lambda _: tmp_path)
     with pytest.raises(FileNotFoundError, match="Missing bundled nirs4all-ui site resources:.*browser.css"):
         build._copy_ui_assets(tmp_path / "out")
+
+
+def test_signal_declaration_and_detector_are_distinct(tmp_path: Path) -> None:
+    root = _build_fixture(tmp_path)
+    card_path = root / "datasets/corn_oil/card.json"
+    card = json.loads(card_path.read_text())
+    card["sources"][0].update(signal_type="reflectance%", signal_type_confidence=0.8)
+    card_path.write_text(json.dumps(card))
+    contract = {"descriptor": {"sources": [{"source_id": "X1", "signal_type": "transmittance%"}]}}
+    (root / "catalog/index.json").write_text(json.dumps({"datasets": {"corn_oil": contract, "grass_secret": contract}}))
+    views = {v.id: v for v in load_catalog(root).datasets}
+    assert views["corn_oil"].entry["signal_types"] == ["transmittance%"]
+    assert not views["grass_secret"].declared_sources
+    html = pages.render_dataset(views["corn_oil"])
+    assert "Declared signal · transmittance%" in html
+    assert "Automatic estimate · reflectance%" in html
