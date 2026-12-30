@@ -1,0 +1,314 @@
+"""Build the private, offline design review using approved local catalog metadata."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import html
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from nirs4all_datasets.passports import PassportCatalog
+from nirs4all_datasets.qualify.anonymize import public_card
+from nirs4all_datasets.schema import Tier
+from nirs4all_datasets.site.explanations import COMPUTED_METRIC_HELP
+from nirs4all_datasets.studies import catalog_entries
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "prototype/out/data"
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write(name: str, obj: Any) -> None:
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", name):
+        raise ValueError(name)
+    (OUT / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+
+
+def rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter=";"))
+
+
+def route(entry: dict, index: dict) -> str:
+    if entry.get("study_id"):
+        return {"Open recipe": "Recipe", "Original files": "Files", "Duplicate": "Duplicate", "Embargo": "Embargo", "Withdrawn": "Withdrawn", "Request access": "Request"}.get(entry["access"], "Provider")
+    retrieval = index["retrieval"]
+    for item in retrieval["routes"]:
+        if item["method"] == "delegate" and index["tier"] == "public":
+            return "Guestbook" if retrieval["status"] == "manual_only" else "Recipe"
+        if item["method"] == "raw_retrieve" and item["access"] == "open" and item.get("automated_download_allowed", True):
+            return "Files"
+    return "Token" if retrieval["status"] == "token_required" else "Provider"
+
+
+def evidence(source: Path, keys: dict, passports: PassportCatalog) -> dict:
+    """Preserve each reviewed fact and prior examples, including unresolved disagreements."""
+    review = source / "integration/passport_review"
+    facts: dict = defaultdict(lambda: defaultdict(list))
+    for table in ["hist", "hist_extra", "hist_pdf", "struct", "struct_extra", "struct_rtb", "paper", "web"]:
+        file = review / f"{table}_facts.csv"
+        for line, row in enumerate(rows(file), 2):
+            facts[row["dataset_id"]][row["field_path"]].append([row["state"], row["subject"], row["value"], f"{file.name} · L{line}", row["sha256"], row["source"], row["locator"], row["url"]])
+    for key in keys:
+        for line in passports.markdown(key).splitlines():
+            if line.startswith("| `") and ("déjà signalé" in line or "désaccord initial" in line):
+                parts = line.strip("| ").split(" | ")
+                if len(parts) == 4:
+                    field, state, val, citation = parts
+                    facts[key][field.strip("`")].append(["prior", state.partition(" · ")[2], html.unescape(val), citation])
+    return facts
+
+
+def claim_files(source: Path, review: dict) -> int:
+    """Keep the original documentary evidence separately compressed for on-demand inspection."""
+    archive = source / "transfer/archive_20261214/parsing/current"
+    versions = {r["dataset_id"]: r for r in rows(source / "integration/passport_review/hist_versions.csv")}
+    current = {r["dataset_id"]: r["sha256"] for r in rows(source / "integration/abc/passports.csv")}
+    retained = {}
+    with gzip.open(archive / "dossiers.jsonl.gz") as stream:
+        for record in map(json.loads, stream):
+            retained[record["dataset_id"]] = set(record["unchanged_document_claims"] + record["unchanged_index_claims"])
+
+    def bundles(index):
+        for file, lines in index.items():
+            path = (source / file).resolve()
+            if not path.is_relative_to(source.resolve()):
+                raise ValueError("Bundle outside the documentary checkout")
+            with gzip.open(path) as stream:
+                for n, line in enumerate(stream, 1):
+                    if n not in lines:
+                        continue
+                    key, digest = lines.pop(n)
+                    if hashlib.sha256(line.rstrip()).hexdigest() != digest:
+                        raise ValueError(f"{key} bundle digest mismatch")
+                    bundle = json.loads(line)
+                    if any(c["subject"]["dataset_id"] != key for c in bundle["claims"]):
+                        raise ValueError(f"{key} foreign claim")
+                    yield key, bundle
+            if lines:
+                raise ValueError(f"Missing lines in {file}")
+
+    prior: dict = defaultdict(dict)
+    for key, ids in retained.items():
+        v = versions[key]
+        if ids:
+            if v["comparison"] != "same":
+                raise ValueError("Cross-version carryover")
+            prior[v["prior_bundle"]][int(v["prior_line"])] = (key, v["prior_line_sha256"])
+    extra = {}
+    for key, bundle in bundles(prior):
+        claims = [c for c in bundle["claims"] if c["claim_id"] in retained[key]]
+        if len(claims) != len(retained[key]) or any(c["subject"]["content_version"] != versions[key]["version"] for c in claims):
+            raise ValueError(f"{key} retained claims mismatch")
+        extra[key] = claims
+    index: dict = defaultdict(dict)
+    for r in review.values():
+        key = r["dataset_id"]
+        digest = current[key] if r["ID"] else versions[key]["current_line_sha256"]
+        index[r["bundle"]][int(r["line"])] = (key, digest)
+    total = 0
+    for key, bundle in bundles(index):
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", key):
+            raise ValueError(key)
+        bundle["retained_claims"] = extra.get(key, [])
+        total += len(bundle["claims"]) + len(bundle["retained_claims"])
+        with gzip.open(OUT / f"{key}.claims.gz", "wt", encoding="utf-8", compresslevel=3) as stream:
+            json.dump(bundle, stream, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    return total
+
+
+def scene_preview(root: Path) -> dict:
+    """Render a fixed selection of display planes from the local review scene."""
+    import numpy as np
+
+    from nirs4all_datasets import get
+
+    name = "hyperblend_s0265_scene"
+    if not (root / "multimodal" / name / "cohort.json").is_file():
+        raise FileNotFoundError("The optional local review scene is missing.")
+    ds = get(name, root=root)
+    src = ds.sources["scene"]
+    cube = src.values[0]
+    axis = np.asarray(src.axis_coordinates["band"])
+    if ds.sample_ids != ("030e92522246bfe4",) or cube.shape != (64, 64, 421) or not np.array_equal(axis, np.arange(400, 2501, 5)):
+        raise ValueError("Unexpected S0265 scene identity or grid")
+    planes = cube[:, :, ::30].transpose(2, 0, 1)
+    if not np.isfinite(planes).all():
+        raise ValueError("Display planes contain missing pixels")
+    lo, hi = float(planes.min()), float(planes.max())
+    pixels = np.rint(255 * (planes - lo) / (hi - lo)).astype("uint8")
+    return {"sample": ds.sample_ids[0], "axis": axis[::30].tolist(), "shape": cube.shape, "lo": lo, "hi": hi, "pixels": pixels.reshape(len(planes), -1).tolist()}
+
+
+def export(source: Path, scene_root: Path | None) -> None:
+    OUT.mkdir(exist_ok=True, parents=True, mode=0o700)
+    doc = read(ROOT / "catalog/studies.json")
+    bank = yaml.load((ROOT / "catalog/datasets.yaml").read_text(), Loader=yaml.CSafeLoader)
+    index = read(ROOT / "catalog/index.json")["datasets"]
+    studies = {r["id"]: r for r in doc["studies"]}
+    entries = catalog_entries(bank["datasets"], doc["studies"])
+    reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
+    fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
+    catalog = PassportCatalog(source)
+    coverage = {r.pop("dataset_id"): r for r in rows(source / "integration/passport_review/coverage.csv")}
+    facts = evidence(source, coverage, catalog)
+    review = {r["ID"] or r["dataset_id"]: r for r in rows(source / "integration/passport_review/passports.csv")}
+    local = read(scene_root / "inventory.json") if scene_root and (scene_root / "inventory.json").is_file() else {}
+    copies = {r["ID"] or r["dataset_id"]: r["local"] for r in local.get("datasets", [])}
+    if copies and set(copies) != set(review):
+        raise ValueError("Local inventory does not match the reviewed edition")
+    abc: dict = defaultdict(lambda: defaultdict(list))
+    for name in ("instruments", "priority_a", "units", "analytical_units", "science_review", "series_checks", "series", "series_folds", "populations", "partitions", "evidence"):
+        for record in rows(source / f"integration/abc/{name}.csv"):
+            abc[record["ID"]][name].append(record)
+            if name in ("series", "series_folds"):
+                abc[record["other"]][name].append(record)
+    food = source / "parsing/enrichment/food_post_recolte"
+    panels: dict = defaultdict(lambda: defaultdict(list))
+    for name in ("tasks", "metrics", "manifest", "targets", "proofs", "domains", "blocks", "exclusions", "duplicates", "provenance"):
+        for record in rows(food / (name + ".csv")):
+            panels[record["ID"]][name].append(record)
+    inventory = read(ROOT / "src/nirs4all_datasets/qualify/metric_inventory.json")
+    summary: list = []
+    counts: Counter = Counter()
+    by_field: dict = defaultdict(Counter)
+    for entry in entries:
+        slug = entry["id"]
+        key = entry.get("study_id", slug)
+        study = studies.get(key, {})
+        info = review[key]
+        rid = info["dataset_id"]
+        covered = coverage[rid]
+        if set(covered) != set(fields):
+            raise ValueError(f"{key} field registry mismatch")
+        if entry["tier"] == "anonymized":
+            raise ValueError("This private crosswalk does not authorize identity joins on anonymized datasets.")
+        desc = index.get(slug, {})
+        card = public_card(read(ROOT / "datasets" / slug / "card.json"), Tier(entry["tier"])) if entry.get("has_card") and not entry.get("is_stale") else {}
+        review_data = catalog.lookup(rid)
+        block = card.get("sources") or []
+        metrics = [s.get("spectral") or {} for s in block]
+        curves = [m["curve"] for m in metrics if (m.get("curve") or {}).get("axis")]
+        variables = card.get("variables") or []
+        features = {
+            "Structured descriptor": bool(desc),
+            "Identity card": bool(card),
+            "Sample count": entry.get("n_samples") is not None,
+            "At least one target": bool(entry.get("n_targets")),
+            "Supplied split": bool(entry.get("has_split")),
+            "Quantile curve": bool(curves),
+            "Target histogram": any(v.get("histogram") for v in variables if v.get("role") == "target"),
+            "Spectral profile": any(m.get("profile") for m in metrics),
+            "PCA scores": any((m.get("score_plot") or {}).get("points") for m in metrics),
+            "Channel correlations": any(m.get("xy") for m in metrics),
+            "Postharvest tasks": bool(panels[key].get("tasks")),
+            "Documentary conflict": bool(int(info["conflicts"])),
+            "Multiple sources": len(block) > 1,
+        }
+        counts.update(label for label, available in features.items() if available)
+        for field, state in covered.items():
+            by_field[field][state] += 1
+        detail = {
+            "card": card,
+            "descriptor": desc.get("descriptor"),
+            "retrieval": desc.get("retrieval"),
+            "study": study,
+            "review": info,
+            "references": review_data["references"],
+            "coverage": covered,
+            "facts": facts[rid],
+            "experiments": panels[key],
+            "limitations": review_data["registry"].get("limits"),
+            "papers": (study.get("review") or doc["historical"][slug])["papers"],
+        }
+        detail.update(blocks=review_data["blocks"], science=abc[key])
+        if key == "S0265" and scene_root:
+            detail["scene"] = scene_preview(scene_root)
+        write(slug, detail)
+        first = block[0] if block else {}
+        preview = curves[0] if curves else {}
+        name = entry["name"]
+        row = {
+            "id": slug,
+            "sid": entry.get("study_id"),
+            "name": name,
+            "domain": entry.get("application_domain") or entry.get("domain"),
+            "technique": study.get("technique") or entry.get("spectro_family"),
+            "modalities": study.get("modalities", ["spectroscopy"]),
+            "n": entry.get("n_samples"),
+            "obs": (card.get("alignment") or {}).get("n_observations_total"),
+            "sources": entry.get("n_sources"),
+            "channels": first.get("n_variables"),
+            "unit": first.get("axis_unit"),
+            "lo": first.get("axis_min"),
+            "hi": first.get("axis_max"),
+            "instrument": first.get("instrument_name"),
+            "targets": entry.get("targets"),
+            "targetCount": entry.get("n_targets"),
+            "task": entry.get("task"),
+            "access": route(entry, desc),
+            "tier": entry["tier"] if desc else None,
+            "covered": int(info["combined"]),
+            "conflicts": int(info["conflicts"]),
+            "features": [k for k in features if features[k]],
+            "scope": entry.get("analysis_scope") or ("Protocol " + str(card["protocol_version"]) if card else None),
+            "local": copies.get(key),
+            "material": study.get("representation") or "Historical",
+            "group": study.get("group"),
+            "version": entry.get("content_version"),
+            "search": " ".join([study.get("url", ""), entry.get("doi") or "", *study.get("devices", []), *((card.get("identity") or {}).get("keywords") or [])]),
+            "preview": [preview.get("axis"), preview.get("median")],
+        }
+        summary.append(row)
+    if len({r["id"] for r in summary}) != len(coverage) or len(summary) != len(coverage):
+        raise ValueError("Catalog and documentary IDs do not form a bijection")
+    print("records", len(summary), "actions", Counter(r["access"] for r in summary), "features", counts)
+    print("field states", sum(by_field.values(), Counter()), "metrics", len(inventory["metrics"]))
+    print("experiments", {k: sum(len(v.get(k, [])) for v in panels.values()) for k in ("manifest", "tasks", "metrics")})
+    field_states = sum(by_field.values(), Counter())
+    totals = {
+        "historical": len(doc["historical"]),
+        "recent": len(studies),
+        "conflicts": field_states["conflict"],
+        "documented": sum(field_states[k] for k in ("prior", "revisited", "added")),
+        "added": field_states["added"],
+        "gained": sum("added" in v.values() for v in coverage.values()),
+        "registry": len(reg["fields"]),
+        "tasks": sum(len(v.get("tasks", [])) for v in panels.values()),
+    }
+    totals["claims"] = claim_files(source, review)
+    print("assertions", totals["claims"])
+    write("catalog", summary)
+    write(
+        "audit",
+        {
+            "totals": totals,
+            "inventory": local.get("as_of"),
+            "fields": fields,
+            "coverage": by_field,
+            "counts": counts,
+            "metrics": inventory["metrics"],
+            "help": COMPUTED_METRIC_HELP,
+            "date": doc["as_of"],
+            "policy": read(food / "protocol.json"),
+        },
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--scene-root", type=Path)
+    args = parser.parse_args()
+    export(args.source, args.scene_root)

@@ -1,0 +1,170 @@
+"""Check the December design snapshot and exercise the running preview in Chromium."""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+from collections import Counter
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+DATA = Path(__file__).parent / "out" / "data"
+BASE = "http://127.0.0.1:18470/#/"
+
+
+def snapshot() -> list[dict]:
+    records = json.loads((DATA / "catalog.json").read_text())
+    audit = json.loads((DATA / "audit.json").read_text())
+    assert len({r["id"] for r in records}) == len(records) == 1018
+    assert len(audit["fields"]) == 173
+    counts: Counter = Counter()
+    states: Counter = Counter()
+    for r in records:
+        detail = json.loads((DATA / (r["id"] + ".json")).read_text())
+        key = detail["review"]["dataset_id"]
+        with gzip.open(DATA / (key + ".claims.gz")) as stream:
+            doc = json.load(stream)
+        claims = doc["claims"] + doc["retained_claims"]
+        assert all(c["field_path"] in audit["fields"] and c["subject"]["dataset_id"] == key for c in claims)
+        assert detail["coverage"].keys() == audit["fields"].keys()
+        states.update(detail["coverage"].values())
+        counts["assertions"] += len(claims)
+        counts["blocks"] += len(detail["blocks"])
+        counts["facts"] += sum(row[0] != "prior" for values in detail["facts"].values() for row in values)
+        exp = detail["experiments"]
+
+        def scenario(row):
+            return tuple(row[k] for k in ("ID", "source", "target", "task", "domain", "y", "kind", "unit"))
+
+        tasks = [scenario(t) for t in exp.get("tasks", [])]
+        assert len(tasks) == len(set(tasks))
+        for m in exp.get("metrics", []):
+            assert scenario(m) in tasks
+            counts["metrics"] += 1
+        counts.update(t["kind"] for t in exp.get("tasks", []))
+    assert counts == Counter(assertions=240445, blocks=19853, facts=51020, external=311, internal=191, metrics=2776), counts
+    assert sum(states.values()) == 176114 and states["conflict"] == 44
+    assert sum(states[k] for k in ("prior", "added", "revisited")) == audit["totals"]["documented"] == 28498
+    print("Validated", counts, flush=True)
+    return records
+
+
+def browse(records: list[dict], every: bool) -> None:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+        page = browser.new_page(viewport={"width": 1440, "height": 960})
+        page.set_default_timeout(6000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("response", lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
+        page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(BASE.split("#")[0]) else None)
+
+        def fits():
+            assert not errors, (page.url, errors)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.url
+
+        def record(key, tab="Overview"):
+            page.goto(BASE + "record/" + key + "/" + tab)
+            page.wait_for_function(
+                """([id,tab])=>document.querySelector('.endline small')?.textContent.endsWith('· '+id)
+                &&document.querySelector('.tabs a[aria-current]')?.getAttribute('href').endsWith('/'+tab)""",
+                arg=[key, tab],
+                polling=10,
+            )
+            fits()
+
+        page.goto(BASE + "catalog")
+        page.locator(".search input").fill("S0002")
+        assert page.locator(".rowname").count() == 1
+        with page.expect_download() as downloaded:
+            page.locator(".csv").click()
+        selection = downloaded.value.path().read_text()
+        assert "S0002" in selection and "S0005" not in selection
+        page.locator(".rowname").click()
+        page.locator(".plot").wait_for()
+        assert page.locator(".plot .n4viz-band").evaluate("el=>getComputedStyle(el).fill") == "rgb(20, 184, 166)"
+        page.locator(".plot").press("ArrowRight")
+        assert page.locator(".tip").is_visible()
+        page.get_by_label("Envelope").select_option("off")
+        assert page.locator(".plot .n4viz-band").count() == 0
+        page.get_by_label("Expand signal").click()
+        page.locator("dialog").wait_for()
+        page.keyboard.press("Escape")
+        page.get_by_role("button", name="Get dataset").click()
+        assert "bank.get" in page.locator("dialog").inner_text()
+        page.keyboard.press("Escape")
+        page.goto(BASE + "catalog")
+        page.get_by_label("Clear", exact=True).click()
+        picks = page.locator('button[aria-label^="Compare "]')
+        for index in range(4):
+            picks.nth(index).click()
+        assert picks.nth(4).is_disabled()
+        page.locator(".dock a").click()
+        page.locator("thead th").first.wait_for()
+        assert page.locator("thead th").count() == 5
+        page.goto(BASE + "catalog")
+        page.get_by_label("Clear comparison").click()
+        page.get_by_label("Coverage", exact=True).select_option("Postharvest tasks")
+        assert page.locator(".rowname").count() == 15
+        h = "huelva_citrus_leaf_nitrogen"
+        for width in (1440, 390):
+            page.set_viewport_size({"width": width, "height": 900})
+            for tab in ("Overview", "Signals", "Variables", "Design", "Quality", "Evidence", "Access"):
+                record(h, tab)
+                if tab == "Quality":
+                    page.locator(".search input").fill("spike_rate")
+                    page.get_by_text("Spike rate", exact=True).click()
+                    assert "Exact value" in page.locator("main").inner_text()
+                if tab == "Evidence":
+                    page.get_by_text("Documents, subjects, computations and content bindings").wait_for()
+                    page.get_by_label("Field status").select_option("all")
+                    assert "173 fields" in page.locator("main").inner_text()
+                    page.locator(".disclosure summary").first.click()
+                fits()
+            page.goto(BASE + "catalog")
+            page.locator(".rowname").first.wait_for()
+            fits()
+            record("S0345", "Access")
+            assert "2027-04-10" in page.locator("main").inner_text()
+            assert "dataverse.cirad.fr" in page.locator("a.btn").first.get_attribute("href")
+            record("perten_cereals_nir", "Results")
+            assert "2.207" in page.locator(".scores").first.inner_text()
+            page.get_by_label("Validation").select_option("internal")
+            assert "6 tasks" in page.locator("main").inner_text()
+            record("S0265")
+            if page.locator(".scene").count():
+                page.get_by_label("Wavelength", exact=True).press("ArrowRight")
+                assert "1000 nm" in page.locator(".scene h2").inner_text()
+            record("S0265", "Design")
+            page.locator(".search input").fill("030e92522246bfe4")
+            assert "64x64x421" in page.locator("main").inner_text()
+            record("padua_butter_nir")
+            page.get_by_label("Source", exact=True).select_option("1")
+            page.get_by_label("Target", exact=True).select_option("2")
+            fits()
+            record("new_dec26_s0054", "Evidence")
+            page.get_by_label("Field status").select_option("conflict")
+            assert page.locator(".tag.red").count() > 0
+            record("new_dec26_s0413")
+            record("grapevine_leaftraits_multisensor_nir", "Access")
+            page.get_by_text("Project client template").click()
+            page.locator("pre", has_text="token_file").wait_for()
+            page.goto(BASE + "coverage")
+            page.get_by_role("button", name="Metrics · 175").click()
+            assert page.locator(".disclosure").count() == 175
+            fits()
+        if every:
+            for r in records:
+                record(r["id"])
+        fits()
+        print("Browser checks passed", "including all mobile overviews" if every else "")
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", action="store_true")
+    browse(snapshot(), parser.parse_args().all)

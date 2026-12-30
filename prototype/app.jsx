@@ -1,0 +1,2408 @@
+import React, { useEffect, useRef, useState, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import {
+    Activity,
+    ArrowDownToLine,
+    ArrowRight,
+    ArrowUpRight,
+    BookOpen,
+    Boxes,
+    ChartNoAxesColumn,
+    Check,
+    ChevronDown,
+    ChevronRight,
+    CircleAlert,
+    CircleHelp,
+    Clipboard,
+    Database,
+    Download,
+    ExternalLink,
+    Fingerprint,
+    FlaskConical,
+    FolderOpen,
+    GitCompareArrows,
+    Grid2X2,
+    Layers,
+    ListFilter,
+    Microscope,
+    Plus,
+    Search,
+    SlidersHorizontal,
+    Table2,
+    Target,
+    Waves,
+    X,
+    ZoomIn,
+    ScanLine,
+    CircleDot,
+    Ruler,
+    ChartScatter,
+    Info,
+    ClipboardList,
+    BookMarked,
+} from "lucide-react";
+import { SpectraPlot, BinnedDistribution, PcaScatter, Histogram } from "nirs4all-ui/viz/index.js";
+import { ImagePixels } from "nirs4all-ui/multimodal/index.js";
+import { createPortal } from "react-dom";
+
+const $ = (id) => document.getElementById(id);
+const read = async (name) => {
+    const res = await fetch("data/" + encodeURIComponent(name) + ".json");
+    if (!res.ok) throw new Error("Missing local record · " + name);
+    return res.json();
+};
+const num = (x, k = 3) =>
+    x == null || x === ""
+        ? "—"
+        : typeof x === "number" || (typeof x === "string" && /^-?\d+(\.\d+)?$/.test(x))
+          ? Number(x).toLocaleString(
+                "en-US",
+                Math.abs(x) > 0 && Math.abs(x) < 10 ** -k
+                    ? { maximumSignificantDigits: 3 }
+                    : { maximumFractionDigits: k },
+            )
+          : String(x);
+const text = (k) => k.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+const viz = "#07867e",
+    coral = "#ed8057";
+const name = (r) => r.sid || r.id;
+const href = (r, t = "Overview") => "#/record/" + r.id + "/" + t;
+const go = (path) => (location.hash = path);
+const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results", "Evidence", "Access"];
+const demo = ["S0002", "perten_cereals_nir", "S0688", "S0005", "S0265", "S0345", "S0054", "S0004", "S0043", "S0001"];
+const compact = (r) => (r.sid === "S0002" ? "Huelva citrus leaves" : r.name);
+const classes = {
+    Recipe: "teal",
+    Files: "blue",
+    Provider: "gray",
+    Embargo: "amber",
+    Duplicate: "gray",
+    Request: "amber",
+    Guestbook: "amber",
+    Withdrawn: "red",
+    Token: "amber",
+};
+const labels = { Recipe: "Open recipe", Files: "Original files", Provider: "Provider page", Request: "By request" };
+const label = (k) => labels[k] || k;
+const stateNames = {
+    prior: "Prior evidence",
+    revisited: "Revisited",
+    added: "New evidence",
+    candidate: "Lead only",
+    not_extracted: "Unrecorded",
+    not_applicable: "Not applicable",
+    other_workflow: "Other workflow",
+    conflict: "Conflict",
+};
+const stateColor = {
+    prior: "teal",
+    revisited: "teal",
+    added: "teal",
+    candidate: "amber",
+    conflict: "red",
+    observed: "teal",
+    documented: "blue",
+};
+const link = (s) => (/^https?:\/\//i.test(s) ? s : /^10\.\d+\//.test(s) ? "https://doi.org/" + s : null);
+const [rows, audit] = await Promise.all([read("catalog"), read("audit")]);
+const find = (key) => rows.find((r) => r.id === key || r.sid === key);
+const grouped = (list, key) =>
+    list.reduce((o, e) => {
+        const k = key(e);
+        (o[k] ??= []).push(e);
+        return o;
+    }, {});
+const fields = Object.keys(audit.fields);
+const totals = audit.totals,
+    structured = audit.counts["Structured descriptor"];
+function Tag({ color = "gray", children }) {
+    return <span className={"tag " + color}>{children}</span>;
+}
+function Route({ row }) {
+    return (
+        <Tag color={classes[row.access]}>
+            <i />
+            {label(row.access)}
+        </Tag>
+    );
+}
+function Notice({ children, flag = false }) {
+    return (
+        <div className={"notice" + (flag ? " flag" : "")}>
+            {flag ? <CircleAlert /> : <Info />}
+            <div>{children}</div>
+        </div>
+    );
+}
+function Panel({ title, icon: Icon, action, children, extra = "" }) {
+    return (
+        <section className={"panel " + extra}>
+            <div className="ph">
+                <h2>
+                    {Icon && <Icon />}
+                    {title}
+                </h2>
+                {action}
+            </div>
+            {children}
+        </section>
+    );
+}
+function Jump({ row, tab, children }) {
+    return (
+        <a className="jump" href={href(row, tab)}>
+            {children || tab}
+            <ArrowRight />
+        </a>
+    );
+}
+function KV({ pairs }) {
+    return (
+        <dl>
+            {pairs
+                .filter((k) => k[1] != null && k[1] !== "")
+                .map(([k, v]) => (
+                    <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                    </div>
+                ))}
+        </dl>
+    );
+}
+function Copy({ value, children = "Copy", small = false }) {
+    const [state, set] = useState(false);
+    return (
+        <button
+            aria-label={small ? (state ? "Copied" : "Copy command") : undefined}
+            title={small ? (state ? "Copied" : "Copy command") : undefined}
+            className={small ? "tiny" : "btn"}
+            onClick={async () => {
+                try {
+                    await navigator.clipboard.writeText(value);
+                    set(true);
+                    setTimeout(() => set(false), 1600);
+                } catch {
+                    window.prompt("Copy the following text", value);
+                }
+            }}
+        >
+            {state ? <Check /> : <Clipboard />}
+            {!small && (state ? "Copied" : children)}
+        </button>
+    );
+}
+function Modal({ title, children, close }) {
+    const el = useRef();
+    useEffect(() => {
+        const d = el.current;
+        d.showModal();
+        return () => d.close();
+    }, []);
+    return createPortal(
+        <dialog
+            ref={el}
+            onCancel={close}
+            onClick={(e) => {
+                if (e.target === el.current) close();
+            }}
+        >
+            <section>
+                <div className="ph">
+                    <h2>{title}</h2>
+                    <button aria-label="Close dialog" onClick={close}>
+                        <X />
+                    </button>
+                </div>
+                {children}
+            </section>
+        </dialog>,
+        document.body,
+    );
+}
+function SearchBox({ value, set, placeholder }) {
+    return (
+        <div className="search">
+            <Search />
+            <input
+                aria-label={placeholder}
+                placeholder={placeholder}
+                value={value}
+                onChange={(e) => set(e.target.value)}
+            />
+            {value && (
+                <button aria-label="Clear" onClick={() => set("")}>
+                    <X />
+                </button>
+            )}
+        </div>
+    );
+}
+function Select({ value, set, options, label, all }) {
+    return (
+        <label className="select">
+            <select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
+                {all && <option value="">{all}</option>}
+                {options.map((t) =>
+                    Array.isArray(t) ? (
+                        <option key={t[0]} value={t[0]}>
+                            {t[1]}
+                        </option>
+                    ) : (
+                        <option key={t}>{t}</option>
+                    ),
+                )}
+            </select>
+            <ChevronDown />
+        </label>
+    );
+}
+function Pager({ page, set, n, size }) {
+    return (
+        n > size && (
+            <div className="pager">
+                <span>
+                    {num(page * size + 1)}–{num(Math.min(n, (page + 1) * size))} of {num(n)}
+                </span>
+                <button className="btn" disabled={!page} onClick={() => set(page - 1)}>
+                    Previous
+                </button>
+                <button className="btn" disabled={(page + 1) * size >= n} onClick={() => set(page + 1)}>
+                    Next
+                </button>
+            </div>
+        )
+    );
+}
+function Spark({ row: r }) {
+    const [x, y] = r.preview;
+    if (!x?.length || !y?.length || !y.every(Number.isFinite))
+        return <span className="dim">{r.material === "Specialized" ? "Array inventory" : "—"}</span>;
+    const a = Math.min(...x),
+        b = Math.max(...x),
+        lo = Math.min(...y),
+        hi = Math.max(...y);
+    const path = x
+        .map(
+            (v, i) =>
+                (i ? "L" : "M") +
+                (((v - a) / (b - a || 1)) * 106 + 2).toFixed(1) +
+                " " +
+                (30 - ((y[i] - lo) / (hi - lo || 1)) * 26).toFixed(1),
+        )
+        .join("");
+    return (
+        <svg
+            viewBox="0 0 110 34"
+            className="spark"
+            role="img"
+            aria-label="Median of the first profiled source, individually scaled"
+        >
+            <path d={path} stroke={viz} strokeLinejoin="round" fill="none" strokeWidth="1.7" />
+        </svg>
+    );
+}
+function CompareButton({ r, compare, toggle, icon }) {
+    const selected = compare.includes(r.id);
+    return (
+        <button
+            title={selected ? "Remove from comparison" : "Compare up to four entries"}
+            className={(icon ? "pick" : "btn") + (selected ? " chosen" : "")}
+            aria-label={"Compare " + r.name}
+            aria-pressed={selected}
+            disabled={!selected && compare.length >= 4}
+            onClick={() => toggle(r.id)}
+        >
+            {selected ? <Check /> : icon ? <Plus /> : <GitCompareArrows />}
+            {icon ? null : selected ? "Added" : "Compare"}
+        </button>
+    );
+}
+function exportSelection(list) {
+    const fields = [
+        "id",
+        "sid",
+        "name",
+        "domain",
+        "material",
+        "technique",
+        "n",
+        "obs",
+        "targetCount",
+        "access",
+        "tier",
+        "scope",
+        "covered",
+        "conflicts",
+    ];
+    const quote = (v) => {
+        const raw = String(v ?? "");
+        const guarded = /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
+        return '"' + guarded.replaceAll('"', '""') + '"';
+    };
+    const lines = [fields.join(","), ...list.map((row) => fields.map((k) => quote(row[k])).join(","))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "catalog-selection.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function Catalog({ compare, toggle, query, update }) {
+    const {
+        q = "",
+        material = "",
+        local = "",
+        access = "",
+        domain = "",
+        tech = "",
+        feature = "",
+        sort = "Examples",
+        page = 0,
+    } = query;
+    const [mobile, setMobile] = useState(false);
+    const chips = [
+        ["Quantile curve", "Spectra"],
+        ["At least one target", "Targets"],
+        ["Supplied split", "Native split"],
+        ["Postharvest tasks", "Evaluations"],
+        ["Documentary conflict", "Conflicts"],
+    ];
+    const set = (k, v) => update({ ...query, [k]: v, page: 0 });
+    const options = (key) =>
+        [
+            ...new Set(
+                rows
+                    .flatMap((r) =>
+                        key === "tech" ? [...r.modalities, ...(r.technique || "").split(" + ")] : [r[key]],
+                    )
+                    .filter(Boolean),
+            ),
+        ].sort();
+    const filtered = useMemo(() => {
+        const words = q.toLowerCase().trim().split(/\s+/);
+        const hits = rows.filter(
+            (r) =>
+                (!local || r.local === local) &&
+                (!material || r.material === material) &&
+                (!domain || domain === r.domain) &&
+                (!feature || r.features.includes(feature)) &&
+                (!tech || r.modalities.includes(tech) || r.technique?.split(" + ").includes(tech)) &&
+                words.every((w) =>
+                    [r.id, r.sid, r.name, r.domain, r.technique, r.targets, r.search, r.access, ...r.modalities]
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(w),
+                ),
+        );
+        const rank = (r) => (demo.includes(name(r)) ? demo.indexOf(name(r)) : 999);
+        return hits.sort(
+            (a, b) =>
+                (sort === "Examples"
+                    ? rank(a) - rank(b)
+                    : sort === "Samples"
+                      ? (b.n ?? -1) - (a.n ?? -1)
+                      : sort === "Sources"
+                        ? (b.sources ?? -1) - (a.sources ?? -1)
+                        : 0) || a.name.localeCompare(b.name),
+        );
+    }, [q, local, material, domain, feature, tech, sort]);
+    const list = access ? filtered.filter((r) => r.access === access) : filtered;
+    const shown = list.slice(page * 18, (page + 1) * 18);
+    const counts = grouped(filtered, (r) => r.access);
+    return (
+        <main className="catalog">
+            <div className="catalogtop">
+                <div>
+                    <div className="eyebrow">
+                        <Database /> REFERENCE COLLECTION
+                    </div>
+                    <h1>
+                        Dataset catalog<span>.</span>
+                    </h1>
+                    <p>Explore {num(rows.length)} records across instruments, materials and measurement methods.</p>
+                </div>
+                <a className="studybox" href="#/coverage">
+                    <span>
+                        <strong>{structured}</strong> structured datasets
+                        <br />
+                        <strong>{rows.length - structured}</strong> source records
+                    </span>
+                    <ArrowUpRight />
+                </a>
+            </div>
+            <div className="findline">
+                <SearchBox
+                    value={q}
+                    set={(v) => set("q", v)}
+                    placeholder="Search by dataset, ID, analyte, instrument or DOI"
+                />
+                <button className="btn mobile" onClick={() => setMobile(!mobile)}>
+                    <ListFilter />
+                    Filters
+                </button>
+                <div className="chipline">
+                    {chips.map(([k, t]) => (
+                        <button
+                            key={k}
+                            className={feature === k ? "on" : ""}
+                            aria-pressed={feature === k}
+                            onClick={() => set("feature", feature === k ? "" : k)}
+                        >
+                            {t}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div className="browse">
+                <aside className={mobile ? "show" : ""}>
+                    <div className="ph">
+                        <h3>
+                            <SlidersHorizontal />
+                            Filters
+                        </h3>
+                        <button className="link" onClick={() => update({})}>
+                            Reset
+                        </button>
+                    </div>
+                    <h4>Access route</h4>
+                    {[["", "All records"], ...Object.keys(classes).map((k) => [k, label(k)])].map(([k, v]) => (
+                        <button
+                            className={"radio " + (access === k ? "selected" : "")}
+                            key={k}
+                            aria-pressed={access === k}
+                            onClick={() => set("access", k)}
+                        >
+                            <i />
+                            {v}
+                            <small>{num(k ? counts[k]?.length || 0 : filtered.length)}</small>
+                        </button>
+                    ))}
+                    <h4>Record type</h4>
+                    <Select
+                        label="Record type"
+                        options={options("material")}
+                        all="All record types"
+                        value={material}
+                        set={(v) => set("material", v)}
+                    />
+                    <h4>Technique or modality</h4>
+                    <Select
+                        label="Technique"
+                        options={options("tech")}
+                        all="All techniques"
+                        value={tech}
+                        set={(v) => set("tech", v)}
+                    />
+                    <h4>Application domain</h4>
+                    <Select
+                        label="Domain"
+                        options={options("domain")}
+                        all="All domains"
+                        value={domain}
+                        set={(v) => set("domain", v)}
+                    />
+                    <h4>Available information</h4>
+                    <Select
+                        label="Coverage"
+                        options={Object.keys(audit.counts)}
+                        all="Any coverage"
+                        value={feature}
+                        set={(v) => set("feature", v)}
+                    />
+                    {audit.inventory && (
+                        <>
+                            <h4>Local inventory</h4>
+                            <Select
+                                label="Local inventory"
+                                options={options("local")}
+                                all="All local states"
+                                value={local}
+                                set={(v) => set("local", v)}
+                            />
+                        </>
+                    )}
+                    <p className="fine">
+                        Access counts reflect the other filters. Each record has one primary route. Redistribution
+                        rights are listed separately.
+                    </p>
+                </aside>
+                <div className="results">
+                    <div className="ph">
+                        <strong aria-live="polite">{num(list.length)} records</strong>
+                        <button className="csv" disabled={!list.length} onClick={() => exportSelection(list)}>
+                            <Download />
+                            CSV
+                        </button>
+                        <Select
+                            label="Sort by"
+                            value={sort}
+                            options={[
+                                ["Examples", "Featured first"],
+                                ["Name", "Name A–Z"],
+                                ["Samples", "Most samples"],
+                                ["Sources", "Most sources"],
+                            ]}
+                            set={(v) => set("sort", v)}
+                        />
+                    </div>
+                    <div className="listing">
+                        <div className="row thead">
+                            <span>Dataset</span>
+                            <span>Median signal</span>
+                            <span>Samples</span>
+                            <span>Targets</span>
+                            <span>Access</span>
+                            <GitCompareArrows />
+                        </div>
+                        {shown.map((r) => (
+                            <div key={r.id} className="row">
+                                <div>
+                                    <a className="rowname" href={href(r)}>
+                                        {compact(r)}
+                                    </a>
+                                    <div className="metadata">
+                                        {r.sid && <code>{r.sid}</code>}
+                                        {r.technique || "—"}
+                                        {!r.tier ? " · " + r.material : ""} · {r.domain}
+                                    </div>
+                                </div>
+                                <Spark row={r} />
+                                <span className="number" data-label="Samples">
+                                    {num(r.n)}
+                                </span>
+                                <span className="number" data-label="Targets">
+                                    {num(r.targetCount)}
+                                </span>
+                                <a href={href(r, "Access")}>
+                                    <Route row={r} />
+                                </a>
+                                <CompareButton r={r} compare={compare} toggle={toggle} icon />
+                            </div>
+                        ))}
+                        {!list.length && (
+                            <div className="empty">
+                                <h2>No records match these filters</h2>
+                                <button className="btn" onClick={() => update({})}>
+                                    Clear filters
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                    <p className="fine">
+                        Individual scales per preview. A dash means information is unavailable. Counts refer to sample
+                        IDs, not scans.
+                    </p>
+                    <Pager
+                        n={list.length}
+                        page={page}
+                        size={18}
+                        set={(p) => {
+                            update({ ...query, page: p });
+                            window.scrollTo(0, 0);
+                        }}
+                    />
+                </div>
+            </div>
+        </main>
+    );
+}
+function Compare({ compare, toggle }) {
+    const selected = compare.map(find);
+    const lines = [
+        ["Access", (r) => <Route row={r} />],
+        ["Domain", (r) => r.domain],
+        ["Material", (r) => r.material],
+        ["Local inventory", (r) => r.local],
+        ["Technique", (r) => r.technique],
+        ["Instrument · first source", (r) => r.instrument],
+        ["Axis bounds · first source", (r) => (r.lo == null ? null : num(r.lo) + " – " + num(r.hi) + " " + r.unit)],
+        ["Samples", (r) => num(r.n)],
+        ["Observations", (r) => num(r.obs)],
+        ["Sources / blocks", (r) => num(r.sources)],
+        ["Declared targets", (r) => r.targets?.join(", ") || (r.targetCount === 0 ? "None" : "—")],
+        ["Native split", (r) => (r.features.includes("Supplied split") ? "Supplied" : "Unconfirmed")],
+        ["Evidence fields", (r) => r.covered],
+        ["Precaution group", (r) => r.group],
+        ["Redistribution", (r) => r.tier],
+    ];
+    return (
+        <main>
+            <h1>Compare records</h1>
+            <p>Verify compatibility of sample units, reference methods and grids before combining sources.</p>
+            {!selected.length ? (
+                <a href="#/catalog" className="btn">
+                    Select records in the catalog
+                </a>
+            ) : (
+                <div className="panel scroller">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                {selected.map((r) => (
+                                    <th key={r.id}>
+                                        <a href={href(r)}>{compact(r)}</a>
+                                        <button onClick={() => toggle(r.id)} aria-label={"Remove " + r.name}>
+                                            <X />
+                                        </button>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {lines.map(([k, fn]) => (
+                                <tr key={k}>
+                                    <th>{k}</th>
+                                    {selected.map((r) => (
+                                        <td key={r.id}>{fn(r) ?? "—"}</td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </main>
+    );
+}
+function Branch({ title, value }) {
+    const [show, set] = useState(false);
+    return (
+        <details onToggle={(e) => set(e.currentTarget.open)}>
+            <summary>{title}</summary>
+            {show && <Tree data={value} />}
+        </details>
+    );
+}
+function Tree({ data }) {
+    if (data == null) return <span className="dim">Not recorded</span>;
+    if (typeof data !== "object") return <span className="val">{String(data)}</span>;
+    const pairs = Object.entries(data);
+    if (!pairs.length) return <span className="dim">Empty</span>;
+    if (Array.isArray(data) && data.length > 60)
+        return (
+            <div>
+                {Array.from({ length: Math.ceil(data.length / 60) }, (_, i) => (
+                    <Branch
+                        key={i}
+                        title={"Items " + (i * 60 + 1) + "–" + Math.min(data.length, (i + 1) * 60)}
+                        value={Object.fromEntries(data.slice(i * 60, i * 60 + 60).map((v, j) => [i * 60 + j + 1, v]))}
+                    />
+                ))}
+            </div>
+        );
+    return (
+        <div className="tree">
+            {pairs.map(([k, v]) =>
+                v && typeof v === "object" ? (
+                    <Branch key={k} title={text(k) + " · " + Object.keys(v).length} value={v} />
+                ) : (
+                    <div key={k} className="pair">
+                        <span>{text(k)}</span>
+                        <Tree data={v} />
+                    </div>
+                ),
+            )}
+        </div>
+    );
+}
+function Disclosure({ title, data, children, open = false }) {
+    const [show, set] = useState(open);
+    return (
+        <details className="disclosure" open={show} onToggle={(e) => set(e.currentTarget.open)}>
+            <summary>{title}</summary>
+            {show && <div>{children ?? <Tree data={data} />}</div>}
+        </details>
+    );
+}
+function Stats({ list }) {
+    return (
+        <div className="stats">
+            {list.map(([Icon, k, v, s]) => (
+                <div key={k}>
+                    <div className="stat-label">
+                        <Icon />
+                        {k}
+                    </div>
+                    <b>{v}</b>
+                    <small>{s}</small>
+                </div>
+            ))}
+        </div>
+    );
+}
+function Curve({ source, declared, expanded = false }) {
+    const sp = source.spectral,
+        c = sp.curve;
+    const [measure, setMeasure] = useState("median"),
+        [band, setBand] = useState("90"),
+        [at, setAt] = useState(null);
+    const [wide, setWide] = useState(false);
+    const descending = c.axis[0] > c.axis.at(-1);
+    const unit = source.axis_unit,
+        xLabel =
+            unit === "nm"
+                ? "Wavelength (nm)"
+                : unit === "cm-1"
+                  ? "Wavenumber (cm⁻¹)"
+                  : unit === "index"
+                    ? "Channel index"
+                    : "Axis · " + unit;
+    const signal =
+        declared?.signal_type && !["auto", "unknown"].includes(declared.signal_type)
+            ? declared.signal_type
+            : source.signal_type;
+    const yLabel = signal && signal !== "unknown" ? text(signal) : "Signal";
+    const width = expanded ? 1000 : 700,
+        height = expanded ? 305 : 246;
+    const range = band === "90" ? ["q05", "q95"] : ["q25", "q75"];
+    const lower = c[range[0]],
+        upper = c[range[1]];
+    const validBand = band !== "off" && lower && upper;
+    const left = 64,
+        right = 24,
+        lo = Math.min(...c.axis),
+        hi = Math.max(...c.axis);
+    function track(e) {
+        const box = e.currentTarget.getBoundingClientRect();
+        const x = (((width * (e.clientX - box.left)) / box.width - left) / (width - left - right)) * (hi - lo) + lo;
+        setAt(c.axis.reduce((n, a, i) => (Math.abs(a - x) < Math.abs(c.axis[n] - x) ? i : n), 0));
+    }
+    const pct = at == null ? 0 : (100 * (left + ((width - left - right) * (c.axis[at] - lo)) / (hi - lo || 1))) / width;
+    return (
+        <>
+            <div className="controls">
+                <div className="switch">
+                    {["median", "mean"]
+                        .filter((k) => c[k])
+                        .map((k) => (
+                            <button key={k} aria-pressed={measure === k} onClick={() => setMeasure(k)}>
+                                {text(k)}
+                            </button>
+                        ))}
+                </div>
+                <Select
+                    label="Envelope"
+                    value={band}
+                    options={[
+                        ["90", "5–95% range"],
+                        ["50", "25–75% range"],
+                        ["off", "Line only"],
+                    ]}
+                    set={setBand}
+                />
+                {!expanded && (
+                    <button
+                        className="tiny"
+                        title="Expand signal"
+                        aria-label="Expand signal"
+                        onClick={() => setWide(true)}
+                    >
+                        <ZoomIn />
+                    </button>
+                )}
+            </div>
+            <div
+                className="plot"
+                onPointerMove={track}
+                onPointerLeave={() => setAt(null)}
+                role="slider"
+                aria-label="Inspect a displayed channel using the arrow keys"
+                aria-valuetext={num(c.axis[at ?? 0]) + " " + unit + " · " + num(c[measure][at ?? 0], 5)}
+                aria-valuemin={0}
+                aria-valuemax={c.axis.length - 1}
+                aria-valuenow={descending ? c.axis.length - 1 - (at ?? 0) : (at ?? 0)}
+                tabIndex={0}
+                onBlur={() => setAt(null)}
+                onKeyDown={(e) => {
+                    if (["ArrowLeft", "ArrowRight"].includes(e.key))
+                        setAt(
+                            Math.max(
+                                0,
+                                Math.min(
+                                    c.axis.length - 1,
+                                    (at ?? 0) + (e.key === "ArrowLeft" ? -1 : 1) * (descending ? -1 : 1),
+                                ),
+                            ),
+                        );
+                }}
+            >
+                <SpectraPlot
+                    wavelengths={c.axis}
+                    series={[{ id: measure, label: text(measure), values: c[measure], color: viz, opacity: 1 }]}
+                    bands={
+                        validBand
+                            ? [
+                                  {
+                                      lower,
+                                      upper,
+                                      color: "#14b8a6",
+                                      opacity: 0.22,
+                                      label: band === "90" ? "5th to 95th percentiles" : "Interquartile range",
+                                  },
+                              ]
+                            : []
+                    }
+                    xLabel={xLabel}
+                    yLabel={yLabel}
+                    width={width}
+                    height={height}
+                    padding={{ left, right, top: 15, bottom: 44 }}
+                    title={text(measure) + " " + yLabel}
+                />
+                {at != null && (
+                    <div className="cross" style={{ left: pct + "%" }}>
+                        <div className={"tip " + (pct > 58 ? "flip" : "")}>
+                            <b>
+                                {num(c.axis[at])} {unit}
+                            </b>
+                            <br />
+                            {text(measure)} · {num(c[measure][at], 5)}
+                            {validBand && (
+                                <>
+                                    <br />
+                                    Range · {num(lower[at], 4)} – {num(upper[at], 4)}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+            <div className="legend">
+                <span>
+                    <i />
+                    {text(measure)}
+                </span>
+                {validBand && (
+                    <span>
+                        <i className="shade" />
+                        {band === "90" ? "5th–95th percentiles" : "Interquartile range"}
+                    </span>
+                )}
+                <small>
+                    {c.axis.length} displayed · {num(source.n_variables)} channels
+                </small>
+            </div>
+            {descending && (
+                <small>Horizontal axis increases to the right. Source channels are stored in descending order.</small>
+            )}
+            {wide && (
+                <Modal title={source.name || source.source_id} close={() => setWide(false)}>
+                    <Curve source={source} declared={declared} expanded />
+                </Modal>
+            )}
+        </>
+    );
+}
+function Distribution({ v }) {
+    const { histogram: h, stats: s = {} } = v;
+    const edges = h?.edges,
+        counts = h?.counts;
+    const numeric =
+        edges &&
+        counts?.length &&
+        edges.length === counts.length + 1 &&
+        counts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+        edges.every((x, i) => Number.isFinite(x) && (!i || x > edges[i - 1])) &&
+        edges.every(
+            (x, i) =>
+                Math.abs(x - edges[0] - (i * (edges.at(-1) - edges[0])) / counts.length) <
+                ((edges.at(-1) - edges[0]) * 1e-6) / counts.length,
+        );
+    const u = v.unit ? " (" + v.unit + ")" : "";
+    return (
+        <div className="dist">
+            <div className="varlabel">
+                <b>{v.name}</b>
+                <small>
+                    {v.type} {u}
+                </small>
+            </div>
+            {numeric ? (
+                <BinnedDistribution
+                    title={v.name + " · observed counts"}
+                    edges={edges}
+                    counts={counts}
+                    xLabel={v.name + u}
+                    color={coral}
+                    reference={s.median == null ? undefined : { value: s.median, label: "Median " + num(s.median, 2) }}
+                    width={415}
+                    height={211}
+                />
+            ) : s.top_classes?.length && s.n_classes <= 10 ? (
+                <Histogram
+                    bins={s.top_classes.map((t) => ({ label: String(t.name), count: t.count }))}
+                    variant="classification"
+                    barColor={coral}
+                    title={v.name + " · reported classes"}
+                    width={410}
+                    height={212}
+                />
+            ) : (
+                <KV
+                    pairs={[
+                        ["Type", v.type],
+                        ["Classes", s.n_classes],
+                        ["Distinct values", s.n_unique],
+                        ["Minimum", num(s.min)],
+                        ["Maximum", num(s.max)],
+                    ]}
+                />
+            )}
+            <div className="ministats">
+                {[
+                    ["Present", s.n],
+                    ["Missing", s.n_missing],
+                    ...(s.mean == null
+                        ? [["Classes", s.n_classes]]
+                        : [
+                              ["Mean", s.mean],
+                              ["Std. dev.", s.std],
+                          ]),
+                ].map(([k, val]) => (
+                    <div key={k}>
+                        <small>{k}</small>
+                        <b>{num(val, 2)}</b>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+function Structure({ r, d }) {
+    const dims = d.study?.dimensions || {},
+        shapes = Object.entries(dims.shapes || {}),
+        sources = d.card.sources || [];
+    const total = r.sources || 0;
+    return (
+        <Panel title={shapes.length ? "Array geometry" : "Source inventory"} icon={Boxes}>
+            {shapes.length ? (
+                <>
+                    <p>Most frequent shapes · counts in blocks</p>
+                    {shapes.map(([k, n]) => (
+                        <div className="barline" key={k}>
+                            <code>{k}</code>
+                            <i>
+                                <b style={{ width: (100 * n) / total + "%" }} />
+                            </i>
+                            <b>{num(n)}</b>
+                        </div>
+                    ))}
+                    <p className="fine">
+                        {num(dims.shape_count)} distinct shapes across {num(total)} blocks. Axes follow the source
+                        order. Blocks can share a scene or sample.
+                    </p>
+                </>
+            ) : sources.length ? (
+                <div className="scroller">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Source</th>
+                                <th>Rows</th>
+                                <th>Channels</th>
+                                <th>Bounds</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {sources.map((s) => (
+                                <tr key={s.source_id}>
+                                    <td>{s.name || s.source_id}</td>
+                                    <td>{num(s.n_observations)}</td>
+                                    <td>{num(s.n_variables)}</td>
+                                    <td>
+                                        {num(s.axis_min)} – {num(s.axis_max)} {s.axis_unit}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            ) : (
+                <KV
+                    pairs={[
+                        ["Record type", r.material],
+                        ["Technique", r.technique],
+                        ["Field", r.domain],
+                        ["Reference evidence", d.study.reference],
+                        ["Declared signals", d.study.signals?.join(", ")],
+                        ["Instruments", d.study.devices?.join(", ")],
+                        ["Evidence fields", r.covered],
+                    ]}
+                />
+            )}
+        </Panel>
+    );
+}
+function Command({ r, d }) {
+    const code =
+        r.access === "Recipe"
+            ? 'import nirs4all_datasets as bank\n\ndata = bank.get("' + r.id + '", concat=False)\nprint(data.sources())'
+            : r.access === "Files"
+              ? "n4a-datasets retrieve " + name(r) + " --no-prepare"
+              : r.sid
+                ? "n4a-datasets access " + r.sid + " --open"
+                : null;
+    const url = link(d.study.url) || d.card.provenance?.origin_sources?.map((o) => link(o.locator)).find(Boolean);
+    return (
+        <>
+            <p>
+                {{
+                    Recipe: "Rebuild the dataset from pinned source files in your local cache.",
+                    Files: "Download the selected originals. The reviewed conversion and additional references may require separate steps.",
+                    Embargo:
+                        "Reported embargo through " +
+                        d.study.embargo +
+                        ". Confirm current availability with the provider.",
+                    Guestbook: "The source requests a guestbook response.",
+                    Duplicate: "Use the primary record for access.",
+                    Withdrawn: "This version was withdrawn.",
+                    Token: "Check availability with the project administrator.",
+                }[r.access] || "Consult the source for access conditions and instructions."}
+            </p>
+            {d.study.raw_bytes > 0 && (
+                <b>
+                    {num(d.study.raw_count)} files · {num(d.study.raw_bytes)} bytes
+                </b>
+            )}
+            {code && (
+                <div className="codebox">
+                    <Copy value={code} small />
+                    <pre>{code}</pre>
+                </div>
+            )}
+            <div className="actions">
+                {url && (
+                    <a className="btn" target="_blank" rel="noreferrer" href={url}>
+                        Provider page <ExternalLink />
+                    </a>
+                )}
+                {d.study.duplicate_of && (
+                    <a className="btn primary" href={href(find(d.study.duplicate_of))}>
+                        Primary record <ArrowRight />
+                    </a>
+                )}
+            </div>
+        </>
+    );
+}
+function Scene({ scene }) {
+    const [plane, setPlane] = useState(3);
+    const [height, width, bands] = scene.shape;
+    return (
+        <Panel title="Hyperspectral scene" icon={Grid2X2} action={<Tag color="teal">Local preview</Tag>}>
+            <div className="scene">
+                <ImagePixels
+                    height={height}
+                    width={width}
+                    range={[0, 255]}
+                    channels={1}
+                    size={242}
+                    values={scene.pixels[plane]}
+                    title={"Sample " + scene.sample + " at " + scene.axis[plane] + " nm"}
+                />
+                <div>
+                    <small>SIMULATED CANOPY · ONE SCENE</small>
+                    <h2>{scene.axis[plane]} nm</h2>
+                    <input
+                        aria-label="Wavelength"
+                        type="range"
+                        min={0}
+                        max={scene.axis.length - 1}
+                        value={plane}
+                        aria-valuetext={scene.axis[plane] + " nm"}
+                        onChange={(e) => setPlane(+e.target.value)}
+                    />
+                    <div className="ph">
+                        <small>{scene.axis[0]} nm</small>
+                        <small>{scene.axis.at(-1)} nm</small>
+                    </div>
+                    <div className="grayramp" />
+                    <div className="ph">
+                        <small>{num(scene.lo, 4)}</small>
+                        <small>Signal</small>
+                        <small>{num(scene.hi, 4)}</small>
+                    </div>
+                    <p className="fine">
+                        {scene.axis.length} of {bands} bands · fixed 8-bit display scale across the selected planes.
+                    </p>
+                </div>
+            </div>
+            <div className="ph">
+                <code>{scene.sample}</code>
+                <small>
+                    {height} × {width} pixels · {bands} bands
+                </small>
+            </div>
+        </Panel>
+    );
+}
+function Overview({ r, d, source, declared, target }) {
+    const meta = d.card,
+        sp = source?.spectral,
+        ref = meta.provenance?.reference_method;
+    const note =
+        r.sid === "S0002"
+            ? "Keep orchards together when testing transfer to unseen farms. Exclude N_MV_NIR, an instrument prediction, from both inputs and responses."
+            : d.study.group && rows.some((x) => x.group === d.study.group && x.id !== r.id)
+              ? "Related sources share a precaution group. Review overlap before splitting."
+              : null;
+    return (
+        <>
+            <div className="mainGrid">
+                {d.scene ? (
+                    <Scene scene={d.scene} />
+                ) : sp?.curve?.median ? (
+                    <Panel
+                        title="Spectral profile"
+                        icon={Activity}
+                        action={
+                            <Jump row={r} tab="Signals">
+                                Inspect signal
+                            </Jump>
+                        }
+                    >
+                        <Curve key={source.source_id} source={source} declared={declared} />
+                    </Panel>
+                ) : (
+                    <Structure r={r} d={d} />
+                )}
+                {target ? (
+                    <Panel
+                        title="Target distribution"
+                        icon={ChartNoAxesColumn}
+                        action={
+                            <Jump row={r} tab="Variables">
+                                All variables
+                            </Jump>
+                        }
+                    >
+                        <Distribution v={target} />
+                    </Panel>
+                ) : (
+                    <Panel title="Source access" icon={FolderOpen} action={<Route row={r} />}>
+                        <Command r={r} d={d} />
+                    </Panel>
+                )}
+            </div>
+            <div className="mainGrid">
+                {d.scene ? (
+                    <Structure r={r} d={d} />
+                ) : (
+                    <Panel
+                        title="Experimental design"
+                        icon={FlaskConical}
+                        action={
+                            <Jump row={r} tab="Design">
+                                See design
+                            </Jump>
+                        }
+                    >
+                        <KV
+                            pairs={[
+                                ["Measurement", source?.name],
+                                ["Instrument", source?.instrument_name],
+                                ["Reference method", ref || d.study.reference],
+                                ["Alignment level", meta.alignment?.level],
+                                [
+                                    "Supplied split",
+                                    r.features.includes("Supplied split") ? "Available" : "None recorded",
+                                ],
+                                ["Precaution group", r.group || null],
+                            ]}
+                        />
+                        {note && <Notice flag>{note}</Notice>}
+                        {d.limitations && (
+                            <Disclosure title="Original review notes">
+                                <blockquote lang="fr">{d.limitations}</blockquote>
+                            </Disclosure>
+                        )}
+                    </Panel>
+                )}
+                <Panel
+                    title="Evidence"
+                    icon={BookOpen}
+                    action={
+                        <Jump row={r} tab="Evidence">
+                            Read passport
+                        </Jump>
+                    }
+                >
+                    <div className="coverageStat">
+                        <strong>{r.covered}</strong> documented fields
+                    </div>
+                    <KV
+                        pairs={[
+                            ["Observed evidence rows", num(d.review.observed)],
+                            ["Documented statements", num(d.review.documented)],
+                            ["Unconfirmed leads", num(d.review.candidates)],
+                            ["Fields in conflict", r.conflicts],
+                        ]}
+                    />
+                    <p className="fine">Several statements may describe one field.</p>
+                </Panel>
+            </div>
+            {d.experiments.tasks && (
+                <a className="notice" href={href(r, "Results")}>
+                    <ChartScatter />
+                    {d.experiments.tasks.length} postharvest evaluation tasks · Review methods, splits and scores{" "}
+                    <ArrowRight />
+                </a>
+            )}
+        </>
+    );
+}
+function Signals({ r, d, source: s, declared }) {
+    const sp = s?.spectral || {},
+        p = sp.score_plot;
+    if (!s) return <Structure r={r} d={d} />;
+    return (
+        <>
+            <Panel icon={Activity} title={s.name || s.source_id} action={<Tag>{s.source_id}</Tag>}>
+                {sp.curve?.median ? <Curve source={s} declared={declared} expanded /> : <Structure r={r} d={d} />}
+                <KV
+                    pairs={[
+                        ["Declared signal", declared?.signal_type],
+                        ["Automatic estimate", sp && s.signal_type],
+                        ["Instrument", s.instrument_name],
+                        ["Observations", num(s.n_observations)],
+                        ["Channels", num(s.n_variables)],
+                        ["Axis bounds", num(s.axis_min) + " – " + num(s.axis_max) + " " + s.axis_unit],
+                        ["Median channel step", num(sp.spacing?.median)],
+                    ]}
+                />
+                <Disclosure
+                    title="Axis, spacing and channel summaries"
+                    data={{ spacing: sp.spacing, curve: sp.curve, declared }}
+                />
+            </Panel>
+            {p?.points?.length > 0 && (
+                <Panel title="Principal components" icon={ChartScatter}>
+                    <PcaScatter
+                        width={870}
+                        height={314}
+                        points={p.points}
+                        explained={p.explained_variance_ratio}
+                        legend={false}
+                        title="Recorded score projection"
+                    />
+                    <p className="fine">{num(p.points.length)} plotted points · exploratory projection</p>
+                    <Disclosure title="Variance and scores" data={{ pca: sp.pca, score_plot: p }} />
+                </Panel>
+            )}
+            {sp.xy?.length > 0 && (
+                <Panel title="Channel–target associations" icon={Waves}>
+                    <p>
+                        Descriptive correlations on the reported pairs. The channel with the largest absolute
+                        correlation is not a validated predictor.
+                    </p>
+                    {sp.xy.map((x, i) => (
+                        <Disclosure key={i} open={!i} title={x.target + " · " + num(x.n) + " pairs"}>
+                            {x.curve?.corr && (
+                                <SpectraPlot
+                                    wavelengths={x.curve.axis}
+                                    series={[{ id: x.target, values: x.curve.corr, color: viz, opacity: 1 }]}
+                                    width={950}
+                                    height={236}
+                                    xLabel={"Axis · " + s.axis_unit}
+                                    yLabel="Correlation"
+                                    title={x.target}
+                                />
+                            )}
+                            <Tree data={x} />
+                        </Disclosure>
+                    ))}
+                </Panel>
+            )}
+            <Disclosure title="All source properties" data={s} />
+        </>
+    );
+}
+function Variables({ d }) {
+    const all = d.card.variables || [],
+        [q, setQ] = useState(""),
+        [role, setRole] = useState(""),
+        [which, set] = useState(all.find((v) => v.role === "target")?.name || all[0]?.name);
+    const list = all.filter((v) => (!role || v.role === role) && v.name.toLowerCase().includes(q.toLowerCase())),
+        v = list.find((t) => t.name === which) || list[0];
+    return (
+        <>
+            <div className="split">
+                <Panel title={"Variables · " + all.length} icon={Table2}>
+                    <SearchBox value={q} set={setQ} placeholder="Find a variable" />
+                    <div className="switch">
+                        {["", "target", "metadata"].map((k) => (
+                            <button key={k} aria-pressed={role === k} onClick={() => setRole(k)}>
+                                {text(k || "all")}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="varlist">
+                        {list.map((t) => (
+                            <button className={v === t ? "on" : ""} key={t.name} onClick={() => set(t.name)}>
+                                {t.name}
+                                <small>{t.role}</small>
+                            </button>
+                        ))}
+                    </div>
+                </Panel>
+                {v ? (
+                    <Panel
+                        title={v.name}
+                        icon={v.role === "target" ? Target : ClipboardList}
+                        action={<Tag color="teal">{v.role}</Tag>}
+                    >
+                        <div className="vgrid">
+                            <Distribution v={v} />
+                            <KV
+                                pairs={[
+                                    ["Type", v.type],
+                                    ["Unit", v.unit],
+                                    ["Denominator", v.denominator && text(v.denominator)],
+                                    ["Minimum", num(v.stats?.min)],
+                                    ["First quartile", num(v.stats?.q1)],
+                                    ["Median", num(v.stats?.median)],
+                                    ["Third quartile", num(v.stats?.q3)],
+                                    ["Maximum", num(v.stats?.max)],
+                                ]}
+                            />
+                        </div>
+                        <Disclosure
+                            title="Processing directives and recorded statistics"
+                            data={{ variable: v, contract: d.descriptor?.variables?.find((t) => t.name === v.name) }}
+                        />
+                    </Panel>
+                ) : (
+                    <Notice>
+                        {all.length ? "No matching variables." : "No variables declared for this conversion."}
+                    </Notice>
+                )}
+            </div>
+            <Panel title="Reference evidence" icon={BookOpen}>
+                <p>
+                    References reported by the review may describe a different version or a separate table. Only
+                    declared targets belong to this conversion.
+                </p>
+                {d.references.map((v, i) => (
+                    <Disclosure key={i} title={v.variable + " · " + v.kind + " · " + v.grain} data={v} />
+                ))}
+                {d.science.units && <Disclosure title="Measurement units and reference basis" data={d.science.units} />}
+                {d.science.analytical_units && (
+                    <Disclosure title="Analytical unit decisions" data={d.science.analytical_units} />
+                )}
+                <Disclosure
+                    title="Curation and join key"
+                    data={{ key: d.card.variable_join_key, curation: d.card.curation }}
+                />
+            </Panel>
+        </>
+    );
+}
+const metricRegistry = new Map(audit.metrics.map((m) => [m.metric_id, m]));
+function Measurement({ group, k, v }) {
+    const key = group + "." + k,
+        definition = metricRegistry.get(key);
+    const fraction = [
+        "integrity.finite_ratio",
+        "integrity.nan_ratio",
+        "integrity.zero_ratio",
+        "integrity.zero_column_ratio",
+        "artefacts.spike_rate",
+        "artefacts.jump_rate",
+        "artefacts.clip_fraction",
+        "quality.saturation_fraction",
+        "dimensionality.cumulative_top10",
+    ].includes(key);
+    const display =
+        typeof v === "number" ? (fraction ? num(100 * v, 5) + "%" : num(v, 6)) : v == null ? "Unavailable" : String(v);
+    const row = (
+        <div className="measurement">
+            <div>
+                <b>{text(k)}</b>
+                <small>{audit.help[key]}</small>
+            </div>
+            <code title={String(v)}>{display}</code>
+        </div>
+    );
+    return definition ? (
+        <details className="definition">
+            <summary>{row}</summary>
+            <Tree data={{ exact_value: v, ...definition }} />
+        </details>
+    ) : (
+        row
+    );
+}
+function Quality({ r, d, source }) {
+    const [q, set] = useState(""),
+        sp = source?.spectral || {},
+        profile = sp.profile || {},
+        diag = profile.diagnostics || [];
+    const ratios = sp.pca?.explained_variance_ratio || [];
+    const groups = Object.entries({
+        ...profile,
+        spacing: sp.spacing,
+        quality: sp.quality,
+        dimensionality: sp.dimensionality,
+    }).filter(
+        ([k, v]) =>
+            v && typeof v === "object" && !["diagnostics", "legacy_metric_aliases", "profile_scores"].includes(k),
+    );
+    return (
+        <>
+            {ratios.length > 0 && (
+                <div className="mainGrid">
+                    <Panel title="Variance by principal component" icon={ChartNoAxesColumn}>
+                        <div className="scree">
+                            {ratios.slice(0, 10).map((v, i) => (
+                                <div key={i} title={"PC" + (i + 1) + " · " + num(100 * v, 6) + "%"}>
+                                    <small>{num(100 * v, 2)}%</small>
+                                    <i style={{ height: 125 * v + "px" }} />
+                                    <b>PC{i + 1}</b>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="fine">
+                            Exploratory PCA · First {Math.min(10, ratios.length)} components · Common scale from 0 to
+                            100% of variance.
+                        </p>
+                        <Disclosure title="Full reported variance sequence" data={sp.pca} />
+                    </Panel>
+                    <Panel title="Spectral structure" icon={Waves} action={<Jump row={r} tab="Signals" />}>
+                        <KV
+                            pairs={[
+                                ["PCs to reach 95%", num(sp.dimensionality?.n_components_95)],
+                                ["PCs to reach 99%", num(sp.dimensionality?.n_components_99)],
+                                ["Effective rank", num(sp.dimensionality?.effective_rank)],
+                                ["Repeat groups", num(profile.repeatability?.n_repeat_groups)],
+                            ]}
+                        />
+                        <p className="fine">
+                            Variance describes the spectra. Selecting components for prediction requires training data
+                            and a validation design.
+                        </p>
+                    </Panel>
+                </div>
+            )}
+            <Panel icon={ScanLine} title="Source measurements" action={<Tag>{source?.source_id}</Tag>}>
+                <p>
+                    {r.scope} · {num(source?.n_observations)} observations. Noise estimates are roughness proxies. Check
+                    the producer and denominator before comparing values.
+                </p>
+                <SearchBox value={q} set={set} placeholder="Filter by metric, category or definition" />
+                {groups.map(([group, metrics]) => {
+                    const shown = Object.entries(metrics).filter(([k]) =>
+                        [group, k, audit.help[group + "." + k]]
+                            .join(" ")
+                            .replaceAll("_", " ")
+                            .toLowerCase()
+                            .includes(q.toLowerCase().replaceAll("_", " ")),
+                    );
+                    return shown.length ? (
+                        <Disclosure
+                            key={group + q}
+                            title={text(group) + " · " + shown.length}
+                            open={!!q || group === "integrity"}
+                        >
+                            {shown.map(([k, v]) =>
+                                typeof v === "object" && v != null ? (
+                                    <Disclosure key={k} title={text(k)} data={v} />
+                                ) : (
+                                    <Measurement key={k} group={group} k={k} v={v} />
+                                ),
+                            )}
+                        </Disclosure>
+                    ) : null;
+                })}
+                {!groups.length && <p>No numeric profile was released for this block.</p>}
+                <Disclosure title="Full source record · exact values and aliases" data={source} />
+            </Panel>
+            {diag.length > 0 && (
+                <Panel title="Diagnostic hypotheses" icon={CircleHelp}>
+                    <Notice>
+                        Uncalibrated indicators suggest checks to run. Their scores are neither probabilities nor
+                        dataset rankings.
+                    </Notice>
+                    {diag.map((e, i) => (
+                        <Disclosure key={i} title={e.label || e.key} data={e} />
+                    ))}
+                    <Disclosure title="Profile scores" data={profile.profile_scores} />
+                </Panel>
+            )}
+            <Disclosure title="Calculation protocol" data={d.card.qualification_provenance} />
+        </>
+    );
+}
+function Evidence({ d, r }) {
+    const [original, loaded] = useState(null);
+    useEffect(() => {
+        const controller = new AbortController();
+        async function load() {
+            const response = await fetch("data/" + encodeURIComponent(d.review.dataset_id) + ".claims.gz", {
+                signal: controller.signal,
+            });
+            if (!response.ok) throw Error("Missing bundle");
+            const bundle = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+            const { claims, retained_claims, ...documents } = bundle;
+            loaded({
+                documents,
+                byField: grouped(
+                    [...claims, ...retained_claims.map((c) => ({ ...c, retained: true }))],
+                    (c) => c.field_path,
+                ),
+            });
+        }
+        load().catch(() => {
+            if (!controller.signal.aborted) loaded({ error: true });
+        });
+        return () => controller.abort();
+    }, [d]);
+    const abc = useMemo(() => grouped(d.science.evidence || [], (e) => e.field_path), [d]);
+    const [q, set] = useState(""),
+        [filter, choose] = useState("available");
+    const subset = fields.filter((k) => {
+        const state = d.coverage[k];
+        return (
+            (filter === "all" ||
+                (filter === "available"
+                    ? ["prior", "added", "revisited", "conflict"].includes(state)
+                    : filter === state)) &&
+            [
+                k,
+                k.replaceAll("_", " "),
+                audit.fields[k][0],
+                JSON.stringify(d.facts[k] || []),
+                JSON.stringify(abc[k] || []),
+                ...(original?.byField?.[k] || []).map((c) => JSON.stringify(c.value)),
+            ]
+                .join(" ")
+                .toLowerCase()
+                .includes(q.toLowerCase())
+        );
+    });
+    const groups = grouped(subset, (k) => k.split(".")[0]);
+    return (
+        <Panel
+            title="Scientific passport"
+            icon={BookOpen}
+            action={<Tag color="blue">December review · {d.review.version}</Tag>}
+        >
+            <p>
+                {r.covered} documented fields · {d.review.candidate_only} fields with leads only · {r.conflicts}{" "}
+                conflicts. The original source wording and evidence locators are preserved. Field applicability varies
+                by experiment.
+            </p>
+            <div className="findline">
+                <SearchBox value={q} set={set} placeholder="Find a field, statement or subject" />
+                <Select
+                    label="Field status"
+                    value={filter}
+                    set={choose}
+                    options={[
+                        ["available", "Evidence & conflicts"],
+                        ["all", "All 173 fields"],
+                        ...Object.entries(stateNames),
+                    ]}
+                />
+            </div>
+            <div className="ph">
+                <strong>{subset.length} fields</strong>
+                <small>Machine draft · {d.review.documents} linked documents</small>
+            </div>
+            {!original ? (
+                <p>Loading original assertions…</p>
+            ) : original.error ? (
+                <Notice flag>Original claims could not be opened.</Notice>
+            ) : null}
+            {Object.entries(groups).map(([group, keys]) => (
+                <div key={group}>
+                    <h4>
+                        {text(group)} · {keys.length}
+                    </h4>
+                    {keys.map((k) => (
+                        <Disclosure
+                            key={k}
+                            title={
+                                <>
+                                    <span>{text(k.split(".").slice(1).join(" "))}</span>
+                                    <Tag color={stateColor[d.coverage[k]]}>{stateNames[d.coverage[k]]}</Tag>
+                                </>
+                            }
+                        >
+                            <p>{audit.fields[k][0]}</p>
+                            <code>{k}</code>
+                            {d.facts[k]?.map(([state, subject, val, citation, sha, src, locator, url], i) => (
+                                <div className="fact" key={i}>
+                                    <Tag color={stateColor[state]}>{text(state)}</Tag> <small>{subject}</small>
+                                    <blockquote>{val}</blockquote>
+                                    <small>
+                                        {src && (
+                                            <>
+                                                {src} · {locator}
+                                                <br />
+                                            </>
+                                        )}
+                                        {citation}
+                                    </small>
+                                    {link(url) && (
+                                        <a className="jump" target="_blank" rel="noreferrer" href={link(url)}>
+                                            Open evidence <ExternalLink />
+                                        </a>
+                                    )}
+                                    {sha && (
+                                        <details>
+                                            <summary>Evidence SHA-256</summary>
+                                            <code>{sha}</code>
+                                        </details>
+                                    )}
+                                </div>
+                            ))}
+                            {abc[k] && (
+                                <Disclosure title={"Block and source evidence · " + abc[k].length} data={abc[k]} />
+                            )}
+                            {original?.byField?.[k] && (
+                                <Disclosure
+                                    title={"Original assertions · " + original.byField[k].length}
+                                    data={original.byField[k]}
+                                />
+                            )}
+                        </Disclosure>
+                    ))}
+                </div>
+            ))}
+            {original?.documents && (
+                <Disclosure title="Documents, subjects, computations and content bindings" data={original.documents} />
+            )}
+            <Disclosure title="Review counts and provenance" data={d.review} />
+        </Panel>
+    );
+}
+function TaskScores({ task: t }) {
+    const lines = [
+        ["Baseline", t.baseline],
+        ["Raw", t.raw],
+        ["SNV", t.snv],
+    ].filter(([, v]) => v && Number.isFinite(+v));
+    const max = Math.max(...lines.map(([, v]) => +v));
+    if (!(max > 0)) return null;
+    return (
+        <div className="scores">
+            <div className="ph">
+                <b>RMSE · {t.unit || "target units"}</b>
+                <Tag color="teal">Selected · {t.chosen}</Tag>
+            </div>
+            {lines.map(([k, v]) => (
+                <div key={k} className="barline">
+                    <span>{k}</span>
+                    <i>
+                        <b style={{ width: (100 * v) / max + "%" }} />
+                    </i>
+                    <b>{num(v)}</b>
+                </div>
+            ))}
+            <small>Selection follows the archived training protocol. Test scores are shown in fixed order.</small>
+        </div>
+    );
+}
+function Results({ d }) {
+    const { tasks = [], metrics = [], manifest } = d.experiments;
+    const [kind, choose] = useState(tasks.some((t) => t.kind === "external") ? "external" : "internal"),
+        [q, set] = useState(""),
+        [page, paginate] = useState(0);
+    const hits = tasks.filter(
+        (t) =>
+            (!kind || t.kind === kind) &&
+            [t.y, t.domain, t.task, t.source, t.target].join(" ").toLowerCase().includes(q.toLowerCase()),
+    );
+    return (
+        <>
+            <Panel
+                title="Postharvest evaluations"
+                icon={ChartScatter}
+                action={<Tag color="blue">{tasks.length} tasks</Tag>}
+            >
+                <p>
+                    Archived results by direction, target and task. These experiments have their own split, exclusions
+                    and transformation choices. Match the experimental version before reusing a result.
+                </p>
+                {!tasks.length && (
+                    <Notice flag>No evaluated task is available. The archived manifest records the exclusions.</Notice>
+                )}
+                <div className="findline">
+                    <SearchBox
+                        value={q}
+                        set={(v) => {
+                            set(v);
+                            paginate(0);
+                        }}
+                        placeholder="Search targets, domains and tasks"
+                    />
+                    <Select
+                        label="Validation"
+                        options={["external", "internal"]}
+                        value={kind}
+                        all="All tasks"
+                        set={(v) => {
+                            choose(v);
+                            paginate(0);
+                        }}
+                    />
+                </div>
+                <p className="fine">
+                    {hits.length} tasks · RMSE in target units, lower is better. Balanced accuracy is higher for better
+                    classification. Intervals are as reported. Shared groups can recur across tasks.
+                </p>
+                {hits.slice(page * 12, page * 12 + 12).map((t, i) => {
+                    const subset = metrics.filter((m) =>
+                        ["source", "target", "task", "domain", "y", "kind", "unit"].every((k) => m[k] === t[k]),
+                    );
+                    return (
+                        <Disclosure
+                            key={t.job}
+                            open={i === 0}
+                            title={
+                                <span className="taskTitle">
+                                    <b>
+                                        {t.y} · {t.task}
+                                    </b>
+                                    <small>
+                                        {t.source} → {t.target}
+                                    </small>
+                                    <code>
+                                        {t.score.toUpperCase()} {num(t.selected)} {t.unit}
+                                    </code>
+                                </span>
+                            }
+                        >
+                            {t.score === "rmse" && <TaskScores task={t} />}
+                            <KV
+                                pairs={[
+                                    ["Train / test units", t.train_units + " / " + t.test_units],
+                                    ["Selected treatment", t.chosen],
+                                    ["Components", t.k],
+                                    ["Baseline", num(t.baseline)],
+                                    ["Reported 95% interval", num(t.lo95) + " – " + num(t.hi95)],
+                                    ["Split SHA-256", t.split_sha256],
+                                ]}
+                            />
+                            <Disclosure title="Task, exclusions and design" data={t} />
+                            <Disclosure title={"Associated metric rows · " + subset.length} data={subset} />
+                        </Disclosure>
+                    );
+                })}
+                <Pager n={hits.length} page={page} size={12} set={paginate} />
+            </Panel>
+            <Disclosure title="Archived study manifest" data={manifest} />
+            {Object.entries(d.experiments)
+                .filter(([k]) => !["tasks", "metrics", "manifest"].includes(k))
+                .map(([k, v]) => (
+                    <Disclosure key={k} title={text(k) + " · " + v.length} data={v} />
+                ))}
+            <Disclosure title="Evaluation policy" data={audit.policy} />
+            <Disclosure title={"All original metric rows · " + metrics.length} data={metrics} />
+        </>
+    );
+}
+function BlockList({ blocks }) {
+    const [q, set] = useState(""),
+        [page, paginate] = useState(0);
+    const list = blocks.filter((t) =>
+        [t.source, t.instrument, t.shape, t.signal, t.axis_unit].join(" ").toLowerCase().includes(q.toLowerCase()),
+    );
+    return (
+        <Panel title={"Review inventory · " + num(blocks.length) + " blocks"} icon={Boxes}>
+            <p>
+                Source edition as inspected by the reviewers. A block can represent repeated scans, a scene or another
+                view of the same units.
+            </p>
+            <SearchBox
+                value={q}
+                set={(v) => {
+                    set(v);
+                    paginate(0);
+                }}
+                placeholder="Find a source, shape or instrument"
+            />
+            {list.slice(page * 12, page * 12 + 12).map((b, i) => (
+                <Disclosure
+                    key={b.source + i}
+                    title={
+                        <span className="taskTitle">
+                            <b>{b.source}</b>
+                            <span>{b.instrument || b.signal}</span>
+                            <code>
+                                {b.shape} · {b.axis_unit}
+                            </code>
+                        </span>
+                    }
+                    data={b}
+                />
+            ))}
+            <Pager size={12} n={list.length} page={page} set={paginate} />
+        </Panel>
+    );
+}
+function Design({ d, r }) {
+    const related = rows.filter((v) => r.group && v.group === r.group && v !== r);
+    return (
+        <>
+            <Panel title="Units and partitions" icon={FlaskConical}>
+                <p>{d.card.identity?.description || d.study.title}</p>
+                <KV
+                    pairs={[
+                        ["Sample IDs", num(r.n)],
+                        ["Observation rows across sources", num(r.obs)],
+                        ["Join key", d.card.variable_join_key],
+                        ["Alignment level", d.card.alignment?.level],
+                        ["Precaution group", r.group],
+                        [
+                            "Native partitions",
+                            d.card.splits?.length ? d.card.splits.map((x) => x.name).join(", ") : "None recorded",
+                        ],
+                    ]}
+                />
+                {d.limitations && <blockquote>{d.limitations}</blockquote>}
+                {related.length > 0 && (
+                    <>
+                        <h4>Potential overlap · keep together during evaluation</h4>
+                        {related.map((t) => (
+                            <a className="itemlink" key={t.id} href={href(t)}>
+                                {name(t)} · {t.name}
+                                <ArrowRight />
+                            </a>
+                        ))}
+                    </>
+                )}
+                {d.card.warnings?.map((t, i) => (
+                    <Notice flag key={i}>
+                        {t}
+                    </Notice>
+                ))}
+                <Disclosure title="Sample identity, coverage and repetitions" data={d.card.alignment} />
+                <Disclosure title="Supplied partitions" data={d.card.splits} />
+                <Disclosure title="Source review · all declared dimensions" data={d.study.dimensions} />
+            </Panel>
+            <Structure r={r} d={d} />
+            {Object.keys(d.science).length > 0 && (
+                <Panel title="Scientific review" icon={Microscope}>
+                    {Object.entries(d.science)
+                        .filter(([k]) => k !== "evidence")
+                        .map(([k, v]) => (
+                            <Disclosure title={text(k) + " · " + v.length} data={v} key={k} />
+                        ))}
+                </Panel>
+            )}
+            {d.blocks.length > 0 && <BlockList blocks={d.blocks} />}
+        </>
+    );
+}
+function Access({ r, d }) {
+    const card = d.card;
+    return (
+        <>
+            <div className="mainGrid">
+                <Panel title="Acquisition" icon={Download} action={<Route row={r} />}>
+                    <Command r={r} d={d} />
+                    {r.local && (
+                        <KV
+                            pairs={[
+                                ["Local inventory", r.local],
+                                ["Snapshot", audit.inventory.slice(0, 10)],
+                            ]}
+                        />
+                    )}
+                    {r.access === "Token" && (
+                        <Disclosure title="Project client template">
+                            <p>
+                                Use an authorized server URL, an owner record digest and a token file from your
+                                administrator. No hosted copy is confirmed.
+                            </p>
+                            <div className="codebox">
+                                <pre>
+                                    {'import os, nirs4all_datasets as bank\n\ndata = bank.get("' +
+                                        r.id +
+                                        '",\n    server_url=os.environ["SERVER_URL"],\n    token_file=os.environ["TOKEN_FILE"],\n    record_id=os.environ["RECORD_ID"],\n    content_sha256=os.environ["RECORD_ID"],\n)'}
+                                </pre>
+                            </div>
+                        </Disclosure>
+                    )}
+                    {d.retrieval && <Disclosure title="Acquisition plan and file checksums" data={d.retrieval} />}
+                </Panel>
+                <Panel title="Rights and version" icon={Fingerprint}>
+                    <KV
+                        pairs={[
+                            ["Source license", d.study.source_license],
+                            ["Catalog license", card.governance?.license],
+                            ["Redistribution tier", r.tier],
+                            ["Content version", r.version],
+                            ["Review version", d.review.version],
+                        ]}
+                    />
+                    <p>{card.governance?.permitted_use || card.governance?.redistribution_rights}</p>
+                    {card.governance ? (
+                        <Disclosure title="Terms of use" data={card.governance} />
+                    ) : (
+                        <p>Consult the provider for current terms of use.</p>
+                    )}
+                </Panel>
+            </div>
+            <Panel title="Attribution & provenance" icon={BookMarked}>
+                <p>{card.provenance?.contributor}</p>
+                {d.study.url && link(d.study.url) && (
+                    <a className="itemlink" href={link(d.study.url)} target="_blank" rel="noreferrer">
+                        {d.study.title}
+                        <ExternalLink />
+                    </a>
+                )}
+                {d.papers?.map((p, i) => (
+                    <a key={i} className="itemlink" href={link(p.doi)} target="_blank" rel="noreferrer">
+                        {p.role} · {p.doi}
+                        <ExternalLink />
+                    </a>
+                ))}
+                {card.provenance?.origin_sources?.map(
+                    (o, i) =>
+                        link(o.locator) && (
+                            <a key={i} className="itemlink" href={link(o.locator)} target="_blank" rel="noreferrer">
+                                {o.title || o.locator}
+                                <ExternalLink />
+                            </a>
+                        ),
+                )}
+                {card.provenance && <Disclosure title="Provenance" data={card.provenance} />}
+                {card.versions && (
+                    <Disclosure
+                        title="Versions & integrity"
+                        data={{ versions: card.versions, integrity: card.integrity }}
+                    />
+                )}
+            </Panel>
+        </>
+    );
+}
+function Record({ r, d, tab, compare, toggle }) {
+    const sources = d.card.sources || [],
+        targets = (d.card.variables || []).filter((v) => v.role === "target");
+    const [si, setSi] = useState(0),
+        [vi, setVi] = useState(0),
+        [action, setAction] = useState(false);
+    const source = sources[si],
+        declared = d.descriptor?.sources?.find((s) => s.source_id === source?.source_id);
+    const props = { r, d, source, declared, target: targets[vi] };
+    const tabs = paths.filter(
+        (k) =>
+            ({
+                Signals: sources.length,
+                Variables: !!(d.card.variables?.length || d.references.length),
+                Quality:
+                    !!source?.spectral &&
+                    Object.values(source.spectral).some((v) => (Array.isArray(v) ? v.length : v != null)),
+                Results: !!d.experiments.manifest?.length,
+            })[k] ?? true,
+    );
+    const active = tabs.includes(tab) ? tab : "Overview";
+    useEffect(() => {
+        const el = document.querySelector(".tabs [aria-current]");
+        if (el) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 16;
+    }, [active]);
+    const View = { Overview, Signals, Variables, Quality, Design, Results, Evidence, Access }[active];
+    const mainAction = r.access === "Recipe" ? "Get dataset" : r.access === "Files" ? "Get files" : "View access";
+    const title = compact(r);
+    const description = d.card.identity?.description;
+    const sub =
+        r.id === "perten_cereals_nir"
+            ? "Whole barley, maize and wheat lots with moisture and protein references across years, countries and instrument models."
+            : r.sid === "S0002"
+              ? "Fresh leaf reflectance and Dumas nitrogen from nine citrus orchards in Huelva, Spain."
+              : description?.includes("Auto-generated")
+                ? null
+                : description;
+    const stats = sources.length
+        ? [
+              [Layers, "Samples", num(r.n), r.n == null ? "Count unavailable" : "Declared IDs"],
+              [
+                  ScanLine,
+                  "Observations",
+                  num(r.obs),
+                  sources.length === 1 ? "One source" : num(sources.length) + " sources",
+              ],
+              [Waves, "Channels", num(source.n_variables), source.instrument_name || source.source_id],
+              [
+                  Ruler,
+                  "Axis range",
+                  source.axis_min != null && source.axis_max != null
+                      ? num(source.axis_min, 2).replaceAll(",", "") + "–" + num(source.axis_max, 2).replaceAll(",", "")
+                      : "—",
+                  source.axis_unit,
+              ],
+              [
+                  Target,
+                  "Targets",
+                  num(r.targetCount),
+                  targets.length === 1 ? targets[0].name : r.task || "Declared targets",
+              ],
+          ]
+        : [
+              [Layers, "Material", r.material, "Review scope"],
+              [Boxes, "Blocks", num(r.sources), "Reported"],
+              [Grid2X2, "Shapes", num(d.study.dimensions?.shape_count), "Distinct arrays"],
+              [BookOpen, "Evidence", r.covered, "Fields"],
+              [CircleDot, "Conflicts", r.conflicts, "Fields"],
+          ];
+    return (
+        <main className="record">
+            <div className="crumb">
+                <a href="#/catalog">Catalog</a>
+                <ChevronRight />
+                {r.domain}
+                <ChevronRight />
+                <code>{name(r)}</code>
+            </div>
+            <div className="mast">
+                <div>
+                    <div className="tags">
+                        <Route row={r} />
+                        <Tag color="mint">{r.technique || r.material}</Tag>
+                        {!r.tier && r.technique && <Tag>{r.material}</Tag>}
+                        {r.version && <span className="fine">v{r.version}</span>}
+                        {d.card.governance?.license && <span className="fine">{d.card.governance.license}</span>}
+                        {r.conflicts > 0 && (
+                            <a href={href(r, "Evidence")}>
+                                <Tag color="red">{r.conflicts} conflicts</Tag>
+                            </a>
+                        )}
+                    </div>
+                    <h1 className={title.length > 85 ? "long" : ""}>{title}</h1>
+                    {sub && sub !== r.name && <p className="subtitle">{sub}</p>}
+                </div>
+                <div className="actions">
+                    <CompareButton r={r} compare={compare} toggle={toggle} />
+                    <button className="btn primary" onClick={() => setAction(true)}>
+                        <ArrowDownToLine />
+                        {mainAction}
+                    </button>
+                </div>
+            </div>
+            {action && (
+                <Modal title={mainAction} close={() => setAction(false)}>
+                    <Route row={r} />
+                    <Command r={r} d={d} />
+                    <button
+                        className="jump"
+                        onClick={() => {
+                            setAction(false);
+                            go(href(r, "Access"));
+                        }}
+                    >
+                        Read rights and provenance <ArrowRight />
+                    </button>
+                </Modal>
+            )}
+            <div className="tabs">
+                {tabs.map((t) => (
+                    <a key={t} href={href(r, t)} aria-current={t === active ? "page" : undefined}>
+                        {t}
+                        {t === "Variables" && <small>{d.card.variables?.length || d.references.length}</small>}
+                        {t === "Results" && <small>{d.experiments.tasks?.length || 0}</small>}
+                        {t === "Evidence" && <small>{r.covered}</small>}
+                    </a>
+                ))}
+            </div>
+            {["Overview", "Signals", "Quality"].includes(active) && (
+                <div className="pickers">
+                    {sources.length > 1 && (
+                        <>
+                            <b>Source</b>
+                            <Select
+                                label="Source"
+                                value={si}
+                                set={(x) => setSi(+x)}
+                                options={sources.map((s, i) => [
+                                    i,
+                                    s.source_id + " · " + (s.name || s.instrument_name || s.modality),
+                                ])}
+                            />
+                        </>
+                    )}
+                    {active === "Overview" && targets.length > 1 && (
+                        <>
+                            <b>Target</b>
+                            <Select
+                                label="Target"
+                                value={vi}
+                                set={(x) => setVi(+x)}
+                                options={targets.map((s, i) => [i, s.name])}
+                            />
+                        </>
+                    )}
+                    {r.scope && <small>Analysis · {r.scope}</small>}
+                </div>
+            )}
+            {active === "Overview" && <Stats list={stats} />}
+            <View {...props} key={active + si} />
+            <Disclosure title="Complete record · card, descriptor, evidence and original metrics">
+                <Tree data={d} />
+            </Disclosure>
+            <div className="endline">
+                <small>Local research preview · {r.id}</small>
+                <Copy value={location.href}>Copy link</Copy>
+            </div>
+        </main>
+    );
+}
+function Coverage() {
+    const [q, set] = useState(""),
+        [which, change] = useState("Fields");
+    const tally = grouped(rows, (r) => r.access);
+    const groups = grouped(fields, (k) => k.split(".")[0]);
+    return (
+        <main className="coverage">
+            <div className="eyebrow">
+                <ClipboardList /> COLLECTION AUDIT · {audit.date}
+            </div>
+            <h1>
+                What the catalog contains<span>.</span>
+            </h1>
+            <p>
+                One record per passport. An S number identifies a source record. A source may have multiple blocks and
+                share a population with other sources.
+            </p>
+            <div className="crosswalk">
+                <div>
+                    <b>{totals.historical} historical datasets</b>
+                    <small>Catalog identifier</small>
+                </div>
+                <div>
+                    <b>{structured - totals.historical} recent datasets</b>
+                    <small>S number and dataset identifier</small>
+                </div>
+                <div>
+                    <b>{rows.length - structured} source records</b>
+                    <small>S number only · includes three duplicates</small>
+                </div>
+            </div>
+            <p>
+                The last two groups account for the {totals.recent} recent records. The first two make up the{" "}
+                {structured} structured datasets.
+            </p>
+            <Stats
+                list={[
+                    [Database, "Records", num(rows.length), "Both inventories"],
+                    [Layers, "Structured", audit.counts["Structured descriptor"], "Dataset contracts"],
+                    [BookOpen, "Documented fields", num(totals.documented), "Across all records"],
+                    [CircleAlert, "Conflicts", totals.conflicts, audit.counts["Documentary conflict"] + " records"],
+                    [
+                        FlaskConical,
+                        "Evaluation tasks",
+                        num(totals.tasks),
+                        audit.counts["Postharvest tasks"] + " datasets",
+                    ],
+                ]}
+            />
+            <div className="halves">
+                {[
+                    [Object.entries(audit.counts), "Available analyses", Activity],
+                    [
+                        Object.entries(tally)
+                            .map(([k, v]) => [label(k), v.length])
+                            .sort((a, b) => b[1] - a[1]),
+                        "Primary access route",
+                        FolderOpen,
+                    ],
+                ].map(([values, title, icon]) => (
+                    <Panel key={title} title={title} icon={icon}>
+                        {values.map(([k, n]) => (
+                            <div key={k} className="barline">
+                                <span>{k}</span>
+                                <i>
+                                    <b style={{ width: (100 * n) / rows.length + "%" }} />
+                                </i>
+                                <b>{num(n)}</b>
+                            </div>
+                        ))}
+                        <p className="fine">
+                            {title === "Available analyses"
+                                ? "Counts include a record if at least one source or target has this output. Categories overlap."
+                                : "Primary actions describe the available recipe or source. File routes can cover a subset. Recipe assembly may require an extra dependency. Availability today is not inferred."}
+                        </p>
+                    </Panel>
+                ))}
+            </div>
+            {audit.inventory && (
+                <Panel title={"Local inventory · " + audit.inventory.slice(0, 10)} icon={Database}>
+                    <p>
+                        The local snapshot records file availability independently of the provider route. A complete raw
+                        inventory can still require preparation.
+                    </p>
+                    {Object.entries(grouped(rows, (r) => r.local)).map(([k, v]) => (
+                        <div className="barline" key={k}>
+                            <span>{k}</span>
+                            <i>
+                                <b style={{ width: (100 * v.length) / rows.length + "%" }} />
+                            </i>
+                            <b>{num(v.length)}</b>
+                        </div>
+                    ))}
+                </Panel>
+            )}
+            <Panel title="Analysis scope" icon={ScanLine}>
+                <p>Each record appears once. A selected summary can describe only part of the original material.</p>
+                {Object.entries(grouped(rows, (r) => r.scope || "No analysis card")).map(([k, v]) => (
+                    <div className="barline" key={k}>
+                        <span>{k}</span>
+                        <i>
+                            <b style={{ width: (100 * v.length) / rows.length + "%" }} />
+                        </i>
+                        <b>{num(v.length)}</b>
+                    </div>
+                ))}
+            </Panel>
+            <Panel title="Scientific inventory" icon={Microscope}>
+                <p>
+                    Denis Cornet’s review adds {num(totals.added)} newly documented fields across {totals.gained}{" "}
+                    passports. The proposed registry has {totals.registry} keys, including {fields.length} evidence
+                    fields. The source editions contain {num(totals.claims)} assertions. Applicability depends on the
+                    experiment. Counts are not quality scores.
+                </p>
+                <div className="findline">
+                    <SearchBox value={q} set={set} placeholder="Search the registry and definitions" />
+                    <div className="switch">
+                        {["Fields", "Metrics"].map((k) => (
+                            <button key={k} aria-pressed={k === which} onClick={() => change(k)}>
+                                {k} · {k === "Fields" ? fields.length : audit.metrics.length}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                {which === "Fields" ? (
+                    Object.entries(groups).map(([g, keys]) => {
+                        const filtered = keys.filter((k) =>
+                            [k, ...audit.fields[k]].join(" ").toLowerCase().includes(q.toLowerCase()),
+                        );
+                        return filtered.length ? (
+                            <Disclosure key={g + q} title={text(g) + " · " + filtered.length} open={!!q}>
+                                {filtered.map((k) => {
+                                    const f = audit.coverage[k];
+                                    return (
+                                        <div className="fielditem" key={k}>
+                                            <b>{k}</b>
+                                            <p>{audit.fields[k][0]}</p>
+                                            <small>
+                                                {audit.fields[k].slice(1).join(" · ")} · proposed deposit rules
+                                            </small>
+                                            <KV pairs={Object.entries(f).map(([s, n]) => [stateNames[s], num(n)])} />
+                                        </div>
+                                    );
+                                })}
+                            </Disclosure>
+                        ) : null;
+                    })
+                ) : (
+                    <>
+                        <Notice>
+                            The protocol 7 inventory includes legacy aliases and migration entries. Its size does not
+                            count independent computed properties.
+                        </Notice>
+                        {audit.metrics
+                            .filter((m) => JSON.stringify(m).toLowerCase().includes(q.toLowerCase()))
+                            .map((m, i) => (
+                                <Disclosure key={i} title={m.metric_id} data={m} />
+                            ))}
+                    </>
+                )}
+            </Panel>
+        </main>
+    );
+}
+function App() {
+    const [hash, setHash] = useState(location.hash),
+        [data, load] = useState(null),
+        [compare, updateList] = useState([]),
+        [query, update] = useState({});
+    const [, screen = "catalog", key, tab] = hash.split("/");
+    const r = screen === "record" ? find(key) : null;
+    useEffect(() => {
+        const handler = () => {
+            setHash(location.hash);
+            window.scrollTo(0, 0);
+        };
+        window.addEventListener("hashchange", handler);
+        return () => window.removeEventListener("hashchange", handler);
+    }, []);
+    useEffect(() => {
+        let active = true;
+        document.title = (r ? compact(r) : text(screen)) + " · Datasets · nirs4all";
+        if (r)
+            read(r.id)
+                .then((d) => {
+                    if (active) load({ id: r.id, d });
+                })
+                .catch((e) => {
+                    if (active) load({ id: r.id, error: e.message });
+                });
+        return () => {
+            active = false;
+        };
+    }, [r, screen]);
+    const toggle = (id) =>
+        updateList((v) => (v.includes(id) ? v.filter((x) => x !== id) : v.length < 4 ? [...v, id] : v));
+    const props = { compare, toggle };
+    return (
+        <>
+            <header>
+                <nav>
+                    <a className="logo" href="#/catalog">
+                        <img src="horizontal.svg" alt="nirs4all Datasets" />
+                    </a>
+                    <div className="navlinks">
+                        <a href="#/catalog" className={screen === "catalog" || r ? "current" : ""}>
+                            Catalog
+                        </a>
+                        <a href="#/coverage" className={screen === "coverage" ? "current" : ""}>
+                            Coverage
+                        </a>
+                        <a href="#/compare" className={screen === "compare" ? "current" : ""}>
+                            Compare {compare.length > 0 && <b>{compare.length}</b>}
+                        </a>
+                    </div>
+                    <a className="ecosystem" href="https://nirs4all.org" target="_blank" rel="noreferrer">
+                        nirs4all.org <ArrowUpRight />
+                    </a>
+                </nav>
+            </header>
+            {screen === "record" ? (
+                !r ? (
+                    <main>
+                        Unknown record. <a href="#/catalog">Back to catalog</a>
+                    </main>
+                ) : data?.id !== r.id ? (
+                    <main>Loading record…</main>
+                ) : data.error ? (
+                    <main>{data.error}</main>
+                ) : (
+                    <Record key={r.id} r={r} d={data.d} tab={tab} {...props} />
+                )
+            ) : screen === "coverage" ? (
+                <Coverage />
+            ) : screen === "compare" ? (
+                <Compare {...props} />
+            ) : (
+                <Catalog query={query} update={update} {...props} />
+            )}
+            {compare.length > 0 && screen !== "compare" && (
+                <div className="dock">
+                    <button onClick={() => updateList([])} aria-label="Clear comparison">
+                        <X />
+                    </button>
+                    <a href="#/compare">
+                        <GitCompareArrows /> Compare {compare.length} of 4 <ArrowRight />
+                    </a>
+                </div>
+            )}
+            <footer>
+                nirs4all Datasets <span>Private design preview · Local records only</span>
+            </footer>
+        </>
+    );
+}
+createRoot($("root")).render(<App />);
