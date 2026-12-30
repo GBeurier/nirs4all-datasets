@@ -19,9 +19,13 @@ from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING, Any, overload
 
 from nirs4all_datasets.config import Settings, get_settings
+from nirs4all_datasets.local import register_local
+from nirs4all_datasets.multimodal import save_multimodal
 
 if TYPE_CHECKING:  # type hints only; runtime resolves these lazily to keep import light
     from pathlib import Path
+
+    from nirs4all_io import MultimodalDataset
 
     from nirs4all_datasets.dataset import NirsDataset
     from nirs4all_datasets.project_client import MaterializedDataset
@@ -38,7 +42,7 @@ def get(
     name: str, *, root: str | Path = ".", source: str | None = None, split: str | None = None, token: str | None = None,
     instance: str | None = None, cache_dir: str | Path | None = None, concat: bool = True, reproduce: bool = False,
     guestbook_response: dict[str, Any] | None = None, server_url: None = None,
-) -> NirsDataset: ...
+) -> NirsDataset | MultimodalDataset: ...
 
 
 @overload
@@ -67,9 +71,10 @@ def get(
     content_sha256: str | None = None,
     timeout: float = 30.0,
     ca_file: str | Path | None = None,
-) -> NirsDataset | MaterializedDataset:
+) -> NirsDataset | MultimodalDataset | MaterializedDataset:
     """Resolve a catalog dataset and return it as a :class:`NirsDataset` (local-first, else fetch).
 
+    Local cohorts created with save_multimodal() return IO's MultimodalDataset, preserving source shapes.
     The bundled catalog works without a checkout. Current local canonical data are reused;
     packaged public recipes otherwise download and assemble original resources. Protected Dataverse records
     require a Dataverse token. Manual origins provide access instructions. The optional ``guestbook_response`` supplies a profile
@@ -97,7 +102,13 @@ def get(
         raise ValueError("Project options require an explicit server_url.")
 
     from nirs4all_datasets.access import get as _get
+    from nirs4all_datasets.multimodal import load_multimodal, local_card
 
+    local = local_card(root, name)
+    if local is not None:
+        if source is not None or split is not None or not concat or reproduce or guestbook_response is not None or token is not None or instance is not None:
+            raise ValueError("Spectral selection and retrieval options do not apply to a local multimodal cohort.")
+        return load_multimodal(root, name, local)
     return _get(name, root=root, source=source, split=split, token=token, instance=instance, cache_dir=cache_dir, concat=concat, reproduce=reproduce, guestbook_response=guestbook_response)
 
 
@@ -186,4 +197,4 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-__all__ = ["Settings", "get_settings", "get", "fetch", "get_public", "fetch_public", "retrieve", "NirsDataset", "list", "card", "metrics", "__version__"]
+__all__ = ["register_local", "save_multimodal", "Settings", "get_settings", "get", "fetch", "get_public", "fetch_public", "retrieve", "NirsDataset", "list", "card", "metrics", "__version__"]

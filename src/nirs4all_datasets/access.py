@@ -106,7 +106,12 @@ def _origin_message(name: str, descriptor: DatasetDescriptor) -> str:
     public = public_descriptor(descriptor)
     origins = [origin.model_dump(mode="json") for origin in public.origin_sources]
     routes = [route.model_dump(mode="json") for route in public.retrieval.routes]
-    return f"{name!r} has no automatic canonical download. " + access_guidance(name, public.tier.value, origins, routes, [p.model_dump(mode="json") for p in public.publications])
+    action = ""
+    if public.tier is not Tier.ANONYMIZED and any(
+        route["method"] == "raw_retrieve" and route["access"] == "open" and route["automated_download_allowed"] for route in routes
+    ):
+        action = f"Download selected originals with n4a-datasets retrieve {name} --no-prepare. "
+    return f"{name!r} has no automatic canonical download. " + action + access_guidance(name, public.tier.value, origins, routes, [p.model_dump(mode="json") for p in public.publications])
 
 
 def get(
@@ -190,7 +195,12 @@ def get(
         if current:
             return _wrap(dataset_dir, local_descriptor, source=source, split=split, concat=concat)
 
+    from nirs4all_datasets.local import registered
+
     descriptor = _read_descriptor(root, name)
+    external = registered(descriptor, cache_dir)
+    if external is not None:
+        return _wrap(external, descriptor, source=source, split=split, concat=concat)
     if descriptor.tier is Tier.PUBLIC:
         from nirs4all_datasets.public_pull import available, pull
 

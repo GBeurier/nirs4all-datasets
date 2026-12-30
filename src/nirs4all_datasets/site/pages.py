@@ -7,6 +7,7 @@ for an anonymized dataset.
 """
 from __future__ import annotations
 
+import json
 import math
 from typing import Any
 
@@ -368,10 +369,19 @@ def _icon_legend() -> str:
     return f'<div class="icon-legend"><span class="leg-title">Task</span>{items}</div>'
 
 
-def render_catalog(catalog: Catalog) -> str:
-    datasets = catalog.datasets
+def render_catalog(catalog: Catalog, *, local: list[dict[str, Any]] | None = None) -> str:
+    from nirs4all_datasets.studies import catalog_entries
+
+    inventory = catalog.root / "catalog/studies.json"
+    records = json.loads(inventory.read_text(encoding="utf-8"))["studies"] if inventory.is_file() else []
+    entries = catalog_entries([v.entry for v in catalog.datasets], records)
+    extra = [e for e in entries if e.get("source_only")] + [dict(c, local_cohort=True) for c in local or []]
+    datasets = catalog.datasets + [
+        DatasetView(e, "private", None, False, False, False, False, False, "") for e in extra
+    ]
+    modalities = sorted({m for v in datasets for m in v.entry.get("modalities", ["spectroscopy"])})
     cards = "".join(C.dataset_card(v) for v in datasets)
-    previews = inline_json({v.id: preview_view(v) for v in datasets})
+    previews = inline_json({v.id: preview_view(v) for v in catalog.datasets})
     families = sorted({str(v.entry.get("spectro_family")) for v in datasets if v.entry.get("spectro_family")})
     domains = sorted({str(v.entry.get("domain")) for v in datasets if v.entry.get("domain")})
     tiers = sorted({v.tier for v in datasets})
@@ -395,6 +405,7 @@ def render_catalog(catalog: Catalog) -> str:
       <input id="q" type="search" placeholder="Search name, id, source collection, target…" aria-label="Search datasets">
       <select id="f-access" aria-label="Filter by source access"><option value="">any source access</option><option value="open">open original source</option><option value="conditional">manual, token or undocumented</option></select>
       <select id="f-tier" aria-label="Filter by redistribution tier"><option value="">all redistribution tiers</option>{''.join(f'<option value="{esc(t)}">{esc({"public": "open redistribution", "private": "restricted redistribution", "anonymized": "anonymized"}.get(t, t))}</option>' for t in tiers)}</select>
+      <select id="f-modality" aria-label="Filter by modality"><option value="">all modalities</option>{opts(modalities)}</select>
       <select id="f-family" aria-label="Filter by family"><option value="">all families</option>{family_options}</select>
       <select id="f-domain" aria-label="Filter by source collection"><option value="">all source collections</option>{opts(domains)}</select>
       <select id="f-target" aria-label="Filter by target"><option value="">target or not</option><option value="yes">has target</option><option value="no">metadata-only</option></select>
@@ -469,7 +480,7 @@ _CATALOG_JS = """
 (function(){
   var cards=[].slice.call(document.querySelectorAll('.ds-card'));
   var q=document.getElementById('q'),count=document.getElementById('count'),empty=document.getElementById('empty'),grid=document.getElementById('cards');
-  var f={access:document.getElementById('f-access'),tier:document.getElementById('f-tier'),family:document.getElementById('f-family'),domain:document.getElementById('f-domain'),target:document.getElementById('f-target'),multi:document.getElementById('f-multi')};
+  var f={modality:document.getElementById('f-modality'),access:document.getElementById('f-access'),tier:document.getElementById('f-tier'),family:document.getElementById('f-family'),domain:document.getElementById('f-domain'),target:document.getElementById('f-target'),multi:document.getElementById('f-multi')};
   var sort=document.getElementById('f-sort');
   function apply(){
     var t=(q.value||'').trim().toLowerCase();var n=0;
@@ -478,6 +489,7 @@ _CATALOG_JS = """
       if(t&&c.getAttribute('data-name').indexOf(t)<0)ok=false;
       if(f.tier.value&&c.getAttribute('data-tier')!==f.tier.value)ok=false;
       if(f.access.value&&c.getAttribute('data-access')!==f.access.value)ok=false;
+      if(f.modality.value&&!c.dataset.modality.split(' ').includes(f.modality.value))ok=false;
       if(f.family.value&&c.getAttribute('data-family')!==f.family.value)ok=false;
       if(f.domain.value&&c.getAttribute('data-domain')!==f.domain.value)ok=false;
       if(f.target.value&&c.getAttribute('data-target')!==f.target.value)ok=false;
@@ -609,6 +621,11 @@ def _sources_panel(view: DatasetView, rel: str) -> str:
     sources = card.get("sources") or []
     if not sources:
         return f'<section class="panel wide"><h2>Spectral sources</h2><div class="panel-body">{C.panel_intro("Spectral sources")}<p class="dl-note">No spectral source summaries are recorded in this identity card.</p></div></section>'
+    if len(sources) > 20 and all(not any((s.get("spectral") or {}).values()) for s in sources):
+        rows = [[str(s.get("source_id")), str(s.get("name") or ""), _f(s.get("n_observations")) or "—", _f(s.get("n_variables")) or "—",
+                 _f(s.get("axis_min")) or "—", _f(s.get("axis_max")) or "—", s.get("axis_unit") or "—"] for s in sources]
+        table = C.data_table("Block inventory", ["ID", "Source", "Rows", "Channels", "Axis start", "Axis end", "Unit"], rows, num_cols={2, 3, 4, 5})
+        return f'<section class="panel wide"><h2>Spectral sources</h2><div class="panel-body" style="overflow:auto">{table}</div></section>'
     blocks: list[str] = []
     declarations = {source["source_id"]: source.get("signal_type") for source in view.declared_sources}
     for s in sources:
@@ -1369,6 +1386,10 @@ def render_dataset(view: DatasetView, *, review: str = "", studies: bool = False
             f'The current catalog metadata is shown above and below.</p>{rows}</div></section></div>'
         )
 
+    analysis_note = ""
+    if view.card and (view.card.get("qualification_provenance") or {}).get("assessment_mode") == "source_review":
+        scope = view.card["qualification_provenance"]["scope"]
+        analysis_note = f'<p><strong>Analysis scope · {esc(scope)}</strong> {esc(" ".join(view.card["warnings"]))}</p>'
     meta_description = _dataset_meta_description(view, domain, family)
     dataset_schema: dict[str, Any] = {
         "@context": "https://schema.org",
@@ -1403,6 +1424,7 @@ def render_dataset(view: DatasetView, *, review: str = "", studies: bool = False
 <section class="section" style="padding-top:36px">
   <div class="container">
     {kpis}
+    {analysis_note}
     {review if view.tier != "anonymized" else ""}
     <div style="margin-top:26px">{content}</div>
     <section class="panel wide" style="margin-top:20px"><h2>Load this dataset</h2><div class="panel-body">{C.panel_intro("Load this dataset")}{C.load_snippet(view.id, view.tier, open_retrieval=view.has_open_retrieval, retrieval_status=e.get("retrieval_status"), raw_route_available=bool(e.get("retrieval_route_count")))}<div style="margin-top:16px">{_downloads(view, rel)}</div></div></section>
@@ -1438,3 +1460,24 @@ def _dataset_meta_description(view: DatasetView, domain: str, family: str) -> st
     if not parts:
         parts.append(f"Dataset identity card for {view.name} in the nirs4all NIRS reference dataset catalog.")
     return " ".join(parts)
+
+
+def render_cohort(card: dict[str, Any], *, studies: bool) -> str:
+    """Render the local IO inventory without values, IDs, labels or coordinate lists."""
+    name = card["id"]
+    sections = []
+    for source in card["sources"]:
+        units = source.get("axis_units") or {}
+        axes = " × ".join(f"{axis} ({units[axis]})" if units.get(axis) else axis for axis in source["axes"])
+        shape = " × ".join("variable" if n is None else str(n) for n in source["shape"])
+        table = _kv([("Modality", source["modality"]), ("Representation", source["representation_id"]),
+                     ("Axes", axes), ("Shape", shape), ("Data type", source["dtype"]), ("Present rows", source["present"])])
+        sections.append(f'<section class="panel"><h2>{esc(source["source_id"])}</h2><div class="panel-body">{table}</div></section>')
+    body = f"""{C.nav("../", "catalog", studies=studies)}
+    <main class="section section-paper" style="padding-top:96px"><div class="container">
+    <a class="back" href="../catalog.html">← Back to the catalog</a>
+    <h1 class="ds-title">{esc(name)}</h1><p>Local cohort · {card["n_samples"]} rows · {card["n_targets"]} targets ·
+    {esc(card["source_alignment"])} alignment</p><div class="panel-grid">{''.join(sections)}</div>
+    <pre>from nirs4all_datasets import get
+data = get("{esc(name)}")</pre></div></main>{C.footer("../")}"""
+    return page(title=name, path=f"dataset/{name}.html", rel="../", body=body, active="catalog")

@@ -12,7 +12,7 @@ from pathlib import Path
 import typer
 import yaml
 
-app = typer.Typer(add_completion=False, help="Store, qualify, and serve RAW NIRS reference datasets.")
+app = typer.Typer(add_completion=False, help="Explore source records, spectral datasets and local multimodal cohorts.")
 
 
 def _descriptor(root: Path, dataset_id: str):  # noqa: ANN202
@@ -245,11 +245,12 @@ def status(root: Path = typer.Option(Path("."), help="Registry root.")) -> None:
 def site_cmd(
     root: Path = typer.Option(Path("."), help="Registry root."),
     out: Path = typer.Option(Path("site"), help="Output directory for the static site."),
+    include_local: bool = typer.Option(False, "--include-local", help="Include private cohort summaries in this local build."),
 ) -> None:
     """Build the static catalog site from the catalog + generated cards."""
     from nirs4all_datasets.site import build_site
 
-    typer.echo(f"site: {build_site(root, out)}")
+    typer.echo(f"site: {build_site(root, out, include_local=include_local)}")
 
 
 # =============================================================================
@@ -260,17 +261,38 @@ def list_cmd(
     root: Path = typer.Option(Path("."), help="Registry root."),
     tier: str | None = typer.Option(None, help="Filter by tier (public|private|anonymized)."),
     domain: str | None = typer.Option(None, help="Filter by domain."),
+    modality: str | None = typer.Option(None, help="Filter by data modality."),
     spectro_family: str | None = typer.Option(None, help="Filter by spectroscopy family (NIR|MIR|Raman|...)."),
 ) -> None:
     """List catalog datasets (optionally filtered)."""
     from nirs4all_datasets.catalog import search
 
-    entries = search(root, tier=tier, domain=domain, spectro_family=spectro_family)
+    entries = search(root, tier=tier, domain=domain, spectro_family=spectro_family, modality=modality)
     if not entries:
         typer.echo("(no datasets)")
         return
     for e in entries:
         typer.echo(f"{e['id']:<34} {e['tier']:<10} {e.get('spectro_family',''):<6} src={e.get('n_sources')} Y={e.get('n_targets')} n={e.get('n_samples')} doi={e.get('doi')}")
+
+
+@app.command("access")
+def access_cmd(identifier: str, open_page: bool = typer.Option(False, "--open", help="Open the original provider page.")) -> None:
+    """Describe the provider, terms and available acquisition command."""
+    import webbrowser
+    from urllib.parse import urlsplit
+
+    from nirs4all_datasets.studies import access_command, match
+
+    row = match(identifier, ".")
+    if row is None:
+        raise typer.BadParameter("Unknown study or dataset code.")
+    url = urlsplit(row["url"])
+    if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+        raise typer.BadParameter("Unsafe provider URL.")
+    keys = ("id", "dataset", "title", "url", "modalities", "access", "source_license", "embargo", "duplicate_of", "raw_count", "raw_bytes", "canonical_bytes")
+    typer.echo(json.dumps({**{k: row[k] for k in keys if row.get(k)}, "command": access_command(row)}, indent=2))
+    if open_page:
+        webbrowser.open(row["url"])
 
 
 @app.command("study")
@@ -364,6 +386,11 @@ def get(
     except (OSError, KeyError, RuntimeError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
+    from nirs4all_datasets.dataset import NirsDataset
+
+    if not isinstance(ds, NirsDataset):
+        typer.echo(f"loaded {dataset_id} with {len(ds)} samples and sources {list(ds.sources)}")
+        return
     typer.echo(f"loaded {dataset_id}: {len(ds.sources())} source(s) {ds.sources()}, {len(ds.sample_ids())} samples, {len(ds.variables())} variable(s), tier={ds.tier.value}")
 
 

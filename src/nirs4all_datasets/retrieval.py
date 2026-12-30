@@ -74,11 +74,18 @@ def retrieve(
     from nirs4all_datasets import _acquire
     from nirs4all_datasets.access import access_guidance
     from nirs4all_datasets.index import load_index
-    from nirs4all_datasets.studies import resolve_study
+    from nirs4all_datasets.studies import match, resolve_study
 
-    dataset_id = resolve_study(dataset_id, root)
-    index = load_index(root)
-    resolved = _acquire.resolve(index, dataset_id)
+    record = match(dataset_id, root)
+    if record and not record["dataset"] and record.get("raw_count"):
+        from nirs4all_datasets.schema import RetrievalRoute
+
+        dataset_id = record["id"]
+        raw = RetrievalRoute.model_validate(record["route"]).model_dump(mode="json", exclude_none=True)
+        resolved: dict[str, Any] = {"tier": "private", "retrieval": {"status": "missing_delegate", "routes": [raw]}}
+    else:
+        dataset_id = resolve_study(dataset_id, root)
+        resolved = _acquire.resolve(load_index(root), dataset_id)
     if prepare and resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):
         from nirs4all_datasets.public_pull import available, pull
         from nirs4all_datasets.schema import DatasetDescriptor

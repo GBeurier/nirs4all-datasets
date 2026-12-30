@@ -272,15 +272,20 @@ def dataset_card(view: DatasetView) -> str:
         badges.append(badge("metadata-only", "neutral"))
     if e.get("has_split"):
         badges.append(badge("native split", "neutral"))
-    if not view.has_card:
+    if e.get("source_only") or e.get("local_cohort"):
+        badges.append(badge(e["access"], "info"))
+    elif not view.has_card:
         badges.append(badge("card pending", "warn"))
     elif view.is_stale:
         badges.append(badge("stale card", "warn"))
     if (e.get("health") or {}).get("degraded"):
         badges.append(badge("origin degraded", "warn"))
 
+    href = f'study/{view.id}.html' if e.get("source_only") else f'dataset/{view.id}.html'
+    modalities = " ".join(e.get("modalities", ["spectroscopy"]))
+    alias = e.get("study_id", "")
     data_attrs = (
-        f'data-name="{esc(view.name.lower())} {esc(view.id)} {esc(domain.lower())} {esc(" ".join(str(t).lower() for t in e.get("targets") or []))}" '
+        f'data-modality="{esc(modalities)}" data-name="{esc(alias.lower())} {esc(modalities)} {esc(view.name.lower())} {esc(view.id)} {esc(domain.lower())} {esc(" ".join(str(t).lower() for t in e.get("targets") or []))}" '
         f'data-tier="{esc(tier)}" data-access="{"open" if view.has_open_retrieval else "conditional"}" data-family="{esc(family)}" data-domain="{esc(domain)}" '
         f'data-target="{"" if n_targets is None else "yes" if n_targets > 0 else "no"}" '
         f'data-multi="{"" if n_sources is None else "yes" if n_sources > 1 else "no"}" '
@@ -289,14 +294,15 @@ def dataset_card(view: DatasetView) -> str:
     )
     return f"""
 <article class="ds-card" style="--tier:{tier_var}" {data_attrs}>
-  <h3><a href="dataset/{esc(view.id)}.html">{esc(view.name)}</a></h3>
+  <h3><a href="{esc(href)}">{esc(view.name)}</a></h3>
+  {f'<div class="ds-domain">{esc(alias)} · {esc(e["access"])} · {esc(modalities)}</div>' if alias or e.get("local_cohort") else ""}
   {panel_intro("Dataset summary", text="Compare source, sample and target counts; open this card for variables, provenance and access instructions.", guide=False)}
   {icons_html}
   <div class="ds-preview-fallback">
     <div class="ds-domain">{esc(domain)} &middot; {esc(family_label(family))}</div>
     <div class="ds-meta">
       <div>Samples <b>{num(n_samples)}</b></div>
-      <div>Spectral variables <b>{num(n_features)}</b></div>
+      {f'<div>Spectral variables <b>{num(n_features)}</b></div>' if not e.get("source_only") and not e.get("local_cohort") else ""}
       <div>Targets <b>{num(n_targets)}</b></div>
       <div>Sources <b>{num(n_sources)}</b></div>
     </div>

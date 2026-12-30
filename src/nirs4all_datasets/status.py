@@ -72,7 +72,7 @@ def _distribution(entry: dict[str, Any]) -> str:
 def _state(entry: dict[str, Any]) -> str:
     """Processing stage: ``qualified`` (metrics computed) / ``canonical`` / ``described``."""
     if entry.get("has_card") and not entry.get("is_stale"):
-        return "qualified"
+        return "profiled" if entry.get("analysis_scope") else "qualified"
     return "canonical" if entry.get("has_manifest") else "described"
 
 
@@ -91,7 +91,7 @@ def dataset_status(entry: dict[str, Any], validation: dict[str, Any] | None) -> 
         "id": entry["id"],
         "tier": entry.get("tier"),
         "state": _state(entry),
-        "metrics_computed": bool(entry.get("has_card") and not entry.get("is_stale")),
+        "metrics_computed": _state(entry) == "qualified",
         "materialized": bool(entry.get("has_manifest")),
         "origin": _origin(entry),
         "validation": (validation or {}).get("validation", "pending"),
@@ -137,14 +137,14 @@ def render_status_md(rows: list[dict[str, Any]]) -> str:
         "",
         "## Summary",
         f"- **{len(rows)} datasets** — " + ", ".join(f"{n} {t}" for t, n in sorted(by_tier.items())),
-        "- **Processing:** " + ", ".join(f"{n} {s}" for s, n in sorted(by_state.items())) + " (qualified = metrics computed)",
+        "- **Processing:** " + ", ".join(f"{n} {s}" for s, n in sorted(by_state.items())) + " (qualified = metrics computed, profiled = scoped aggregate review)",
         "- **Origin:** " + ", ".join(f"{n} {o}" for o, n in sorted(by_origin.items())),
         "- **Validation (human):** " + ", ".join(f"{n} {v}" for v, n in sorted(by_val.items())),
         "- **Distribution:** " + ", ".join(f"{n} {_DIST_ICON[d]}" for d, n in sorted(by_dist.items())),
         "- **Retrieval:** " + ", ".join(f"{n} {s}" for s, n in sorted(by_retrieval.items())),
         "",
         "## Legend",
-        "- **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed)",
+        "- **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed). **`profiled`** records a source review with its analysis scope on the card.",
         "- **mat.** — ✅ canonical bytes materialized + SHA-256 in the manifest (download-verifiable)",
         "- **origin** — ✅ reachable · ⚠️ degraded (public, all open origins dead) · ❌ unreachable · — not probed",
         "- **validation** — ⏳ pending · 👁 reviewed · ✅ approved (human sign-off)",

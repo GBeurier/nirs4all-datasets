@@ -121,13 +121,21 @@ class NirsDataset:
 
         The qualify stage already writes an anonymized ``card.json`` for the anonymized tier; this also
         applies the public-card transform on read as a defence in depth (a stale/full card never leaks)."""
-        path = self._dir / "card.json"
-        if not path.exists():
-            return None
         from nirs4all_datasets.qualify.anonymize import public_card
 
-        card: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-        return public_card(card, self.tier)
+        path = self._dir / "card.json"
+        if path.exists():
+            card: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+            return public_card(card, self.tier)
+
+        from nirs4all_datasets.catalog import get_card
+        from nirs4all_datasets.manifest import processing_hash
+
+        # An external copy can omit the catalog card. Only reuse a version-matched review.
+        bundled = get_card(Path(__file__).resolve().parents[2], self.id)
+        if bundled and (bundled.get("integrity") or {}).get("processing_hash") == processing_hash(self._descriptor):
+            return public_card(bundled, self.tier)
+        return None
 
     def assessments(self) -> list[dict[str, Any]]:
         """Return validated optional assessments, with anonymized-tier redaction."""

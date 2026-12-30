@@ -22,6 +22,8 @@ def test_study_routes_and_evidence():
     keys = {row["id"] for row in rows}
     assert len(keys) == len(rows) == 776
     assert len(studies.search(access="open recipe")) == 235
+    assert sum(bool(row["dataset"]) for row in rows) == 531
+    assert sum(bool(row.get("raw_count")) for row in rows) == 185
     assert sum(r["reference"] == "Quantitative" for r in rows) == 149
     for row in rows:
         parsed = urlsplit(row["url"])
@@ -29,9 +31,9 @@ def test_study_routes_and_evidence():
         assert row["duplicate_of"] in keys | {""}
         assert row["group"] in keys | {""}
         assert sum(row["axes"].values()) == row["blocks"]
-        assert bool(row["dataset"]) == (row["access"] == "Open recipe")
+        assert bool(row["dataset"]) == (row["access"] == "Open recipe" or bool(row.get("manifest")))
         if row["dataset"]:
-            assert available(row["dataset"])
+            assert available(row["dataset"]) == (row["access"] == "Open recipe")
             assert (ROOT / "datasets" / row["dataset"] / "card.json").is_file()
     assert studies.resolve_study("S0688", ROOT) == "lake_sediment_loi"
     assert studies.search("specim huelva", technique="nir")[0]["id"] == "S0002"
@@ -93,3 +95,33 @@ def test_provider_pages_and_unsafe_links(tmp_path):
     out.mkdir()
     with pytest.raises(ValueError, match="Unsafe study locator"):
         render_studies(bank, out)
+
+
+def test_cards_and_commands(monkeypatch):
+    from nirs4all_datasets import card
+
+    assert card("S0345")["access"] == "Embargo"
+    assert card("S0004")["study"]["raw_count"]
+    assert card("S0265")["modalities"] == ["hyperspectral"]
+    opened = []
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    result = CliRunner().invoke(app, ["access", "S0345", "--open"])
+    assert opened == [json.loads(result.stdout)["url"]]
+    assert "retrieve S0004 --no-prepare" in CliRunner().invoke(app, ["access", "S0004"]).stdout
+
+
+@pytest.mark.parametrize("key", ["S0004", "S0696"])
+def test_original_files_share_native_verification(monkeypatch, key):
+    from nirs4all_datasets import _acquire
+
+    def fake(request, opts):
+        assert opts == {"max_total_bytes": 1234}
+        assert request["route"]["method"] == "raw_retrieve"
+        files = request["route"]["resources"]
+        assert all(len(item["sha256"]) == 64 and item["size"] > 0 for item in files)
+        return {"ok": True, "resources": files}
+
+    monkeypatch.setattr(_acquire, "retrieve_raw", fake)
+    result = retrieve(key, root=ROOT, max_total_bytes=1234, prepare=False, token="unused")
+    assert result["kind"] == "raw"
+    assert len(result["resources"]) == studies.lookup(key)["raw_count"]

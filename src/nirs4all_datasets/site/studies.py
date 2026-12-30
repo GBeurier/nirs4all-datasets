@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from nirs4all_datasets.studies import access_command
+
 from . import components as C
 from .escape import esc
 from .model import PUBLIC, Catalog
@@ -50,7 +52,9 @@ def _panel(row: Record, records: dict[str, Record], fields: int, date: str) -> s
     if row["embargo"]:
         access += f' · reported until {esc(row["embargo"])}'
     route = f'<a class="btn btn-primary" href="{esc(row["url"])}">Visit {esc(urls.hostname)} ↗</a>'
-    if not row["dataset"]:
+    if row.get("raw_count"):
+        access += f' · {row["raw_count"]:,} original files · {row["raw_bytes"]:,} bytes. Conversion is separate.'
+    elif row["access"] != "Open recipe":
         access += " · Check current availability and terms with the provider. No automatic download."
     if row["duplicate_of"]:
         access += " See " + link(row["duplicate_of"]) + " for the primary record."
@@ -68,6 +72,9 @@ def _panel(row: Record, records: dict[str, Record], fields: int, date: str) -> s
     if dims["shape_count"] > len(dims["shapes"]):
         shapes += f' · {dims["shape_count"]} distinct shapes in total'
     details = [
+        ("Modalities", ", ".join(row.get("modalities", []))),
+        ("Source license", row.get("source_license")),
+        ("Canonical size (bytes)", f'{row["canonical_bytes"]:,}' if row.get("canonical_bytes") else ""),
         ("Field", row["domain"]),
         ("Technique", row["technique"]),
         ("Reviewed material", row["representation"] + blocks),
@@ -95,19 +102,21 @@ def _panel(row: Record, records: dict[str, Record], fields: int, date: str) -> s
     return f"""<section class="panel wide" id="study" style="margin-top:24px;scroll-margin-top:84px">
     <h2>Study {esc(identifier)} · {esc(date)}</h2><div class="panel-body">
     <p>{access}</p><p>{route} <a class="btn" href="../studies.html">Explore all studies</a></p>
+    <pre style="overflow:auto"><code>{esc(access_command(row))}</code></pre>
     <table class="kv"><tbody>{table}</tbody></table>
     <p>These observations describe the reviewed source. Sample IDs may recur across blocks. When a recipe exists, check its card for available targets.
     A study can report reference values that are absent from its public files.</p>{caution}
     {_review(row["review"], fields)}</div></section>"""
 
 
-_FILTERS = {"access": "Access", "domain": "Field", "technique": "Technique", "reference": "Reference", "representation": "Material"}
+_FILTERS = {"modality": "Modality", "access": "Access", "domain": "Field", "technique": "Technique", "reference": "Reference", "representation": "Material"}
 
 
 def _hub(rows: list[Record], date: str) -> str:
+    rows = [dict(row, modality=" + ".join(row.get("modalities", []))) for row in rows]
     controls = ""
     for key, label in _FILTERS.items():
-        choices = sorted({v for row in rows for v in (row[key].split(" + ") if key == "technique" else [row[key]])})
+        choices = sorted({v for row in rows for v in (row[key].split(" + ") if key in ("technique", "modality") else [row[key]]) if v})
         options = "".join(f"<option>{esc(v)}</option>" for v in choices)
         controls += f'<select name="{key}" aria-label="{label}"><option value="">{label} · all</option>{options}</select>'
     items = []
@@ -131,7 +140,7 @@ def _hub(rows: list[Record], date: str) -> str:
     {controls}<button class="btn" type="reset">Clear</button></form>
     <h2 id="count" aria-live="polite">{len(rows)} records</h2>
     <div class="study-charts">{charts}</div>
-    <p>Open recipes use pinned source files. Other records link to the provider.
+    <p>Open recipes assemble original files. Original files can be downloaded separately. Other records link to the provider.
     Canonical material means a conversion was reviewed. Access and redistribution rights vary.
     Quantitative references include measurements. Other references may include classes, conditions or simulations.</p>
     <div class="panel" style="overflow:auto;margin-top:24px"><table class="data" id="studies">
@@ -192,6 +201,7 @@ def render_studies(catalog: Catalog, out: Path) -> dict[str, str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     rows = data["studies"]
     records = {row["id"]: row for row in rows}
+    visible = {v.id for v in catalog.datasets if v.tier != "anonymized"}
     public = {v.id for v in catalog.datasets if v.tier == PUBLIC and v.has_open_retrieval}
     (out / "study").mkdir()
     (out / "studies.html").write_text(_hub(rows, data["as_of"]), encoding="utf-8")
@@ -199,7 +209,9 @@ def render_studies(catalog: Catalog, out: Path) -> dict[str, str]:
     for key, row in records.items():
         panel = _panel(row, records, data["fields"], data["as_of"])
         if row["dataset"]:
-            if row["dataset"] not in public:
+            if row["dataset"] not in visible:
+                raise ValueError(f"Study {key} needs a visible dataset")
+            if row["access"] == "Open recipe" and row["dataset"] not in public:
                 raise ValueError(f"Study {key} needs a public recipe")
             panels[row["dataset"]] = panel
             continue

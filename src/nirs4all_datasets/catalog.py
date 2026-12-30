@@ -13,6 +13,7 @@ is set, so the index never advertises outdated facts for an edited descriptor.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -166,6 +167,9 @@ def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: di
         "is_stale": is_stale,
         "publishable": not descriptor.publication_blockers(),
     }
+    review = card.get("qualification_provenance") or {}
+    if card_fresh and review.get("assessment_mode") == "source_review":
+        entry["analysis_scope"] = review["scope"]
     if health is not None:
         entry["health"] = health
     curation = card.get("curation") if card_fresh else None
@@ -264,9 +268,26 @@ def load_catalog(root: str | Path) -> dict[str, Any]:
     return result
 
 
-def search(root: str | Path, *, tier: str | None = None, domain: str | None = None, spectro_family: str | None = None, has_target: bool | None = None) -> list[dict[str, Any]]:
+def search(root: str | Path, *, modality: str | None = None, tier: str | None = None, domain: str | None = None, spectro_family: str | None = None, has_target: bool | None = None) -> list[dict[str, Any]]:
     """Filter catalog entries by tier, domain, spectroscopy family, and/or whether a target is declared."""
     entries: list[dict[str, Any]] = load_catalog(root).get("datasets", [])
+    from nirs4all_datasets import studies
+    from nirs4all_datasets.multimodal import local_cards
+
+    base = Path(root) / "catalog"
+    study_file = base / "studies.json"
+    if study_file.is_file():
+        entries = studies.catalog_entries(entries, json.loads(study_file.read_text(encoding="utf-8"))["studies"])
+    elif not base.exists():
+        records = studies.search()
+        # A custom or partial index must not inherit unrelated provider records.
+        if {r["dataset"] for r in records if r["dataset"]} <= {e["id"] for e in entries}:
+            entries = studies.catalog_entries(entries, records)
+    for entry in entries:
+        entry.setdefault("modalities", ["spectroscopy"])
+    entries.extend(local_cards(root))
+    if modality is not None:
+        entries = [e for e in entries if modality in e["modalities"]]
     if tier is not None:
         entries = [e for e in entries if e.get("tier") == tier]
     if domain is not None:
@@ -274,10 +295,30 @@ def search(root: str | Path, *, tier: str | None = None, domain: str | None = No
     if spectro_family is not None:
         entries = [e for e in entries if e.get("spectro_family") == spectro_family]
     if has_target is not None:
-        entries = [e for e in entries if (e.get("n_targets", 0) > 0) == has_target]
+        entries = [e for e in entries if e.get("n_targets") is not None and (e["n_targets"] > 0) == has_target]
     return entries
 
 
 def get_card(root: str | Path, dataset_id: str) -> dict[str, Any] | None:
     """Return a dataset's generated identity card, if present."""
-    return _read_json(Path(root) / "datasets" / dataset_id / "card.json")
+    from nirs4all_datasets.multimodal import local_card
+    from nirs4all_datasets.studies import match
+
+    local = local_card(root, dataset_id)
+    if local is not None:
+        return local
+    record = match(dataset_id, root)
+    if record:
+        if not record["dataset"]:
+            return deepcopy(record)
+        dataset_id = record["dataset"]
+    path = Path(root) / "datasets" / dataset_id / "card.json"
+    if not path.is_file() and not (Path(root) / "catalog").exists() and Path(dataset_id).name == dataset_id:
+        from importlib.metadata import distribution
+
+        checkout = Path(__file__).resolve().parents[2] / "datasets" / dataset_id / "card.json"
+        path = checkout if checkout.is_file() else Path(str(distribution("nirs4all-datasets").locate_file(f"datasets/{dataset_id}/card.json")))
+    card = _read_json(path)
+    if record and card:
+        card["study"] = deepcopy(record)
+    return card

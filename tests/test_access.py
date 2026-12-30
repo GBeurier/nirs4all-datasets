@@ -208,3 +208,20 @@ def test_public_api_is_exposed() -> None:
     import nirs4all_datasets as n4ad
 
     assert all(callable(getattr(n4ad, fn)) for fn in ("get", "list", "card"))
+
+
+def test_external_manifest_registration(tmp_path, canonical_dataset):
+    from nirs4all_datasets import register_local
+
+    directory, desc = canonical_dataset("local_cohort", blocks=("X1", "X2"), sample_of={"o1": "s1", "o2": "s2"})
+    root, cache = tmp_path / "registry", tmp_path / "external"
+    _write_descriptor(root, desc)
+    receipt = register_local(desc.id, directory, root=root, cache_dir=cache)
+    assert receipt.is_file()
+    assert get(desc.id, root=root, cache_dir=cache, concat=False).sources() == ["X1", "X2"]
+    with (directory / "canonical/dataset.json").open("a") as stream:
+        stream.write("\n")
+    with pytest.raises(ValueError, match="Registered copy"):
+        get(desc.id, root=root, cache_dir=cache)
+    with pytest.raises(ValueError, match="Unverified"):
+        register_local(desc.id, directory, root=root, cache_dir=cache)

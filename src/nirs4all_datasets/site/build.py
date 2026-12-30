@@ -29,7 +29,7 @@ def _copy_metadata(view: DatasetView, root: Path, out: Path) -> None:
             shutil.copy2(src, data_dir / f"{view.id}.{suffix}")
 
 
-def build_site(root: str | Path, out: str | Path) -> Path:
+def build_site(root: str | Path, out: str | Path, *, include_local: bool = False) -> Path:
     """Build the catalog static site from ``root`` into ``out`` (regenerated wholesale); return ``out``.
 
     Writes ``index.html``, ``catalog.html``, one ``dataset/<id>.html`` per dataset, and the public-tier
@@ -48,7 +48,12 @@ def build_site(root: str | Path, out: str | Path) -> Path:
     has_studies = (out / "studies.html").is_file()
 
     (out / "index.html").write_text(pages.render_index(catalog), encoding="utf-8")
-    (out / "catalog.html").write_text(pages.render_catalog(catalog), encoding="utf-8")
+    from nirs4all_datasets.multimodal import local_cards
+
+    local = list(local_cards(root)) if include_local else []
+    for cohort in local:
+        (out / "dataset" / f'{cohort["id"]}.html').write_text(pages.render_cohort(cohort, studies=has_studies), encoding="utf-8")
+    (out / "catalog.html").write_text(pages.render_catalog(catalog, local=local), encoding="utf-8")
     (out / "guide.html").write_text(pages.render_guide(studies=has_studies), encoding="utf-8")
 
     for view in catalog.datasets:
