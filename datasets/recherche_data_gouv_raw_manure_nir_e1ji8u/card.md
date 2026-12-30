@@ -92,7 +92,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
 - **Redistribution rights:** Official Recherche Data Gouv page reports Etalab Open License 2.0, compatible CC-BY 2.0.
 - **DOI:** *Not specified.*
 

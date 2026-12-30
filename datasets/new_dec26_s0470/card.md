@@ -14,7 +14,7 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 - **Alignment:** sample level; *Not specified.* sample(s), 5 observation(s) total; sample_id available: False.
 - **Exported observations per source unit:** ND (identity/repetition information unavailable).
 - **Documented technical repetitions:** *Not specified.*.
-- **Variable grain / join key:** sample_id.
+- **Variable grain / join key:** Not applicable.
 
 ### Sources (X)
 
@@ -62,7 +62,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-LocalOnly
-- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
 - **Redistribution rights:** No redistribution grant for the assembled material.
 - **DOI:** *Not specified.*
 

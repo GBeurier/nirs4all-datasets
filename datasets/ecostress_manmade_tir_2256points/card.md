@@ -113,7 +113,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
 - **Redistribution rights:** Official ECOSTRESS page requests citation and states copyright/all rights reserved; converted matrices are private/internal until redistribution rights are clarified.
 - **DOI:** *Not specified.*
 

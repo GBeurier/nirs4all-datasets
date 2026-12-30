@@ -46,3 +46,15 @@ def test_render_datasheet_links_publications(canonical_dataset: Any) -> None:
     assert "### Related publications" in md
     for pub in desc.publications:
         assert pub.doi and f"https://doi.org/{pub.doi}" in md
+
+
+def test_datasheet_never_invents_a_join_key_or_token_requirement(canonical_dataset: Any) -> None:
+    """Unknown variable grain and restricted redistribution leave acquisition to the source."""
+    dataset_dir, desc = canonical_dataset("corn", blocks=("X1",), sample_of={"o1": "s1", "o2": "s2"})
+    card = qualify(dataset_dir, desc, compute_assets=False, compute_pca=False)
+    card["variable_join_key"] = None
+    card["governance"]["tier"] = "private"
+    md = render_datasheet(card, desc)
+    assert "Variable grain / join key:** Not specified." in md
+    assert "not openly redistributable" in md
+    assert "export requires an access token" not in md

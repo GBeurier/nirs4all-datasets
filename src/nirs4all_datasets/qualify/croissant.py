@@ -6,7 +6,7 @@ The canonical layout is multi-source: one Parquet per X :class:`~nirs4all_datase
 * each ``sources[]`` Parquet -> a ``cr:FileObject``, and (when present) ``variables.parquet`` -> a
   ``cr:FileObject``;
 * each source -> a ``cr:RecordSet`` with an array-valued ``spectrum`` field (the spectrum is one
-  array-valued field, not one field per wavelength) keyed by ``sample_id``;
+  array-valued field, not one field per wavelength) keyed by ``observation_id``;
 * each :class:`~nirs4all_datasets.schema.Variable` -> a ``cr:Field`` in a ``variables`` RecordSet,
   typed from its ``role``/``type``;
 * ``origin_sources`` + ``publications`` -> ``citation``/``url``; ``tier`` -> ``license``/usage notes.
@@ -64,7 +64,7 @@ _PARQUET_FORMAT = "application/vnd.apache.parquet"
 # Tier -> a short usage note appended to the dataset description (the SPDX license stays the legal fact).
 _TIER_USAGE = {
     "public": "Open tier: freely usable and redistributable under the stated license.",
-    "private": "Private tier: export requires an access token; not openly redistributable.",
+    "private": "Private material is not openly redistributable. Check access conditions with the original provider.",
     "anonymized": "Anonymized tier: variable names are masked and numeric targets are normalized (z-scored).",
 }
 
@@ -115,7 +115,7 @@ def _file_objects(card: dict[str, Any], hashes: dict[str, str], inst: str, file_
 
 
 def _source_record_sets(card: dict[str, Any], source_file_id: dict[str, str]) -> list[dict[str, Any]]:
-    """One RecordSet per source: a sample_id key field + an array-valued spectrum field."""
+    """One RecordSet per source: an observation_id key field + an array-valued spectrum field."""
     record_sets: list[dict[str, Any]] = []
     for source in card.get("sources") or []:
         source_id = source.get("source_id")
@@ -148,13 +148,15 @@ def _variables_record_set(card: dict[str, Any]) -> dict[str, Any] | None:
     variables = card.get("variables") or []
     if not variables:
         return None
-    key = card.get("variable_join_key", "sample_id")
-    key_field: dict[str, Any] = {
-        "@type": "cr:Field", "@id": f"variables/{key}", "name": key,
-        "description": "Sample identity (join key).", "dataType": "sc:Text",
-        "source": {"fileObject": {"@id": "file/variables.parquet"}, "extract": {"column": key}},
-    }
-    fields: list[dict[str, Any]] = [key_field]
+    key = card.get("variable_join_key")
+    fields: list[dict[str, Any]] = []
+    if key:
+        fields.append({
+            "@type": "cr:Field", "@id": f"variables/{key}", "name": key,
+            "description": "Observation identity (join key)." if key == "observation_id" else "Sample identity (join key).",
+            "dataType": "sc:Text",
+            "source": {"fileObject": {"@id": "file/variables.parquet"}, "extract": {"column": key}},
+        })
     for var in variables:
         name = var.get("name")
         unit = f", unit {var['unit']}" if var.get("unit") else ""
@@ -167,8 +169,8 @@ def _variables_record_set(card: dict[str, Any]) -> dict[str, Any] | None:
         fields.append(field)
     return {
         "@type": "cr:RecordSet", "@id": "variables", "name": "variables",
-        "description": f"Target and metadata variables keyed by {key}.",
-        "key": {"@id": f"variables/{key}"},
+        "description": f"Target and metadata variables keyed by {key}." if key else "Target and metadata variables. Join key unspecified.",
+        **({"key": {"@id": f"variables/{key}"}} if key else {}),
         "field": fields,
     }
 
@@ -189,7 +191,15 @@ def render_croissant(card: dict[str, Any], descriptor: DatasetDescriptor, *, has
     """
     inst = instance or descriptor.dataverse.instance
     doi = descriptor.dataverse.doi
-    landing = f"https://doi.org/{doi}" if doi else inst
+    origin_url = []
+    for src in descriptor.origin_sources:
+        if src.locator.startswith(("https://", "http://")):
+            origin_url.append(src.locator)
+        elif src.locator.startswith("10.") and "/" in src.locator:
+            origin_url.append(f"https://doi.org/{src.locator}")
+    landing = f"https://doi.org/{doi}" if doi else None
+    if not landing and origin_url:
+        landing = next((route.landing_url for route in descriptor.retrieval.routes if route.landing_url and route.landing_url.startswith(("https://", "http://"))), origin_url[0])
 
     identity = card.get("identity") or {}
     governance = card.get("governance") or {}
@@ -207,7 +217,6 @@ def render_croissant(card: dict[str, Any], descriptor: DatasetDescriptor, *, has
 
     citation = descriptor.citation
     pubs_url = [pub.doi and f"https://doi.org/{pub.doi}" for pub in descriptor.publications if pub.doi]
-    origin_url = [src.locator for src in descriptor.origin_sources if src.locator]
 
     return {
         "@context": _CONTEXT,
@@ -217,7 +226,7 @@ def render_croissant(card: dict[str, Any], descriptor: DatasetDescriptor, *, has
         "description": description,
         "version": (card.get("versions") or {}).get("content") or descriptor.versions.content,
         "license": governance.get("license") or descriptor.governance.license,
-        "url": landing,
+        **({"url": landing} if landing else {}),
         "sameAs": [u for u in (pubs_url + origin_url) if u],
         "citeAs": citation,
         "keywords": identity.get("keywords") or descriptor.keywords,

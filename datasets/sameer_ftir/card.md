@@ -14,7 +14,7 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 - **Alignment:** observation level; *Not specified.* sample(s), 1 observation(s) total; sample_id available: False.
 - **Exported observations per source unit:** ND (identity/repetition information unavailable).
 - **Documented technical repetitions:** *Not specified.*.
-- **Variable grain / join key:** sample_id.
+- **Variable grain / join key:** Not applicable.
 
 ### Sources (X)
 

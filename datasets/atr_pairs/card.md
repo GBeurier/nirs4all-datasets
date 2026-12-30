@@ -14,7 +14,7 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 - **Alignment:** sample level; 9 sample(s), 62 observation(s) total; sample_id available: True.
 - **Exported observations per source unit:** 3–6 (mean 3.444).
 - **Documented technical repetitions:** *Not specified.*.
-- **Variable grain / join key:** sample_id.
+- **Variable grain / join key:** Not applicable.
 
 ### Sources (X)
 

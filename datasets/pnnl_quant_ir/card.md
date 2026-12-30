@@ -85,7 +85,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
 - **Redistribution rights:** NIST/SRD rights are not cleared for redistribution of derived X/Y/M exports. Conversion is private/internal only.
 - **DOI:** *Not specified.*
 

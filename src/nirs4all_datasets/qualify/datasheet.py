@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 # Tier wording (Tier value -> a one-line distribution policy statement).
 _TIER_WORDING = {
     "public": "Open — freely usable and redistributable under the stated license.",
-    "private": "Private — export requires an access token (Dataverse); not openly redistributable.",
+    "private": "Private material is not openly redistributable. Check access conditions with the original provider.",
     "anonymized": "Anonymized — variable names are masked and numeric targets are normalized (z-scored); export requires a token.",
 }
 
@@ -142,6 +142,7 @@ def render_datasheet(card: dict[str, Any], descriptor: DatasetDescriptor) -> str
     reps = alignment.get("reps_per_sample") or {}
     tier = governance.get("tier") or identity.get("tier")
 
+    join_key = card.get("variable_join_key") if card.get("variables") else "Not applicable"
     reps_text = (
         f"{_fmt(reps.get('min'))}–{_fmt(reps.get('max'))} (mean {_fmt(reps.get('mean'))})"
         if reps else "ND (identity/repetition information unavailable)"
@@ -166,7 +167,7 @@ def render_datasheet(card: dict[str, Any], descriptor: DatasetDescriptor) -> str
         f"sample_id available: {_na(alignment.get('sample_id_available'))}.",
         f"- **Exported observations per source unit:** {reps_text}.",
         f"- **Documented technical repetitions:** {_na(alignment.get('technical_repetitions'))}.",
-        f"- **Variable grain / join key:** {_na(card.get('variable_join_key') or 'sample_id')}.",
+        f"- **Variable grain / join key:** {_na(join_key) if join_key else 'Not specified'}.",
         "",
         "### Sources (X)",
         "",

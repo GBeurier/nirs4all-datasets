@@ -101,7 +101,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
 - **Redistribution rights:** EcoSIS CKAN metadata exposes an open license.
 - **DOI:** *Not specified.*
 

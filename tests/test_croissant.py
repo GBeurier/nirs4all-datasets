@@ -68,3 +68,26 @@ def test_render_croissant_variable_datatypes(canonical_dataset: Any) -> None:
     assert fields["Moisture"]["dataType"] == "sc:Float"  # numeric target
     assert fields["variety"]["dataType"] == "sc:Integer"  # categorical target
     assert fields["Moisture"]["source"]["extract"]["column"] == "Moisture"
+
+
+def test_croissant_variable_keys_and_origin(canonical_dataset: Any) -> None:
+    """Distinguish observations from samples and never substitute an unrelated server URL."""
+    dataset_dir, desc = canonical_dataset("corn", blocks=("X1",), sample_of={"o1": "s1", "o2": "s1"})
+    card = qualify(dataset_dir, desc, compute_assets=False, compute_pca=False)
+    card["variable_join_key"] = "observation_id"
+    card["governance"]["tier"] = "private"
+    from nirs4all_datasets.schema import OriginSource
+
+    origin = OriginSource(kind="url", locator="10.1234/measurements", access="open")
+    desc = desc.model_copy(update={"origin_sources": [origin], "dataverse": desc.dataverse.model_copy(update={"doi": None})})
+    doc = render_croissant(card, desc, instance="https://unrelated.example")
+    assert doc["url"] == "https://doi.org/10.1234/measurements"
+    assert "export requires an access token" not in doc["description"]
+    variables = next(rs for rs in doc["recordSet"] if rs["@id"] == "variables")
+    assert variables["key"] == {"@id": "variables/observation_id"}
+    assert variables["field"][0]["description"] == "Observation identity (join key)."
+
+    card["variable_join_key"] = None
+    doc = render_croissant(card, desc)
+    variables = next(rs for rs in doc["recordSet"] if rs["@id"] == "variables")
+    assert "key" not in variables and all(field["name"] for field in variables["field"])
