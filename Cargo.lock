@@ -268,6 +268,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
+name = "bzip2"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c"
+dependencies = [
+ "libbz2-rs-sys",
+]
+
+[[package]]
 name = "calamine"
 version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1111,6 +1120,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "libbz2-rs-sys"
+version = "0.2.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d7ec35daa100c021d93d843dffb47767f7a042751403fccb254424fb4ba9252"
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1174,6 +1189,12 @@ checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "libyaml-rs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2e126dda6f34391ab7b444f9922055facc83c07a910da3eb16f1e4d9c45dc777"
 
 [[package]]
 name = "linux-raw-sys"
@@ -1344,7 +1365,7 @@ dependencies = [
  "csv",
  "directories",
  "hex",
- "nirs4all-formats",
+ "nirs4all-formats 0.6.0",
  "nirs4all-io",
  "nirs4all-io-core",
  "serde",
@@ -1369,8 +1390,8 @@ dependencies = [
  "flate2",
  "lzma-rs",
  "matfile",
- "nirs4all-formats-core",
- "nirs4all-hdf5-reader",
+ "nirs4all-formats-core 0.6.0",
+ "nirs4all-hdf5-reader 0.9.3-nirs4all.2",
  "nirs4all-netcdf-reader",
  "parquet",
  "quick-xml",
@@ -1380,6 +1401,24 @@ dependencies = [
  "sha2 0.11.1",
  "zip",
  "zstd",
+]
+
+[[package]]
+name = "nirs4all-formats"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cce8b70f7c0124289bd284ce3a8e263732bf24d08711d93df183144d4716b677"
+dependencies = [
+ "calamine",
+ "cfb",
+ "flate2",
+ "nirs4all-formats-core 0.6.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "nirs4all-hdf5-reader 0.9.3-nirs4all.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "zip",
 ]
 
 [[package]]
@@ -1393,8 +1432,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "nirs4all-formats-core"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6d147d25d07dfea301405e78ba9b403ffdd9f9e25cd7a899ed42f19bfbc7dabd"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "nirs4all-hdf5-reader"
-version = "0.9.3-nirs4all.1"
+version = "0.9.3-nirs4all.2"
 dependencies = [
  "flate2",
  "hdf5-core",
@@ -1410,18 +1461,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "nirs4all-hdf5-reader"
+version = "0.9.3-nirs4all.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "21f56011f29ea2220ce437eca23f038f6750556c471b7c0af171918c781a6260"
+dependencies = [
+ "flate2",
+ "hdf5-core",
+ "libc",
+ "lru",
+ "memmap2",
+ "ndarray",
+ "parking_lot",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "nirs4all-io"
 version = "0.8.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
  "bytes",
+ "bzip2",
+ "calamine",
  "cap-std",
  "csv",
  "flate2",
  "glob",
  "indexmap",
- "nirs4all-formats",
+ "lzma-rs",
+ "nirs4all-formats 0.6.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "nirs4all-io-core",
  "parquet",
  "regex",
@@ -1439,23 +1510,24 @@ version = "0.8.0"
 dependencies = [
  "csv",
  "indexmap",
- "nirs4all-formats-core",
+ "nirs4all-formats-core 0.6.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "regex",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "toml",
+ "yaml_serde",
 ]
 
 [[package]]
 name = "nirs4all-netcdf-reader"
-version = "0.9.3-nirs4all.1"
+version = "0.9.3-nirs4all.2"
 dependencies = [
  "memmap2",
  "ndarray",
  "netcdf-core",
- "nirs4all-hdf5-reader",
+ "nirs4all-hdf5-reader 0.9.3-nirs4all.2",
  "rayon",
  "thiserror 2.0.21",
 ]
@@ -2637,6 +2709,19 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "yaml_serde"
+version = "0.10.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33b729a08a9a6be689bbad3e2bf8015926db54b6622cc89c3a5f7dc174b9e918"
+dependencies = [
+ "indexmap",
+ "itoa",
+ "libyaml-rs",
+ "ryu",
+ "serde",
+]
 
 [[package]]
 name = "yoke"

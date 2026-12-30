@@ -5,7 +5,7 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
-## [0.5.0] - Unreleased
+## [0.5.0] - 2026-12-30
 
 - Cards detect signal types with nirs4all 1.11 and compute the PCA summary with Methods.
 - `nirs4all.run(recipe, dataset)` takes a dataset of the catalog as it is, with nirs4all 1.11.
