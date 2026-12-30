@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from nirs4all_datasets.bootstrap import build_descriptor_from_card
 from nirs4all_datasets.canonical import build_canonical
 from nirs4all_datasets.dataset import NirsDataset
+from nirs4all_datasets.manifest import build_manifest, write_manifest
 from nirs4all_datasets.qualify.assessments import (
     Assessment,
     canonical_content_hash,
@@ -18,7 +19,7 @@ from nirs4all_datasets.qualify.assessments import (
     read_assessments,
     write_assessments,
 )
-from nirs4all_datasets.qualify.profile import build_card
+from nirs4all_datasets.qualify.profile import build_card, qualify
 
 
 def prepared(tmp_path):
@@ -93,6 +94,60 @@ def test_shared_mode_never_refits_or_falls_back_to_legacy_kernels(tmp_path, monk
     assert card["sources"][0]["spectral"]["pca"] is None
     assert card["assessments"][0]["producer"] == "nirs4all-preflight"
     assert all(d["score"] is None for d in card["sources"][0]["spectral"]["profile"]["diagnostics"])
+
+
+@pytest.mark.parametrize("change", ["unchanged", "metadata", "canonical_bytes", "axis", "disabled"])
+def test_native_qualification_retains_only_compatible_historical_visuals(tmp_path, monkeypatch, change):
+    from nirs4all_datasets.qualify import metrics, native
+
+    out, descriptor, report = prepared(tmp_path)
+    manifest = build_manifest(descriptor, dataset_dir=out, converter_name="test", converter_version="1", converter_config={}, row_counts={})
+    write_manifest(manifest, out / "manifest.json")
+    legacy = qualify(out, descriptor, compute_pca=False)
+    assert legacy["sources"][0]["spectral"]["curve"]
+    assert legacy["variables"][0]["histogram"]
+    if change == "metadata":
+        descriptor = descriptor.model_copy(update={"description": "A different descriptor edition"})
+    elif change == "canonical_bytes":
+        config = out / "canonical/dataset.json"
+        config.write_bytes(config.read_bytes() + b"\n")
+    elif change == "axis":
+        legacy["sources"][0]["axis_unit"] = "um"
+        (out / "card.json").write_text(json.dumps(legacy), encoding="utf-8")
+
+    def assess_sources(dataset_dir, descriptor, *, synthetic=False):
+        context = "intrinsic/io-train/v1/user-provided"
+        write_assessments(dataset_dir, descriptor.id, [report | {"content_hash": canonical_content_hash(dataset_dir), "context_id": context}])
+        return {"producer": "nirs4all-preflight", "context_id": context}
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("a legacy visual was recomputed in native qualification")
+
+    monkeypatch.setattr(native, "assess_sources", assess_sources)
+    monkeypatch.setattr(metrics, "spectral_curve", forbidden)
+    monkeypatch.setattr(metrics, "histogram_bins", forbidden)
+    card = qualify(out, descriptor, native=True, compute_assets=change != "disabled")
+    provenance = card["qualification_provenance"]
+    source = card["sources"][0]["spectral"]
+    assert provenance["assessment_mode"] == "shared"
+    assert card["assessments"][0]["metrics"][0]["reason_code"] == "insufficient_samples"
+    assert source["pca"] is None
+    if change == "unchanged":
+        assert source["curve"] == legacy["sources"][0]["spectral"]["curve"]
+        assert provenance["historical_display"]["curves"] == ["X"]
+    else:
+        assert "curve" not in source
+    if change in {"unchanged", "axis"}:
+        assert card["variables"][0]["histogram"] == legacy["variables"][0]["histogram"]
+        assert provenance["historical_display"]["histograms"] == ["API_reference"]
+        origin = provenance["historical_display"]["origin"]
+        assert origin["legacy_calculation_protocol"] == legacy["protocol_version"]
+        assert origin["population"] == "canonical_card_population"
+        repeated = qualify(out, descriptor, native=True)
+        assert repeated["qualification_provenance"]["historical_display"] == provenance["historical_display"]
+    else:
+        assert "histogram" not in card["variables"][0]
+        assert "historical_display" not in provenance
 
 
 def test_anonymized_sidecars_drop_identifiers_and_detailed_values(tmp_path):

@@ -690,10 +690,12 @@ def qualify(dataset_dir: str | Path, descriptor: DatasetDescriptor, *, compute_a
     """
     dataset_dir = Path(dataset_dir)
     if native:
-        from nirs4all_datasets.qualify.native import assess_sources
+        from nirs4all_datasets.qualify.native import assess_sources, retain_historical_display
 
         selector = assess_sources(dataset_dir, descriptor, synthetic=synthetic)
         full_card = build_card(dataset_dir, descriptor, compute_assets=False, compute_pca=False, assessment_mode="shared", assessment_selector=selector)
+        if compute_assets and descriptor.tier != Tier.ANONYMIZED:
+            retain_historical_display(dataset_dir, full_card)
     else:
         if synthetic:
             raise ValueError("synthetic origin labeling requires native assessment")

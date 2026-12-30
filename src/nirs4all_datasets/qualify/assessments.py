@@ -112,13 +112,19 @@ class Assessment(BaseModel):
         return self
 
 
+def canonical_inventory_hash(records: list[tuple[str, str]]) -> str:
+    """Hash a canonical relative-path and SHA-256 inventory without reopening payload files."""
+    ordered = sorted(records, key=lambda record: Path(record[0]))
+    return hashlib.sha256(json.dumps(ordered, separators=(",", ":")).encode()).hexdigest()
+
+
 def canonical_content_hash(dataset_dir: str | Path) -> str:
     """Hash canonical relative paths and bytes, excluding every optional assessment."""
     canonical = Path(dataset_dir) / "canonical"
     if not (canonical / "dataset.json").is_file():
         raise FileNotFoundError("canonical/dataset.json is required")
-    records = [(str(p.relative_to(canonical)), sha256_file(p)) for p in sorted(canonical.rglob("*")) if p.is_file()]
-    return hashlib.sha256(json.dumps(records, separators=(",", ":")).encode()).hexdigest()
+    records = [(str(p.relative_to(canonical)), sha256_file(p)) for p in canonical.rglob("*") if p.is_file()]
+    return canonical_inventory_hash(records)
 
 
 def validate_assessments(reports: list[dict[str, Any]], dataset_dir: str | Path, dataset_id: str) -> list[dict[str, Any]]:

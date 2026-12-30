@@ -13,8 +13,9 @@ from typing import Any
 
 from nirs4all_datasets.canonical import resolve_config
 from nirs4all_datasets.dataset import NirsDataset
-from nirs4all_datasets.qualify.assessments import canonical_content_hash, read_assessments, write_assessments
-from nirs4all_datasets.schema import DatasetDescriptor
+from nirs4all_datasets.manifest import read_manifest, sha256_bytes, sha256_file
+from nirs4all_datasets.qualify.assessments import canonical_content_hash, canonical_inventory_hash, read_assessments, write_assessments
+from nirs4all_datasets.schema import DatasetDescriptor, FileRole
 
 
 def _execute(*args: str | Path) -> dict[str, Any]:
@@ -97,3 +98,89 @@ def score_plot(assessment: dict[str, Any]) -> dict[str, Any] | None:
             "metric_id": metric["metric_id"], "protocol_version": metric["protocol_version"], "view_id": metric["view_id"],
             "population_id": metric["population_id"], "n_aggregated_samples": n, "selection": "evenly-spaced-in-report-order",
             "points": [{"x": row[0], "y": row[1]} for row in points]}
+
+
+def retain_historical_display(dataset_dir: Path, card: dict[str, Any]) -> None:
+    """Keep compatible legacy display series apart from the native assessment evidence."""
+    manifest_path = dataset_dir / "manifest.json"
+    try:
+        old_bytes = (dataset_dir / "card.json").read_bytes()
+        old_card = json.loads(old_bytes)
+        manifest = read_manifest(manifest_path)
+        inventory = [
+            (str(Path(file.path).relative_to("canonical")), file.sha256)
+            for file in manifest.files
+            if file.role is FileRole.CANONICAL
+        ]
+    except (OSError, ValueError):
+        return
+    if not isinstance(old_card, dict):
+        return
+    hashes = card["integrity"]
+    old_hashes = old_card.get("integrity") or {}
+    if (
+        not manifest.canonical_hashes
+        or manifest.canonical_hashes != {Path(name).name: checksum for name, checksum in inventory if name.endswith(".parquet")}
+        or manifest.dataset_id != card["identity"]["id"]
+        or manifest.processing_hash != hashes["processing_hash"]
+        or {report["content_hash"].removeprefix("sha256:") for report in card["assessments"]} != {canonical_inventory_hash(inventory)}
+        or old_card.get("identity") != card["identity"]
+        or old_card.get("schema_version") != card["schema_version"]
+        or any(not hashes[key] or hashes[key] != old_hashes.get(key) for key in ("content_hash", "metadata_hash", "processing_hash"))
+    ):
+        return
+    provenance = old_card.get("qualification_provenance") or {}
+    carried = provenance.get("historical_display") or {}
+    manifest_hash = sha256_file(manifest_path)
+    from_legacy = provenance.get("assessment_mode") == "legacy"
+    if from_legacy:
+        protocol = provenance.get("legacy_calculation_protocol")
+        if protocol is None or protocol != old_card.get("protocol_version"):
+            return
+        origin = {
+            "producer": "nirs4all-datasets",
+            "legacy_calculation_protocol": protocol,
+            "population": "canonical_card_population",
+            "card_sha256": sha256_bytes(old_bytes),
+            "manifest_sha256": manifest_hash,
+        }
+    else:
+        previous_origin = carried.get("origin")
+        if not previous_origin or previous_origin.get("manifest_sha256") != manifest_hash:
+            return
+        origin = previous_origin
+
+    previous_sources = {source["source_id"]: source for source in old_card.get("sources", [])}
+    curves = []
+    for source in card["sources"]:
+        key = source["source_id"]
+        previous = previous_sources.get(key, {})
+        curve = (previous.get("spectral") or {}).get("curve")
+        grid_fields = ("axis_unit", "axis_min", "axis_max", "n_variables", "n_observations")
+        if (
+            curve
+            and (from_legacy or key in carried["curves"])
+            and not source["spectral"].get("curve")
+            and all(source.get(field) == previous.get(field) for field in grid_fields)
+        ):
+            source["spectral"]["curve"] = curve
+            curves.append(key)
+
+    previous_variables = {variable["name"]: variable for variable in old_card.get("variables", [])}
+    histograms = []
+    for variable in card["variables"]:
+        name = variable["name"]
+        previous = previous_variables.get(name, {})
+        histogram = previous.get("histogram")
+        if (
+            histogram
+            and (from_legacy or name in carried["histograms"])
+            and not variable.get("histogram")
+            and all(variable.get(field) == previous.get(field) for field in ("role", "type", "unit", "denominator"))
+        ):
+            variable["histogram"] = histogram
+            histograms.append(name)
+
+    if curves or histograms:
+        card["qualification_provenance"]["historical_display"] = {"origin": origin, "curves": curves, "histograms": histograms}
+        card["warnings"].append("Display includes historical summary series for the canonical card population. See qualification_provenance.historical_display.")

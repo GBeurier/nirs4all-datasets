@@ -16,7 +16,7 @@ The 0.6.0 candidate embeds 330 registered public datasets. In this snapshot:
 | Discover | 330 datasets | Read the name, license, origin and access policy. |
 | Request originals | 327 datasets | Inspect `original_request`. 307 have direct URLs, 20 use a provider inventory. |
 | Compare with expected digests | 235 datasets | All 1,066 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare a portable table | 12 datasets, 15 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Prepare a portable table | 26 datasets, 29 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
 The guestbook for the malaria dataset requires manual access. Harvard forage and Fairdata need server-issued
@@ -33,6 +33,8 @@ n4ds catalog > public.json
 n4ds originals padua_butter_nir --path ./originals
 n4ds get padua_butter_nir --source X1 --path ./originals --out butter-X1
 ```
+
+For a joined table, supply a directory containing every named CSV. Twelve source plans join two to four original files using IO. The provenance records matched and unmatched observations for each lookup table.
 
 For Butter the original must be named `Butter database.xlsx`. A local path disables network access.
 Omit it to use the native cache and the author's origin. Set `--max-total-bytes` to control transfers.
@@ -139,8 +141,13 @@ and ambiguous split selections require separate handling. A refused operation ha
 Public score plots use Preflight `structure.pca_scores` protocol 0.1.0, centered view, development samples.
 The display keeps up to 800 evenly spaced rows in report order and drops identifiers. The full report
 retains all eligible scores. This view has different sampling and population semantics from Protocol 7.
-The host continues to produce descriptive metadata and variable summaries. Legacy curves, target
-associations and other historical fields do not have complete shared equivalents. Existing published
+The host continues to produce descriptive metadata and variable summaries. Preflight's intrinsic
+report supplies development diagnostics and PCA scores. Spectral quantile curves and variable
+histograms come from the historical card when its canonical data and descriptor hashes match the
+current edition and the source grid or variable definition matches. The selected reports must also
+match the manifest's canonical file inventory. The card records the originating protocol, population,
+card and manifest digests, and the selected series in `qualification_provenance.historical_display`.
+Native evidence retains its own population, protocol and unavailability reasons. Existing published
 cards stay on their recorded protocols until individually regenerated and checked.
 
 Regenerate the embedded inventory with the project environment using
