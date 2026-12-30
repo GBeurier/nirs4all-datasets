@@ -23,3 +23,7 @@ for (const f of ["ibm-plex-sans", "inter"])
         "node_modules/@fontsource-variable/" + f + "/files/" + f + "-latin-wght-normal.woff2",
         "out/" + f + ".woff2",
     );
+copyFileSync(
+    "node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2",
+    "out/plex-italic.woff2",
+);

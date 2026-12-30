@@ -174,7 +174,30 @@ def browse(records: list[dict], every: bool) -> None:
             )
             fits()
 
-        page.goto(BASE + "catalog")
+        page.goto(BASE.split("#")[0])
+        page.locator(".viz-card").first.wait_for()
+        assert page.locator(".viz-card").count() == 13
+        assert page.locator(".kpis b").first.inner_text() == "772"
+        assert page.locator('.bankCharts a[href^="#/record/"] .pt').count() > 0
+        assert not page.locator('.bankCharts a[href^="dataset/"]').count()
+        page.set_viewport_size({"width": 390, "height": 920})
+        fits()
+        page.set_viewport_size({"width": 1440, "height": 960})
+        page.locator(".intro .primary").click()
+        page.locator(".cardGrid").wait_for()
+        assert page.locator(".bankCard").count() == len(records)
+        assert not page.locator(".catalog .pager").count()
+        assert page.locator(".bankCard .domain").count() == len(records)
+        page.locator(".results .switch button").last.click(timeout=20000)
+        page.locator(".catalogGrid tbody").wait_for(timeout=20000)
+        assert page.locator(".catalogGrid tbody tr").count() == len(records)
+        assert "Channels" in page.locator(".catalogGrid thead").inner_text()
+        page.locator(".results .switch button").first.click(timeout=20000)
+        page.locator(".cardGrid").wait_for(timeout=20000)
+        page.get_by_label("Task", exact=True).select_option("classification")
+        assert page.locator(".bankCard").count() == sum("classification" in (r["task"] or "") for r in records)
+        page.get_by_label("Task", exact=True).select_option("")
+
         page.locator(".search input").fill("S0002")
         assert page.locator(".rowname").count() == 1
         with page.expect_download() as downloaded:
@@ -209,6 +232,21 @@ def browse(records: list[dict], every: bool) -> None:
         assert picks.nth(4).is_disabled()
         page.locator(".dock a").click()
         page.locator("thead th").first.wait_for()
+        assert page.locator("thead th").count() == 5
+        page.locator(".compareGrid .spark").first.wait_for()
+        source_choice = page.locator(".compareGrid select").first
+        initial = page.locator(".compareGrid .spark path").first.get_attribute("d")
+        source_choice.select_option(index=1)
+        assert page.locator(".compareGrid .spark path").first.get_attribute("d") != initial
+        size = page.locator(".compareGrid tr").count()
+        page.get_by_label("Differences only").check()
+        assert page.locator(".compareGrid tr").count() < size
+        page.set_viewport_size({"width": 390, "height": 920})
+        fits()
+        page.set_viewport_size({"width": 1440, "height": 960})
+        page.locator(".compareGrid thead button").first.click()
+        page.locator(".addRecord input").fill("S0005")
+        page.locator(".suggestions button").first.click()
         assert page.locator("thead th").count() == 5
         page.goto(BASE + "catalog")
         page.get_by_label("Clear comparison").click()

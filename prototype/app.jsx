@@ -47,6 +47,8 @@ import {
     PcaScatter,
     Histogram,
 } from "nirs4all-ui/viz/index.js";
+import { Sparkline } from "nirs4all-ui/viz/Sparkline.js";
+import { ComparisonTable } from "nirs4all-ui/components/ComparisonTable.js";
 import { ImagePixels } from "nirs4all-ui/multimodal/index.js";
 import { createPortal } from "react-dom";
 
@@ -282,45 +284,303 @@ function Pager({ page, set, n, size }) {
 }
 const hasCurve = (s) => s?.spectral?.curve?.median?.some(Number.isFinite);
 
+const domainGroups = [
+    ["#248252", ["Plant ecology & vegetation", "Plants and forests"]],
+    ["#9a6814", ["Agriculture", "Agriculture and livestock"]],
+    ["#bb531b", ["Food & beverages", "Food and beverages"]],
+    ["#906039", ["Soil science"]],
+    ["#0878a7", ["Water", "Water and environment"]],
+    ["#6748b3", ["Chemistry", "Chemistry and biochemistry"]],
+    ["#395cb5", ["Polymers & manufactured materials", "Materials and textiles", "Polymers and microplastics"]],
+    ["#b33a65", ["Biomedical", "Medicine and biology", "Functional NIRS"]],
+    ["#983f93", ["Pharmaceutical & forensic", "Pharmaceuticals"]],
+    ["#805947", ["Geology & planetary materials", "Geology and minerals"]],
+    ["#127974", ["Microbiology and bioprocessing", "Zoology"]],
+    ["#53559c", ["Remote sensing", "Astrochemistry and astronomy"]],
+    ["#a63e38", ["Fuels", "Cultural heritage"]],
+];
+const domainColors = new Map(domainGroups.flatMap(([color, domains]) => domains.map((d) => [d, color])));
+const domainStyle = (r) => ({ "--domain": domainColors.get(r.domain) || "#53657d" });
+const taskLabel = (r) => r.task?.split("+").map(text).join(" + ") || "—";
+function Domain({ r }) {
+    return (
+        <span className="domain" style={domainStyle(r)}>
+            {r.domain || "Unspecified"}
+        </span>
+    );
+}
 function Spark({ row: r }) {
     const [x, y] = r.preview;
     if (!x?.length || !y?.some(Number.isFinite))
-        return <span className="dim">{r.material === "Specialized" ? "Array inventory" : "—"}</span>;
-    const a = Math.min(...x),
-        b = Math.max(...x),
-        finite = y.filter(Number.isFinite),
-        lo = Math.min(...finite),
-        hi = Math.max(...finite);
-    const path = x
-        .map((v, i) =>
-            !Number.isFinite(y[i])
-                ? ""
-                : (i && Number.isFinite(y[i - 1]) ? "L" : "M") +
-                  (((v - a) / (b - a || 1)) * 106 + 2).toFixed(1) +
-                  " " +
-                  (30 - ((y[i] - lo) / (hi - lo || 1)) * 26).toFixed(1),
-        )
-        .join("");
+        return (
+            <span className="dim">
+                {r.scope === "Calculated modes"
+                    ? "Mode distributions"
+                    : r.signalStatus === "No finite signal"
+                      ? "No finite signal"
+                      : r.material || "—"}
+            </span>
+        );
     return (
-        <svg
-            viewBox="0 0 110 34"
+        <Sparkline
+            x={x}
+            y={y}
+            label={"Median signal · " + r.previewSource + " · individually scaled"}
             className="spark"
-            role="img"
-            aria-label={"Median signal · " + r.previewSource + " · individually scaled"}
-        >
-            <path d={path} stroke={viz} strokeLinejoin="round" fill="none" strokeWidth="1.7" />
+        />
+    );
+}
+const waves = [
+    [260, 50, 0.0044, 0, "#0d9488"],
+    [290, 38, 0.0038, 2.1, "#0891b2"],
+    [230, 30, 0.0052, 4.2, "#059669"],
+].map(([base, amp, freq, phase, color]) => {
+    const y = (x) => base + amp * (Math.sin(freq * x + phase) + 0.2 * Math.sin(1.7 * freq * x + phase * 0.6));
+    return {
+        color,
+        d: "M" + Array.from({ length: 401 }, (_, i) => [i * 4, y(i * 4).toFixed(2)].join(",")).join("L"),
+        y,
+    };
+});
+function HeroWaves() {
+    return (
+        <svg className="waves" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+            {waves.map(({ color, d, y }, i) => (
+                <g key={color}>
+                    <linearGradient id={"wave" + i} x1="0" x2="0" y1="0" y2="1">
+                        <stop stopColor={color} stopOpacity=".24" />
+                        <stop offset="1" stopColor={color} stopOpacity="0" />
+                    </linearGradient>
+                    <path d={d + "L1600,400L0,400Z"} fill={"url(#wave" + i + ")"} />
+                    <path d={d} fill="none" stroke={color} strokeWidth="2" opacity=".8" />
+                    {[146, 475, 862, 1205, 1410].map((x) => (
+                        <circle key={x} fill={color} cx={x + i * 62} cy={y(x + i * 62)} r="4" />
+                    ))}
+                </g>
+            ))}
         </svg>
     );
 }
-function CompareButton({ r, compare, toggle, icon }) {
-    const selected = compare.includes(r.id);
+function Home({ update }) {
+    const [bank, setBank] = useState(null);
+    const [failed, fail] = useState(false);
+    useEffect(() => {
+        read("landing")
+            .then(setBank)
+            .catch(() => fail(true));
+    }, []);
+    const stats = useRef(null);
+    return (
+        <main className="home">
+            <section className="intro">
+                <HeroWaves />
+                <div className="intro-content">
+                    <span className="heroBadge">
+                        <i />
+                        nirs4all Datasets · Reference collection
+                    </span>
+                    <h1>
+                        A reproducible bank of <em>spectroscopy</em> reference datasets
+                    </h1>
+                    <p>
+                        Explore spectra, targets and instruments across NIR, MIR, Raman and hyperspectral datasets.
+                        Trace each measurement back to its source.
+                    </p>
+                    <div className="ctas">
+                        <a className="btn primary" href="#/catalog" onClick={() => update({})}>
+                            Browse the catalog <ArrowRight />
+                        </a>
+                        <Copy value="pip install nirs4all-datasets">
+                            <code>pip install nirs4all-datasets</code>
+                        </Copy>
+                    </div>
+                </div>
+            </section>
+            <section className="paper">
+                <div className="homeWrap">
+                    <div className="eyebrow">The bank at a glance</div>
+                    <h2>
+                        Every dataset, <em>measured</em>
+                    </h2>
+                    {bank && (
+                        <>
+                            <div className="kpis">
+                                {bank.kpis.map(([n, label]) => (
+                                    <div key={label}>
+                                        <b>{n}</b>
+                                        {label}
+                                    </div>
+                                ))}
+                            </div>
+                            <p>
+                                Sample counts are reported for {num(bank.knownSamples)} datasets and can overlap across
+                                collections.
+                            </p>
+                        </>
+                    )}
+                    <div className="shortcuts">
+                        {Object.entries({
+                            "Quantile curve": "spectral previews",
+                            "PCA scores": "PCA projections",
+                            "Target histogram": "target distributions",
+                            "Channel correlations": "channel correlations",
+                        }).map(([feature, label]) => (
+                            <a key={feature} href="#/catalog" onClick={() => update({ feature })}>
+                                {audit.counts[feature]} with {label} <ArrowRight />
+                            </a>
+                        ))}
+                    </div>
+                    <p>
+                        These links include specialized previews from the {rows.length - structured} additional source
+                        records. <a href="#/coverage">See coverage</a>
+                    </p>
+                    <button className="jump" onClick={() => stats.current.scrollIntoView()}>
+                        Explore the charts <ChevronDown />
+                    </button>
+                </div>
+            </section>
+            <section ref={stats} className="aurora">
+                <div className="homeWrap">
+                    <div className="eyebrow">Collection statistics</div>
+                    <h2>
+                        What’s <em>inside</em> the bank
+                    </h2>
+                    <p>
+                        These charts describe the {structured} structured datasets. Select a point in the samples ×
+                        features plot to open a record.
+                    </p>
+                    {failed ? (
+                        <Notice flag>Collection charts could not be loaded.</Notice>
+                    ) : bank ? (
+                        <div className="bankCharts" dangerouslySetInnerHTML={{ __html: bank.charts }} />
+                    ) : (
+                        <p role="status">Loading charts…</p>
+                    )}
+                </div>
+            </section>
+            <section className="paper">
+                <div className="homeWrap">
+                    <div className="eyebrow">Provenance & citation</div>
+                    <h2>
+                        From <em>source</em> to analysis
+                    </h2>
+                    <p>
+                        Open a record to find the original files, applicable terms and citations. For datasets with a
+                        recipe, copy the loading command from Access.
+                    </p>
+                    <a className="btn primary" href="#/catalog" onClick={() => update({ access: "Recipe" })}>
+                        Explore recipes <ArrowRight />
+                    </a>
+                </div>
+            </section>
+        </main>
+    );
+}
+const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
+    const counts = [
+        ["Samples", r.n],
+        ["Channels", r.totalChannels],
+        ["Targets", r.targetCount],
+        [r.tier ? "Sources" : "Blocks", r.sources],
+    ];
+    const picker = <CompareButton r={r} selected={selected} full={full} toggle={toggle} icon />;
+    const title = (
+        <a id={"entry-" + r.id} href={href(r)} className="rowname" title={r.name}>
+            {r.name}
+        </a>
+    );
+    const technique = r.technique === "other" ? "Unclassified" : r.technique;
+    const route = (
+        <a href={href(r, "Access")} className="route">
+            <Route row={r} />
+        </a>
+    );
+    const signals = r.signalTypes?.join(", ");
+    const license = r.originLicense || (r.tier === "public" ? r.catalogLicense : null);
+    if (table)
+        return (
+            <tr style={domainStyle(r)}>
+                <td>
+                    {title}
+                    <small>{name(r)}</small>
+                </td>
+                <td>
+                    <Domain r={r} />
+                </td>
+                <td>
+                    {technique}
+                    <small>{signals}</small>
+                </td>
+                <td>
+                    <Spark row={r} />
+                </td>
+                {counts.map(([k, v]) => (
+                    <td className="count" key={k}>
+                        {num(v)}
+                    </td>
+                ))}
+                <td>
+                    {taskLabel(r)}
+                    <small>{r.features.includes("Supplied split") ? "Native split" : ""}</small>
+                </td>
+                <td>
+                    <span className="instrumentCell" title={r.instrument}>
+                        {r.instrument || "—"}
+                    </span>
+                </td>
+                <td>{r.lo != null && r.hi != null ? num(r.lo) + " – " + num(r.hi) + " " + r.unit : "—"}</td>
+                <td>
+                    {route}
+                    <small>{license}</small>
+                </td>
+                <td>{picker}</td>
+            </tr>
+        );
+    return (
+        <article className="bankCard" style={domainStyle(r)}>
+            <div className="cardTop">
+                <Domain r={r} />
+                {picker}
+            </div>
+            {title}
+            <div className="cardMeta">
+                <b>{technique}</b>
+                {r.sid && <code>{r.sid}</code>}
+                <span>{signals || r.instrument || (r.tier ? r.collection : r.material)}</span>
+            </div>
+            <div className="cardPlot">
+                <Spark row={r} />
+            </div>
+            <dl>
+                {counts.map(([k, v]) => (
+                    <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{num(v)}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div className="cardTask">
+                {r.task && <span>{taskLabel(r)}</span>}
+                {r.features.includes("Supplied split") && <span>Native split</span>}
+                {r.pcaCount > 0 && <span>PCA</span>}
+                {r.correlationCount > 0 && <span>X–Y</span>}
+            </div>
+            <div className="cardBottom">
+                {route}
+                <small>{license}</small>
+                <ArrowUpRight />
+            </div>
+        </article>
+    );
+});
+function CompareButton({ r, compare, toggle, icon, selected = compare?.includes(r.id), full = compare?.length >= 4 }) {
     return (
         <button
             title={selected ? "Remove from comparison" : "Compare up to four entries"}
             className={(icon ? "pick" : "btn") + (selected ? " chosen" : "")}
             aria-label={"Compare " + r.name}
             aria-pressed={selected}
-            disabled={!selected && compare.length >= 4}
+            disabled={!selected && full}
             onClick={() => toggle(r.id)}
         >
             {selected ? <Check /> : icon ? <Plus /> : <GitCompareArrows />}
@@ -334,6 +594,10 @@ function exportSelection(list) {
         "sid",
         "name",
         "domain",
+        "task",
+        "signalTypes",
+        "totalChannels",
+        "instrument",
         "material",
         "technique",
         "n",
@@ -374,7 +638,7 @@ function exportSelection(list) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function Catalog({ compare, toggle, query, update }) {
+function Catalog({ compare, toggle, query, update, returnTo }) {
     const {
         q = "",
         material = "",
@@ -387,9 +651,30 @@ function Catalog({ compare, toggle, query, update }) {
         license = "",
         rights = "",
         sort = "Analyses",
-        page = 0,
+        layout = "cards",
+        task = "",
+        signal = "",
+        tier = "",
     } = query;
     const [mobile, setMobile] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    React.useLayoutEffect(() => {
+        const previous = returnTo.current;
+        returnTo.current = null;
+        if (previous && previous.query === query) {
+            const entry = document.getElementById("entry-" + previous.id);
+            entry?.scrollIntoView({ block: "center" });
+            entry?.focus({ preventScroll: true });
+        }
+        const check = () => setScrolled(window.scrollY > 800);
+        check();
+        window.addEventListener("scroll", check, { passive: true });
+        return () => window.removeEventListener("scroll", check);
+    }, []);
+    function remember(e) {
+        const link = e.target.closest('a[href^="#/record/"]');
+        if (link) returnTo.current = { query, id: link.getAttribute("href").split("/")[2] };
+    }
     const chips = [
         ["Quantile curve", "Spectra"],
         ["PCA scores", "PCA"],
@@ -398,7 +683,7 @@ function Catalog({ compare, toggle, query, update }) {
         ["Postharvest tasks", "Evaluations"],
         ["Documentary conflict", "Conflicts"],
     ];
-    const set = (k, v) => update({ ...query, [k]: v, page: 0 });
+    const set = (k, v) => update({ ...query, [k]: v });
     const options = (key) =>
         [
             ...new Set(
@@ -416,6 +701,9 @@ function Catalog({ compare, toggle, query, update }) {
                 (!local || r.local === local) &&
                 (!material || r.material === material) &&
                 (!domain || domain === r.domain) &&
+                (!tier || tier === r.tier) &&
+                (!task || (r.task || "").split("+").includes(task)) &&
+                (!signal || r.signalTypes.includes(signal)) &&
                 (!feature || r.features.includes(feature)) &&
                 (!signals || r.signalStatus === signals) &&
                 (!license || r.originLicense === license) &&
@@ -432,6 +720,10 @@ function Catalog({ compare, toggle, query, update }) {
                         r.search,
                         r.access,
                         r.originLicense,
+                        r.instrument,
+                        r.task,
+                        r.signalTypes,
+                        r.collection,
                         ...r.modalities,
                     ]
                         .join(" ")
@@ -449,13 +741,27 @@ function Catalog({ compare, toggle, query, update }) {
                     ? rank(b) - rank(a)
                     : sort === "Samples"
                       ? (b.n ?? -1) - (a.n ?? -1)
-                      : sort === "Sources"
-                        ? (b.sources ?? -1) - (a.sources ?? -1)
-                        : 0) || a.name.localeCompare(b.name),
+                      : sort === "Channels"
+                        ? (b.totalChannels ?? -1) - (a.totalChannels ?? -1)
+                        : sort === "Targets"
+                          ? (b.targetCount ?? -1) - (a.targetCount ?? -1)
+                          : sort === "Sources"
+                            ? (b.sources ?? -1) - (a.sources ?? -1)
+                            : 0) || a.name.localeCompare(b.name),
         );
-    }, [q, local, material, domain, feature, signals, license, rights, tech, sort]);
+    }, [q, local, material, domain, feature, signals, license, rights, tech, sort, task, signal, tier]);
     const list = access ? filtered.filter((r) => r.access === access) : filtered;
-    const shown = list.slice(page * 18, (page + 1) * 18);
+    const table = layout === "table";
+    const entries = list.map((r) => (
+        <Entry
+            key={r.id}
+            r={r}
+            table={table}
+            selected={compare.includes(r.id)}
+            full={compare.length >= 4}
+            toggle={toggle}
+        />
+    ));
     const counts = grouped(filtered, (r) => r.access);
     return (
         <main className="catalog">
@@ -465,7 +771,7 @@ function Catalog({ compare, toggle, query, update }) {
                         <Database /> REFERENCE COLLECTION
                     </div>
                     <h1>
-                        Dataset catalog<span>.</span>
+                        The <em>catalog</em>
                     </h1>
                     <p>Explore {num(rows.length)} records across instruments, materials and measurement methods.</p>
                 </div>
@@ -508,10 +814,42 @@ function Catalog({ compare, toggle, query, update }) {
                             <SlidersHorizontal />
                             Filters
                         </h3>
-                        <button className="link" onClick={() => update({})}>
+                        <button className="link" onClick={() => update({ layout })}>
                             Reset
                         </button>
                     </div>
+                    <h4>Application domain</h4>
+                    <Select
+                        label="Domain"
+                        options={options("domain")}
+                        all="All domains"
+                        value={domain}
+                        set={(v) => set("domain", v)}
+                    />
+                    <h4>Technique or modality</h4>
+                    <Select
+                        label="Technique"
+                        options={options("tech")}
+                        all="All techniques"
+                        value={tech}
+                        set={(v) => set("tech", v)}
+                    />
+                    <h4>Task</h4>
+                    <Select
+                        label="Task"
+                        options={["classification", "regression"].map((k) => [k, text(k)])}
+                        all="All tasks"
+                        value={task}
+                        set={(v) => set("task", v)}
+                    />
+                    <h4>Declared signal</h4>
+                    <Select
+                        label="Declared signal"
+                        options={[...new Set(rows.flatMap((r) => r.signalTypes))].sort()}
+                        all="All signals"
+                        value={signal}
+                        set={(v) => set("signal", v)}
+                    />
                     <h4>Access route</h4>
                     {[["", "All records"], ...Object.keys(classes).map((k) => [k, label(k)])].map(([k, v]) => (
                         <button
@@ -533,21 +871,13 @@ function Catalog({ compare, toggle, query, update }) {
                         value={material}
                         set={(v) => set("material", v)}
                     />
-                    <h4>Technique or modality</h4>
+                    <h4>Redistribution tier</h4>
                     <Select
-                        label="Technique"
-                        options={options("tech")}
-                        all="All techniques"
-                        value={tech}
-                        set={(v) => set("tech", v)}
-                    />
-                    <h4>Application domain</h4>
-                    <Select
-                        label="Domain"
-                        options={options("domain")}
-                        all="All domains"
-                        value={domain}
-                        set={(v) => set("domain", v)}
+                        label="Redistribution tier"
+                        options={options("tier")}
+                        all="All tiers"
+                        value={tier}
+                        set={(v) => set("tier", v)}
                     />
                     <h4>Spectral curves</h4>
                     <Select
@@ -598,9 +928,22 @@ function Catalog({ compare, toggle, query, update }) {
                         rights are listed separately.
                     </p>
                 </aside>
-                <div className="results">
+                <div className="results" onClickCapture={remember}>
+                    {scrolled && (
+                        <button className="toTop btn" onClick={() => window.scrollTo(0, 0)}>
+                            Back to filters ↑
+                        </button>
+                    )}
                     <div className="ph">
                         <strong aria-live="polite">{num(list.length)} records</strong>
+                        <div className="switch" aria-label="View" role="group">
+                            <button aria-pressed={!table} onClick={() => set("layout", "cards")}>
+                                <Grid2X2 /> Cards
+                            </button>
+                            <button aria-pressed={table} onClick={() => set("layout", "table")}>
+                                <Table2 /> Table
+                            </button>
+                        </div>
                         <button className="csv" disabled={!list.length} onClick={() => exportSelection(list)}>
                             <Download />
                             CSV
@@ -613,126 +956,338 @@ function Catalog({ compare, toggle, query, update }) {
                                 ["Name", "Name A–Z"],
                                 ["Samples", "Most samples"],
                                 ["Sources", "Most sources"],
+                                ["Targets", "Most targets"],
+                                ["Channels", "Most channels"],
                             ]}
                             set={(v) => set("sort", v)}
                         />
                     </div>
-                    <div className="listing">
-                        <div className="row thead">
-                            <span>Dataset</span>
-                            <span>Median signal</span>
-                            <span>Samples</span>
-                            <span>Targets</span>
-                            <span>Access</span>
-                            <GitCompareArrows />
-                        </div>
-                        {shown.map((r) => (
-                            <div key={r.id} className="row">
-                                <div>
-                                    <a className="rowname" href={href(r)}>
-                                        {r.name}
-                                    </a>
-                                    <div className="metadata">
-                                        {r.sid && <code>{r.sid}</code>}
-                                        {r.technique || "—"}
-                                        {!r.tier ? " · " + r.material : ""} · {r.domain}
-                                    </div>
-                                </div>
-                                <Spark row={r} />
-                                <span className="number" data-label="Samples">
-                                    {num(r.n)}
-                                </span>
-                                <span className="number" data-label="Targets">
-                                    {num(r.targetCount)}
-                                </span>
-                                <a href={href(r, "Access")}>
-                                    <Route row={r} />
-                                </a>
-                                <CompareButton r={r} compare={compare} toggle={toggle} icon />
-                            </div>
-                        ))}
-                        {!list.length && (
-                            <div className="empty">
-                                <h2>No records match these filters</h2>
-                                <button className="btn" onClick={() => update({})}>
-                                    Clear filters
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                    <p className="fine">
-                        Individual scales per preview. A dash means information is unavailable. Counts refer to sample
-                        IDs, not scans.
+                    <p className="listHint">
+                        Colors indicate application domains. Median profiles use independent scales. Channels are
+                        totaled across sources.
                     </p>
-                    <Pager
-                        n={list.length}
-                        page={page}
-                        size={18}
-                        set={(p) => {
-                            update({ ...query, page: p });
-                            window.scrollTo(0, 0);
-                        }}
-                    />
+                    {!list.length ? (
+                        <div className="empty panel">
+                            <h2>No records match these filters</h2>
+                            <button className="btn" onClick={() => update({ layout })}>
+                                Clear filters
+                            </button>
+                        </div>
+                    ) : table ? (
+                        <div className="catalogGrid" role="region" aria-label="Catalog table" tabIndex={0}>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        {[
+                                            "Dataset",
+                                            "Application domain",
+                                            "Technique / signal",
+                                            "Median",
+                                            "Samples",
+                                            "Channels",
+                                            "Targets",
+                                            "Sources / blocks",
+                                            "Task",
+                                            "Instrument¹",
+                                            "Axis¹",
+                                            "Access / license",
+                                            "Compare",
+                                        ].map((k) => (
+                                            <th key={k}>{k}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>{entries}</tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="cardGrid">{entries}</div>
+                    )}
+                    <p className="fine">
+                        {table && "¹ Instrument and bounds refer to the preview source. "}A dash indicates missing
+                        information. Sample counts refer to sample IDs.
+                    </p>
                 </div>
             </div>
         </main>
     );
 }
-function Compare({ compare, toggle }) {
-    const selected = compare.map(find);
-    const lines = [
-        ["Access", (r) => <Route row={r} />],
-        ["Domain", (r) => r.domain],
-        ["Material", (r) => r.material],
-        ["Local inventory", (r) => r.local],
-        ["Technique", (r) => r.technique],
-        ["Instrument · first source", (r) => r.instrument],
-        ["Axis bounds · first source", (r) => (r.lo == null ? null : num(r.lo) + " – " + num(r.hi) + " " + r.unit)],
-        ["Samples", (r) => num(r.n)],
-        ["Observations", (r) => num(r.obs)],
-        ["Sources / blocks", (r) => num(r.sources)],
-        ["Declared targets", (r) => r.targets?.join(", ") || (r.targetCount === 0 ? "None" : "—")],
-        ["Native split", (r) => (r.features.includes("Supplied split") ? "Supplied" : "Unconfirmed")],
-        ["Documented fields", (r) => r.covered],
-        ["Precaution group", (r) => r.group],
-        ["Redistribution", (r) => r.tier],
-    ];
+function Compare({ compare, toggle, clear }) {
+    const [details, setDetails] = useState({});
+    const [choices, choose] = useState({});
+    const [differences, showDifferences] = useState(false);
+    const [q, setQ] = useState("");
+    useEffect(() => {
+        let live = true;
+        for (const id of compare)
+            if (!details[id]) {
+                read(id)
+                    .catch(() => ({ error: true }))
+                    .then((value) => {
+                        if (live) setDetails((old) => ({ ...old, [id]: value }));
+                    });
+            }
+        return () => {
+            live = false;
+        };
+    }, [compare]);
+    const selected = compare.map((id) => {
+        const r = find(id),
+            d = details[id],
+            sources = d?.card?.sources || d?.visualSources || [];
+        const s = sources.find((x) => x.source_id === choices[id]) || sources.find(hasCurve) || sources[0];
+        return { r, d, s, sources };
+    });
+    function property(label, value, render, bar = false) {
+        const values = selected.map(value);
+        if (differences && selected.length > 1 && values.every((v) => v === values[0])) return null;
+        return {
+            id: label,
+            label,
+            cells: Object.fromEntries(
+                selected.map((item, i) => [
+                    item.r.id,
+                    {
+                        content: render ? render(item, values[i]) : bar ? num(values[i]) : values[i],
+                        amount: bar ? values[i] : null,
+                    },
+                ]),
+            ),
+        };
+    }
+    const sections = [
+        {
+            id: "signal",
+            title: "Selected source",
+            rows: [
+                {
+                    id: "source",
+                    label: "Source",
+                    cells: Object.fromEntries(
+                        selected.map(({ r, d, s, sources }) => [
+                            r.id,
+                            {
+                                content: !d ? (
+                                    "Loading…"
+                                ) : d.error ? (
+                                    "Unavailable"
+                                ) : !s ? (
+                                    "—"
+                                ) : sources.length > 1 ? (
+                                    <Select
+                                        label={"Source for " + r.name}
+                                        value={s.source_id}
+                                        options={sources.map((x) => [
+                                            x.source_id,
+                                            [x.source_id, x.instrument_name || x.name].filter(Boolean).join(" · "),
+                                        ])}
+                                        set={(v) => choose({ ...choices, [r.id]: v })}
+                                    />
+                                ) : (
+                                    s.source_id
+                                ),
+                            },
+                        ]),
+                    ),
+                },
+                {
+                    id: "signal",
+                    label: "Median · independent scales",
+                    cells: Object.fromEntries(
+                        selected.map(({ r, s }) => [
+                            r.id,
+                            {
+                                content: hasCurve(s) ? (
+                                    <div style={domainStyle(r)}>
+                                        <Spark
+                                            row={{
+                                                ...r,
+                                                previewSource: s.source_id,
+                                                preview: [s.spectral.curve.axis, s.spectral.curve.median],
+                                            }}
+                                        />
+                                        {s.spectral.curve.relative && <small>Relative</small>}
+                                    </div>
+                                ) : (
+                                    "—"
+                                ),
+                            },
+                        ]),
+                    ),
+                },
+                property("Instrument", ({ s }) => s?.instrument_name),
+                property("Axis bounds", ({ s }) =>
+                    s?.axis_min != null && s.axis_max != null
+                        ? num(s.axis_min) + " – " + num(s.axis_max) + " " + s.axis_unit
+                        : null,
+                ),
+                property("Channels", ({ s }) => s?.n_variables, null, true),
+                property("Rows or preview units", ({ s }) =>
+                    s ? num(s.n_observations) + " " + (s.previewUnit || "rows") : null,
+                ),
+                property("PC1 + PC2 variance", ({ s }) => {
+                    const v = s?.spectral?.score_plot?.explained_variance_ratio;
+                    return v?.length >= 2 ? num(100 * (v[0] + v[1]), 1) + "%" : null;
+                }),
+                property("Correlation profiles", ({ s }) => s?.spectral?.xy?.length || 0, null, true),
+            ],
+        },
+        {
+            id: "design",
+            title: "Dataset & experimental design",
+            rows: [
+                property(
+                    "Domain",
+                    ({ r }) => r.domain,
+                    ({ r }) => <Domain r={r} />,
+                ),
+                property("Technique", ({ r }) => r.technique),
+                property("Task", ({ r }) => taskLabel(r)),
+                property("Samples", ({ r }) => r.n, null, true),
+                property("Observations", ({ r }) => r.obs, null, true),
+                property("Sources / blocks", ({ r }) => r.sources, null, true),
+                property("Total channels", ({ r }) => r.totalChannels, null, true),
+                property("Target count", ({ r }) => r.targetCount, null, true),
+                property(
+                    "Declared targets",
+                    ({ r }) => r.targets?.join(", ") || (r.targetCount === 0 ? "None" : "—"),
+                    ({ r }, v) =>
+                        r.targets?.length > 5 ? (
+                            <details>
+                                <summary>All {r.targetCount} targets</summary>
+                                {v}
+                            </details>
+                        ) : (
+                            v
+                        ),
+                ),
+                property("Native split", ({ r }) =>
+                    r.features.includes("Supplied split") ? "Supplied" : "Unconfirmed",
+                ),
+                property("Precaution group", ({ r }) => r.group),
+            ],
+        },
+        {
+            id: "access",
+            title: "Availability & provenance",
+            rows: [
+                property(
+                    "Access",
+                    ({ r }) => r.access,
+                    ({ r }) => (
+                        <a href={href(r, "Access")}>
+                            <Route row={r} />
+                        </a>
+                    ),
+                ),
+                property("Reported source license", ({ r }) => r.originLicense),
+                property("Redistribution", ({ r }) => r.tier),
+                property("Local inventory", ({ r }) => r.local),
+                property("Review scope", ({ r }) => r.scope || r.material),
+                property("Documented fields", ({ r }) => r.covered, null, true),
+                property(
+                    "Conflicts",
+                    ({ r }) => r.conflicts,
+                    ({ r }) =>
+                        r.conflicts ? <a href={href(r, "Sources") + "/conflict"}>{r.conflicts} · Review</a> : "0",
+                ),
+            ],
+        },
+    ].map((group) => ({ ...group, rows: group.rows.filter(Boolean) }));
+    const matches = rows
+        .filter(
+            (r) =>
+                !compare.includes(r.id) &&
+                [r.name, r.sid, r.id, r.domain].join(" ").toLowerCase().includes(q.trim().toLowerCase()),
+        )
+        .slice(0, 6);
     return (
-        <main>
-            <h1>Compare records</h1>
-            <p>Verify compatibility of sample units, reference methods and grids before combining sources.</p>
-            {!selected.length ? (
-                <a href="#/catalog" className="btn">
-                    Select records in the catalog
-                </a>
-            ) : (
-                <div className="panel scroller">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Property</th>
-                                {selected.map((r) => (
-                                    <th key={r.id}>
-                                        <a href={href(r)}>{r.name}</a>
-                                        <button onClick={() => toggle(r.id)} aria-label={"Remove " + r.name}>
-                                            <X />
-                                        </button>
-                                    </th>
+        <main className="comparison">
+            <div className="eyebrow">
+                <GitCompareArrows /> Compare · {compare.length} of 4
+            </div>
+            <h1>
+                Compare <em>datasets</em>
+            </h1>
+            <p>
+                Choose a source in each column. Bars compare counts within a row. Check units, sampling grids and shared
+                populations before combining data.
+            </p>
+            <div className="compareTools">
+                {compare.length < 4 && (
+                    <div className="addRecord">
+                        <SearchBox value={q} set={setQ} placeholder="Add a dataset by name or ID" />
+                        {q.trim() && (
+                            <div className="suggestions">
+                                {matches.map((r) => (
+                                    <button
+                                        key={r.id}
+                                        onClick={() => {
+                                            toggle(r.id);
+                                            setQ("");
+                                        }}
+                                    >
+                                        <Plus />
+                                        {r.name}
+                                    </button>
                                 ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {lines.map(([k, fn]) => (
-                                <tr key={k}>
-                                    <th>{k}</th>
-                                    {selected.map((r) => (
-                                        <td key={r.id}>{fn(r) ?? "—"}</td>
-                                    ))}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                {!matches.length && <p>No matching records</p>}
+                            </div>
+                        )}
+                    </div>
+                )}
+                <a className="btn" href="#/catalog">
+                    <Grid2X2 />
+                    Catalog
+                </a>
+                {compare.length > 1 && (
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={differences}
+                            onChange={(e) => showDifferences(e.target.checked)}
+                        />{" "}
+                        Differences only
+                    </label>
+                )}
+                {!!compare.length && (
+                    <button
+                        className="link"
+                        onClick={() => {
+                            clear();
+                            showDifferences(false);
+                        }}
+                    >
+                        Clear comparison
+                    </button>
+                )}
+            </div>
+            {!selected.length ? (
+                <div className="empty panel">
+                    <h2>Start with a dataset</h2>
+                    <p>Search above or select up to four records in the catalog.</p>
                 </div>
+            ) : (
+                <ComparisonTable
+                    caption="Dataset comparison"
+                    corner="Property"
+                    className="compareGrid"
+                    sections={sections}
+                    items={selected.map(({ r }) => ({
+                        id: r.id,
+                        header: (
+                            <div style={domainStyle(r)}>
+                                <button className="tiny" onClick={() => toggle(r.id)} aria-label={"Remove " + r.name}>
+                                    <X />
+                                </button>
+                                <small>{name(r)}</small>
+                                <a className="compareName" href={href(r)} title={r.name}>
+                                    {r.name}
+                                </a>
+                            </div>
+                        ),
+                    }))}
+                />
             )}
         </main>
     );
@@ -2791,7 +3346,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
             <div className="crumb">
                 <a href="#/catalog">Catalog</a>
                 <ChevronRight />
-                {r.domain}
+                <Domain r={r} />
                 <ChevronRight />
                 <code>{name(r)}</code>
             </div>
@@ -3071,11 +3626,12 @@ function Coverage() {
     );
 }
 function App() {
+    const returnTo = useRef(null);
     const [hash, setHash] = useState(location.hash),
         [data, load] = useState(null),
         [compare, updateList] = useState([]),
         [query, update] = useState({});
-    const [, screen = "catalog", key, tab, field] = hash.split("/");
+    const [, screen = "home", key, tab, field] = hash.split("/");
     const r = screen === "record" ? find(key) : null;
     useEffect(() => {
         const handler = () => {
@@ -3100,17 +3656,22 @@ function App() {
             active = false;
         };
     }, [r, screen]);
-    const toggle = (id) =>
-        updateList((v) => (v.includes(id) ? v.filter((x) => x !== id) : v.length < 4 ? [...v, id] : v));
+    const toggle = React.useCallback(
+        (id) => updateList((v) => (v.includes(id) ? v.filter((x) => x !== id) : v.length < 4 ? [...v, id] : v)),
+        [],
+    );
     const props = { compare, toggle };
     return (
         <>
             <header>
                 <nav>
-                    <a className="logo" href="#/catalog">
+                    <a className="logo" href="#/home">
                         <img src="horizontal.svg" alt="nirs4all Datasets" />
                     </a>
                     <div className="navlinks">
+                        <a href="#/home" className={screen === "home" ? "current" : ""}>
+                            Home
+                        </a>
                         <a href="#/catalog" className={screen === "catalog" || r ? "current" : ""}>
                             Catalog
                         </a>
@@ -3126,7 +3687,9 @@ function App() {
                     </a>
                 </nav>
             </header>
-            {screen === "record" ? (
+            {screen === "home" || !screen ? (
+                <Home update={update} />
+            ) : screen === "record" ? (
                 !r ? (
                     <main>
                         Unknown record. <a href="#/catalog">Back to catalog</a>
@@ -3141,12 +3704,25 @@ function App() {
             ) : screen === "coverage" ? (
                 <Coverage />
             ) : screen === "compare" ? (
-                <Compare {...props} />
+                <Compare {...props} clear={() => updateList([])} />
             ) : (
-                <Catalog query={query} update={update} {...props} />
+                <Catalog returnTo={returnTo} query={query} update={update} {...props} />
             )}
             {compare.length > 0 && screen !== "compare" && (
                 <div className="dock">
+                    {compare.map((id) => (
+                        <button
+                            key={id}
+                            className="dockItem"
+                            style={domainStyle(find(id))}
+                            title={find(id).name}
+                            aria-label={"Remove " + find(id).name}
+                            onClick={() => toggle(id)}
+                        >
+                            <span>{find(id).sid || find(id).name}</span>
+                            <X />
+                        </button>
+                    ))}
                     <button onClick={() => updateList([])} aria-label="Clear comparison">
                         <X />
                     </button>

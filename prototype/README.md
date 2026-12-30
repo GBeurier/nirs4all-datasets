@@ -1,13 +1,15 @@
 # Dataset catalog and scientific record design
 
-This is a local design review for datasets.nirs4all.org. Keep the existing landing page, guide and inbound URLs. Put one searchable catalog behind the main call to action. Give each record a stable address, with direct links to the scientific question the reader is trying to answer. The preview opens on the catalog and leaves the production generator unchanged.
+This is a local design review for datasets.nirs4all.org. Keep the existing landing page, guide and inbound URLs. Put one searchable catalog behind the main call to action. Give each record a stable address, with direct links to the scientific question the reader is trying to answer. The preview opens on the landing page and reuses the production chart generator.
 
 ## Try it
 
 | Question | View | What to try |
 | --- | --- | --- |
+| What does the collection cover? | [Home](http://127.0.0.1:18470/) | Inspect the 13 original charts for the 772 structured datasets. Follow a scatter point to its record. The analysis shortcuts also include eligible previews from the 245 additional source records. |
 | Can I use this dataset? | [Huelva citrus leaves](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Overview) | Compare the reflectance envelope and Dumas nitrogen distribution. Switch the statistic, inspect a channel with arrow keys, expand the plot and open the loading snippet. |
-| How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Filter to records with evaluations, search for a target, add up to four entries to Compare, or export the filtered metadata to CSV. |
+| How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Scroll through all matches as cards or a table, filter by domain and task, search for a target or export the filtered metadata to CSV. |
+| How do datasets differ? | [Compare](http://127.0.0.1:18470/#/compare) | Add up to four records from the catalog or search here. Choose a signal source per column and toggle Differences only. Median curves use independent scales. Compare bars within a single row. |
 | How do I read a cube? | [S0265](http://127.0.0.1:18470/#/record/S0265/Overview) | Scrub the local canopy scene, then open Design and inspect the other source shapes. |
 | Which prediction result applies? | [Perten cereals](http://127.0.0.1:18470/#/record/perten_cereals_nir/Results) | Compare the archived treatments for the same year contrast. Inspect the selected dimension, interval, split digest and underlying metric rows. |
 | Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Sources) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
@@ -21,7 +23,7 @@ The baseline is the local Datasets checkout at `5df9937a`, including the Decembe
 | Area | Existing site and library | Denis's contribution | Proposed experience |
 | --- | --- | --- | --- |
 | Landing | Collection statistics, spectral coverage, sample scatter, profile summaries and guide | Multiple inventories and versions | Retain the identity and overview. Give counts explicit units and link them to filtered records. Keep heuristic profiles in the diagnostic section. |
-| Discovery | Separate catalog and Studies index, with a study review embedded on matching cards | Private `catalog_delivery/suivi_catalogue.html` has search, counts that follow the selection, expandable rows, manual actions, version and rights information, CSV export | A single result per passport, two identifiers where available, a small median profile, access action, type, scope and comparison. The preview implements contextual route counts and CSV. |
+| Discovery | Separate catalog and Studies index, with a study review embedded on matching cards | Private `catalog_delivery/suivi_catalogue.html` has search, counts that follow the selection, expandable rows, manual actions, version and rights information, CSV export | One result per passport in a continuous card grid or table. Both views use domain labels and colors, median profiles when available, contextual route counts, comparison and CSV export. |
 | Record | Hero, KPIs, source views, alignment, profiles, variables, provenance and loading instructions on a long page | Passport books, field states, block inventories, scientific reviews, units and population decisions | Overview answers what, how many, measured how and available where. Secondary tabs preserve full precision, methods and source rows. |
 | Scientific interpretation | Computed qualification fields, diagnostic hypotheses, PCA, correlations and metric explanations | Conditional registry v2, method details, derivations, evidence, uncertainty, conflicts, overlap checks | Keep reported, observed, computed and tentative statements distinguishable. Make the field path and the producer visible. |
 | Evaluations | Descriptive measurements and supplied partitions | Frozen postharvest designs, manifests, exclusion logs, tasks and scores | Results is conditional. Search a target, distinguish internal and external evaluation and inspect within-task values. No leaderboard across populations or versions. |
@@ -128,14 +130,14 @@ The Python variable model and the external dataset schema need reconciliation fo
 ## Boundaries for implementation
 
 - Keep the landing page and static indexable record URLs, canonical links and Dataset structured data. Map former Studies URLs to the same record or to its source-only view. Preserve keyboard navigation, direct section links and an accessible static summary. The preview uses hash routes and client-side filtering. Production should encode filter and compare state in links.
-- Reuse the Datasets brand, `SpectraPlot`, `PcaScatter`, `Histogram`, `ImagePixels` `BinnedDistribution`, `IntervalPlot` and `CorrelationProfile` from nirs4all-ui. Their inputs are supplied by the host. Keep scientific calculations in their existing owners. Datasets resolves source identity, rights, metadata, tabs and routes.
+- Reuse the Datasets brand, `SpectraPlot`, `PcaScatter`, `Histogram`, `ImagePixels`, `ComparisonTable`, `Sparkline`, `BinnedDistribution`, `IntervalPlot` and `CorrelationProfile` from nirs4all-ui. Their inputs are supplied by the host. Keep scientific calculations in their existing owners. Datasets resolves source identity, rights, metadata, tabs and routes.
 - Require an explicit publication projection before deploying. Exclude private evidence, contact details, local holdings, non-cleared previews, project metadata and private file locations. Review the license and disclosure scope of each derivative. Preserve anonymized boundaries. The local exporter rejects anonymized cross-links. Never publish this output directory.
 - S0265 illustrates one verified 64 × 64 × 421 simulated scene among 50 inventory blocks. Fifteen planes from 400 to 2500 nm use one linear 8-bit display range based on those planes. It is a display derivative. Future image, time-series, marker and sequence panels should use IO-provided axes, masks, units, grouping and provenance. No additional reader or execution capability is implied by a modality label.
 - A production handoff to IO or Preflight should require an explicit user action, an authorized materialization and a version-matched owner contract. The design preview provides inspection, source links, copyable commands and metadata CSV. It does not start downloads, training, remote execution or login.
 
 ## Reproduce the private preview
 
-Use the project Python environment with the Datasets checkout, IO and NumPy, Node 24, and a sibling nirs4all-ui checkout containing commit `1ae937a`. From the Datasets root run the following commands with an authorized local documentary checkout.
+Use the project Python environment with the Datasets checkout, IO and NumPy, Node 24, and a sibling nirs4all-ui checkout containing commit `24e6a50`. From the Datasets root run the following commands with an authorized local documentary checkout.
 
 ```bash
 (cd ../nirs4all-ui && npm run build)
@@ -156,4 +158,4 @@ In a second terminal, use a Python environment with Playwright and its Chromium 
 python prototype/check.py --all
 ```
 
-The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover search, CSV, comparison, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.
+The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover the landing charts, all catalog results in both views without pagination, search, CSV, comparison source switching and difference filtering, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.

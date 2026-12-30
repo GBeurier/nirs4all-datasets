@@ -15,10 +15,13 @@ from typing import Any
 
 import yaml
 
+from nirs4all_datasets.catalog import bank_summary
 from nirs4all_datasets.passports import PassportCatalog
 from nirs4all_datasets.qualify.anonymize import public_card
 from nirs4all_datasets.schema import Tier
 from nirs4all_datasets.site.explanations import COMPUTED_METRIC_HELP
+from nirs4all_datasets.site.model import _dataset_view
+from nirs4all_datasets.site.pages import _dataviz, _index_kpis
 from nirs4all_datasets.studies import catalog_entries
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -280,6 +283,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             panels[record["ID"]][name].append(record)
     inventory = read(ROOT / "src/nirs4all_datasets/qualify/metric_inventory.json")
     summary: list = []
+    views = []
     counts: Counter = Counter()
     by_field: dict = defaultdict(Counter)
     for entry in entries:
@@ -308,6 +312,8 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             for filename in (f"{slug}.json", f"{rid}.claims.gz"):
                 (OUT / filename).unlink(missing_ok=True)
             continue
+        if descriptor:
+            views.append(_dataset_view(ROOT, entry, index))
         review_data = catalog.lookup(rid)
         block = card.get("sources") or []
         extra = visuals / (slug + ".json") if visuals else None
@@ -372,6 +378,11 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "sid": entry.get("study_id"),
             "name": name,
             "domain": entry.get("application_domain") or entry.get("domain"),
+            "collection": entry.get("domain") if descriptor else None,
+            "family": entry.get("spectro_family") if descriptor else None,
+            "totalChannels": entry.get("n_features_total"),
+            "signalTypes": sorted({x["signal_type"] for x in descriptor.get("sources", []) if x.get("signal_type") not in (None, "auto", "unknown")}),
+            "catalogLicense": entry.get("license"),
             "technique": study.get("technique") or entry.get("spectro_family"),
             "modalities": study.get("modalities", ["spectroscopy"]),
             "n": entry.get("n_samples"),
@@ -430,6 +441,11 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
     }
     totals["claims"] = claim_files(source, review)
     print("assertions", totals["claims"])
+    # Use the same SVG charts and scientific groupings as the production landing page.
+    # Only structured datasets participate in the bank statistics.
+    bank_stats = bank_summary([v.entry for v in views])
+    charts = re.sub(r'href="dataset/([a-zA-Z0-9_-]+)\.html"', r'href="#/record/\1/Overview"', _dataviz(bank_stats, views))
+    write("landing", {"charts": charts, "kpis": _index_kpis(bank_stats, views), "knownSamples": sum(bool(v.entry.get("n_samples")) for v in views)})
     write("catalog", summary)
     write(
         "audit",
