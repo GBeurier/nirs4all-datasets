@@ -12,7 +12,7 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from pathlib import Path
 
-from . import pages
+from . import pages, studies
 from .model import Catalog, DatasetView, load_catalog
 from .theme import SITE_URL
 
@@ -44,13 +44,15 @@ def build_site(root: str | Path, out: str | Path) -> Path:
 
     catalog: Catalog = load_catalog(root)
     _copy_ui_assets(out)
+    reviews = studies.render_studies(catalog, out)
+    has_studies = (out / "studies.html").is_file()
 
     (out / "index.html").write_text(pages.render_index(catalog), encoding="utf-8")
     (out / "catalog.html").write_text(pages.render_catalog(catalog), encoding="utf-8")
-    (out / "guide.html").write_text(pages.render_guide(), encoding="utf-8")
+    (out / "guide.html").write_text(pages.render_guide(studies=has_studies), encoding="utf-8")
 
     for view in catalog.datasets:
-        (out / "dataset" / f"{view.id}.html").write_text(pages.render_dataset(view), encoding="utf-8")
+        (out / "dataset" / f"{view.id}.html").write_text(pages.render_dataset(view, review=reviews.get(view.id, ""), studies=has_studies), encoding="utf-8")
         _copy_metadata(view, root, out)
 
     _write_seo(catalog, out)
@@ -87,15 +89,16 @@ def _copy_ui_assets(out: Path) -> None:
 def _write_seo(catalog: Catalog, out: Path) -> None:
     """Emit crawl-discovery files for the public catalog."""
     paths = ["", "catalog.html", "guide.html"] + [f"dataset/{view.id}.html" for view in catalog.datasets]
+    if (out / "studies.html").is_file():
+        paths.append("studies.html")
+        paths.extend(sorted(p.relative_to(out).as_posix() for p in (out / "study").glob("*.html")))
     urls = "\n".join(
         "  <url>\n"
         f"    <loc>{SITE_URL}/{path}</loc>\n"
-        "    <lastmod>2026-07-01</lastmod>\n"
         "  </url>"
         if path
         else "  <url>\n"
         f"    <loc>{SITE_URL}/</loc>\n"
-        "    <lastmod>2026-07-01</lastmod>\n"
         "  </url>"
         for path in paths
     )

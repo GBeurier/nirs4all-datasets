@@ -126,7 +126,7 @@ ds.to_nirs4all()                         # a SpectroDataset, to change it before
 ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
-The installed package includes 244 catalog entries and 97 public-origin recipes.
+The catalog includes 477 entries and 330 public-origin recipes.
 The malaria database requires your own guestbook responses.
 See [public-origin loading](docs/PUBLIC_ORIGIN_LOADING.md) for provider limits and representations.
 For Huelva citrus leaves use `get("huelva_citrus_leaf_nitrogen")`. Model Dumas nitrogen from
@@ -134,6 +134,24 @@ the fresh spectra and keep orchard groups intact for cross-orchard evaluation. E
 instrument prediction `N_MV_NIR` from predictors. For `lake_sediment_loi`, two rows
 share a disputed sample code. Both LOI targets are masked. The other 535 observations
 retain their original references.
+
+### Find a study, including sources with restricted access
+
+The [December review](docs/STUDIES.md) covers 776 study records. Of these, 235
+link to a catalog recipe, while 541 have a separate source profile. Search is offline.
+
+```bash
+n4a-datasets study S0345
+n4a-datasets study --search "Specim Huelva"
+```
+
+```python
+from nirs4all_datasets import get, studies
+
+print(studies.lookup("S0345")["url"])  # provider and embargo information
+print(len(studies.search(technique="Raman")))  # includes multi-technique records
+leaves = get("S0002")  # same recipe as huelva_citrus_leaf_nitrogen
+```
 
 ### Access through a provider or a private project
 
@@ -176,6 +194,7 @@ add <raw_source> <id>            one raw source -> canonical + card + index
 qualify <id>                     (re)build a dataset's card  (--anonymize -> card.anon.json)
 health-check                     probe each dataset's open origins -> catalog/health.json
 catalog | list | card | get      regenerate the index / inspect / load a dataset
+study <id> [--search]            inspect a source profile or search the offline study index
 io-spec <id> --out <file>        write the configuration that nirs4all reads in R, Octave, JavaScript and Rust
 publish | grant | revoke | restrict   personal-Dataverse governance for protected data (future)
 ```

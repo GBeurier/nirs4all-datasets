@@ -21,7 +21,7 @@ _TIER_LABEL = {"public": "Open redistribution", "private": "Restricted redistrib
 # =============================================================================
 # Nav + footer
 # =============================================================================
-def nav(rel: str, active: str = "") -> str:
+def nav(rel: str, active: str = "", *, studies: bool = False) -> str:
     """The sticky glassmorphic top nav. ``active`` highlights ``index``/``catalog``."""
     def cls(name: str) -> str:
         return ' class="active"' if name == active else ""
@@ -31,6 +31,7 @@ def nav(rel: str, active: str = "") -> str:
   <div class="nav-links">
     <a href="{rel}index.html"{cls('index')}>Overview</a>
     <a href="{rel}catalog.html"{cls('catalog')}>Catalog</a>
+    {f'<a href="{rel}studies.html"{cls("studies")}>Studies</a>' if studies else ""}
     <a href="{rel}guide.html"{cls('guide')}>Reading guide</a>
     <a href="https://nirs4all.org" target="_blank" rel="noopener">nirs4all.org</a>
     <a href="https://github.com/GBeurier/nirs4all-datasets" target="_blank" rel="noopener">GitHub</a>

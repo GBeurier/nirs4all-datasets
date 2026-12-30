@@ -582,7 +582,8 @@ footer .f-note { width: 100%; border-top: 1px solid rgba(255,255,255,.08); margi
 }
 
 @media (max-width: 640px) {
-  .nav-links a:not(.active) { display: none; }
+  .nav-logo { white-space: nowrap; gap: 3px; font-size: .96rem; }
+  .nav-logo span:not(.mark), .nav-links a:not(.active) { display: none; }
   .ds-meta { grid-template-columns: 1fr; }
 }
 """

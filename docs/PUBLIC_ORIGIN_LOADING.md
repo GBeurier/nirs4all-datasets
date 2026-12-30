@@ -1,7 +1,7 @@
 # Loading public datasets from their origins
 
 Install `nirs4all-datasets` and call `get()` from any directory. The wheel contains
-the catalog and 97 public-origin recipes. A repository checkout,
+the catalog and 330 public-origin recipes. A repository checkout,
 the CIRAD source bundle, and historical `convert_*.py` files are unnecessary.
 
 ```bash
@@ -25,11 +25,19 @@ and output checksums. Cached canonical files are checked before reuse.
 Original sample identifiers and native partitions are retained where available.
 No dataset bytes are hosted by this project.
 
-There are 96 recipes without a personal-profile requirement, and one Harvard
+There are 329 recipes without a personal-profile requirement, and one Harvard
 malaria recipe requiring explicit guestbook responses. Provider availability,
 terms, and rate limits still apply. HTTP 429 is retried with backoff; if the
 provider continues refusing requests, the exception is reported to the caller.
 Source archives may be large: the ChEMBL resource is approximately 5 GB.
+
+## December study sources
+
+Use [study discovery](STUDIES.md) to check the source page before downloading.
+For recipes using vendor files or SISpec NetCDF tables, install
+`nirs4all-datasets[io]`. The coffee RAR5 reader requires a system installation
+of libarchive with RAR5 support. Provider files and temporary extraction space
+can greatly exceed the size of the processed dataset.
 
 ## Optional Harvard guestbook profile
 

@@ -74,7 +74,9 @@ def retrieve(
     from nirs4all_datasets import _acquire
     from nirs4all_datasets.access import access_guidance
     from nirs4all_datasets.index import load_index
+    from nirs4all_datasets.studies import resolve_study
 
+    dataset_id = resolve_study(dataset_id, root)
     index = load_index(root)
     resolved = _acquire.resolve(index, dataset_id)
     if prepare and resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):

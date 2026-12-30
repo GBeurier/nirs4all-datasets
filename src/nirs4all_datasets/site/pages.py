@@ -295,12 +295,13 @@ def render_index(catalog: Catalog) -> str:
     sample_id = next((v.id for v in datasets if v.tier == "public" and v.has_open_retrieval), "corn_oil")
     get_title = 'One <em>call</em>, fully reproducible'
     body = f"""
-{C.nav("", "index")}
+{C.nav("", "index", studies=(catalog.root / "catalog/studies.json").is_file())}
 {C.HERO_MARKUP}
 <section class="section">
   <div class="container" style="text-align:center">
     {C.section_head("Provenance & citation", "Built to be <em>cited</em>", "Each dataset carries its DataCite provenance, origin sources, and publication DOIs. Cite the dataset DOI and its origin publications; respect each dataset's own license.")}
     <a class="btn btn-primary" href="catalog.html">Open the full catalog &rarr;</a>
+    {'<a class="btn" href="studies.html">Explore studies and provider access &rarr;</a>' if (catalog.root / "catalog/studies.json").is_file() else ""}
   </div>
 </section>
 <section class="section section-paper">
@@ -381,10 +382,11 @@ def render_catalog(catalog: Catalog) -> str:
     family_options = "".join(f'<option value="{esc(value)}">{esc(C.family_label(value))}</option>' for value in families)
 
     body = f"""
-{C.nav("", "catalog")}
+{C.nav("", "catalog", studies=(catalog.root / "catalog/studies.json").is_file())}
 <section class="section-tight section-paper" style="padding-top:84px">
   <div class="container">
     {C.section_head("Browse", "The <em>catalog</em>", "Filter, sort, and search every dataset in the bank. Open a card for the full identity sheet.")}
+    {'<a class="btn" href="studies.html">Explore studies and provider access &rarr;</a>' if (catalog.root / "catalog/studies.json").is_file() else ""}
   </div>
 </section>
 <section class="section" style="padding-top:32px">
@@ -994,7 +996,7 @@ def _metric_reference_panel() -> str:
     return f'<section class="panel wide"><h2>Metric interpretation reference</h2><div class="panel-body">{C.panel_intro("Metric interpretation reference")}{catalog}{tech}{bug}</div></section>'
 
 
-def render_guide() -> str:
+def render_guide(*, studies: bool = False) -> str:
     """A linked, self-contained reading guide using the same definitions as the inline help."""
     glossary = "".join(f'<tr><th scope="row">{esc(label)}</th><td>{esc(text)}</td></tr>' for label, text in METRIC_HELP.items())
     guidance = "".join(
@@ -1002,7 +1004,7 @@ def render_guide() -> str:
         for key, (title, content) in GUIDE_SECTIONS.items()
     )
     body = f"""
-{C.nav('', 'guide')}
+{C.nav('', 'guide', studies=studies)}
 <section class="section section-paper" style="padding-top:84px"><div class="container">
   {C.section_head('Reading guide', 'Understand the <em>dataset cards</em>', 'What each section answers, how to interpret the charts, and what the scores can and cannot tell you.')}
   <nav class="guide-links" aria-label="Guide sections"><a href="#access">Access and rights</a><a href="#pca">Why PCA?</a><a href="#scores">Scores and missing evidence</a><a href="#glossary">Metric glossary</a></nav>
@@ -1297,7 +1299,7 @@ def _downloads(view: DatasetView, rel: str) -> str:
     )
 
 
-def render_dataset(view: DatasetView) -> str:
+def render_dataset(view: DatasetView, *, review: str = "", studies: bool = False) -> str:
     rel = "../"
     e = view.entry
     domain = e.get("domain") or ""
@@ -1380,7 +1382,7 @@ def render_dataset(view: DatasetView) -> str:
         dataset_schema["sameAs"] = doi if doi.startswith("http") else f"https://doi.org/{doi.removeprefix('doi:')}"
 
     body = f"""
-{C.nav(rel, "catalog")}
+{C.nav(rel, "catalog", studies=studies)}
 <section class="ds-hero section-paper">
   <div class="container">
     <a class="back" href="{rel}catalog.html">&larr; Back to the catalog</a>
@@ -1395,6 +1397,7 @@ def render_dataset(view: DatasetView) -> str:
 <section class="section" style="padding-top:36px">
   <div class="container">
     {kpis}
+    {review if view.tier != "anonymized" else ""}
     <div style="margin-top:26px">{content}</div>
     <section class="panel wide" style="margin-top:20px"><h2>Load this dataset</h2><div class="panel-body">{C.panel_intro("Load this dataset")}{C.load_snippet(view.id, view.tier, open_retrieval=view.has_open_retrieval, retrieval_status=e.get("retrieval_status"), raw_route_available=bool(e.get("retrieval_route_count")))}<div style="margin-top:16px">{_downloads(view, rel)}</div></div></section>
   </div>

@@ -154,7 +154,10 @@ def get(
         RuntimeError: If a private/anonymized dataset must be fetched but no token is available.
         ValueError: If nothing can be auto-fetched (guides the user to the origin sources).
     """
+    from nirs4all_datasets.studies import resolve_study
+
     root = Path(root)
+    name = resolve_study(name, root)
     dataset_dir = root / "datasets" / name
 
     # 1. Local-first: a present canonical directory loads with no network and no descriptor lookup.

@@ -273,6 +273,22 @@ def list_cmd(
         typer.echo(f"{e['id']:<34} {e['tier']:<10} {e.get('spectro_family',''):<6} src={e.get('n_sources')} Y={e.get('n_targets')} n={e.get('n_samples')} doi={e.get('doi')}")
 
 
+@app.command("study")
+def study_cmd(
+    query: str,
+    search: bool = typer.Option(False, "--search", help="Find matching study records."),
+) -> None:
+    """Read the public study index, including embargoes and provider pages."""
+    from nirs4all_datasets import studies
+
+    try:
+        result = studies.search(query) if search else studies.lookup(query)
+    except KeyError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(json.dumps(result, indent=2, ensure_ascii=False))
+
+
 @app.command("passport")
 def passport_cmd(
     identifier: str,
