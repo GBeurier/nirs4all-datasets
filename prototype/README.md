@@ -6,13 +6,14 @@ This is a local design review for datasets.nirs4all.org. Keep the existing landi
 
 | Question | View | What to try |
 | --- | --- | --- |
-| What does the collection cover? | [Home](http://127.0.0.1:18470/) | Inspect the 13 original charts for the 772 structured datasets. Follow a scatter point to its record. The analysis shortcuts also include eligible previews from the 245 additional source records. |
+| What does the collection cover? | [Home](http://127.0.0.1:18470/) | Inspect the 13 original charts for the 772 structured datasets. Follow a scatter point to its record. The shortcuts also include eligible previews from the 227 active source records. |
 | Can I use this dataset? | [Huelva citrus leaves](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Overview) | Compare the reflectance envelope and Dumas nitrogen distribution. Switch the statistic, inspect a channel with arrow keys, expand the plot and open the loading snippet. |
 | How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Scroll through all matches as cards or a table, filter by domain and task, search for a target or export the filtered metadata to CSV. |
 | How do datasets differ? | [Compare](http://127.0.0.1:18470/#/compare) | Add up to four records from the catalog or search here. Choose a signal source per column and toggle Differences only. Median curves use independent scales. Compare bars within a single row. |
 | How do I read a cube? | [SpectroFood leek](http://127.0.0.1:18470/#/record/S0382/Overview) | Switch between the FX10 and FX17, inspect a band and open Spectra. Each camera has an example scene. The views do not assert pixel or individual correspondence. |
 | Which prediction result applies? | [Perten cereals](http://127.0.0.1:18470/#/record/perten_cereals_nir/Results) | Compare the archived treatments for the same year contrast. Inspect the selected dimension, interval, split digest and underlying metric rows. |
 | Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Sources) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
+| Which records are inactive? | [Archive](http://127.0.0.1:18470/#/archive) | Follow the CIRAD embargo, inspect a withdrawal or use the primary record linked by a duplicate. |
 | How should access work? | [S0345](http://127.0.0.1:18470/#/record/S0345/Access) and [project access](http://127.0.0.1:18470/#/record/grapevine_leaftraits_multisensor_nir/Access) | Distinguish the dated CIRAD embargo from a project client template. Neither sends a token from the browser. |
 | How much of the collection supports an analysis? | [Coverage](http://127.0.0.1:18470/#/coverage) | Inspect counts by analysis scope, primary route and local availability. Search definitions and review the field states. |
 
@@ -39,7 +40,9 @@ The workstation dashboard is an operational tracking prototype dated 16 December
 | Historical catalog identifiers | 241 | One historical descriptor is on hold. See the [review list for Denis](DATASETS_TO_REVIEW.md). |
 | Recent S number with a catalog identifier | 531 | One record with both identifiers |
 | Recent S number without a structured dataset descriptor | 245 | 205 documentation records, 23 specialized records, 11 annexes, 3 discrete modes and 3 duplicate notices |
-| Visible records | 1,017 | 241 + 531 + 245 |
+| Audit records | 1,017 | 241 + 531 + 245 |
+| Active catalog | 999 | 772 structured datasets and 227 source records. Both catalog layouts include every matching record. |
+| Archived notices | 18 | 14 reported embargoes, three duplicates and one withdrawal. Direct links and inclusion in the coverage audit are preserved. |
 
 There are 776 recent S numbers and 772 visible structured datasets. Their intersection contains 531 records. An S number tracks a source or a version. Several can describe one population. A record can contain many instruments, blocks, targets or papers. Source relationships are relevant to leakage checks. Even a unique sample identifier can refer to a composite, a visit or a repeated unit.
 
@@ -126,6 +129,20 @@ In this snapshot 302 records support both PCA and target histograms. They appear
 7. **Sources & notes** distinguishes reported statements, file observations, leads and conflicts. The overview opens the corresponding field directly. This section exposes a searchable grid and loads the original compressed documentary bundle only on that tab. The [December review](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/passport_review/BILAN.md) adds evidence to 9,919 fields across 984 visible passports. The preview retains 50,951 review rows, 26,707 ABC evidence rows and 240,368 original or retained assertions. These layers overlap. Original quotations keep their source language. An item can be reported and still await human review.
 8. **Access** distinguishes 329 recipe routes, 318 original-file routes, 319 provider pages, 31 requests, 14 embargoes, three duplicate notices, one guestbook, one withdrawal and one project route. Original files can cover only a subset. Project credentials belong in the client. A provider restriction remains in force independently of local possession.
 
+### Access in the catalog
+
+The website presents profiles and links to providers. It does not host original files, run acquisition code or accept credentials. The library retrieves files from their origin or a separately authorized project service. The access filter reflects the recipe and retrieval contracts in this snapshot. It does not establish current provider availability.
+
+| Filter | Active records | Meaning |
+| --- | ---: | --- |
+| Direct access | 329 | A public packaged recipe exists and its provider route allows automatic acquisition. The library prepares the dataset locally. |
+| External access | 664 | The user needs a provider page, permission, a form or further preparation. A raw-only route downloads selected originals and may cover a subset. |
+| Private records | 6 | Five sources have an explicit restricted-rights review and one requires project authorization. Their profiles remain available. No project hosting or access grant is assumed. |
+
+The five restricted reviews concern source usage. Their providers can still have public landing pages. Keep these records distinct from the 442 descriptors with a private **redistribution tier**, which describes the assembled package. A service may refuse an authenticated request.
+
+The Access tab lists the acquisition action, available file sizes, source terms, version and recipe version when present. For packaged recipes, the user can provide an authorized download directory via `bank.get(id, path=...)`. The Harvard guestbook still requires the provider's form. For original-file routes the example uses `bank.get(id, output="raw")`. Structured records can also accept a matching standardized bundle or an explicit IO specification for native files. Source-only records can use an explicit IO specification for files obtained from the provider. Direct records also show examples for original files, standard export and SDK loading. The 233 measured recipes list the sizes and SHA-256 values of their pinned inputs. A volume notice marks known transfers of at least 1 GiB and reminds the user to budget working space.
+
 ### Registry and implementation gaps
 
 The [v2 registry candidate](https://github.com/dcornet/nirs4all-datasets_pdf/tree/abef652681a98b8e68397723d7f7aa1f276aa77b/registries/field-registry-v2-20261104) preserves 140 identifiers and adds 47. Its 187 keys include 173 scientific fields, 12 envelope keys and two legacy entries. Conditional deposit requirements divide the 173 fields into 54 necessary, 113 useful and six optional. They do not limit extraction. Preserve subject and applicability for metrology, FT settings, field geometry, materials and sampling, reference chemistry, derivatives, domain transfer, governance, imaging, processes and simulation.
@@ -171,4 +188,4 @@ In a second terminal, use a Python environment with Playwright and its Chromium 
 python prototype/check.py --all
 ```
 
-The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover the landing charts, all catalog results in both views without pagination, search, CSV, comparison source switching and difference filtering, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.
+The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover the landing charts, all active catalog results in both views without pagination, access filter membership, archived notice links, raw acquisition, private profiles, local preparation examples, download size warnings, search, CSV, comparison source switching and difference filtering, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.

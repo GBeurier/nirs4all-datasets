@@ -79,19 +79,24 @@ const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results
 const compact = (r) => (r.name.length > 55 ? r.name.split(" — ")[0] || r.name : r.name);
 const fieldTitle = (k) => text(k.split(".").slice(1).join(" "));
 const tabName = (t) => (t === "Sources" ? "Sources & notes" : t);
-const classes = {
-    Recipe: "teal",
-    Files: "blue",
-    Provider: "gray",
-    Embargo: "amber",
-    Duplicate: "gray",
-    Request: "amber",
-    Guestbook: "amber",
-    Withdrawn: "red",
-    Token: "amber",
+const accessLabels = {
+    direct: "Direct access",
+    external: "External access",
+    private: "Private records",
+    archive: "Archived",
 };
-const labels = { Recipe: "Open recipe", Files: "Original files", Provider: "Provider page", Request: "By request" };
-const label = (k) => labels[k] || k;
+const accessColors = { direct: "teal", external: "amber", private: "blue", archive: "gray" };
+const actions = {
+    Recipe: "Automatic recipe",
+    Files: "Original files",
+    Provider: "Provider page",
+    Request: "By request",
+    Guestbook: "Provider form",
+    Token: "Project authorization",
+    Embargo: "Embargo",
+    Duplicate: "Duplicate",
+    Withdrawn: "Withdrawn",
+};
 const stateNames = {
     prior: "Previously documented",
     revisited: "Reviewed again",
@@ -113,6 +118,8 @@ const stateColor = {
 };
 const link = (s) => (/^https?:\/\//i.test(s) ? s : /^10\.\d+\//.test(s) ? "https://doi.org/" + s : null);
 const [rows, audit] = await Promise.all([read("catalog"), read("audit")]);
+const activeRows = rows.filter((r) => r.accessMode !== "archive");
+const archivedRows = rows.filter((r) => r.accessMode === "archive");
 const find = (key) => rows.find((r) => r.id === key || r.sid === key);
 const grouped = (list, key) =>
     list.reduce((o, e) => {
@@ -128,9 +135,13 @@ function Tag({ color = "gray", children }) {
 }
 function Route({ row }) {
     return (
-        <Tag color={classes[row.access]}>
+        <Tag color={accessColors[row.accessMode]}>
             <i />
-            {label(row.access)}
+            {row.accessMode === "archive"
+                ? actions[row.access]
+                : row.accessMode === "private"
+                  ? "Private record"
+                  : accessLabels[row.accessMode]}
         </Tag>
     );
 }
@@ -435,7 +446,7 @@ function Home({ update }) {
                             ))}
                     </div>
                     <p>
-                        These links include specialized previews from the {rows.length - structured} additional source
+                        These links include specialized previews from the {activeRows.length - structured} active source
                         records. <a href="#/coverage">See coverage</a>
                     </p>
                     <button className="jump" onClick={() => stats.current.scrollIntoView()}>
@@ -469,11 +480,11 @@ function Home({ update }) {
                         From <em>source</em> to analysis
                     </h2>
                     <p>
-                        Open a record to find the original files, applicable terms and citations. For datasets with a
-                        recipe, copy the loading command from Access.
+                        This site presents analyses and links to the original providers. Open Access on a record to find
+                        the applicable terms and the steps for loading data on your computer.
                     </p>
-                    <a className="btn primary" href="#/catalog" onClick={() => update({ access: "Recipe" })}>
-                        Explore recipes <ArrowRight />
+                    <a className="btn primary" href="#/catalog" onClick={() => update({ access: "direct" })}>
+                        Explore direct access <ArrowRight />
                     </a>
                 </div>
             </section>
@@ -728,7 +739,10 @@ function exportSelection(list) {
         "pcaCount",
         "histogramCount",
         "correlationCount",
+        "accessMode",
         "access",
+        "localRecipe",
+        "recipeVersion",
         "originLicense",
         "originReview",
         "tier",
@@ -807,7 +821,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
     const options = (key) =>
         [
             ...new Set(
-                rows
+                activeRows
                     .flatMap((r) =>
                         key === "tech" ? [...r.modalities, ...(r.technique || "").split(" + ")] : [r[key]],
                     )
@@ -816,7 +830,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
         ].sort();
     const filtered = useMemo(() => {
         const words = q.toLowerCase().trim().split(/\s+/);
-        const hits = rows.filter(
+        const hits = activeRows.filter(
             (r) =>
                 (!local || r.local === local) &&
                 (!material || r.material === material) &&
@@ -838,7 +852,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         r.technique,
                         r.targets,
                         r.search,
-                        r.access,
+                        accessLabels[r.accessMode],
+                        actions[r.access],
                         r.originLicense,
                         r.instrument,
                         r.reportedDevices,
@@ -873,7 +888,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                               : 0) || a.name.localeCompare(b.name),
         );
     }, [q, local, material, domain, feature, signals, license, rights, tech, sort, task, signal, tier]);
-    const list = access ? filtered.filter((r) => r.access === access) : filtered;
+    const list = access ? filtered.filter((r) => r.accessMode === access) : filtered;
     const table = layout === "table";
     const entries = list.map((r) => (
         <Entry
@@ -885,7 +900,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
             toggle={toggle}
         />
     ));
-    const counts = grouped(filtered, (r) => r.access);
+    const counts = grouped(filtered, (r) => r.accessMode);
     return (
         <main className="catalog">
             <div className="catalogtop">
@@ -896,13 +911,18 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                     <h1>
                         The <em>catalog</em>
                     </h1>
-                    <p>Explore {num(rows.length)} records across instruments, materials and measurement methods.</p>
+                    <p>
+                        Explore {num(activeRows.length)} active records.{" "}
+                        <a className="link" href="#/archive">
+                            View {archivedRows.length} archived notices
+                        </a>
+                    </p>
                 </div>
                 <a className="studybox" href="#/coverage">
                     <span>
                         <strong>{structured}</strong> structured datasets
                         <br />
-                        <strong>{rows.length - structured}</strong> source records
+                        <strong>{activeRows.length - structured}</strong> source records
                     </span>
                     <ArrowUpRight />
                 </a>
@@ -968,13 +988,13 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                     <h4>Declared signal</h4>
                     <Select
                         label="Declared signal"
-                        options={[...new Set(rows.flatMap((r) => r.signalTypes))].sort()}
+                        options={[...new Set(activeRows.flatMap((r) => r.signalTypes))].sort()}
                         all="All signals"
                         value={signal}
                         set={(v) => set("signal", v)}
                     />
-                    <h4>Access route</h4>
-                    {[["", "All records"], ...Object.keys(classes).map((k) => [k, label(k)])].map(([k, v]) => (
+                    <h4>Data access</h4>
+                    {["", "direct", "external", "private"].map((k) => (
                         <button
                             className={"radio " + (access === k ? "selected" : "")}
                             key={k}
@@ -982,10 +1002,17 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                             onClick={() => set("access", k)}
                         >
                             <i />
-                            {v}
+                            {k ? accessLabels[k] : "All records"}
                             <small>{num(k ? counts[k]?.length || 0 : filtered.length)}</small>
                         </button>
                     ))}
+                    <p className="fine">
+                        {access === "private"
+                            ? "Profiles of restricted sources and project records. No dataset files are served here."
+                            : access === "external"
+                              ? "Follow the provider instructions. Some records offer original files only."
+                              : "Direct access means the library can fetch and prepare the original files automatically."}
+                    </p>
                     <h4>Record type</h4>
                     <Select
                         label="Record type"
@@ -1047,8 +1074,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         </>
                     )}
                     <p className="fine">
-                        Access counts reflect the other filters. Each record has one primary route. Redistribution
-                        rights are listed separately.
+                        Access counts reflect the other filters. The redistribution tier applies to the assembled
+                        package.
                     </p>
                 </aside>
                 <div className="results" onClickCapture={remember}>
@@ -1319,13 +1346,14 @@ function Compare({ compare, toggle, clear }) {
             rows: [
                 property(
                     "Access",
-                    ({ r }) => r.access,
+                    ({ r }) => r.accessMode,
                     ({ r }) => (
                         <a href={href(r, "Access")}>
                             <Route row={r} />
                         </a>
                     ),
                 ),
+                property("Acquisition", ({ r }) => actions[r.access]),
                 property("Reported source license", ({ r }) => r.originLicense),
                 property("Redistribution", ({ r }) => r.tier),
                 property("Local inventory", ({ r }) => r.local),
@@ -1340,7 +1368,7 @@ function Compare({ compare, toggle, clear }) {
             ],
         },
     ].map((group) => ({ ...group, rows: group.rows.filter(Boolean) }));
-    const matches = rows
+    const matches = activeRows
         .filter(
             (r) =>
                 !compare.includes(r.id) &&
@@ -1855,50 +1883,85 @@ function Structure({ r, d }) {
         </Panel>
     );
 }
+function PythonExample({ id, options = "", files = false, setup = "", result = "data" }) {
+    const code = `import nirs4all_datasets as bank\n\n${setup}${files ? "files" : result} = bank.get("${id}"${options})`;
+    return (
+        <div className="codebox">
+            <Copy value={code} small />
+            <pre>{code}</pre>
+        </div>
+    );
+}
 function Command({ r, d }) {
-    const code =
-        r.access === "Recipe"
-            ? 'import nirs4all_datasets as bank\n\ndata = bank.get("' + r.id + '", concat=False)\nprint(data.sources())'
-            : r.access === "Files"
-              ? "n4a-datasets retrieve " + name(r) + " --no-prepare"
-              : r.sid
-                ? "n4a-datasets access " + r.sid + " --open"
-                : null;
     const url =
         link(d.study.url) ||
-        d.descriptor?.retrieval?.routes?.map((item) => link(item.landing_url)).find(Boolean) ||
+        d.retrieval?.routes?.map((item) => link(item.landing_url)).find(Boolean) ||
         d.card.provenance?.origin_sources?.map((o) => link(o.locator)).find(Boolean);
+    const resources =
+        (d.recipeFiles?.length && d.recipeFiles) ||
+        d.study.route?.resources ||
+        d.retrieval?.routes?.find((item) => item.method === "raw_retrieve")?.resources ||
+        [];
+    const size =
+        (!d.recipeFiles?.length && d.study.raw_bytes) ||
+        (resources.length && resources.every((item) => item.size > 0)
+            ? resources.reduce((sum, item) => sum + item.size, 0)
+            : null);
+    const names = [
+        ...new Set(
+            [
+                ...resources.map((item) => item.file_name),
+                ...(d.descriptor?.origin_sources || []).flatMap((origin) => origin.expected_files || []),
+            ].filter(Boolean),
+        ),
+    ];
+    const direct = r.accessMode === "direct";
+    const original = r.access === "Files";
+    const large = size >= 1024 ** 3;
     return (
         <>
             <p>
-                {{
-                    Recipe: "Rebuild the dataset from pinned source files in your local cache.",
-                    Files: "Download the selected originals. The reviewed conversion and additional references may require separate steps.",
-                    Embargo:
-                        "Reported embargo through " +
-                        d.study.embargo +
-                        ". Confirm current availability with the provider.",
-                    Guestbook: "The source requests a guestbook response.",
-                    Duplicate: "Use the primary record for access.",
-                    Withdrawn: "This version was withdrawn.",
-                    Token: "Check availability with the project administrator.",
-                }[r.access] || "Consult the source for access conditions and instructions."}
+                {
+                    {
+                        Recipe: "The library downloads the original files from the provider, prepares them and opens the dataset locally.",
+                        Files: "The library can retrieve selected original files. The reviewed transformation may require additional steps.",
+                        Embargo:
+                            "Reported embargo through " +
+                            d.study.embargo +
+                            ". Confirm current availability with the provider.",
+                        Guestbook: "Complete the provider’s guestbook before downloading the originals.",
+                        Duplicate: "Use the primary record for access.",
+                        Withdrawn: "The provider withdrew this version.",
+                        Request: "Request access from the provider. The provider reviews and approves requests.",
+                        Token: "This profile describes a private dataset. Access requires an authorized project service and a token with permission for this dataset.",
+                        Provider:
+                            r.accessMode === "private"
+                                ? "The source has usage restrictions. This profile presents analyses only. Ask the provider about access."
+                                : "Check the provider’s page for availability, the application procedure and download terms.",
+                    }[r.access]
+                }
             </p>
-            {d.study.raw_bytes > 0 && (
-                <b>
-                    {num(d.study.raw_count)} files · {num(d.study.raw_bytes)} bytes
-                </b>
+            {(original || direct) && (
+                <Notice flag={large}>
+                    {large && <b>Large download · </b>}
+                    {size ? (
+                        <>
+                            {num(resources.length || d.study.raw_count)}{" "}
+                            {(resources.length || d.study.raw_count) === 1 ? "file" : "files"} · {num(size)} bytes
+                            {large && " (" + num(size / 1024 ** 3, 1) + " GiB)"}
+                        </>
+                    ) : (
+                        "Download size unknown."
+                    )}{" "}
+                    Check available storage before downloading. Unpacking and conversion require additional space.
+                </Notice>
             )}
-            {code && (
-                <div className="codebox">
-                    <Copy value={code} small />
-                    <pre>{code}</pre>
-                </div>
-            )}
+            {direct && <PythonExample id={r.id} options=", concat=False" />}
+            {original && <PythonExample id={r.id} options={', output="raw"'} files />}
             <div className="actions">
                 {url && (
                     <a className="btn" target="_blank" rel="noreferrer" href={url}>
-                        Provider page <ExternalLink />
+                        {r.access === "Request" ? "Request access" : "Provider page"} <ExternalLink />
                     </a>
                 )}
                 {d.study.duplicate_of && (
@@ -1907,6 +1970,62 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
+            {r.accessMode !== "archive" && r.accessMode !== "private" && names.length > 0 && (
+                <Disclosure title={"Listed source files · " + names.length}>
+                    {names.map((file) => (
+                        <p key={file}>
+                            <code>{file}</code>
+                        </p>
+                    ))}
+                </Disclosure>
+            )}
+            {direct && (
+                <Disclosure title="Other output formats">
+                    <p>Keep the original files without running the preparation recipe.</p>
+                    <PythonExample id={r.id} options={', output="raw"'} files />
+                    <p>Export prepared tables and their metadata to a new directory.</p>
+                    <PythonExample id={r.id} options={', output="standard", out_dir="./export"'} result="folder" />
+                    <p>Open in nirs4all with the optional nirs4all and IO packages installed.</p>
+                    <PythonExample id={r.id} options={', output="nirs4all"'} />
+                </Disclosure>
+            )}
+            {d.recipeFiles?.length > 0 && <Disclosure title="Original file checksums" data={d.recipeFiles} />}
+            {(direct || r.accessMode === "external") && (
+                <Disclosure title="Already have the files?">
+                    {r.localRecipe ? (
+                        <>
+                            <p>
+                                Point to your download folder. The same recipe checks and prepares the local originals.
+                            </p>
+                            <PythonExample id={r.id} options={', path="/path/to/downloads", concat=False'} />
+                        </>
+                    ) : (
+                        <>
+                            {r.tier && (
+                                <>
+                                    <p>
+                                        For a standardized bundle, select the folder containing{" "}
+                                        <code>dataset_card.json</code> and the matching data files.
+                                    </p>
+                                    <PythonExample id={r.id} options={', path="/path/to/bundle", concat=False'} />
+                                </>
+                            )}
+                            <p>
+                                For native files, save your <code>nirs4all-io</code> specification as{" "}
+                                <code>spec.json</code>. Each source needs a relative file path in its <code>input</code>{" "}
+                                field. Specify the actual roles, units and sample keys for your files.
+                            </p>
+                            <PythonExample
+                                id={r.id}
+                                setup={
+                                    'import json\nfrom pathlib import Path\n\nspec = json.loads(Path("spec.json").read_text())\n'
+                                }
+                                options={', path="/path/to/files", io_spec=spec, output="io"'}
+                            />
+                        </>
+                    )}
+                </Disclosure>
+            )}
         </>
     );
 }
@@ -2502,7 +2621,7 @@ function SourceRecord({ r, d }) {
                         ["Technique", r.technique],
                         ["Instrument", d.study.devices?.join(", ")],
                         ["Reported signals", d.study.signals?.join(", ")],
-                        ["Access", label(r.access)],
+                        ["Acquisition", actions[r.access]],
                     ]}
                 />
                 <p className="fine">
@@ -3387,6 +3506,12 @@ function Access({ r, d }) {
             <div className="mainGrid">
                 <Panel title="Acquisition" icon={Download} action={<Route row={r} />}>
                     <Command r={r} d={d} />
+                    <KV
+                        pairs={[
+                            ["Acquisition", actions[r.access]],
+                            ["Preparation recipe", r.recipeVersion],
+                        ]}
+                    />
                     {r.local && (
                         <KV
                             pairs={[
@@ -3398,12 +3523,12 @@ function Access({ r, d }) {
                     {r.access === "Token" && (
                         <Disclosure title="Project client template">
                             <p>
-                                Use an authorized server URL, an owner record digest and a token file from your
-                                administrator. No hosted copy is confirmed.
+                                Use the service URL, record digest and token file from your project administrator. The
+                                service can reject a request. This example does not confirm a hosted copy.
                             </p>
                             <div className="codebox">
                                 <pre>
-                                    {'import os, nirs4all_datasets as bank\n\ndata = bank.get("' +
+                                    {'import os, nirs4all_datasets as bank\n\nrecord = bank.get("' +
                                         r.id +
                                         '",\n    server_url=os.environ["SERVER_URL"],\n    token_file=os.environ["TOKEN_FILE"],\n    record_id=os.environ["RECORD_ID"],\n    content_sha256=os.environ["RECORD_ID"],\n)'}
                                 </pre>
@@ -3552,7 +3677,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
         if (el) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 16;
     }, [active]);
     const View = { Overview, Signals, Variables, Quality, Design, Results, Sources, Access }[active];
-    const mainAction = r.access === "Recipe" ? "Get dataset" : r.access === "Files" ? "Get files" : "View access";
+    const mainAction = r.accessMode === "direct" ? "Get dataset" : "View access";
     const title = compact(r);
     const description = d.card.identity?.description;
     const subtitle = r.name !== title ? r.name.slice(title.length + 3) : null;
@@ -3573,7 +3698,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
     return (
         <main className="record">
             <div className="crumb">
-                <a href="#/catalog">Catalog</a>
+                {r.accessMode === "archive" ? <a href="#/archive">Archive</a> : <a href="#/catalog">Catalog</a>}
                 <ChevronRight />
                 <Domain r={r} />
                 <ChevronRight />
@@ -3610,7 +3735,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                 <div className="actions">
                     <CompareButton r={r} compare={compare} toggle={toggle} />
                     <button className="btn primary" onClick={() => setAction(true)}>
-                        <ArrowDownToLine />
+                        {r.accessMode === "direct" ? <ArrowDownToLine /> : <Info />}
                         {mainAction}
                     </button>
                 </div>
@@ -3698,11 +3823,15 @@ function Coverage() {
             </div>
             <p>
                 The last two groups account for the {totals.recent} recent records. The first two make up the{" "}
-                {structured} structured datasets.
+                {structured} structured datasets. The catalog displays {num(activeRows.length)} active records.{" "}
+                <a className="link" href="#/archive">
+                    View {archivedRows.length} archived notices
+                </a>
+                .
             </p>
             <Stats
                 list={[
-                    [Database, "Records", num(rows.length), "Both inventories"],
+                    [Database, "Records", num(rows.length), "Including archived notices"],
                     [Layers, "Structured", audit.counts["Structured descriptor"], "Dataset contracts"],
                     [BookOpen, "Documented fields", num(totals.documented), "Across all records"],
                     [CircleAlert, "Conflicts", totals.conflicts, audit.counts["Documentary conflict"] + " records"],
@@ -3719,9 +3848,9 @@ function Coverage() {
                     [Object.entries(audit.counts), "Available analyses", Activity],
                     [
                         Object.entries(tally)
-                            .map(([k, v]) => [label(k), v.length])
+                            .map(([k, v]) => [actions[k], v.length])
                             .sort((a, b) => b[1] - a[1]),
-                        "Primary access route",
+                        "Acquisition details",
                         FolderOpen,
                     ],
                 ].map(([values, title, icon]) => (
@@ -3738,7 +3867,7 @@ function Coverage() {
                         <p className="fine">
                             {title === "Available analyses"
                                 ? "Counts include a record if at least one source or target has this output. Categories overlap."
-                                : "Primary actions describe the available recipe or source. File routes can cover a subset. Recipe assembly may require an extra dependency. Availability today is not inferred."}
+                                : "The audit includes archived notices. The catalog groups active records by access and keeps redistribution rights separate."}
                         </p>
                     </Panel>
                 ))}
@@ -3854,6 +3983,31 @@ function Coverage() {
         </main>
     );
 }
+function Archive() {
+    return (
+        <main className="coverage">
+            <a className="jump" href="#/catalog">
+                Catalog <ArrowRight />
+            </a>
+            <h1>Archived notices</h1>
+            <p>
+                These {archivedRows.length} notices remain available for provenance. Their status reflects the reviewed
+                edition. A past embargo date requires confirmation from the provider.
+            </p>
+            {Object.entries(grouped(archivedRows, (r) => r.access)).map(([key, notices]) => (
+                <Panel key={key} title={actions[key]} icon={BookOpen} action={<Tag>{notices.length}</Tag>}>
+                    {notices.map((r) => (
+                        <p key={r.id}>
+                            <a className="link" href={href(r, "Access")}>
+                                <code>{name(r)}</code> · {r.name}
+                            </a>
+                        </p>
+                    ))}
+                </Panel>
+            ))}
+        </main>
+    );
+}
 function App() {
     const returnTo = useRef(null);
     const [hash, setHash] = useState(location.hash),
@@ -3930,6 +4084,8 @@ function App() {
                 ) : (
                     <Record key={r.id} r={r} d={data.d} tab={tab} field={field} {...props} />
                 )
+            ) : screen === "archive" ? (
+                <Archive />
             ) : screen === "coverage" ? (
                 <Coverage />
             ) : screen === "compare" ? (

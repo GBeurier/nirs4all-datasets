@@ -16,8 +16,10 @@ from typing import Any
 
 import yaml
 
+from nirs4all_datasets import public_pull
 from nirs4all_datasets.catalog import bank_summary
 from nirs4all_datasets.passports import PassportCatalog
+from nirs4all_datasets.public_pull.measured import recipes as measured_recipes
 from nirs4all_datasets.qualify.anonymize import public_card
 from nirs4all_datasets.schema import Tier
 from nirs4all_datasets.site.explanations import COMPUTED_METRIC_HELP
@@ -47,16 +49,37 @@ def rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream, delimiter=";"))
 
 
-def route(entry: dict, index: dict) -> str:
-    if entry.get("study_id"):
-        return {"Open recipe": "Recipe", "Original files": "Files", "Duplicate": "Duplicate", "Embargo": "Embargo", "Withdrawn": "Withdrawn", "Request access": "Request"}.get(entry["access"], "Provider")
-    retrieval = index["retrieval"]
-    for item in retrieval["routes"]:
-        if item["method"] == "delegate" and index["tier"] == "public":
-            return "Guestbook" if retrieval["status"] == "manual_only" else "Recipe"
-        if item["method"] == "raw_retrieve" and item["access"] == "open" and item.get("automated_download_allowed", True):
-            return "Files"
-    return "Token" if retrieval["status"] == "token_required" else "Provider"
+def access_info(entry: dict, index: dict, rights: dict) -> dict:
+    """Distinguish a callable preparation recipe from raw retrieval and redistribution rights."""
+    study = entry.get("access")
+    plan = index.get("retrieval", {})
+    routes = plan.get("routes", [])
+    recipe = next((r for r in routes if r["id"] == "public_origin_recipe" and r["method"] == "delegate"), None)
+    local_recipe = entry["tier"] == "public" and public_pull.available(entry["id"])
+    mode = "external"
+    if study in ("Duplicate", "Embargo", "Withdrawn"):
+        mode, action = "archive", study
+    elif plan.get("status") == "token_required":
+        mode, action = "private", "Token"
+    elif rights.get("category") == "restricted":
+        mode, action = "private", "Provider"
+    elif study == "Request access":
+        action = "Request"
+    elif recipe and local_recipe:
+        if plan.get("status") == "raw_reproducible" and plan.get("public_retrievable") and recipe["access"] == "open" and recipe.get("automated_download_allowed"):
+            mode, action = "direct", "Recipe"
+        else:
+            action = "Guestbook" if plan.get("status") == "manual_only" else "Provider"
+    elif study == "Original files" or any(item["method"] == "raw_retrieve" and item["access"] == "open" and item.get("automated_download_allowed", True) for item in routes):
+        action = "Files"
+    else:
+        action = "Provider"
+    return {
+        "access": action,
+        "accessMode": mode,
+        "localRecipe": local_recipe and mode in ("direct", "external"),
+        "recipeVersion": (recipe["canonicalization"] or {}).get("recipe_version") if recipe else None,
+    }
 
 
 def signal_status(blocks: list[dict], visible: int, descriptor: dict) -> str:
@@ -428,6 +451,8 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "visualSources": block if selected else None,
             "descriptor": desc.get("descriptor"),
             "retrieval": desc.get("retrieval"),
+            "recipeFiles": [{"file_name": f["filename"], "size": f["size"], "sha256": f["sha256"]}
+                            for f in measured_recipes().get(slug, {}).get("files", [])] if entry["tier"] == "public" else [],
             "study": study,
             "review": info,
             "references": review_data["references"],
@@ -493,7 +518,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "targets": entry.get("targets"),
             "targetCount": entry.get("n_targets"),
             "task": entry.get("task"),
-            "access": route(entry, desc),
+            **access_info(entry, desc, terms.get(key, {})),
             "tier": entry["tier"] if desc else None,
             "covered": int(info["combined"]),
             "conflicts": int(info["conflicts"]),

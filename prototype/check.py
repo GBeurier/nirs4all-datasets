@@ -21,6 +21,18 @@ def check_record(row: dict, detail: dict) -> None:
     """Check joins, measurement grids and denominators without recomputing results in the UI."""
     slug = row["id"]
     card, descriptor, study = detail["card"], detail["descriptor"], detail["study"]
+    if row["accessMode"] == "direct":
+        assert row["access"] == "Recipe" and row["tier"] == "public" and row["localRecipe"] and row["recipeVersion"], slug
+        plan = detail["retrieval"]
+        assert plan["public_retrievable"] and plan["status"] == "raw_reproducible", slug
+        assert any(route["id"] == "public_origin_recipe" and route["access"] == "open" and route["automated_download_allowed"] for route in plan["routes"]), slug
+    elif row["accessMode"] == "archive":
+        assert row["access"] in ("Duplicate", "Embargo", "Withdrawn") and not row["localRecipe"], slug
+    elif row["accessMode"] == "private":
+        assert row["access"] == "Token" or row["originReview"] == "restricted", slug
+        assert not row["localRecipe"], slug
+    else:
+        assert row["accessMode"] == "external" and row["access"] in ("Provider", "Files", "Guestbook", "Request"), slug
     assert row["conflicts"] == len(row["conflictFields"]) == list(detail["coverage"].values()).count("conflict"), slug
     images = detail["images"]
     assert bool(images) == ("Spatial image" in row["features"]), slug
@@ -121,6 +133,7 @@ def snapshot() -> list[dict]:
     records = json.loads((DATA / "catalog.json").read_text())
     audit = json.loads((DATA / "audit.json").read_text())
     assert len({r["id"] for r in records}) == len(records) == 1017
+    assert Counter(r["accessMode"] for r in records) == Counter(direct=329, external=664, private=6, archive=18)
     held = "zenodo_lyonia_petal_transmission_uvvisnir_wave3"
     assert all(r["id"] != held for r in records)
     assert not (DATA / f"{held}.json").exists() and not (DATA / f"{held}.claims.gz").exists()
@@ -197,10 +210,22 @@ def browse(records: list[dict], every: bool) -> None:
         page.set_viewport_size({"width": 390, "height": 920})
         fits()
         page.set_viewport_size({"width": 1440, "height": 960})
+        active = [r for r in records if r["accessMode"] != "archive"]
         page.locator(".intro .primary").click()
         page.locator(".cardGrid").wait_for()
-        assert page.locator(".bankCard").count() == len(records)
-        assert not page.locator(".catalog .pager").count()
+        assert page.locator(".bankCard").count() == len(active)
+        assert not page.locator("#entry-S0345, .catalog .pager").count()
+        page.locator('.catalogtop a[href="#/archive"]').click(timeout=20000)
+        page.locator(".coverage .panel").first.wait_for()
+        assert page.locator('.coverage a[href^="#/record/"]').count() == len(records) - len(active)
+        assert page.locator('.coverage a[href="#/record/S0345/Access"]').count() == 1
+        page.locator('.coverage a[href="#/catalog"]').click()
+        for mode, title in (("direct", "Direct access"), ("external", "External access"), ("private", "Private records")):
+            page.locator("aside .radio", has_text=title).click(timeout=20000)
+            expected = {r["id"] for r in records if r["accessMode"] == mode}
+            assert set(page.locator(".bankCard .rowname").evaluate_all("links => links.map(a => a.id.slice(6))")) == expected
+        page.locator("aside .radio", has_text="All records").click(timeout=20000)
+
         assert "—" not in page.locator(".bankCard dd").all_text_contents()
         assert "489" in page.locator(".bankCard:has(#entry-cordoba_cereals_nir) dl").inner_text()
         assert "Rows" in page.locator(".bankCard:has(#entry-cordoba_cereals_nir) dl").inner_text()
@@ -210,15 +235,15 @@ def browse(records: list[dict], every: bool) -> None:
             assert page.locator(".bankCard .sampleThumb img").count() == len(spatial)
             images.click()
 
-        assert page.locator(".bankCard .domain").count() == len(records)
+        assert page.locator(".bankCard .domain").count() == len(active)
         page.locator(".results .switch button").last.click(timeout=20000)
         page.locator(".catalogGrid tbody").wait_for(timeout=20000)
-        assert page.locator(".catalogGrid tbody tr").count() == len(records)
+        assert page.locator(".catalogGrid tbody tr").count() == len(active)
         assert "Channels" in page.locator(".catalogGrid thead").inner_text()
         page.locator(".results .switch button").first.click(timeout=20000)
         page.locator(".cardGrid").wait_for(timeout=20000)
         page.get_by_label("Task", exact=True).select_option("classification")
-        assert page.locator(".bankCard").count() == sum("classification" in (r["task"] or "") for r in records)
+        assert page.locator(".bankCard").count() == sum("classification" in (r["task"] or "") for r in active)
         page.get_by_label("Task", exact=True).select_option("")
 
         page.locator(".search input").fill("S0002")
@@ -243,6 +268,8 @@ def browse(records: list[dict], every: bool) -> None:
         page.keyboard.press("Escape")
         page.get_by_role("button", name="Get dataset").click()
         assert "bank.get" in page.locator("dialog").inner_text()
+        page.locator("dialog summary", has_text="Already have the files?").click()
+        page.locator("dialog pre", has_text='path="/path/to/downloads"').wait_for()
         page.keyboard.press("Escape")
         page.locator("a.sourceJump[href$='variables.reference_method']").click()
         page.locator(".disclosure[open] .fact").first.wait_for()
@@ -398,6 +425,23 @@ def browse(records: list[dict], every: bool) -> None:
             record("S0700", "Access")
             page.get_by_text("Review the source terms").click()
             assert "identity.access_and_license" in page.url
+            record("S0382", "Access")
+            assert "Large download" in page.locator(".notice.flag").first.inner_text()
+            assert 'bank.get("S0382", output="raw")' in page.locator(".codebox pre").first.inner_text()
+            page.locator("summary", has_text="Already have the files?").click()
+            page.locator("pre", has_text='io_spec=spec, output="io"').wait_for()
+            assert not page.locator("pre", has_text='path="/path/to/bundle"').count()
+            record("fertigation_dso", "Access")
+            page.locator("summary", has_text="Other output formats").click()
+            page.locator("pre", has_text='output="standard"').wait_for()
+            assert page.locator("summary", has_text="Original file checksums").count() == 1
+            record("harvard_dataverse_malaria_anopheles_gambiae_nir", "Access")
+            assert "External access" in page.locator(".mast").inner_text()
+            page.locator("summary", has_text="Already have the files?").click()
+            page.locator("pre", has_text='path="/path/to/downloads"').wait_for()
+            record("new_dec26_s0057", "Access")
+            assert "Private record" in page.locator(".mast").inner_text()
+            assert not page.locator(".codebox").count()
             record("grapevine_leaftraits_multisensor_nir", "Access")
             page.get_by_text("Project client template").click()
             page.locator("pre", has_text="token_file").wait_for()
