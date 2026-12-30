@@ -1,44 +1,56 @@
 name: Site (GitHub Pages)
 
-# Builds and deploys the interactive catalog site (src/nirs4all_datasets/site/) to GitHub Pages.
-# The site renderer reads committed catalog/cards and renders inline SVG. It deliberately avoids the
-# full qualification stack (nirs4all / pandas / matplotlib), but it does use the lightweight metric
-# scoring helpers used to document dataset-property profiles.
-
 on:
   push:
-    branches: [main, redesign-v2]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: Install site-render deps (no nirs4all / pandas / matplotlib)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - name: Install catalog projection dependencies
+        run: python -m pip install pandas openpyxl filelock pydantic python-dotenv pyyaml requests scipy stream-unzip
+      - name: Generate the public catalog projection
+        run: PYTHONPATH=src python prototype/pages.py
+      - name: Build the catalog frontend
+        working-directory: prototype
         run: |
-          python -m pip install --upgrade pip
-          pip install pyyaml pydantic python-dotenv numpy scipy
-      - name: Build the static catalog site
-        run: PYTHONPATH=src python -c "from nirs4all_datasets.site import build_site; print(build_site('.', 'site'))"
+          npm ci
+          npm run build:pages
+      - name: Audit the public site before upload
+        run: python prototype/check_public.py
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: prototype/pages-dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

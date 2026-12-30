@@ -2,6 +2,21 @@
 
 This is a local design review for datasets.nirs4all.org. Keep the existing landing page, guide and inbound URLs. Put one searchable catalog behind the main call to action. Give each record a stable address, with direct links to the scientific question the reader is trying to answer. The preview opens on the landing page and reuses the production chart generator.
 
+## Public Pages build
+
+The Pages build uses versioned catalog metadata, qualification cards and reviewed summaries. The private review counts and local examples below describe the workstation edition. The public catalog shows field status and definitions, published references and eligible spatial illustrations. Restricted access records show aggregate summaries, and partially released PCA projections omit cells containing one spectrum.
+
+From the repository root, use the package environment and a fresh destination:
+
+```bash
+PYTHONPATH=src python prototype/pages.py
+npm --prefix prototype ci
+npm --prefix prototype run build:pages
+python prototype/check_public.py
+```
+
+The output is `prototype/pages-dist/`. To exercise the public interface, serve that directory with `python -m http.server 18470 --bind 127.0.0.1 --directory prototype/pages-dist` and run `python prototype/check_public.py --url http://127.0.0.1:18470` in an environment with Playwright and Chromium.
+
 ## Try it
 
 | Question | View | What to try |

@@ -46,16 +46,16 @@ import {
     BinnedDistribution,
     PcaScatter,
     Histogram,
-} from "nirs4all-ui/viz/index.js";
-import { Sparkline } from "nirs4all-ui/viz/Sparkline.js";
-import { ComparisonTable } from "nirs4all-ui/components/ComparisonTable.js";
-import { ImagePixels } from "nirs4all-ui/multimodal/index.js";
+    Sparkline,
+} from "nirs4all-ui/viz";
+import { ComparisonTable } from "nirs4all-ui/components";
+import { ImagePixels } from "nirs4all-ui/multimodal";
 import { createPortal } from "react-dom";
 
 const $ = (id) => document.getElementById(id);
 const read = async (name) => {
     const res = await fetch("data/" + encodeURIComponent(name) + ".json");
-    if (!res.ok) throw new Error("Missing local record · " + name);
+    if (!res.ok) throw new Error("Could not load catalog data · " + name);
     return res.json();
 };
 const num = (x, k = 3) =>
@@ -116,8 +116,25 @@ const stateColor = {
     observed: "teal",
     documented: "blue",
 };
-const link = (s) => (/^https?:\/\//i.test(s) ? s : /^10\.\d+\//.test(s) ? "https://doi.org/" + s : null);
-const [rows, audit] = await Promise.all([read("catalog"), read("audit")]);
+function link(value) {
+    if (typeof value !== "string") return null;
+    const reference = value.trim().replace(/^doi:\s*/i, "");
+    if (!reference || /[\s\\\p{Cc}]/u.test(reference)) return null;
+    const address = /^10\.\d+\/.+/.test(reference) ? "https://doi.org/" + reference : reference;
+    if (!/^https?:\/\/[^/]/i.test(address)) return null;
+    try {
+        const url = new URL(address);
+        if (url.username || url.password) return null;
+        if ([...url.searchParams.keys()].some((key) => /^(?:api[_-]?key|(?:access[_-]?|dataverse[_-]?)?token|password|gbrecs?|x-amz-signature)$/i.test(key)))
+            return null;
+        return url.href;
+    } catch {
+        return null;
+    }
+}
+const index = await Promise.all([read("catalog"), read("audit")]).catch(() => null);
+const [rows, audit] = index || [[], { fields: {}, counts: {} }];
+const published = audit.public === true;
 const activeRows = rows.filter((r) => r.accessMode !== "archive");
 const archivedRows = rows.filter((r) => r.accessMode === "archive");
 const find = (key) => rows.find((r) => r.id === key || r.sid === key);
@@ -375,6 +392,15 @@ function HeroWaves() {
 function Home({ update }) {
     const [bank, setBank] = useState(null);
     const [failed, fail] = useState(false);
+    const kpis = bank?.kpis.map(([value, label]) => {
+        if (published) {
+            if (label === "total samples") return [value, "reported sample IDs"];
+            if (label === "reproducible routes")
+                return [num(rows.filter((r) => r.accessMode === "direct").length), "direct recipes"];
+            if (label === "open redistribution") return [value, "public datasets"];
+        }
+        return [value, label];
+    });
     useEffect(() => {
         read("landing")
             .then(setBank)
@@ -391,11 +417,11 @@ function Home({ update }) {
                         nirs4all Datasets · Reference collection
                     </span>
                     <h1>
-                        A reproducible bank of <em>spectroscopy</em> reference datasets
+                        A collection of <em>spectroscopy</em> reference datasets
                     </h1>
                     <p>
                         Explore spectra, targets and instruments across NIR, MIR, Raman and hyperspectral datasets.
-                        Trace each measurement back to its source.
+                        Follow the original sources and see how to access each dataset.
                     </p>
                     <div className="ctas">
                         <a className="btn primary" href="#/catalog" onClick={() => update({})}>
@@ -411,12 +437,12 @@ function Home({ update }) {
                 <div className="homeWrap">
                     <div className="eyebrow">The bank at a glance</div>
                     <h2>
-                        Every dataset, <em>measured</em>
+                        What you can <em>explore</em>
                     </h2>
                     {bank && (
                         <>
                             <div className="kpis">
-                                {bank.kpis.map(([n, label]) => (
+                                {kpis.map(([n, label]) => (
                                     <div key={label}>
                                         <b>{n}</b>
                                         {label}
@@ -424,7 +450,8 @@ function Home({ update }) {
                                 ))}
                             </div>
                             <p>
-                                {num(bank.knownSamples)} datasets report distinct sample IDs. All{" "}
+                                {num(bank.knownSamples)} datasets report distinct sample IDs.
+                                {published && " Counts are summed across those datasets, which may share samples."}{" "}
                                 {num(audit.counts["Observation count"])} structured datasets report observation rows,
                                 which can include repeat measurements.
                             </p>
@@ -489,6 +516,29 @@ function Home({ update }) {
                 </div>
             </section>
         </main>
+    );
+}
+function ImageCredit({ r, study, compact = false }) {
+    if (!published) return null;
+    const source = r.imageCredit || study;
+    const title = source?.title || r.name;
+    const url = link(source?.url);
+    return (
+        <small className="imageCredit">
+            {compact ? "False color" : "Processed illustration · false-color composite and single bands"}
+            {" · "}
+            {url ? (
+                <a href={url} target="_blank" rel="noreferrer" title={title}>
+                    {compact ? r.sid || "Source" : title}
+                </a>
+            ) : (
+                title
+            )}
+            {" · "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+                CC BY 4.0
+            </a>
+        </small>
     );
 }
 function Preview({ r }) {
@@ -607,6 +657,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                 </td>
                 <td>
                     <Preview r={r} />
+                    {r.image && <ImageCredit r={r} compact />}
                 </td>
                 {!r.tier && !r.sources ? (
                     <td colSpan={4}>
@@ -667,6 +718,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
             <div className={"cardPlot" + (r.image ? " hasImage" : "")}>
                 <Preview r={r} />
             </div>
+            {r.image && <ImageCredit r={r} compact />}
             <dl>
                 {counts.map(([k, v]) => (
                     <div key={k}>
@@ -814,7 +866,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
         ["PCA scores", "PCA"],
         ["At least one target", "Targets"],
         ["Supplied split", "Native split"],
-        ["Postharvest tasks", "Evaluations"],
+        ...(audit.counts["Postharvest tasks"] ? [["Postharvest tasks", "Evaluations"]] : []),
         ["Documentary conflict", "Conflicts"],
     ];
     const set = (k, v) => update({ ...query, [k]: v });
@@ -1256,11 +1308,14 @@ function Compare({ compare, toggle, clear }) {
                             r.id,
                             {
                                 content: d?.images?.[s?.source_id] ? (
-                                    <img
-                                        className="compareScene"
-                                        src={d.images[s.source_id].composite}
-                                        alt={"False color · " + s.source_id}
-                                    />
+                                    <>
+                                        <img
+                                            className="compareScene"
+                                            src={d.images[s.source_id].composite}
+                                            alt={"False color · " + s.source_id}
+                                        />
+                                        <ImageCredit r={r} study={d.study} compact />
+                                    </>
                                 ) : r.modeSummary ? (
                                     <Preview r={r} />
                                 ) : hasCurve(s) ? (
@@ -1883,8 +1938,7 @@ function Structure({ r, d }) {
         </Panel>
     );
 }
-function PythonExample({ id, options = "", files = false, setup = "", result = "data" }) {
-    const code = `import nirs4all_datasets as bank\n\n${setup}${files ? "files" : result} = bank.get("${id}"${options})`;
+function CodeExample({ code }) {
     return (
         <div className="codebox">
             <Copy value={code} small />
@@ -1892,15 +1946,67 @@ function PythonExample({ id, options = "", files = false, setup = "", result = "
         </div>
     );
 }
+function PythonExample({ id, options = "", files = false, setup = "", result = "data" }) {
+    const code = `import nirs4all_datasets as bank\n\n${setup}${files ? "files" : result} = bank.get(${JSON.stringify(id)}${options})`;
+    return <CodeExample code={code} />;
+}
+function NativeHelp({ r, native }) {
+    const source = native?.sources?.[0];
+    if (!source && !native?.originals) return null;
+    if (!source)
+        return (
+            <p className="fine">
+                Rust, R, Python and Octave support native retrieval of original files for this record. Preparing the
+                table requires a separate step.
+            </p>
+        );
+    const args = JSON.stringify(r.id) + ", source_id=" + JSON.stringify(source);
+    return (
+        <Disclosure title="Native table · R and Python">
+            <p>
+                The shared Rust recipe for source <code>{source}</code> prepares a CSV, an IO specification and
+                provenance from the provider’s original table. This view may differ from the full Python recipe.
+            </p>
+            <p>Use a Datasets build that includes the native table recipe for this source.</p>
+            <h4>R</h4>
+            <CodeExample code={`library(nirs4alldatasets)\n\nds <- n4ds_get(${args})\nhead(ds$data)\nds$io_spec`} />
+            <p>
+                With the nirs4all R package, use <code>nirs4all::nirs4all_dataset(ds$io_spec)</code>.
+            </p>
+            <h4>Python</h4>
+            <CodeExample code={`from nirs4all_datasets import native\n\nds = native.get(${args})\nprint(ds.io_spec)`} />
+            <p className="fine">
+                For an offline import, add the <code>path</code> argument with the original file or its folder.
+            </p>
+        </Disclosure>
+    );
+}
+function sourceFile(url) {
+    return (
+        /\.(?:zip|gz|csv|tsv|xlsx?|mat|rar|7z|parquet|tar)(?:[?#]|$)/i.test(url) &&
+        !url.includes("github.com/") &&
+        !url.includes("/tree/")
+    );
+}
+function providerUrl(d) {
+    const candidates = [
+        ...(d.retrieval?.routes || []).map((item) => item.landing_url),
+        d.study.url,
+        d.review.version,
+        ...(d.descriptor?.origin_sources || d.card.provenance?.origin_sources || []).map((o) => o.locator),
+    ]
+        .map(link)
+        .filter(Boolean);
+    return candidates.find((url) => !sourceFile(url)) || candidates[0];
+}
 function Command({ r, d }) {
-    const url =
-        link(d.study.url) ||
-        d.retrieval?.routes?.map((item) => link(item.landing_url)).find(Boolean) ||
-        d.card.provenance?.origin_sources?.map((o) => link(o.locator)).find(Boolean);
+    const url = providerUrl(d);
     const resources =
         (d.recipeFiles?.length && d.recipeFiles) ||
         d.study.route?.resources ||
-        d.retrieval?.routes?.find((item) => item.method === "raw_retrieve")?.resources ||
+        (d.retrieval?.routes || [])
+            .filter((item) => item.method === "raw_retrieve" && (item.access ?? "open") === "open" && item.automated_download_allowed !== false)
+            .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0]?.resources ||
         [];
     const size =
         (!d.recipeFiles?.length && d.study.raw_bytes) ||
@@ -1956,12 +2062,29 @@ function Command({ r, d }) {
                     Check available storage before downloading. Unpacking and conversion require additional space.
                 </Notice>
             )}
+            {published && (direct || original) && (
+                <h4>{direct ? "Python · full preparation" : "Python · original files"}</h4>
+            )}
+            {direct && (
+                <p>
+                    With Python 3.11 or later, use <code>pip install "nirs4all-datasets[io]"</code> for the preparation
+                    examples. The extra includes the Formats and IO readers used by some recipes.
+                </p>
+            )}
+            {original && (
+                <p>With Python 3.11 or later, run <code>pip install nirs4all-datasets</code>.</p>
+            )}
             {direct && <PythonExample id={r.id} options=", concat=False" />}
             {original && <PythonExample id={r.id} options={', output="raw"'} files />}
             <div className="actions">
                 {url && (
                     <a className="btn" target="_blank" rel="noreferrer" href={url}>
-                        {r.access === "Request" ? "Request access" : "Provider page"} <ExternalLink />
+                        {sourceFile(url)
+                            ? "Open original file"
+                            : r.access === "Request"
+                              ? "Request access"
+                              : "Provider page"}{" "}
+                        <ExternalLink />
                     </a>
                 )}
                 {d.study.duplicate_of && (
@@ -1970,6 +2093,7 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
+            {published && (original || direct) && <NativeHelp r={r} native={d.native} />}
             {r.accessMode !== "archive" && r.accessMode !== "private" && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>
                     {names.map((file) => (
@@ -1985,8 +2109,10 @@ function Command({ r, d }) {
                     <PythonExample id={r.id} options={', output="raw"'} files />
                     <p>Export prepared tables and their metadata to a new directory.</p>
                     <PythonExample id={r.id} options={', output="standard", out_dir="./export"'} result="folder" />
-                    <p>Open in nirs4all with the optional nirs4all and IO packages installed.</p>
-                    <PythonExample id={r.id} options={', output="nirs4all"'} />
+                    <p>
+                        To use <code>output="nirs4all"</code>, install <code>nirs4all-datasets[io,nirs4all]</code>.
+                        Select an individual source with <code>source=</code> when the sources cannot be aligned.
+                    </p>
                 </Disclosure>
             )}
             {d.recipeFiles?.length > 0 && <Disclosure title="Original file checksums" data={d.recipeFiles} />}
@@ -1995,7 +2121,8 @@ function Command({ r, d }) {
                     {r.localRecipe ? (
                         <>
                             <p>
-                                Point to your download folder. The same recipe checks and prepares the local originals.
+                                Install <code>nirs4all-datasets[io]</code> and keep the provider’s filenames. Point to
+                                your download folder so the same recipe can check and prepare the local originals.
                             </p>
                             <PythonExample id={r.id} options={', path="/path/to/downloads", concat=False'} />
                         </>
@@ -2004,14 +2131,15 @@ function Command({ r, d }) {
                             {r.tier && (
                                 <>
                                     <p>
-                                        For a standardized bundle, select the folder containing{" "}
+                                        For a standardized bundle for this dataset ID, select the folder containing{" "}
                                         <code>dataset_card.json</code> and the matching data files.
                                     </p>
                                     <PythonExample id={r.id} options={', path="/path/to/bundle", concat=False'} />
                                 </>
                             )}
                             <p>
-                                For native files, save your <code>nirs4all-io</code> specification as{" "}
+                                For native files, install <code>nirs4all-datasets[io]</code> and save your{" "}
+                                <code>nirs4all-io</code> specification as{" "}
                                 <code>spec.json</code>. Each source needs a relative file path in its <code>input</code>{" "}
                                 field. Specify the actual roles, units and sample keys for your files.
                             </p>
@@ -2095,7 +2223,7 @@ function ChartPicker({ label, picker, axis }) {
         </div>
     );
 }
-function SpatialSample({ image, r }) {
+function SpatialSample({ image, r, study }) {
     const [plane, setPlane] = useState(-1);
     const [large, expand] = useState(false);
     const [top, left, h, w] = image.window;
@@ -2148,10 +2276,12 @@ function SpatialSample({ image, r }) {
                 <small>
                     Display contrast per band · 2nd–98th percentiles. Transparent pixels indicate missing values.
                 </small>
+                <ImageCredit r={r} study={study} />
             </div>
             {large && (
                 <Modal title={label} close={() => expand(false)}>
                     <img className="sceneLarge" alt={label} src={url} />
+                    <ImageCredit r={r} study={study} />
                 </Modal>
             )}
         </div>
@@ -2254,7 +2384,7 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                 </div>
             </div>
             {image ? (
-                <SpatialSample key={source.source_id} image={image} r={r} />
+                <SpatialSample key={source.source_id} image={image} r={r} study={d.study} />
             ) : hasCurve(source) ? (
                 <div className="idTrace">
                     <div className="charttop">
@@ -2375,7 +2505,16 @@ function Association({ row: xy, unit, wide = false }) {
         </>
     );
 }
-function ProjectionNote({ plot: p }) {
+function ProjectionNote({ plot: p, filtered }) {
+    if (filtered) {
+        const shown = p.points.reduce((count, cell) => count + cell.count, 0);
+        return (
+            <p className="fine">
+                {num(shown)} of {num(p.projected)} projected spectra shown in {num(p.points.length)} cells. Each dot
+                represents a cell. Cells containing one spectrum are omitted.
+            </p>
+        );
+    }
     return (
         <p className="fine">
             {p.grid
@@ -2385,7 +2524,7 @@ function ProjectionNote({ plot: p }) {
         </p>
     );
 }
-function Projection({ projection: p }) {
+function Projection({ projection: p, filtered }) {
     const ratios = p.explained_variance_ratio;
     const pair = ratios?.length >= 2 && ratios.slice(0, 2).every(Number.isFinite);
     return (
@@ -2407,7 +2546,7 @@ function Projection({ projection: p }) {
                 legend={false}
                 title="Spectra projected onto PC1 and PC2"
             />
-            <ProjectionNote plot={p} />
+            <ProjectionNote plot={p} filtered={filtered} />
         </>
     );
 }
@@ -2472,8 +2611,11 @@ function SourceSummary({ r, d }) {
             }
         >
             <p className="fine">
-                Trace a statement to a document or a file check. {num(d.review.documents)} linked documents ·{" "}
-                {r.covered} documented fields.
+                {published
+                    ? "Browse references and field coverage."
+                    : "Trace a statement to a document or a file check."}{" "}
+                {num(d.review.documents)} {published ? "documents reviewed" : "linked documents"} · {r.covered}{" "}
+                documented fields.
             </p>
             {highlights.map((k) => (
                 <a className="sourceJump" key={k} href={href(r, "Sources") + "/" + k}>
@@ -2582,7 +2724,7 @@ function SourceRecord({ r, d }) {
             "Discrete modes": "Discrete modes",
             Duplicate: "Duplicate notice",
         }[r.material] || r.material;
-    const provider = link(d.study.url);
+    const provider = providerUrl(d);
     return (
         <section className="identity documentary">
             <div className="idLeft">
@@ -2597,7 +2739,7 @@ function SourceRecord({ r, d }) {
                 <div className="idValues">
                     <div>
                         <b>{num(d.review.documents)}</b>
-                        <span>Linked documents</span>
+                        <span>{published ? "Documents reviewed" : "Linked documents"}</span>
                     </div>
                     <div>
                         <b>{num(r.covered)}</b>
@@ -2643,7 +2785,7 @@ function SourceRecord({ r, d }) {
                     ) : (
                         provider && (
                             <a className="jump" target="_blank" rel="noreferrer" href={provider}>
-                                Provider page <ExternalLink />
+                                {sourceFile(provider) ? "Open original file" : "Provider page"} <ExternalLink />
                             </a>
                         )
                     )}
@@ -2684,7 +2826,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                           " " +
                           source.previewUnit +
                           " shown. Preview units may share a scene or sample."
-                        : "Local display summaries computed on the source workstation."}{" "}
+                        : "Additional summaries computed from the original measurements."}{" "}
                     {source.n_observations < 3 && "PCA requires at least three rows per source."}
                 </p>
             )}
@@ -2694,7 +2836,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
             {!d.supplement && source?.n_observations < 3 && hasCurve(source) && (
                 <p className="fine">PCA requires at least three rows per source.</p>
             )}
-            {meta.qualification_provenance?.assessment_mode === "source_review" && (
+            {meta.qualification_provenance?.assessment_mode === "source_review" && (!published || meta.warnings?.length > 0) && (
                 <Disclosure title={"Original review · " + r.scope}>
                     {meta.warnings.map((w, i) => (
                         <p key={i}>{w}</p>
@@ -2728,7 +2870,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                         }
                     >
                         <ChartPicker label="PCA source" picker={sourcePicker} axis="X" />
-                        <Projection projection={p} />
+                        <Projection projection={p} filtered={published && r.tier === "private" && !!p.grid} />
                     </Panel>
                 )}
                 {hasCorrelations && (
@@ -2853,7 +2995,7 @@ function Signals({ r, d, source: s, declared, target }) {
                         legend={false}
                         title="Recorded score projection"
                     />
-                    <ProjectionNote plot={p} />
+                    <ProjectionNote plot={p} filtered={published && r.tier === "private" && !!p.grid} />
                     <Disclosure title="Variance and scores" data={{ pca: sp.pca, score_plot: p }} />
                 </Panel>
             )}
@@ -3094,9 +3236,47 @@ function Quality({ r, d, source }) {
         </>
     );
 }
+function References({ d, r }) {
+    const url = providerUrl(d);
+    const citation = d.descriptor?.citation;
+    const articles = [...(d.papers || []), ...(d.card.provenance?.publications || d.descriptor?.publications || [])];
+    const links = new Map();
+    for (const article of articles) {
+        const href = link(article.doi);
+        if (href && href !== url) links.set(href, article.title || links.get(href) || article.doi);
+    }
+    return (
+        <Panel
+            title="References"
+            icon={BookMarked}
+            action={
+                <Jump row={r} tab="Access">
+                    Access & terms
+                </Jump>
+            }
+        >
+            {citation && <blockquote>{citation}</blockquote>}
+            <div className="references">
+                {url && (
+                    <a className="itemlink" href={url} target="_blank" rel="noreferrer">
+                        {sourceFile(url) && "Original file · "}
+                        {d.study.title || r.name} <ExternalLink />
+                    </a>
+                )}
+                {[...links].map(([href, label]) => (
+                    <a className="itemlink" key={href} href={href} target="_blank" rel="noreferrer">
+                        {label} <ExternalLink />
+                    </a>
+                ))}
+            </div>
+            {!citation && !links.size && !url && <p>No public reference is listed for this record.</p>}
+        </Panel>
+    );
+}
 function Sources({ d, r, field }) {
     const [original, loaded] = useState(null);
     useEffect(() => {
+        if (published || !d.review.dataset_id) return;
         const controller = new AbortController();
         async function load() {
             const response = await fetch("data/" + encodeURIComponent(d.review.dataset_id) + ".claims.gz", {
@@ -3117,7 +3297,7 @@ function Sources({ d, r, field }) {
             if (!controller.signal.aborted) loaded({ error: true });
         });
         return () => controller.abort();
-    }, [d]);
+    }, [d.review.dataset_id]);
     const abc = useMemo(() => grouped(d.science.evidence || [], (e) => e.field_path), [d]);
     const [q, set] = useState(fields.includes(field) ? fieldTitle(field) : ""),
         [filter, choose] = useState(field === "conflict" ? "conflict" : "available");
@@ -3143,134 +3323,153 @@ function Sources({ d, r, field }) {
     });
     const groups = grouped(subset, (k) => k.split(".")[0]);
     return (
-        <Panel
-            title="Sources & notes"
-            icon={BookOpen}
-            action={<Tag color="blue">December review · {d.review.version}</Tag>}
-        >
-            <p>
-                Where does each fact come from? Open a field to see the original statement, who or what it describes and
-                where to find it.
-            </p>
-            <div className="sourceKey">
-                <div>
-                    <Tag color="blue">Reported</Tag>
-                    <span>A publication, record or author states it.</span>
+        <>
+            {published && <References d={d} r={r} />}
+            <Panel title="Sources & notes" icon={BookOpen} action={<Tag color="blue">Review · {audit.date}</Tag>}>
+                {published ? (
+                    <p>
+                        The review records which fields are documented for this dataset. Open a field for its definition
+                        and review status. A conflict indicates that the reviewed sources disagree.
+                    </p>
+                ) : (
+                    <>
+                        <p>
+                            Where does each fact come from? Open a field to see the original statement, who or what it
+                            describes and where to find it.
+                        </p>
+                        <div className="sourceKey">
+                            <div>
+                                <Tag color="blue">Reported</Tag>
+                                <span>A publication, record or author states it.</span>
+                            </div>
+                            <div>
+                                <Tag color="teal">Observed</Tag>
+                                <span>A check of the files or their structure found it.</span>
+                            </div>
+                            <div>
+                                <Tag color="amber">Lead</Tag>
+                                <span>A possible match still needs verification.</span>
+                            </div>
+                            <div>
+                                <Tag color="red">Conflict</Tag>
+                                <span>Sources disagree on this field.</span>
+                            </div>
+                        </div>
+                    </>
+                )}
+                <p className="fine">
+                    {r.covered} documented fields · {d.review.candidate_only} fields with leads only · {r.conflicts}{" "}
+                    conflicts
+                </p>
+                <div className="findline">
+                    <SearchBox
+                        value={q}
+                        set={set}
+                        placeholder={published ? "Find a field or definition" : "Find a field, statement or subject"}
+                    />
+                    <Select
+                        label="Field status"
+                        value={filter}
+                        set={choose}
+                        options={[
+                            ["available", "Documented & conflicting"],
+                            ["all", "All " + fields.length + " fields"],
+                            ...Object.entries(stateNames),
+                        ]}
+                    />
                 </div>
-                <div>
-                    <Tag color="teal">Observed</Tag>
-                    <span>A check of the files or their structure found it.</span>
+                <div className="ph">
+                    <strong>
+                        {subset.length} {subset.length === 1 ? "field" : "fields"}
+                    </strong>
+                    <small>
+                        {published
+                            ? num(d.review.documents) + " documents reviewed"
+                            : "Machine draft · " + d.review.documents + " linked documents"}
+                    </small>
                 </div>
-                <div>
-                    <Tag color="amber">Lead</Tag>
-                    <span>A possible match still needs verification.</span>
-                </div>
-                <div>
-                    <Tag color="red">Conflict</Tag>
-                    <span>Sources disagree on this field.</span>
-                </div>
-            </div>
-            <p className="fine">
-                {r.covered} documented fields · {d.review.candidate_only} fields with leads only · {r.conflicts}{" "}
-                conflicts
-            </p>
-            <div className="findline">
-                <SearchBox value={q} set={set} placeholder="Find a field, statement or subject" />
-                <Select
-                    label="Field status"
-                    value={filter}
-                    set={choose}
-                    options={[
-                        ["available", "Documented & conflicting"],
-                        ["all", "All " + fields.length + " fields"],
-                        ...Object.entries(stateNames),
-                    ]}
-                />
-            </div>
-            <div className="ph">
-                <strong>
-                    {subset.length} {subset.length === 1 ? "field" : "fields"}
-                </strong>
-                <small>Machine draft · {d.review.documents} linked documents</small>
-            </div>
-            {!original ? (
-                <p>Loading original statements…</p>
-            ) : original.error ? (
-                <Notice flag>Original claims could not be opened.</Notice>
-            ) : null}
-            {Object.entries(groups).map(([group, keys]) => (
-                <div key={group}>
-                    <h4>
-                        {text(group)} · {keys.length}
-                    </h4>
-                    {keys.map((k) => (
-                        <Disclosure
-                            key={k}
-                            open={field === k}
-                            title={
-                                <>
-                                    <span>{fieldTitle(k)}</span>
-                                    <Tag color={stateColor[d.coverage[k]]}>
-                                        {["prior", "revisited", "added"].includes(d.coverage[k])
-                                            ? "Documented"
-                                            : stateNames[d.coverage[k]]}
-                                    </Tag>
-                                </>
-                            }
-                        >
-                            <p>{audit.fields[k][0]}</p>
-                            <small>
-                                {stateNames[d.coverage[k]]} · <code>{k}</code>
-                            </small>
-                            {d.facts[k]?.map(([state, subject, val, citation, sha, src, locator, url], i) => (
-                                <div className="fact" key={i}>
-                                    <Tag color={stateColor[state]}>
-                                        {{ documented: "Reported", candidate: "Lead", prior: "Earlier review" }[
-                                            state
-                                        ] || text(state)}
-                                    </Tag>{" "}
-                                    <small>{subject}</small>
-                                    <blockquote>{val}</blockquote>
-                                    <small>
-                                        {src && (
-                                            <>
-                                                {src} · {locator}
-                                                <br />
-                                            </>
+                {published ? null : !original ? (
+                    <p>Loading original statements…</p>
+                ) : original.error ? (
+                    <Notice flag>Original claims could not be opened.</Notice>
+                ) : null}
+                {Object.entries(groups).map(([group, keys]) => (
+                    <div key={group}>
+                        <h4>
+                            {text(group)} · {keys.length}
+                        </h4>
+                        {keys.map((k) => (
+                            <Disclosure
+                                key={k}
+                                open={field === k}
+                                title={
+                                    <>
+                                        <span>{fieldTitle(k)}</span>
+                                        <Tag color={stateColor[d.coverage[k]]}>
+                                            {["prior", "revisited", "added"].includes(d.coverage[k])
+                                                ? "Documented"
+                                                : stateNames[d.coverage[k]]}
+                                        </Tag>
+                                    </>
+                                }
+                            >
+                                <p>{audit.fields[k][0]}</p>
+                                <small>
+                                    {stateNames[d.coverage[k]]} · <code>{k}</code>
+                                </small>
+                                {d.facts[k]?.map(([state, subject, val, citation, sha, src, locator, url], i) => (
+                                    <div className="fact" key={i}>
+                                        <Tag color={stateColor[state]}>
+                                            {{ documented: "Reported", candidate: "Lead", prior: "Earlier review" }[
+                                                state
+                                            ] || text(state)}
+                                        </Tag>{" "}
+                                        <small>{subject}</small>
+                                        <blockquote>{val}</blockquote>
+                                        <small>
+                                            {src && (
+                                                <>
+                                                    {src} · {locator}
+                                                    <br />
+                                                </>
+                                            )}
+                                            {citation}
+                                        </small>
+                                        {link(url) && (
+                                            <a className="jump" target="_blank" rel="noreferrer" href={link(url)}>
+                                                Open source <ExternalLink />
+                                            </a>
                                         )}
-                                        {citation}
-                                    </small>
-                                    {link(url) && (
-                                        <a className="jump" target="_blank" rel="noreferrer" href={link(url)}>
-                                            Open source <ExternalLink />
-                                        </a>
-                                    )}
-                                    {sha && (
-                                        <details>
-                                            <summary>Source SHA-256</summary>
-                                            <code>{sha}</code>
-                                        </details>
-                                    )}
-                                </div>
-                            ))}
-                            {abc[k] && (
-                                <Disclosure title={"File checks and references · " + abc[k].length} data={abc[k]} />
-                            )}
-                            {original?.byField?.[k] && (
-                                <Disclosure
-                                    title={"Original statements · " + original.byField[k].length}
-                                    data={original.byField[k]}
-                                />
-                            )}
-                        </Disclosure>
-                    ))}
-                </div>
-            ))}
-            {original?.documents && (
-                <Disclosure title="Documents, subjects, computations and content bindings" data={original.documents} />
-            )}
-            <Disclosure title="Review counts and provenance" data={d.review} />
-        </Panel>
+                                        {sha && (
+                                            <details>
+                                                <summary>Source SHA-256</summary>
+                                                <code>{sha}</code>
+                                            </details>
+                                        )}
+                                    </div>
+                                ))}
+                                {abc[k] && (
+                                    <Disclosure title={"File checks and references · " + abc[k].length} data={abc[k]} />
+                                )}
+                                {original?.byField?.[k] && (
+                                    <Disclosure
+                                        title={"Original statements · " + original.byField[k].length}
+                                        data={original.byField[k]}
+                                    />
+                                )}
+                            </Disclosure>
+                        ))}
+                    </div>
+                ))}
+                {original?.documents && (
+                    <Disclosure
+                        title="Documents, subjects, computations and content bindings"
+                        data={original.documents}
+                    />
+                )}
+                <Disclosure title="Review counts and provenance" data={d.review} />
+            </Panel>
+        </>
     );
 }
 function TaskScores({ task: t }) {
@@ -3523,16 +3722,11 @@ function Access({ r, d }) {
                     {r.access === "Token" && (
                         <Disclosure title="Project client template">
                             <p>
-                                Use the service URL, record digest and token file from your project administrator. The
-                                service can reject a request. This example does not confirm a hosted copy.
+                                If your project hosts this dataset, ask the administrator for the platform base URL,
+                                project record code, record digest and a token with datasets.read permission. Set the
+                                environment variables below. Use a token file readable only by your account.
                             </p>
-                            <div className="codebox">
-                                <pre>
-                                    {'import os, nirs4all_datasets as bank\n\nrecord = bank.get("' +
-                                        r.id +
-                                        '",\n    server_url=os.environ["SERVER_URL"],\n    token_file=os.environ["TOKEN_FILE"],\n    record_id=os.environ["RECORD_ID"],\n    content_sha256=os.environ["RECORD_ID"],\n)'}
-                                </pre>
-                            </div>
+                            <CodeExample code={'import os\nimport nirs4all_datasets as bank\n\nrecord = bank.get(\n    os.environ["DATASETS_RECORD_CODE"],\n    server_url=os.environ["DATASETS_PLATFORM_URL"],\n    token_file=os.environ["DATASETS_TOKEN_FILE"],\n    record_id=os.environ["DATASETS_RECORD_ID"],\n)'} />
                         </Disclosure>
                     )}
                     {d.retrieval && <Disclosure title="Acquisition plan and file checksums" data={d.retrieval} />}
@@ -3561,6 +3755,19 @@ function Access({ r, d }) {
                         <Disclosure title="Terms of use" data={card.governance} />
                     ) : (
                         <p>Consult the provider for current terms of use.</p>
+                    )}
+                    {published && r.tier === "public" && (
+                        <>
+                            <h4>Download metadata</h4>
+                            <div className="actions">
+                                <a className="btn" href={`data/${r.id}.card.json`} download>
+                                    <Download /> Card JSON
+                                </a>
+                                <a className="btn" href={`data/${r.id}.croissant.json`} download>
+                                    <Download /> Croissant JSON
+                                </a>
+                            </div>
+                        </>
                     )}
                 </Panel>
             </div>
@@ -3780,11 +3987,19 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
             )}
 
             <View {...props} key={active + (active === "Overview" ? "" : si) + (field || "")} />
-            <Disclosure title="Complete record · card, descriptor, sources and original metrics">
+            <Disclosure
+                title={
+                    published
+                        ? "Record details · metadata and analysis summaries"
+                        : "Complete record · card, descriptor, sources and original metrics"
+                }
+            >
                 <Tree data={record} />
             </Disclosure>
             <div className="endline">
-                <small>Local research preview · {r.id}</small>
+                <small>
+                    {published ? "Catalog record" : "Local research preview"} · {r.id}
+                </small>
                 <Copy value={location.href}>Copy link</Copy>
             </div>
         </main>
@@ -3835,12 +4050,19 @@ function Coverage() {
                     [Layers, "Structured", audit.counts["Structured descriptor"], "Dataset contracts"],
                     [BookOpen, "Documented fields", num(totals.documented), "Across all records"],
                     [CircleAlert, "Conflicts", totals.conflicts, audit.counts["Documentary conflict"] + " records"],
-                    [
-                        FlaskConical,
-                        "Evaluation tasks",
-                        num(totals.tasks),
-                        audit.counts["Postharvest tasks"] + " datasets",
-                    ],
+                    totals.tasks
+                        ? [
+                              FlaskConical,
+                              "Evaluation tasks",
+                              num(totals.tasks),
+                              audit.counts["Postharvest tasks"] + " datasets",
+                          ]
+                        : [
+                              ChartScatter,
+                              "PCA projections",
+                              num(audit.counts["PCA scores"] || 0),
+                              "Records with scores",
+                          ],
                 ]}
             />
             <div className="halves">
@@ -3929,9 +4151,9 @@ function Coverage() {
             <Panel title="Scientific inventory" icon={Microscope}>
                 <p>
                     Denis Cornet’s review adds {num(totals.added)} newly documented fields across {totals.gained}{" "}
-                    passports. The proposed registry has {totals.registry} keys, including {fields.length} evidence
-                    fields. The source editions contain {num(totals.claims)} assertions. Applicability depends on the
-                    experiment. Counts are not quality scores.
+                    records. The proposed registry has {totals.registry} keys, including {fields.length} scientific
+                    fields. {totals.claims != null && `The source editions contain ${num(totals.claims)} assertions. `}
+                    Applicability depends on the experiment. Counts describe documentation coverage.
                 </p>
                 <div className="findline">
                     <SearchBox value={q} set={set} placeholder="Search the registry and definitions" />
@@ -4117,9 +4339,28 @@ function App() {
                 </div>
             )}
             <footer>
-                nirs4all Datasets <span>Private design preview · Local records only</span>
+                nirs4all Datasets
+                {published ? (
+                    <a className="link" href="guide.html">
+                        Catalog guide
+                    </a>
+                ) : (
+                    <span>Private design preview · Local records only</span>
+                )}
             </footer>
         </>
     );
 }
-createRoot($("root")).render(<App />);
+createRoot($("root")).render(
+    index ? (
+        <App />
+    ) : (
+        <main>
+            <h1>Catalog unavailable</h1>
+            <p role="alert">The catalog could not be loaded. Check your connection and try again.</p>
+            <button className="btn" onClick={() => location.reload()}>
+                Reload catalog
+            </button>
+        </main>
+    ),
+);

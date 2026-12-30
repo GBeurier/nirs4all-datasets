@@ -374,6 +374,18 @@ footer {
     overflow-wrap: anywhere;
     padding-block: 9px;
 }
+.references {
+    display: grid;
+}
+.references .itemlink {
+    justify-content: space-between;
+    padding-block: 12px;
+    line-height: 1.5;
+    min-width: 0;
+}
+.references .itemlink + .itemlink {
+    border-top: 1px solid var(--line);
+}
 .ph,
 .endline,
 .varlabel,
@@ -958,6 +970,7 @@ summary .tag {
     border-radius: 8px;
     padding: 18px;
     color: #e5fff7;
+    overflow-wrap: anywhere;
 }
 pre {
     margin: 0;
@@ -989,6 +1002,7 @@ dialog::backdrop {
 dialog section {
     padding: 28px;
     max-width: min(660px, 88vw);
+    overflow-wrap: anywhere;
 }
 dialog section:has(.plot) {
     width: 85vw;
@@ -1263,6 +1277,19 @@ aside select {
     }
 }
 @media (max-width: 680px) {
+    dialog section {
+        padding: 16px;
+    }
+    .codebox {
+        font-size: 12px;
+        padding: 14px;
+    }
+    .endline {
+        overflow-wrap: anywhere;
+    }
+    .endline small {
+        min-width: 0;
+    }
     nav,
     main,
     footer {
@@ -2984,6 +3011,22 @@ body:has(.dock) .toTop {
 }
 .sampleTools small {
     line-height: 1.55;
+}
+.imageCredit {
+    display: block;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.imageCredit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.bankCard .imageCredit {
+    font-size: 11px;
+    margin: -4px 0 10px;
+    position: relative;
+    z-index: 1;
 }
 .bandStrip {
     display: grid;
