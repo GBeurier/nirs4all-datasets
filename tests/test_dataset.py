@@ -83,6 +83,53 @@ def test_x_single_observation_aligned_source_returns_2d_array(canonical_dataset:
     assert x.shape == (2, 2)
 
 
+def test_observation_aligned_matrices_follow_primary_ids(canonical_dataset: Any) -> None:
+    root, descriptor = canonical_dataset("paired", blocks=("X1", "X2"))
+    path = root / "canonical/sources/X2.parquet"
+    frame = pd.read_parquet(path)
+    frame["1100"] = [0.5, 0.7]
+    frame.iloc[::-1].to_parquet(path, index=False)
+    dataset = NirsDataset(root, descriptor)
+    np.testing.assert_allclose(dataset.x()[:, 2], [0.5, 0.7])
+    assert dataset.to_io_spec()["sources"][1]["join"] == {"to": "X1", "on": "observation_id", "how": "1:1", "coverage": "complete"}
+    np.testing.assert_allclose(dataset.x(concat=False)["X2"][:, 0], [0.7, 0.5])
+    frame.loc[1, "observation_id"] = "different"
+    frame.to_parquet(path, index=False)
+    with pytest.raises(ValueError, match="observation_id set differs"):
+        dataset.x()
+
+
+@pytest.mark.parametrize(
+    ("key", "values", "message"),
+    [
+        ("sample_id", ["o2", "o1"], "conflicting sample_id"),
+        ("sample_id", ["o1", None], "missing sample_id"),
+        ("observation_id", ["o1", " "], "missing observation_id"),
+        ("observation_id", ["o1", "o1"], "duplicate observation_id"),
+    ],
+)
+def test_conflicting_or_missing_source_identities_block_alignment(canonical_dataset: Any, key: str, values: list[str | None], message: str) -> None:
+    root, descriptor = canonical_dataset("conflict", blocks=("X1", "X2"))
+    path = root / "canonical/sources/X2.parquet"
+    frame = pd.read_parquet(path)
+    frame[key] = values
+    frame.to_parquet(path, index=False)
+    dataset = NirsDataset(root, descriptor)
+    with pytest.raises(ValueError, match=message):
+        dataset.to_io_spec()
+    with pytest.raises(ValueError, match=message):
+        dataset.x()
+
+
+def test_sources_with_independent_observation_ids_join_only_on_unique_samples(canonical_dataset: Any) -> None:
+    root, descriptor = canonical_dataset(
+        "independent", blocks=("X1", "X2"), block_obs={"X1": ["o1", "o2"], "X2": ["p1", "p2"]},
+        sample_of={"o1": "s1", "o2": "s2", "p1": "s2", "p2": "s1"},
+    )
+    spec = NirsDataset(root, descriptor).to_io_spec()
+    assert spec["sources"][1]["join"] == {"to": "X1", "on": "sample_id", "how": "1:1", "coverage": "complete"}
+
+
 def test_y_returns_targets_keyed_by_sample(canonical_dataset: Any) -> None:
     dataset_dir, desc = canonical_dataset("corn", blocks=("X1",), sample_of={"o1": "s1", "o2": "s2"}, targets={"Moisture": "numeric", "variety": "categorical"})
     ds = NirsDataset(dataset_dir, desc)

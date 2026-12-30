@@ -6,11 +6,14 @@ instruments or processing variants. Spectral columns retain the origin axis.
 
 from __future__ import annotations
 
+import csv
 import json
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+import numpy as np
 import pandas as pd
 
 if TYPE_CHECKING:
@@ -65,6 +68,9 @@ def build(descriptor: DatasetDescriptor, context: Any) -> Path:
 def _assemble(descriptor: DatasetDescriptor, source: Any, recipe: dict[str, Any], context: Any, start: int, *, partial_targets: bool) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Join one spectral resource with its declared tables; observation ids continue from ``start``."""
     path = context.download(recipe["url"], recipe["filename"])
+    # pandas would rename a second "400" to "400.1", fabricating a wavelength.
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        repeated_headers = {name for name, count in Counter(next(csv.reader(stream), [])).items() if count > 1}
     raw = pd.read_csv(path, low_memory=False)
     for join in _joins(recipe):
         extra_path = context.download(join["url"], join["filename"])
@@ -92,8 +98,12 @@ def _assemble(descriptor: DatasetDescriptor, source: Any, recipe: dict[str, Any]
         for column in extra.columns:
             if column in raw and (pd.api.types.is_object_dtype(raw[column].dtype) or pd.api.types.is_string_dtype(raw[column].dtype)):
                 raw[column] = raw[column].map(lambda value: value.strip() if isinstance(value, str) else value)
-    if "axis_columns" in recipe:
-        raw = raw.rename(columns={original: axis for axis, original in recipe["axis_columns"].items()})
+    declared_axis = recipe.get("axis_columns")
+    if declared_axis is not None:
+        aliases = {original: axis for axis, original in declared_axis.items()}
+        if len(aliases) != len(declared_axis) or not aliases.keys() <= set(raw.columns):
+            raise ValueError(f"{descriptor.id}: original table does not match the declared axis columns")
+        raw = raw.rename(columns=aliases)
     if "filter_notnull" in recipe:
         column = recipe["filter_notnull"]
         if column not in raw:
@@ -102,13 +112,20 @@ def _assemble(descriptor: DatasetDescriptor, source: Any, recipe: dict[str, Any]
     if source.axis_min is None or source.axis_max is None:
         raise ValueError(f"EcoSIS recipe for {descriptor.id} requires a declared axis range")
     axis = []
+    coordinates: set[float] = set()
     for column in raw.columns:
         try:
             value = float(column)
         except ValueError:
             continue
         if source.axis_min <= value <= source.axis_max:
+            original = declared_axis.get(column, column) if declared_axis is not None else column
+            if original in repeated_headers or value in coordinates:
+                raise ValueError(f"{descriptor.id}: duplicate numeric axis coordinate {column}")
+            coordinates.add(value)
             axis.append(column)
+    if declared_axis is not None and set(axis) != set(declared_axis):
+        raise ValueError(f"{descriptor.id}: unexpected columns within the declared axis")
     if recipe.get("drop_empty_spectra"):
         raw = raw.loc[raw[axis].notna().any(axis=1)].reset_index(drop=True)
     if len(axis) != source.n_variables:
@@ -126,6 +143,8 @@ def _assemble(descriptor: DatasetDescriptor, source: Any, recipe: dict[str, Any]
         spectra = raw[axis].apply(pd.to_numeric, errors="raise")
     except (ValueError, TypeError) as exc:
         raise ValueError(f"EcoSIS resource {recipe['url']} has nonnumeric spectral values; retry the download") from exc
+    if np.isinf(spectra.to_numpy(copy=False)).any():
+        raise ValueError(f"EcoSIS resource {recipe['url']} has infinite spectral values")
     spectra.insert(0, "observation_id", ids)
     y = pd.DataFrame({name: raw[column] for name, column in target_columns.items()})
     for name, mapping in recipe.get("target_maps", {}).items():

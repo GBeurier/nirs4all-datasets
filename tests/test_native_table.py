@@ -9,9 +9,12 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from nirs4all_datasets import native
+from nirs4all_datasets.public_pull import ecosis
+from nirs4all_datasets.schema import DatasetDescriptor
 
 CANOPY = "canopy_treatment_2009_2016_to_cedar_ecosis"
 UNSUPPORTED = "ecosis_dessain_project_reflectance_spectra_reflectance_nirs"
@@ -81,6 +84,64 @@ def test_get_from_origin_cache_matches_local_preparation(tmp_path: Path, origina
     assert json.loads(table.provenance.read_text(encoding="utf-8"))["acquisition"] == "origin"
     spec = native.get(CANOPY, path=original).to_io_spec()
     assert Path(spec["sources"][0]["input"]).read_bytes() == table.csv.read_bytes()
+
+
+def test_biotron_native_join_matches_public_pull_recipe(tmp_path: Path) -> None:
+    dataset_id = "ecosis_2008_university_of_wisconsin_biotron_fresh_leaf_spectra_reflectance_nirs"
+    filename = "UW_Biotron_2008_Compiled_Refl_Spectra.csv"
+    lookup = "UW_Biotron_2008_Compiled_Refl_Spectra_metadata.csv"
+    index = json.loads((Path(__file__).parents[1] / "catalog" / "index.json").read_text(encoding="utf-8"))
+    descriptor = DatasetDescriptor.model_validate(index["datasets"][dataset_id]["descriptor"])
+    raw = tmp_path / filename
+    bands = [str(nm) for nm in range(350, 2501)]
+    with raw.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Spectra", "Note", *bands])
+        for sample, note, band in [("S2", "second", 0.3), ("S1", "first", 0.2), ("S2", "repeat", 0.4)]:
+            writer.writerow([sample, note, band, *([""] * (len(bands) - 1))])
+    (tmp_path / lookup).write_text(
+        "Spectra,Measurement_Date,Note,USDA_Species_Code,Geo_Species_Info,House_Num,Plant_Number,"
+        "LI6400_Measurement_Temperature_degC,PLSR_Leaf_Temp_degC,Ev,Nmass_percent,SLA,LMA_gDW_m2,Narea,"
+        "Vcmax_LI6400_Temperature,Vcmax_PLSR_Temperature\n"
+        "S1,2008-07-01,Aux1,AB,Geo1,1,P1,2,3,4,5,6,7,8,9,10\n"
+        "S2,2008-07-02,Aux2,CD,Geo2,2,P2,3,4,5,6,,8,9,10,11\n",
+        encoding="utf-8",
+    )
+    frames: dict[str, pd.DataFrame] = {}
+
+    class LocalContext:
+        def download(self, url: str, filename: str) -> Path:
+            assert url.startswith("https://data.ecosis.org/")
+            assert filename in {raw.name, lookup}
+            return tmp_path / filename
+
+        def write_tables(
+            self, sources: dict[str, pd.DataFrame], targets: pd.DataFrame, metadata: pd.DataFrame
+        ) -> Path:
+            frames.update(features=sources["X"], targets=targets, metadata=metadata)
+            return tmp_path
+
+    ecosis.build(descriptor, LocalContext())
+    with pytest.raises(ValueError, match="directory containing all declared originals"):
+        native.get(dataset_id, path=raw, output_dir=tmp_path / "incomplete")
+    table = native.get(dataset_id, path=tmp_path, output_dir=tmp_path / "prepared")
+    frame = pd.read_csv(table.csv)
+    spec = table.to_io_spec()
+    assert spec["params"]["header_unit"] == "nm"
+    assert spec["sources"][0]["id"] == "X"
+    for column_spec in spec["sources"][0]["columns"]:
+        role = column_spec["role"]
+        columns = column_spec["select"]
+        expected = frames[role]
+        assert set(columns) == set(expected.columns) - ({"observation_id"} if role != "metadata" else set())
+        assert frame["observation_id"].tolist() == expected["observation_id"].tolist()
+        pd.testing.assert_frame_equal(frame[columns], expected[columns], check_dtype=False)
+    assert frame["sample_id"].tolist() == ["S2", "S1", "S2"]
+    assert frame["SLA"].isna().tolist() == [True, False, True]
+    assert frame[bands[1]].isna().all()
+    provenance = json.loads(table.provenance.read_text(encoding="utf-8"))
+    assert [item["name"] for item in provenance["downloads"]] == [filename, lookup]
+    assert provenance["joins"][0]["matched_observations"] == 3
 
 
 def test_refusals_do_not_fetch_or_overwrite(original: Path, tmp_path: Path) -> None:

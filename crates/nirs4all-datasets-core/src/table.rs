@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
-//! Native delivery of the public-single-table-v1 profile shared with WASM.
+//! Native delivery of public origin table profiles shared with WASM.
 //! The returned CSV is an IO input. Its column roles and identity are in the spec.
 
 use std::{fs, path::PathBuf};
@@ -31,30 +31,50 @@ pub fn get_table(
     http: &dyn HttpClient,
 ) -> Result<BrowserPrepared> {
     let plan = resolve_browser_plan(id, &options.source_id)?;
-    let resource = &plan["resources"][0];
-    let name = resource["name"].as_str().unwrap();
-    let path = if let Some(local) = &options.path {
-        crate::originals::original_path(local, name)?
+    let resources = plan["resources"].as_array().unwrap();
+    let mut inputs = Vec::with_capacity(resources.len());
+    if let Some(local) = &options.path {
+        if resources.len() > 1 && !local.is_dir() {
+            return Err(Error::InvalidArgument(format!(
+                "{id}: path must be a directory containing all declared originals"
+            )));
+        }
+        for resource in resources {
+            let name = resource["name"].as_str().unwrap();
+            let path = crate::originals::original_path(local, name)?;
+            inputs.push(BrowserFile {
+                name: name.into(),
+                bytes: fs::read(path)?,
+            });
+        }
     } else {
-        let request = serde_json::from_value(original_request(id)?)?;
+        let request: crate::RetrieveRequest = serde_json::from_value(original_request(id)?)?;
         let result = retrieve_raw(&request, &options.retrieval, http)?;
-        let [item] = result.resources.as_slice() else {
-            return Err(Error::NotFetchable(format!("{id}: expected one original")));
-        };
-        let path = item.path.as_ref().ok_or_else(|| {
-            Error::NotFetchable(
-                item.reason
-                    .clone()
-                    .unwrap_or_else(|| format!("{id}: missing original")),
-            )
-        })?;
-        PathBuf::from(path)
-    };
-    let input = BrowserFile {
-        name: name.into(),
-        bytes: fs::read(path)?,
-    };
-    let mut prepared = prepare_browser_dataset(&plan, &[input])?;
+        for resource in resources {
+            let name = resource["name"].as_str().unwrap();
+            let item = request
+                .route
+                .resources
+                .iter()
+                .find(|item| item.file_name.as_deref() == Some(name))
+                .and_then(|item| result.resources.iter().find(|status| status.id == item.id))
+                .ok_or_else(|| {
+                    Error::NotFetchable(format!("{id}: missing declared original {name:?}"))
+                })?;
+            let path = item.path.as_ref().ok_or_else(|| {
+                Error::NotFetchable(
+                    item.reason
+                        .clone()
+                        .unwrap_or_else(|| format!("{id}: missing original {name:?}")),
+                )
+            })?;
+            inputs.push(BrowserFile {
+                name: name.into(),
+                bytes: fs::read(path)?,
+            });
+        }
+    }
+    let mut prepared = prepare_browser_dataset(&plan, &inputs)?;
     prepared.provenance["acquisition"] = json!(if options.path.is_some() {
         "local"
     } else {

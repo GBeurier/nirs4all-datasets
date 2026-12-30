@@ -55,6 +55,34 @@ def test_missing_axis_fails_explicitly(tmp_path):
         ecosis.build(descriptor(), Context(path))
 
 
+@pytest.mark.parametrize("replacement", ["560", "561", "485.0"])
+def test_explicit_alias_requires_the_original_channel_header(tmp_path, replacement):
+    desc = descriptor()
+    desc.id = "canopy_treatment_2009_2016_to_cedar_ecosis"
+    desc.sources[0] = SimpleNamespace(source_id="X", axis_min=485, axis_max=1650, n_variables=5)
+    desc.variables[0].name = "Treatment"
+    path = tmp_path / "origin.csv"
+    header = "Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength "
+    row = "e244,Control,-0.0,0.2,,0.4,0.5"
+    path.write_text(f"{header}\n{row}\n", encoding="utf-8")
+    context = Context(path)
+    ecosis.build(desc, context)
+    assert context.frames[0]["X"].columns.tolist() == ["observation_id", "485", "560", "660", "830", "1650"]
+    assert pd.isna(context.frames[0]["X"].iloc[0]["660"])
+    changed = header.replace("560 (nm) wavelength ", replacement)
+    path.write_text(f"{changed}\n{row}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="declared axis"):
+        ecosis.build(desc, context)
+
+
+@pytest.mark.parametrize("second", ["400", "400.0"])
+def test_duplicate_numeric_coordinates_are_not_distinct_bands(tmp_path, second):
+    path = tmp_path / "origin.csv"
+    path.write_text(f"sample_name,Plot,Species,latitude,longitude,400,{second}\na,p,oak,42,-71,0.1,0.2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate numeric axis"):
+        ecosis.build(descriptor(), Context(path))
+
+
 @pytest.mark.network
 @pytest.mark.parametrize("dataset_id", sorted(ecosis._recipes()))
 def test_live_origin_cold_download(tmp_path, dataset_id):
@@ -146,4 +174,11 @@ def test_nonnumeric_spectrum_fails_instead_of_coercing_corruption(tmp_path):
     path = tmp_path / "origin.csv"
     path.write_text("sample_name,Plot,Species,latitude,longitude,400,401\na,p,oak,42,-71,proxy-error,0.2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="nonnumeric spectral values"):
+        ecosis.build(descriptor(), Context(path))
+
+
+def test_infinite_spectrum_is_not_an_empty_cell(tmp_path):
+    path = tmp_path / "origin.csv"
+    path.write_text("sample_name,Plot,Species,latitude,longitude,400,401\na,p,oak,42,-71,inf,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="infinite spectral values"):
         ecosis.build(descriptor(), Context(path))

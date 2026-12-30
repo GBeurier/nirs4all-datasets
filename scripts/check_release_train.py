@@ -167,6 +167,8 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
         "bindings/wasm/Cargo.lock": {
             "nirs4all-datasets-core": workspace_version,
             "nirs4all-datasets-wasm": workspace_version,
+            "nirs4all-formats": upstream["nirs4all-formats"],
+            "nirs4all-formats-core": upstream["nirs4all-formats"],
             "nirs4all-io-core": upstream["nirs4all-io"],
         },
     }

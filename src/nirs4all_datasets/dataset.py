@@ -54,11 +54,12 @@ def _parquet_columns(path: str | Path) -> list[str]:
 _SPLIT_LABELS = {"train": {"train", "training", "cal", "calibration"}, "test": {"test"}, "val": {"val", "validation"}}
 
 
-def _unique_same_values(left: np.ndarray, right: np.ndarray) -> bool:
-    """Whether two arrays are unique-key sets with the same values."""
-    left_values = [str(v) for v in left.tolist()]
-    right_values = [str(v) for v in right.tolist()]
-    return len(left_values) == len(set(left_values)) and len(right_values) == len(set(right_values)) and set(left_values) == set(right_values)
+def _same_observations(primary: pd.Series, other: pd.Series) -> bool:
+    """Compare observation keys and reject any conflicting sample assignments."""
+    shared = primary.index.intersection(other.index)
+    if not primary.loc[shared].equals(other.loc[shared]):
+        raise ValueError("Shared observation_id values have conflicting sample_id assignments across sources")
+    return len(shared) == len(primary) == len(other)
 
 
 class NirsDataset:
@@ -163,6 +164,16 @@ class NirsDataset:
     def _read_source(self, source_id: str) -> pd.DataFrame:
         return pd.read_parquet(self._source_entry(source_id)["path"])
 
+    def _source_identity(self, source_id: str) -> pd.Series:
+        """Return the sample attached to each unique observation in native row order."""
+        keys = pd.read_parquet(self._source_entry(source_id)["path"], columns=list(_ID_COLS)).astype("string")
+        for key in _ID_COLS:
+            if keys[key].isna().any() or keys[key].str.strip().eq("").any():
+                raise ValueError(f"{source_id}: missing {key} prevents alignment")
+        if not keys[_OBS_KEY].is_unique:
+            raise ValueError(f"{source_id}: duplicate observation_id prevents alignment")
+        return keys.set_index(_OBS_KEY)[_SAMPLE_KEY]
+
     # -- spectra -----------------------------------------------------------------------------------
     def x(self, source: str | None = None, *, concat: bool = True) -> np.ndarray | dict[str, np.ndarray]:
         """Return the spectral matrix/matrices (rows = observations, cols = wavelengths).
@@ -173,9 +184,8 @@ class NirsDataset:
         Args:
             source: A single source id (returns its 2D array), or ``None`` for all sources.
             concat: When ``source is None``: if the alignment level is ``observation`` and every source
-                has the same number of rows, the per-source matrices are horizontally concatenated into
-                one 2D array (sources share the observation order). Otherwise — sample-aligned, or
-                asymmetric row counts — a row-position concat would be wrong, so a ``{source_id: array}``
+                has the same observations and sample assignments, the per-source matrices are
+                horizontally concatenated in the first source's observation order. Otherwise a ``{source_id: array}``
                 dict is returned (``concat=False``) or a clear error is raised pointing at ``source=``
                 (``concat=True``).
 
@@ -200,6 +210,13 @@ class NirsDataset:
         level = str(self._config.get("alignment_level"))
         row_counts = {sid: arr.shape[0] for sid, arr in arrays.items()}
         if level == "observation" and len(set(row_counts.values())) == 1:
+            reference = self._source_identity(ids[0])
+            for sid in ids[1:]:
+                other = self._source_identity(sid)
+                if not _same_observations(reference, other):
+                    raise ValueError(f"{sid}: observation_id set differs from {ids[0]!r}. Use concat=False for source-separated arrays.")
+                if not reference.index.equals(other.index):
+                    arrays[sid] = arrays[sid][other.index.get_indexer(reference.index)]
             return np.hstack([arrays[sid] for sid in ids])
         raise ValueError(
             f"cannot concatenate {len(ids)} sources of {self.id!r}: "
@@ -462,10 +479,12 @@ class NirsDataset:
         source_ids = self._bridge_source_ids(source)
         primary = source_ids[0]
         sources: list[dict[str, Any]] = [self._io_source_spec(primary)]
-        for sid in source_ids[1:]:
-            spec = self._io_source_spec(sid)
-            spec["join"] = self._io_feature_join(primary, sid)
-            sources.append(spec)
+        if len(source_ids) > 1:
+            reference = self._source_identity(primary)
+            for sid in source_ids[1:]:
+                spec = self._io_source_spec(sid)
+                spec["join"] = self._io_feature_join(primary, reference, sid)
+                sources.append(spec)
 
         variables = self._io_variables_spec(primary) if include_variables else None
         if variables is not None:
@@ -535,16 +554,11 @@ class NirsDataset:
             **({"params": params} if params else {}),
         }
 
-    def _io_feature_join(self, primary: str, source_id: str) -> dict[str, Any]:
-        primary_obs = self.observation_ids(primary).astype(str)
-        other_obs = self.observation_ids(source_id).astype(str)
-        if len(primary_obs) == len(other_obs) and np.array_equal(primary_obs, other_obs):
-            return {"to": primary, "how": "1:1"}
-        if _unique_same_values(primary_obs, other_obs):
+    def _io_feature_join(self, primary: str, reference: pd.Series, source_id: str) -> dict[str, Any]:
+        other = self._source_identity(source_id)
+        if _same_observations(reference, other):
             return {"to": primary, "on": _OBS_KEY, "how": "1:1", "coverage": "complete"}
-        primary_samples = self.sample_ids(primary).astype(str)
-        other_samples = self.sample_ids(source_id).astype(str)
-        if _unique_same_values(primary_samples, other_samples):
+        if reference.is_unique and other.is_unique and set(reference) == set(other):
             return {"to": primary, "on": _SAMPLE_KEY, "how": "1:1", "coverage": "complete"}
         raise ValueError(
             f"cannot bridge sources {primary!r} and {source_id!r} of {self.id!r} into one IO package: "

@@ -2,12 +2,15 @@
 //! Filesystem-free origin recipes. The host transports declared original bytes;
 //! IO reads tables and materializes the declared roles, identity and masks.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::sync::OnceLock;
 
-use nirs4all_io_core::materialize::frame::Cell;
+use nirs4all_io_core::materialize::frame::{Cell, Frame};
+use nirs4all_io_core::materialize::join::join_tables;
 use nirs4all_io_core::materialize::loaders::read_table_bytes;
 use nirs4all_io_core::spec::dataset_spec::LoadingParams;
+use nirs4all_io_core::spec::enums::{Cardinality, Coverage};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -95,6 +98,10 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
         "target_maps",
         "axis_columns",
         "child",
+        "join",
+        "joins",
+        "filter_notnull",
+        "drop_empty_spectra",
         "metadata_constants",
         "metadata_prefix_count",
         "generated_observation_identity",
@@ -109,6 +116,28 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
         return Some(format!(
             "{PROFILE} does not implement the declared recipe operation {key:?}"
         ));
+    }
+    for join in joins(recipe) {
+        let allowed = [
+            "url",
+            "filename",
+            "resource_id",
+            "size",
+            "sha256",
+            "on",
+            "allow_unmatched",
+            "rename",
+        ];
+        if let Some(key) = join
+            .as_object()
+            .unwrap()
+            .keys()
+            .find(|key| !allowed.contains(&key.as_str()))
+        {
+            return Some(format!(
+                "{PROFILE} does not implement the declared join operation {key:?}"
+            ));
+        }
     }
     let source = &descriptor["sources"][0];
     if source["axis_min"].as_f64().is_none() || source["axis_max"].as_f64().is_none() {
@@ -156,8 +185,23 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
 fn resource(recipe: &Value) -> Value {
     // Only original checksums belong here. Never reuse historical canonical
     // hashes or label the observed hash as an expected origin checksum.
-    json!({"id": recipe["resource_id"], "name": recipe["filename"], "url": recipe["url"],
+    json!({"id": recipe.get("resource_id").unwrap_or(&recipe["filename"]), "name": recipe["filename"], "url": recipe["url"],
            "sha256": recipe["sha256"], "size_bytes": recipe["size"]})
+}
+
+fn joins(recipe: &Value) -> &[Value] {
+    recipe["joins"]
+        .as_array()
+        .map(Vec::as_slice)
+        .or_else(|| recipe.get("join").map(std::slice::from_ref))
+        .unwrap_or_default()
+}
+
+fn resources(recipe: &Value) -> Vec<Value> {
+    std::iter::once(recipe)
+        .chain(joins(recipe))
+        .map(resource)
+        .collect()
 }
 
 /// A ready-to-use raw retrieval request, independent of preparation support.
@@ -215,7 +259,7 @@ pub fn browser_catalog() -> Value {
         let sources = descriptor["sources"].as_array().unwrap().iter().map(|source| {
             let mut value = json!({"id": source["source_id"], "name": source["name"],
                 "status": if reason.is_none() {"supported"} else {"unsupported"},
-                "resources": if reason.is_none() {vec![resource(recipe.unwrap())]} else {vec![]}});
+                "resources": if reason.is_none() {resources(recipe.unwrap())} else {vec![]}});
             if let Some(reason) = &reason { value["reason"] = Value::String(reason.clone()); }
             value
         }).collect::<Vec<_>>();
@@ -257,6 +301,9 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         descriptor["alignment_level"] = json!("observation");
     }
     let mut proof = provenance(&descriptor);
+    if !joins(recipe.unwrap()).is_empty() {
+        proof["profile"] = json!("public-joined-table-v1");
+    }
     if recipe.unwrap()["reference_sheet"].is_string() {
         proof["profile"] = json!("public-reference-workbook-v1");
         proof["documented_splits"] = descriptor["splits"].clone();
@@ -271,9 +318,13 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
     }
     Ok(
         json!({"schema": "nirs4all.datasets.public-origin-plan.v1", "dataset_id": dataset_id,
-              "source_id": source_id, "descriptor": descriptor, "resources": [resource(recipe.unwrap())],
+              "source_id": source_id, "descriptor": descriptor, "resources": resources(recipe.unwrap()),
               "provenance": proof}),
     )
+}
+
+fn cell_is_missing(cell: &Cell) -> bool {
+    matches!(cell, Cell::Na) || matches!(cell, Cell::Float(value) if value.is_nan())
 }
 
 fn cell_value(cell: &Cell) -> Value {
@@ -310,7 +361,120 @@ fn metadata_alias(name: &str) -> String {
     value.trim_matches('_').to_string()
 }
 
-/// Prepare a supported origin table in memory, retaining every original row.
+/// Keep recipe-owned aliases and the original metadata labels. IO owns matching,
+/// cardinality and producing a left-aligned frame with missing lookup cells.
+fn join_lookup(
+    left: &Frame,
+    mut right: Frame,
+    primary: &str,
+    join: &Value,
+) -> Result<(Frame, Value)> {
+    let filename = join["filename"].as_str().unwrap();
+    let key = join["on"].as_str().unwrap().to_string();
+    let keys = std::slice::from_ref(&key);
+    if let Some(aliases) = join["rename"].as_object() {
+        for (original, alias) in aliases {
+            let alias = alias.as_str().unwrap();
+            let mut column = right.column(original).cloned().ok_or_else(|| {
+                refuse(format!("{filename}: missing declared column {original:?}"))
+            })?;
+            if right.has_column(alias) {
+                return Err(refuse(format!(
+                    "{filename}: duplicate lookup alias {alias:?}"
+                )));
+            }
+            column.name = alias.into();
+            right.columns.push(column);
+        }
+    }
+    if right
+        .column(&key)
+        .is_some_and(|column| column.values.iter().any(cell_is_missing))
+    {
+        return Err(refuse(format!("{filename}: missing lookup key {key:?}")));
+    }
+    let stem = Path::new(filename).file_stem().unwrap().to_str().unwrap();
+    let mut names = HashSet::new();
+    for column in &mut right.columns {
+        if column.name != key && left.has_column(&column.name) {
+            column.name = format!("raw_{stem}_{}", column.name);
+        }
+        if !names.insert(column.name.clone())
+            || (column.name != key && left.has_column(&column.name))
+        {
+            return Err(refuse(format!(
+                "{filename}: conflicting lookup column {:?}",
+                column.name
+            )));
+        }
+    }
+    let coverage = if join["allow_unmatched"] == true {
+        Coverage::Warn
+    } else {
+        Coverage::Complete
+    };
+    let (mut joined, audit) = join_tables(
+        left,
+        &right,
+        keys,
+        keys,
+        Cardinality::ManyToOne,
+        coverage,
+        primary,
+        filename,
+    )
+    .map_err(|error| refuse(format!("{filename}: {error}")))?;
+    // The recipe strips string payloads after matching on the original keys.
+    // The existing spectral sample key is also trimmed by the host recipe.
+    for column in &mut joined.columns {
+        if names.contains(&column.name) {
+            for cell in &mut column.values {
+                if let Cell::Str(value) = cell {
+                    *value = value.trim().to_owned();
+                }
+            }
+        }
+    }
+    let audit = json!({
+        "name": filename, "key": key, "cardinality": "many_to_one",
+        "allow_unmatched": join["allow_unmatched"] == true,
+        "matched_observations": audit.n_matched, "unmatched_observations": audit.n_left - audit.n_matched,
+    });
+    Ok((joined, audit))
+}
+
+fn read_original_csv(
+    input: &BrowserFile,
+    params: &LoadingParams,
+) -> Result<(Frame, HashSet<Vec<u8>>)> {
+    // EcoSIS declares UTF-8 for these CSVs. Refuse rather than accepting the
+    // loader's generic Latin-1 fallback and matching changed sample labels.
+    std::str::from_utf8(&input.bytes).map_err(|error| {
+        refuse(format!(
+            "{}: invalid UTF-8 original CSV: {error}",
+            input.name
+        ))
+    })?;
+    // IO owns table parsing. Inspect the literal header before IO disambiguates
+    // duplicates, since a second "400" might appear to be a real 400.1 band.
+    let mut reader = csv::Reader::from_reader(input.bytes.as_slice());
+    let mut seen = HashSet::new();
+    let mut repeated = HashSet::new();
+    for header in reader.byte_headers().map_err(|e| refuse(e.to_string()))? {
+        if !seen.insert(header) {
+            repeated.insert(header.to_vec());
+        }
+    }
+    let frame = read_table_bytes(&input.bytes, params).map_err(|e| {
+        refuse(format!(
+            "{}: IO could not read the original table: {e}",
+            input.name
+        ))
+    })?;
+    Ok((frame, repeated))
+}
+
+/// Prepare a supported origin table in memory, applying its declared row policy.
 ///
 /// IO owns CSV parsing and the subsequent materialization. This owner projects
 /// the existing source recipe's names, target maps and identity declarations.
@@ -327,11 +491,47 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         )));
     }
     let recipe = &metadata()["table_recipes"][dataset_id];
-    let filename = recipe["filename"].as_str().unwrap();
-    if files.len() != 1 || files[0].name != filename {
+    let declared = plan["resources"].as_array().unwrap();
+    let by_name: HashMap<_, _> = files
+        .iter()
+        .map(|file| (file.name.as_str(), file))
+        .collect();
+    if files.len() != declared.len()
+        || by_name.len() != files.len()
+        || !declared
+            .iter()
+            .all(|resource| by_name.contains_key(resource["name"].as_str().unwrap()))
+    {
         return Err(refuse(format!(
-            "{dataset_id}: expected exactly the declared resource {filename:?}"
+            "{dataset_id}: expected exactly the declared original resources"
         )));
+    }
+    let mut downloads = Vec::new();
+    for resource in declared {
+        let name = resource["name"].as_str().unwrap();
+        let file = by_name[name];
+        let digest = sha256_hex_bytes(&file.bytes);
+        let pinned = resource["sha256"].as_str();
+        if let Some(expected) = pinned {
+            if expected != digest {
+                return Err(Error::ChecksumMismatch {
+                    name: name.into(),
+                    expected: expected.into(),
+                    actual: digest,
+                });
+            }
+        }
+        if resource["size_bytes"]
+            .as_u64()
+            .is_some_and(|size| size != file.bytes.len() as u64)
+        {
+            return Err(refuse(format!("{name}: original size mismatch")));
+        }
+        downloads.push(
+            json!({"name": name, "url": resource["url"], "sha256": digest,
+            "size_bytes": file.bytes.len(), "expected_sha256": pinned,
+            "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}),
+        );
     }
     let params = LoadingParams::from_value(Some(
         &json!({"delimiter": ",", "has_header": true, "na": {"policy": "ignore"}}),
@@ -344,26 +544,43 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         .iter()
         .find(|s| s["source_id"] == source_id)
         .unwrap();
-    let digest = sha256_hex_bytes(&files[0].bytes);
-    let pinned = recipe["sha256"].as_str();
-    if let Some(expected) = pinned {
-        if expected != digest {
-            return Err(Error::ChecksumMismatch {
-                name: filename.into(),
-                expected: expected.into(),
-                actual: digest,
-            });
-        }
-    }
-    let frame = if recipe["reference_sheet"].is_string() {
-        crate::workbook::joined_table(&files[0].bytes, recipe, source, &params)?
+    let filename = recipe["filename"].as_str().unwrap();
+    let primary = by_name[filename];
+    let (mut frame, repeated_headers) = if recipe["reference_sheet"].is_string() {
+        (
+            crate::workbook::joined_table(&primary.bytes, recipe, source, &params)?,
+            HashSet::new(),
+        )
     } else {
-        read_table_bytes(&files[0].bytes, &params).map_err(|error| {
-            refuse(format!(
-                "{dataset_id}: IO could not read the original table: {error}"
-            ))
-        })?
+        read_original_csv(primary, &params)?
     };
+    let original_rows = frame.n_rows;
+    let mut join_audits = Vec::new();
+    if !joins(recipe).is_empty() && !repeated_headers.is_empty() {
+        return Err(refuse(format!(
+            "{filename}: joined source contains duplicate original headers"
+        )));
+    }
+    for join in joins(recipe) {
+        let name = join["filename"].as_str().unwrap();
+        let (lookup, duplicate_headers) = read_original_csv(by_name[name], &params)?;
+        if !duplicate_headers.is_empty() {
+            return Err(refuse(format!(
+                "{name}: lookup contains duplicate original headers"
+            )));
+        }
+        let (joined, audit) = join_lookup(&frame, lookup, filename, join)?;
+        frame = joined;
+        join_audits.push(audit);
+    }
+    if let Some(name) = recipe["filter_notnull"].as_str() {
+        let values = &frame
+            .column(name)
+            .ok_or_else(|| refuse(format!("{dataset_id}: missing filter column {name:?}")))?
+            .values;
+        let mask: Vec<_> = values.iter().map(|cell| !cell_is_missing(cell)).collect();
+        frame = frame.mask_rows(&mask);
+    }
     for column in &frame.columns {
         if column
             .values
@@ -380,7 +597,19 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
     let axis_min = source["axis_min"].as_f64().unwrap();
     let axis_max = source["axis_max"].as_f64().unwrap();
     let aliases = recipe["axis_columns"].as_object();
+    if let Some(declared) = aliases {
+        if declared.len() != source["n_variables"].as_u64().unwrap() as usize
+            || !declared
+                .values()
+                .all(|raw| raw.as_str().is_some_and(|name| frame.has_column(name)))
+        {
+            return Err(refuse(format!(
+                "{dataset_id}: original table does not match the declared axis columns"
+            )));
+        }
+    }
     let mut axis = Vec::new();
+    let mut coordinates = HashSet::new();
     for column in &frame.columns {
         let label = aliases
             .and_then(|aliases| {
@@ -390,18 +619,47 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
                     .map(|(name, _)| name.as_str())
             })
             .unwrap_or(&column.name);
-        if label
-            .parse::<f64>()
-            .is_ok_and(|value| value >= axis_min && value <= axis_max)
-        {
-            axis.push((label.to_string(), column.name.clone()));
+        let Ok(value) = label.parse::<f64>() else {
+            continue;
+        };
+        if !(axis_min..=axis_max).contains(&value) {
+            continue;
         }
+        if aliases.is_some_and(|declared| {
+            declared.get(label).and_then(Value::as_str) != Some(column.name.as_str())
+        }) {
+            return Err(refuse(format!(
+                "{dataset_id}: unexpected column within the declared axis"
+            )));
+        }
+        // Distinct spellings (including signed zero) may denote the same coordinate.
+        let key = if value == 0.0 { 0 } else { value.to_bits() };
+        if repeated_headers.contains(column.name.as_bytes()) || !coordinates.insert(key) {
+            return Err(refuse(format!(
+                "{dataset_id}: duplicate numeric axis coordinate {label}"
+            )));
+        }
+        axis.push((label.to_string(), column.name.clone()));
     }
     if axis.len() != source["n_variables"].as_u64().unwrap() as usize {
         return Err(refuse(format!(
             "{dataset_id}: original table has {} declared-axis columns, expected {}",
             axis.len(),
             source["n_variables"]
+        )));
+    }
+    if recipe["drop_empty_spectra"] == true {
+        let mut mask = vec![false; frame.n_rows];
+        for (_, name) in &axis {
+            for (keep, cell) in mask.iter_mut().zip(&frame.column(name).unwrap().values) {
+                *keep |= !cell_is_missing(cell);
+            }
+        }
+        frame = frame.mask_rows(&mask);
+    }
+    if frame.n_rows == 0 {
+        return Err(refuse(format!(
+            "{dataset_id}: no observations remain for the declared source"
         )));
     }
     let mut metadata_columns = recipe["metadata_columns"].as_object().unwrap().clone();
@@ -461,10 +719,21 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
     }
     let sample_column = recipe["sample_column"].as_str();
     if let Some(name) = sample_column {
-        if !frame.has_column(name) {
-            return Err(refuse(format!(
+        let column = frame.column(name).ok_or_else(|| {
+            refuse(format!(
                 "{dataset_id}: original table is missing sample column {name:?}"
-            )));
+            ))
+        })?;
+        if !joins(recipe).is_empty()
+            || recipe["filter_notnull"].is_string()
+            || recipe["drop_empty_spectra"] == true
+        {
+            if let Some(row) = column.values.iter().position(cell_is_missing) {
+                return Err(refuse(format!(
+                    "{dataset_id}: missing original sample identity at row {}",
+                    row + 1
+                )));
+            }
         }
     }
     let mut metadata_names = vec!["observation_id".to_string(), "sample_id".to_string()];
@@ -606,7 +875,15 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         ))
     })?;
     let mut provenance = plan["provenance"].clone();
-    provenance["downloads"] = json!([{"name": filename, "url": recipe["url"], "sha256": digest, "size_bytes": files[0].bytes.len(), "expected_sha256": pinned, "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}]);
+    provenance["downloads"] = json!(downloads);
+    if !join_audits.is_empty() {
+        provenance["joins"] = json!(join_audits);
+    }
+    if recipe["filter_notnull"].is_string() || recipe["drop_empty_spectra"] == true {
+        provenance["row_policy"] = json!({"original_observations": original_rows,
+            "removed_observations": original_rows - frame.n_rows, "filter_notnull": recipe["filter_notnull"],
+            "drop_empty_spectra": recipe["drop_empty_spectra"] == true});
+    }
     provenance["n_observations"] = json!(frame.n_rows);
     provenance["target_maps"] = recipe["target_maps"].clone();
     provenance["csv_sha256"] = json!(sha256_hex_bytes(&bytes));
@@ -650,6 +927,183 @@ mod tests {
                 bytes: bytes.to_vec(),
             }],
         )
+    }
+
+    fn original(name: &str, csv: &str) -> BrowserFile {
+        BrowserFile {
+            name: name.into(),
+            bytes: csv.as_bytes().to_vec(),
+        }
+    }
+
+    fn full_axis_csv(columns: &[&str], rows: &[(&[&str], Option<&str>)]) -> Vec<u8> {
+        let mut writer = csv::Writer::from_writer(Vec::new());
+        writer
+            .write_record(
+                columns
+                    .iter()
+                    .map(|name| name.to_string())
+                    .chain((350..=2500).map(|band| band.to_string())),
+            )
+            .unwrap();
+        for (prefix, first_band) in rows {
+            writer
+                .write_record(
+                    prefix
+                        .iter()
+                        .copied()
+                        .chain(std::iter::once(first_band.unwrap_or("")))
+                        .chain(std::iter::repeat_n("", 2150)),
+                )
+                .unwrap();
+        }
+        writer.into_inner().unwrap()
+    }
+
+    #[test]
+    fn biotron_left_join_keeps_repeated_observations_and_declared_targets() {
+        let id = "ecosis_2008_university_of_wisconsin_biotron_fresh_leaf_spectra_reflectance_nirs";
+        let plan = resolve_browser_plan(id, "X").unwrap();
+        assert_eq!(plan["resources"].as_array().unwrap().len(), 2);
+        let source = BrowserFile {
+            name: plan["resources"][0]["name"].as_str().unwrap().into(),
+            bytes: full_axis_csv(
+                &["Spectra", "Note"],
+                &[
+                    (&["S2", "second"], Some("0.3")),
+                    (&["S1", "first"], Some("0.2")),
+                    (&["S2", "repeat"], Some("0.4")),
+                ],
+            ),
+        };
+        let targets = "USDA_Species_Code,Geo_Species_Info,House_Num,Plant_Number,LI6400_Measurement_Temperature_degC,PLSR_Leaf_Temp_degC,Ev,Nmass_percent,SLA,LMA_gDW_m2,Narea,Vcmax_LI6400_Temperature,Vcmax_PLSR_Temperature";
+        let lookup = original(
+            plan["resources"][1]["name"].as_str().unwrap(),
+            &format!("Spectra,Measurement_Date,Note,{targets}\nS1,2008-07-01,Aux1,AB,Geo1,1,P1,2,3,4,5,6,7,8,9,10\nS2,2008-07-02,Aux2,CD,Geo2,2,P2,3,4,5,6,,8,9,10,11\n"),
+        );
+        let prepared = prepare_browser_dataset(&plan, &[lookup.clone(), source.clone()]).unwrap();
+        assert_eq!(prepared.provenance["joins"][0]["matched_observations"], 3);
+        assert_eq!(prepared.provenance["downloads"][0]["name"], source.name);
+        let params = LoadingParams::from_value(Some(&prepared.spec["params"])).unwrap();
+        let table = read_table_bytes(&prepared.files[0].bytes, &params).unwrap();
+        for (column, expected) in [
+            ("sample_id", ["S2", "S1", "S2"]),
+            ("Note", ["second", "first", "repeat"]),
+            (
+                "raw_UW_Biotron_2008_Compiled_Refl_Spectra_metadata_Note",
+                ["Aux2", "Aux1", "Aux2"],
+            ),
+            ("USDA_Species_Code", ["CD", "AB", "CD"]),
+        ] {
+            let actual: Vec<_> = table
+                .column(column)
+                .unwrap()
+                .values
+                .iter()
+                .map(Cell::to_str_scalar)
+                .collect();
+            assert_eq!(actual, expected);
+        }
+        assert!(cell_is_missing(&table.column("SLA").unwrap().values[0]));
+        assert!(prepare_browser_dataset(&plan, std::slice::from_ref(&source)).is_err());
+        assert!(prepare_browser_dataset(&plan, &[source.clone(), source.clone()]).is_err());
+        let incomplete = original(
+            &lookup.name,
+            &String::from_utf8_lossy(&lookup.bytes).replace("S2,", "S3,"),
+        );
+        let err = prepare_browser_dataset(&plan, &[source, incomplete]).unwrap_err();
+        assert!(err.to_string().contains("have no match"));
+    }
+
+    #[test]
+    fn optional_lookup_preserves_unmatched_rows_and_refuses_ambiguous_keys() {
+        let params = LoadingParams::from_value(Some(
+            &json!({"delimiter": ",", "has_header": true, "na": {"policy": "ignore"}}),
+        ))
+        .unwrap();
+        let left = read_table_bytes(b"key,note\nB,keep\nA,also\nB,repeat\n", &params).unwrap();
+        let join = json!({"filename": "lookup.csv", "on": "key", "allow_unmatched": true,
+            "rename": {"raw": "alias"}});
+        let right = read_table_bytes(b"key,raw\nA, payload \n", &params).unwrap();
+        let (joined, audit) = join_lookup(&left, right, "original.csv", &join).unwrap();
+        assert_eq!(audit["unmatched_observations"], 2);
+        let expected = vec![Cell::Na, Cell::Str("payload".into()), Cell::Na];
+        assert_eq!(joined.column("alias").unwrap().values, expected);
+        assert_eq!(joined.column("raw").unwrap().values, expected);
+        for (bytes, expected) in [
+            (b"key,raw\nA,one\nA,two\n".as_slice(), "duplicate keys"),
+            (b"key,raw\n,unknown\n".as_slice(), "missing lookup key"),
+        ] {
+            let lookup = read_table_bytes(bytes, &params).unwrap();
+            let err = join_lookup(&left, lookup, "original.csv", &join).unwrap_err();
+            assert!(err.to_string().contains(expected));
+        }
+    }
+
+    #[test]
+    fn ecosis_filters_apply_before_observation_numbering() {
+        for (id, headers, rows, policy) in [
+            (
+                "soil_elevation_2024_lake_fire_ecosis",
+                vec!["date", "elevation"],
+                vec![
+                    (&["2024-01-01", ""][..], Some("0.1")),
+                    (&["2024-01-02", "123"][..], Some("0.2")),
+                ],
+                "filter_notnull",
+            ),
+            (
+                "ecosis_tabletop_leaf_drydowns_to_relate_leaf_spectra_and_leaf_reflectance_nirs",
+                vec![
+                    "sample_id",
+                    "spec_id",
+                    "species_binom",
+                    "lwp(MPa)",
+                    "lwa(g/cm2)",
+                    "lma(g/cm2)",
+                    "tlp(MPa)",
+                    "capacitance(g/cm2/MPa)",
+                    "genus",
+                    "species",
+                ],
+                vec![
+                    (
+                        &["S1", "P1", "A-B", "1", "2", "3", "4", "5", "A", "B"][..],
+                        None,
+                    ),
+                    (
+                        &["S2", "P2", "A-C", "1", "2", "3", "4", "5", "A", "C"][..],
+                        Some("0.2"),
+                    ),
+                ],
+                "drop_empty_spectra",
+            ),
+        ] {
+            let plan = resolve_browser_plan(id, "X").unwrap();
+            let name = plan["resources"][0]["name"].as_str().unwrap();
+            let prepared = prepare_browser_dataset(
+                &plan,
+                &[BrowserFile {
+                    name: name.into(),
+                    bytes: full_axis_csv(&headers, &rows),
+                }],
+            )
+            .unwrap();
+            assert_eq!(prepared.provenance["row_policy"]["removed_observations"], 1);
+            assert!(!prepared.provenance["row_policy"][policy].is_null());
+            assert_eq!(prepared.provenance["n_observations"], 1);
+            let mut reader = csv::Reader::from_reader(&prepared.files[0].bytes[..]);
+            let headers = reader.headers().unwrap().clone();
+            let row = reader.records().next().unwrap().unwrap();
+            assert_eq!(
+                &row[headers
+                    .iter()
+                    .position(|name| name == "observation_id")
+                    .unwrap()],
+                format!("{id}_000001")
+            );
+            assert_eq!(&row[0], "0.2");
+        }
     }
 
     #[test]
@@ -733,6 +1187,17 @@ mod tests {
     }
 
     #[test]
+    fn declared_axis_requires_original_headers_even_when_width_is_unchanged() {
+        for replacement in ["561", "560", "485.0"] {
+            let shifted = CSV.replace("560 (nm) wavelength ", replacement);
+            assert!(prepare(shifted.as_bytes())
+                .unwrap_err()
+                .to_string()
+                .contains("declared axis"));
+        }
+    }
+
+    #[test]
     fn modified_plan_wrong_resource_and_unknown_treatment_fail_closed() {
         let mut plan = resolve_browser_plan(CANOPY, "X").unwrap();
         plan["resources"][0]["url"] = json!("https://invalid.example/other.csv");
@@ -802,6 +1267,22 @@ mod tests {
             input.write_record(&row).unwrap();
         }
         let original = input.into_inner().unwrap();
+        for replacement in [",1350,", ",1350.0,"] {
+            let duplicate =
+                std::str::from_utf8(&original)
+                    .unwrap()
+                    .replacen(",1352,", replacement, 1);
+            assert!(prepare_browser_dataset(
+                &resolve_browser_plan(id, "X").unwrap(),
+                &[BrowserFile {
+                    name: "1976_NSlibrary_withmetadata.csv".into(),
+                    bytes: duplicate.into_bytes(),
+                }],
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("duplicate numeric axis"));
+        }
         let prepared = prepare_browser_dataset(
             &resolve_browser_plan(id, "X").unwrap(),
             &[BrowserFile {

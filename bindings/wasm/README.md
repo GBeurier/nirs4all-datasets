@@ -28,18 +28,25 @@ Pass its `files`, `record_sets` and unchanged `spec` to IO's `assembleDataset`.
 No network, filesystem, inference, numerical method or upload is executed here.
 
 `getTable(id, sourceId, bytes)` combines resolution and preparation for a single
-original. The `public-reference-workbook-v1` profile decodes the pinned Butter
+original. Use `prepareBrowserDataset` with every named resource from the plan
+when the recipe declares separate lookup tables. The
+`public-reference-workbook-v1` profile decodes the pinned Butter
 workbook and joins the selected instrument to the reference sheet by ID.
 See [native public datasets](../../docs/NATIVE.md) for examples and scope.
 
 The initial `public-single-table-v1` profile uses the existing owner recipes and
 IO's table reader. It preserves axis aliases, target maps, sample/observation
-identity, missing cells and original metadata. Other recipes, joins, filters,
-archives and native partition projections carry explicit unsupported reasons;
-they are never replaced by generic inference. CORS and provider reachability
-remain properties of each actual origin, not a universal refusal.
+identity, missing cells and original metadata. Selected recipes exclude rows missing a value in the declared filter column
+or rows missing every spectral value. The `public-joined-table-v1`
+profile uses IO to join one spectral table to its declared UTF-8 CSV lookups
+by key with many-to-one cardinality. It retains spectral row order and reports
+lookup coverage in provenance. The recipe controls whether unmatched
+observations are allowed. Multisource recipes, duplicate-record aggregation,
+other lookup encodings, archives and native partition projections carry
+explicit unsupported reasons. CORS and provider reachability depend on the
+individual origin.
 
-Supported routes include the selected EcoSIS single-table recipes and the
+Supported routes include selected EcoSIS recipes and the
 existing Zenodo NeoSpectra soil CSV recipe. Soil keeps the native recipe's
 per-scan observation identities; the repeated layer UUID remains metadata,
 not an inferred specimen group. Its profile descriptor declares this generated
@@ -49,7 +56,7 @@ targets with unsupported nonnumeric/censored content are refused, never
 silently recast as categories.
 
 The workbook profile checks the expected SHA-256 before decoding. Unpinned
-single-table recipes retain the actual digest as `observed-unpinned`. Canonical
+originals retain the actual digest as `observed-unpinned`. Canonical
 checksums apply only to the historical canonical files. The original-source
 profile records `canonical_identity_claimed` as false.
 
