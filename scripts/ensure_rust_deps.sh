@@ -69,7 +69,8 @@ checkout_ref_if_needed() {
     local ref="$2"
     local pinned_version="$3"
     local selected_ref=""
-    if [[ "${ref}" == rc/* ]]; then
+    # Standalone dataset candidates use the same published reader versions as the final tag.
+    if [[ "${ref}" == rc/* && "${ref}" != rc/datasets-* ]]; then
         selected_ref="${ref}"
     elif [[ "${ref}" == v[0-9]* || "${CI:-}" == true ]]; then
         # All CI builds use the declared dependency tags, not moving sibling main.

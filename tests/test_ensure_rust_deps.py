@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
         (True, "main", ["v0.2.11", "v0.2.6"]),
         (True, "v0.3.12", ["v0.2.11", "v0.2.6"]),
         (True, "rc/test", ["rc/test", "rc/test"]),
+        (True, "rc/datasets-0.6.0", ["v0.2.11", "v0.2.6"]),
         (False, "main", []),
         (False, "v0.3.12", []),
     ],
