@@ -1,0 +1,543 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Dematt\u00ea, Jos\u00e9 A. M.; Novais, Jean Jesus; Rosin, Nicolas Augusto; Rosas, Jorge T. F.; Poppiel, Raul Roberto; Dotto, Andr\u00e9 Carnieletto; Paiva, Ariane F. S. (2023). The Brazilian Soil Spectral Library (VIS-NIR-SWIR-MIR) Database: Open Access. Version V.002. https://doi.org/10.5281/zenodo.8361419",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Brazilian topsoil reflectance with a paired mid-infrared subset.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "visnir",
+      "sha256": "c9ef31120c8f107be616dc67ba22ae39562137bfea54515e171e5fb224d0c26a"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "mir",
+      "sha256": "70728746c33484891b0279c917306edb73fa6a8fb164982ccdfc3d26c35b5d7c"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5383810b27cf4b9581c0310d1d5f4c32e1663a5248a88f95fa39f3a6e51567df"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "bssl_v002",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'visnir' (16084 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'mir' (1783 observations x 681 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID_Unique",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ID_Unique' (role metadata, type numeric).",
+          "name": "ID_Unique",
+          "source": {
+            "extract": {
+              "column": "ID_Unique"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Owner_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Owner_code' (role metadata, type categorical).",
+          "name": "Owner_code",
+          "source": {
+            "extract": {
+              "column": "Owner_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Vis_NIR_SWIR_availability",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Vis_NIR_SWIR_availability' (role metadata, type categorical).",
+          "name": "Vis_NIR_SWIR_availability",
+          "source": {
+            "extract": {
+              "column": "Vis_NIR_SWIR_availability"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/MIR_availability",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'MIR_availability' (role metadata, type categorical).",
+          "name": "MIR_availability",
+          "source": {
+            "extract": {
+              "column": "MIR_availability"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sampling",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sampling' (role metadata, type categorical).",
+          "name": "Sampling",
+          "source": {
+            "extract": {
+              "column": "Sampling"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Depth_cm",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Depth_cm' (role metadata, type categorical).",
+          "name": "Depth_cm",
+          "source": {
+            "extract": {
+              "column": "Depth_cm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lat",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Lat' (role metadata, type categorical).",
+          "name": "Lat",
+          "source": {
+            "extract": {
+              "column": "Lat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Long",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Long' (role metadata, type numeric).",
+          "name": "Long",
+          "source": {
+            "extract": {
+              "column": "Long"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Region",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Region' (role metadata, type categorical).",
+          "name": "Region",
+          "source": {
+            "extract": {
+              "column": "Region"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Municipality",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Municipality' (role metadata, type categorical).",
+          "name": "Municipality",
+          "source": {
+            "extract": {
+              "column": "Municipality"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/State",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'State' (role metadata, type categorical).",
+          "name": "State",
+          "source": {
+            "extract": {
+              "column": "State"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Vegetation",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Vegetation' (role metadata, type categorical).",
+          "name": "Vegetation",
+          "source": {
+            "extract": {
+              "column": "Vegetation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Bioma",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Bioma' (role metadata, type categorical).",
+          "name": "Bioma",
+          "source": {
+            "extract": {
+              "column": "Bioma"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Geology",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Geology' (role metadata, type categorical).",
+          "name": "Geology",
+          "source": {
+            "extract": {
+              "column": "Geology"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sand_gkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sand_gkg' (role target, type numeric, unit g/kg).",
+          "name": "Sand_gkg",
+          "source": {
+            "extract": {
+              "column": "Sand_gkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Clay_gkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Clay_gkg' (role target, type numeric, unit g/kg).",
+          "name": "Clay_gkg",
+          "source": {
+            "extract": {
+              "column": "Clay_gkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SOM_gkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SOM_gkg' (role target, type numeric, unit g/kg).",
+          "name": "SOM_gkg",
+          "source": {
+            "extract": {
+              "column": "SOM_gkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_H2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_H2O' (role target, type numeric).",
+          "name": "pH_H2O",
+          "source": {
+            "extract": {
+              "column": "pH_H2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Ca_mmolkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Ca_mmolkg' (role target, type numeric, unit mmol/kg).",
+          "name": "Ca_mmolkg",
+          "source": {
+            "extract": {
+              "column": "Ca_mmolkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mg_mmolkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mg_mmolkg' (role target, type numeric, unit mmol/kg).",
+          "name": "Mg_mmolkg",
+          "source": {
+            "extract": {
+              "column": "Mg_mmolkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Na_mmolkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Na_mmolkg' (role target, type numeric, unit mmol/kg).",
+          "name": "Na_mmolkg",
+          "source": {
+            "extract": {
+              "column": "Na_mmolkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CEC_Ph7_mmolkg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CEC_Ph7_mmolkg' (role target, type numeric, unit mmol/kg).",
+          "name": "CEC_Ph7_mmolkg",
+          "source": {
+            "extract": {
+              "column": "CEC_Ph7_mmolkg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.geoderma.2019.05.043",
+    "https://zenodo.org/records/8361419/files/BSSL_DB_V002.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

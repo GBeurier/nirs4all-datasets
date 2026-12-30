@@ -1,0 +1,184 @@
+schema_version: '2.0'
+id: metabeau_single_berry
+name: MetabEAU single Syrah berry powders and laboratory composition
+description: Year and sample_ID identify 153 freeze-dried berries. Spectra and HPLC concentrations occur
+  in the same row. The protocol reports glucose and fructose in mM and tartaric and malic acids in mEq.
+  All eleven expert stages and the original selection flag are retained.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- VSWIR
+citation: Tavernier, Flora, Recherche Data Gouv. Updated 2024-11-26. https://doi.org/10.57745/NX5RBR v2.0.
+  File https://doi.org/10.57745/I2TZKG
+sources:
+- source_id: X
+  name: Syrah single berries
+  vendor: Analytical Spectral Devices
+  instrument_name: LabSpec 2500
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 153
+  n_variables: 2151
+variables:
+- name: ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sample
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: berry
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: berry_sample_code
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+  derived_from: []
+- name: year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: daf
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: expert_stage
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: selection
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: rna
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: berry_volume
+  role: metadata
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_glucose
+  role: target
+  type: numeric
+  unit: mM
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_fructose
+  role: target
+  type: numeric
+  unit: mM
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_tartaric
+  role: target
+  type: numeric
+  unit: mEq
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_malic
+  role: target
+  type: numeric
+  unit: mEq
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_shikimic
+  role: metadata
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: hplc_sum_GF
+  role: metadata
+  type: numeric
+  semantic_role: derived
+  derived_from: []
+- name: hplc_ratio_MT
+  role: metadata
+  type: numeric
+  semantic_role: derived
+  derived_from: []
+- name: hplc_ratio_GF
+  role: metadata
+  type: numeric
+  semantic_role: derived
+  derived_from: []
+- name: hplc_K
+  role: metadata
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: berry_volume_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Tavernier, Flora
+  reference_method: HPLC on individual berries. Units follow the associated Syrah sampling protocol (Savoi
+    et al., doi:10.1093/jxb/erae502). No conversion of acid equivalents. The 125 selected metabolomics
+    specimens form a subset.
+  raw_sha256:
+  - 688c4fdd5ca156ab383221b4c3454f066231d65929fab829a78057d7ba68f212
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Stages G1 to L4 occur only in 2019 and L5 to Sh11 only in 2018. Stage, sums and ratios depend on measured
+    composition. The shikimic acid scale changes sharply between years. The exported signal convention
+    is unresolved.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: etalab-2.0
+  owner_steward: Tavernier, Flora
+  redistribution_rights: Under etalab-2.0. https://raw.githubusercontent.com/etalab/Licence-Ouverte/master/LO.md
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Tavernier, Flora, Recherche
+    Data Gouv. Updated 2024-11-26. https://doi.org/10.57745/NX5RBR v2.0. File https://doi.org/10.57745/I2TZKG
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://entrepot.recherche.data.gouv.fr/api/access/datafile/568917?format=original
+  access: open
+  license: etalab-2.0
+  title: MetabEAU-VisNIRS_data_for_metabolomic_clock_single_berry
+  expected_files:
+  - data_hplc_nirs.csv
+  alive: true
+  notes: Release 2.0. 10.57745/NX5RBR
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

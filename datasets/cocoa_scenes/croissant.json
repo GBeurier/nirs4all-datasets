@@ -1,0 +1,636 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Kebin Contreras; Mohamad Jouni; Mauro Dalla Mura; Jorge Bacca (2025). CoCoaSpec: A multimodal hyperspectral dataset of cocoa beans with physicochemical annotation. Version a6bf0d72c34e29dd726bd5284cb657ded0cbcb18. https://doi.org/10.57967/hf/6961",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Scene-level means over central annotation windows in native spectral cubes of closed and open cocoa beans.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "specim_iq_closed",
+      "sha256": "7f48c6b3eaf2cb74229240714b6722b19410e521bd21c55e36bf1b8778a5955b"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "specim_iq_open",
+      "sha256": "62396bd07a215de79cb08d31b5ca39f90a79b038f968eea3d364e8312140e718"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "toucan_closed",
+      "sha256": "7cfb914db251c4b5be73a593ec526cc21c342d8836de5ee4b3c9a887d037be4c"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "toucan_open",
+      "sha256": "51ac259348088547299a03e2aa841bcb38a4ed21e796376d709b32ab24fecd8a"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ultris_sr5_closed",
+      "sha256": "0d4b77414bed5e39f31d07fa499d85e04d332d69a32076a9f53ffc22e87f8feb"
+    },
+    {
+      "@id": "file/X6.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ultris_sr5_open",
+      "sha256": "cf2ad189ee7bcb318741cf65f923c24435dff826546a12c3efcd8788012a43c3"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "10b325b7c12558a8a4795776b344c9577c8e0562603060cff530efa6b3afaee3"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "cocoa_scenes",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'specim_iq_closed' (19 observations x 204 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'specim_iq_open' (19 observations x 204 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'toucan_closed' (19 observations x 10 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'toucan_open' (19 observations x 10 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ultris_sr5_closed' (19 observations x 51 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "X6",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ultris_sr5_open' (19 observations x 51 wavelengths).",
+      "field": [
+        {
+          "@id": "X6/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "name": "X6"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/state",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'state' (role metadata, type categorical).",
+          "name": "state",
+          "source": {
+            "extract": {
+              "column": "state"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/annotation_member",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'annotation_member' (role metadata, type categorical).",
+          "name": "annotation_member",
+          "source": {
+            "extract": {
+              "column": "annotation_member"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/annotation_sha256",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'annotation_sha256' (role metadata, type categorical).",
+          "name": "annotation_sha256",
+          "source": {
+            "extract": {
+              "column": "annotation_sha256"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/box_count",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'box_count' (role metadata, type numeric).",
+          "name": "box_count",
+          "source": {
+            "extract": {
+              "column": "box_count"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pixel_visits",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pixel_visits' (role metadata, type numeric).",
+          "name": "pixel_visits",
+          "source": {
+            "extract": {
+              "column": "pixel_visits"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/label_0_count",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'label_0_count' (role metadata, type numeric).",
+          "name": "label_0_count",
+          "source": {
+            "extract": {
+              "column": "label_0_count"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/label_1_count",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'label_1_count' (role metadata, type numeric).",
+          "name": "label_1_count",
+          "source": {
+            "extract": {
+              "column": "label_1_count"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/label_2_count",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'label_2_count' (role metadata, type numeric).",
+          "name": "label_2_count",
+          "source": {
+            "extract": {
+              "column": "label_2_count"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture' (role target, type numeric).",
+          "name": "moisture",
+          "source": {
+            "extract": {
+              "column": "moisture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cadmium",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cadmium' (role target, type numeric).",
+          "name": "cadmium",
+          "source": {
+            "extract": {
+              "column": "cadmium"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/polyphenols",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'polyphenols' (role target, type numeric).",
+          "name": "polyphenols",
+          "source": {
+            "extract": {
+              "column": "polyphenols"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fermentation",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fermentation' (role target, type numeric).",
+          "name": "fermentation",
+          "source": {
+            "extract": {
+              "column": "fermentation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://huggingface.co/datasets/ecos-nord-ginp-uis/CoCoaSpec/resolve/a6bf0d72c34e29dd726bd5284cb657ded0cbcb18/dataset.zip"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

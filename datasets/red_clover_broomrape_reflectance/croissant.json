@@ -1,0 +1,412 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Prayusha Bhattarai; Iram Mujahid Iqbal; Jing Zhou; Carol Mallory-Smith; Pete Berry (2026). Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover. Version 1. https://doi.org/10.17632/4kmm7j3kfz.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Four source workbooks separate field and greenhouse campaigns in 2024 and 2025. Native reflectance represents means of two to three readings per leaf, with source treatment annotations.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "2024 Field",
+      "sha256": "fba6110c6d9e00a8caf2339b420d261dd31d21d47b24a4a85927c66e3f44414c"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "2024 GH",
+      "sha256": "5e2f08449435bedb78c1012868c9e5981dda33805e13232fb95d8f8c09b41956"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "2025 Field",
+      "sha256": "0edcf91e7c479718456cd9cb92a41abccb15b993c386caf9255c5a800b237c7a"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "2025 GH",
+      "sha256": "80088f70eaa0d321ca895ed5c241e182de1170133928cc568fdcb564920cdc08"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "b908c0caf9775aa98068f06d4a218ef62b056f3dd1defee4df55556d2838e2fc"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "red_clover_broomrape_reflectance",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source '2024 Field' (24 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source '2024 GH' (24 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source '2025 Field' (20 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source '2025 GH' (46 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/native_sample_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'native_sample_code' (role metadata, type categorical).",
+          "name": "native_sample_code",
+          "source": {
+            "extract": {
+              "column": "native_sample_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'treatment' (role target, type categorical).",
+          "name": "treatment",
+          "source": {
+            "extract": {
+              "column": "treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/treatment_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'treatment_code' (role metadata, type categorical).",
+          "name": "treatment_code",
+          "source": {
+            "extract": {
+              "column": "treatment_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/campaign",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'campaign' (role metadata, type categorical).",
+          "name": "campaign",
+          "source": {
+            "extract": {
+              "column": "campaign"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/01b77fa7-ff40-4e56-8cfe-d445fde804ec/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/14cbe137-b1ee-4e29-84fe-dba3f4b7216c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/214cbca5-38dc-43e2-a6fc-5d3988cb4f2e/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/8e056a95-124c-40fa-99d7-f2adc6917132/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

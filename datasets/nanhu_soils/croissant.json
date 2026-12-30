@@ -1,0 +1,183 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Tang Jinkai (2026). Dataset for: GLI-Fusion: A Low-Cost Strategy Integrating Geographical Location Identifiers with Residual Models to Enhance Soil Nitrogen Prediction using Near-Infrared Spectroscopy. Version 1. https://doi.org/10.17632/xbs8xnr76c.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Laboratory nitrogen and NIR absorbance for soils from 19 localities.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "nanhu",
+      "sha256": "833c4d82ee0a307efacf067a70be91c3af824fa9247636b64f2b14cbf6739f75"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "f088a3094b894c3f08ea5926ea9a25e85163b74104d719dce01f85267678fcaa"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "nanhu_soils",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'nanhu' (457 observations x 228 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/locality",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'locality' (role metadata, type categorical).",
+          "name": "locality",
+          "source": {
+            "extract": {
+              "column": "locality"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_nitrogen",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'total_nitrogen' (role target, type numeric, unit g/kg).",
+          "name": "total_nitrogen",
+          "source": {
+            "extract": {
+              "column": "total_nitrogen"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/xbs8xnr76c/files/4ea0493d-4bc9-4c46-a3e0-b5422524e8a2/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/xbs8xnr76c/files/757449a1-7f6f-4f9d-b00c-b664e6fd2916/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/xbs8xnr76c/files/caa5eeee-9780-4a6f-a1c9-2626ee599dbb/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,541 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Fohrafellner, Julia; Lippl, Maximilian; Bajraktarevic, Armin; Baumgarten, Andreas; Spiegel, Heide; K\u00f6rner, Robert; Sand\u00e9n, Taru (2025). Dataset to: Austrian NIR Soil Spectral Library for Soil Health Assessments. Version v4. https://doi.org/10.5281/zenodo.17941270",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Legacy soils with elemental assays and two standards.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "nir",
+      "sha256": "2839bb20f750121c3887dcae37d8159ab0e567afede1a2074336ac35574d6bfc"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "c05a4117fbc6002e342b1e4f948f09b5a363caa9f8c7b0742fca62487a05a598"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "austrian_soils",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'nir' (2131 observations x 1821 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sample_number' (role metadata, type numeric).",
+          "name": "Sample_number",
+          "source": {
+            "extract": {
+              "column": "Sample_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sampling_year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sampling_year' (role metadata, type categorical).",
+          "name": "Sampling_year",
+          "source": {
+            "extract": {
+              "column": "Sampling_year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Experiment_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Experiment_number' (role metadata, type categorical).",
+          "name": "Experiment_number",
+          "source": {
+            "extract": {
+              "column": "Experiment_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample_source",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sample_source' (role metadata, type categorical).",
+          "name": "Sample_source",
+          "source": {
+            "extract": {
+              "column": "Sample_source"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Zip_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Zip_code' (role metadata, type categorical).",
+          "name": "Zip_code",
+          "source": {
+            "extract": {
+              "column": "Zip_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Municipality_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Municipality_code' (role metadata, type categorical).",
+          "name": "Municipality_code",
+          "source": {
+            "extract": {
+              "column": "Municipality_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Environmental_zone",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Environmental_zone' (role metadata, type categorical).",
+          "name": "Environmental_zone",
+          "source": {
+            "extract": {
+              "column": "Environmental_zone"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sampling_depth_from",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sampling_depth_from' (role metadata, type categorical).",
+          "name": "Sampling_depth_from",
+          "source": {
+            "extract": {
+              "column": "Sampling_depth_from"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sampling_depth_to",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sampling_depth_to' (role metadata, type categorical).",
+          "name": "Sampling_depth_to",
+          "source": {
+            "extract": {
+              "column": "Sampling_depth_to"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Land_use_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Land_use_type' (role metadata, type categorical).",
+          "name": "Land_use_type",
+          "source": {
+            "extract": {
+              "column": "Land_use_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil_box",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Soil_box' (role metadata, type categorical).",
+          "name": "Soil_box",
+          "source": {
+            "extract": {
+              "column": "Soil_box"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SOC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SOC' (role target, type numeric, unit %).",
+          "name": "SOC",
+          "source": {
+            "extract": {
+              "column": "SOC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SOC_to_clay_ratio",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SOC_to_clay_ratio' (role metadata, type numeric).",
+          "name": "SOC_to_clay_ratio",
+          "source": {
+            "extract": {
+              "column": "SOC_to_clay_ratio"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TC' (role target, type numeric, unit %).",
+          "name": "TC",
+          "source": {
+            "extract": {
+              "column": "TC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Labile_carbon",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Labile_carbon' (role target, type numeric, unit mg/kg).",
+          "name": "Labile_carbon",
+          "source": {
+            "extract": {
+              "column": "Labile_carbon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CaCO3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CaCO3' (role target, type numeric, unit %).",
+          "name": "CaCO3",
+          "source": {
+            "extract": {
+              "column": "CaCO3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TN",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TN' (role target, type numeric, unit %).",
+          "name": "TN",
+          "source": {
+            "extract": {
+              "column": "TN"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Phosphorus",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Phosphorus' (role target, type numeric, unit mg/kg).",
+          "name": "Phosphorus",
+          "source": {
+            "extract": {
+              "column": "Phosphorus"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_CaCl2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_CaCl2' (role target, type numeric).",
+          "name": "pH_CaCl2",
+          "source": {
+            "extract": {
+              "column": "pH_CaCl2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_Acetate",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_Acetate' (role target, type numeric).",
+          "name": "pH_Acetate",
+          "source": {
+            "extract": {
+              "column": "pH_Acetate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CEC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CEC' (role target, type numeric, unit cmolc/kg).",
+          "name": "CEC",
+          "source": {
+            "extract": {
+              "column": "CEC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sand",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sand' (role target, type numeric, unit %).",
+          "name": "Sand",
+          "source": {
+            "extract": {
+              "column": "Sand"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Silt",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Silt' (role target, type numeric, unit %).",
+          "name": "Silt",
+          "source": {
+            "extract": {
+              "column": "Silt"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Clay",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Clay' (role target, type numeric, unit %).",
+          "name": "Clay",
+          "source": {
+            "extract": {
+              "column": "Clay"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Clay_in_suspension",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Clay_in_suspension' (role target, type numeric, unit %).",
+          "name": "Clay_in_suspension",
+          "source": {
+            "extract": {
+              "column": "Clay_in_suspension"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/record_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'record_type' (role metadata, type categorical).",
+          "name": "record_type",
+          "source": {
+            "extract": {
+              "column": "record_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/17941270/files/Austrian%20NIR%20Soil%20Spectral%20Library_V4.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

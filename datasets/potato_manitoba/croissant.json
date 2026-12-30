@@ -1,0 +1,588 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Ehsan Chatraei; Nasem Badreldin (2026). Plot-level VNIR\u2013SWIR hyperspectral reflectance dataset for potato under nitrogen fertilization and field-to-laboratory measurement conditions. Version 2. https://doi.org/10.17632/vtw96y8k47.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Plot averages for canopy, fresh leaf and dried powder with petiole nitrate nitrogen.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "field_canopy",
+      "sha256": "f5cf0e19a6323844776e4373299b3ce6832c7a9d021b54a8c03c7d07995e8a00"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "lab_fresh_leaf",
+      "sha256": "c7115064f8b8513ae2258e5c43b1a23a4167d7a8a958cca2093498d20895a395"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "lab_powder",
+      "sha256": "16fd4b8d6b023596359e0b5848a6231f7c29a61d6251198fc10517e5c6c93569"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "db0bdc395fbfa3c45f2cb4515427aff4a764f90e2e97c650c7d560358429c8de"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "potato_manitoba",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'field_canopy' (60 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'lab_fresh_leaf' (60 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'lab_powder' (60 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/plot_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'plot_id' (role metadata, type categorical).",
+          "name": "plot_id",
+          "source": {
+            "extract": {
+              "column": "plot_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/plot_num",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'plot_num' (role metadata, type numeric).",
+          "name": "plot_num",
+          "source": {
+            "extract": {
+              "column": "plot_num"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/year",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'year' (role metadata, type numeric).",
+          "name": "year",
+          "source": {
+            "extract": {
+              "column": "year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/crop",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'crop' (role metadata, type categorical).",
+          "name": "crop",
+          "source": {
+            "extract": {
+              "column": "crop"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cultivar",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'cultivar' (role metadata, type categorical).",
+          "name": "cultivar",
+          "source": {
+            "extract": {
+              "column": "cultivar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/location_name",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'location_name' (role metadata, type categorical).",
+          "name": "location_name",
+          "source": {
+            "extract": {
+              "column": "location_name"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/growth_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'growth_stage' (role metadata, type categorical).",
+          "name": "growth_stage",
+          "source": {
+            "extract": {
+              "column": "growth_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/treatment_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'treatment_id' (role metadata, type categorical).",
+          "name": "treatment_id",
+          "source": {
+            "extract": {
+              "column": "treatment_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/block",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'block' (role metadata, type numeric).",
+          "name": "block",
+          "source": {
+            "extract": {
+              "column": "block"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/instrument",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'instrument' (role metadata, type categorical).",
+          "name": "instrument",
+          "source": {
+            "extract": {
+              "column": "instrument"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/software",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'software' (role metadata, type categorical).",
+          "name": "software",
+          "source": {
+            "extract": {
+              "column": "software"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/wavelength_min_nm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'wavelength_min_nm' (role metadata, type numeric).",
+          "name": "wavelength_min_nm",
+          "source": {
+            "extract": {
+              "column": "wavelength_min_nm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/wavelength_max_nm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'wavelength_max_nm' (role metadata, type numeric).",
+          "name": "wavelength_max_nm",
+          "source": {
+            "extract": {
+              "column": "wavelength_max_nm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectral_interval_nm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'spectral_interval_nm' (role metadata, type numeric).",
+          "name": "spectral_interval_nm",
+          "source": {
+            "extract": {
+              "column": "spectral_interval_nm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fertilizer_source",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fertilizer_source' (role metadata, type categorical).",
+          "name": "fertilizer_source",
+          "source": {
+            "extract": {
+              "column": "fertilizer_source"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_rate_kg_ha",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_rate_kg_ha' (role metadata, type numeric).",
+          "name": "N_rate_kg_ha",
+          "source": {
+            "extract": {
+              "column": "N_rate_kg_ha"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/treatment_notes",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'treatment_notes' (role metadata, type categorical).",
+          "name": "treatment_notes",
+          "source": {
+            "extract": {
+              "column": "treatment_notes"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PNN_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PNN_percent' (role target, type numeric, unit %).",
+          "name": "PNN_percent",
+          "source": {
+            "extract": {
+              "column": "PNN_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_plot_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_plot_id' (role metadata, type categorical).",
+          "name": "original_plot_id",
+          "source": {
+            "extract": {
+              "column": "original_plot_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pnn_source_file",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'pnn_source_file' (role metadata, type categorical).",
+          "name": "pnn_source_file",
+          "source": {
+            "extract": {
+              "column": "pnn_source_file"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sample_type' (role metadata, type categorical).",
+          "name": "sample_type",
+          "source": {
+            "extract": {
+              "column": "sample_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/vtw96y8k47/files/080e9bee-0dce-403c-88da-8c961f14609f/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

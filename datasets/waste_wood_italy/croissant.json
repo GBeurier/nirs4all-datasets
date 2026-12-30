@@ -1,0 +1,350 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Manuela Mancini; \u00c5smund Rinnan (2021). Sampling study and collection phase (mNIR data). Version v1. https://doi.org/10.5281/zenodo.4896523",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Field and laboratory absorbance, moisture and net calorific values of industrial waste wood.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "field",
+      "sha256": "1a7e2296ad8c9682bb2a2bdce2bf9b02ec450eebefad3e65042e73abd51c3f01"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "lab",
+      "sha256": "691c47fa45d3cad4c3615657f0768fd061a7b527974de45cbb0b4753179aa7e9"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "80d01a3590af1efb470a3b5d1ae3f3ec5c8766e6130df417439a53daab2e20fc"
+    }
+  ],
+  "keywords": [
+    "Fuels",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "waste_wood_italy",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'field' (3842 observations x 125 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'lab' (1280 observations x 125 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lot",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'lot' (role metadata, type numeric).",
+          "name": "lot",
+          "source": {
+            "extract": {
+              "column": "lot"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/rep",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'rep' (role metadata, type numeric).",
+          "name": "rep",
+          "source": {
+            "extract": {
+              "column": "rep"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/day",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'day' (role metadata, type numeric).",
+          "name": "day",
+          "source": {
+            "extract": {
+              "column": "day"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture' (role target, type numeric, unit %).",
+          "name": "moisture",
+          "source": {
+            "extract": {
+              "column": "moisture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pcn_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pcn_reported' (role metadata, type numeric).",
+          "name": "pcn_reported",
+          "source": {
+            "extract": {
+              "column": "pcn_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scan",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'scan' (role metadata, type numeric).",
+          "name": "scan",
+          "source": {
+            "extract": {
+              "column": "scan"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/net_calorific",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'net_calorific' (role target, type numeric, unit J/g).",
+          "name": "net_calorific",
+          "source": {
+            "extract": {
+              "column": "net_calorific"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/rep2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'rep2' (role metadata, type numeric).",
+          "name": "rep2",
+          "source": {
+            "extract": {
+              "column": "rep2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/aliquot",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'aliquot' (role metadata, type categorical).",
+          "name": "aliquot",
+          "source": {
+            "extract": {
+              "column": "aliquot"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.renene.2021.05.137",
+    "https://zenodo.org/records/4896523/files/DT-Lab_210602_v01.csv?download=1",
+    "https://zenodo.org/records/4896523/files/DT-Sam_Red_210302_v01.csv?download=1",
+    "https://zenodo.org/records/4896523/files/DT-Sam_Tot_210602_v01.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

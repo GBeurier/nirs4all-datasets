@@ -1,0 +1,91 @@
+schema_version: '2.0'
+id: latvia_atr_honey
+name: ATR-FTIR spectra of Latvian and commercial honeys
+description: Twenty-eight columns on a descending wavenumber grid, transposed without changing the signals.
+  The original column codes identify spectra.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Brangule, Agnese; Skadins, Ingus; Labsvārds, Krišs Dāvids; Viksna, Arturs; Bandere, Dace (2025).
+  Characterization of Latvian honey through FTIR–ATR spectroscopy. Version V1. https://doi.org/10.5281/zenodo.15231441
+sources:
+- source_id: X
+  name: Honey
+  vendor: Thermo Fisher Scientific
+  instrument_name: Thermo Fisher Scientific Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 499.955
+  axis_max: 4000.123
+  signal_type: auto
+  n_observations: 28
+  n_variables: 7261
+variables:
+- name: column_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: floral_origin
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Brangule, Agnese; Skadins, Ingus; Labsvārds, Krišs Dāvids; Viksna, Arturs; Bandere, Dace
+  reference_method: Published botanical prefix dictionary, case-insensitive, with the commercial Manuka
+    comparator. The numerical suffix is excluded.
+  raw_sha256:
+  - c4c13b9ac224740f523643629cdfaafa51298445cd2049cfd0a9668b336528b1
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The paper supports seven Willow codes despite the four reported in the notice. Physical independence
+    and signal scale remain unresolved. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Brangule, Agnese; Skadins, Ingus; Labsvārds, Krišs Dāvids; Viksna, Arturs; Bandere, Dace
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Brangule, Agnese; Skadins,
+    Ingus; Labsvārds, Krišs Dāvids; Viksna, Arturs; Bandere, Dace (2025). Characterization of Latvian
+    honey through FTIR–ATR spectroscopy. Version V1. https://doi.org/10.5281/zenodo.15231441
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/15231441/files/Characterization%20of%20Latvian%20honey%20through%20FTIR%E2%80%93ATR%20spectroscopy%20%281%29.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Characterization of Latvian honey through FTIR–ATR spectroscopy
+  expected_files:
+  - Characterization of Latvian honey through FTIR–ATR spectroscopy (1).csv
+  alive: true
+  notes: Release V1. 10.5281/zenodo.15231441
+publications:
+- doi: 10.3390/antibiotics12050816
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,92 @@
+schema_version: '2.0'
+id: apple_pesticide_spikes_atr
+name: Pesticide spikes in apple by ATR infrared spectroscopy
+description: Nominal concentration of added pesticide from the ppm column beside each spectrum.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Nizam Nizamlıoğlu; sulhattin yasar; hulya sen arslan; mehmet onurhan gucus (2022). FTIR DATA
+  SET. Version 1. https://doi.org/10.17632/k67cwmhz6k.1
+sources:
+- source_id: X
+  name: Apple ATR
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.223
+  axis_max: 3998.017
+  signal_type: absorbance
+  n_observations: 109
+  n_variables: 1867
+variables:
+- name: spike_ppm
+  role: target
+  type: numeric
+  unit: ppm
+  semantic_role: measured_trait
+  derived_from: []
+- name: level_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: also_validation_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Original calibration and validation sections retained as metadata.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Nizam Nizamlıoğlu; sulhattin yasar; hulya sen arslan; mehmet onurhan gucus
+  reference_method: Nominal concentration of added pesticide from the ppm column beside each spectrum.
+  raw_sha256:
+  - 39fff1921c9005434156277fcec5ae28e12d5647c18fe2715f63038755d4602c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - All 33 validation records overlap the calibration series within export precision. These are nominal
+    spikes, with no measured residue assay.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Nizam Nizamlıoğlu; sulhattin yasar; hulya sen arslan; mehmet onurhan gucus
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Nizam Nizamlıoğlu; sulhattin
+    yasar; hulya sen arslan; mehmet onurhan gucus (2022). FTIR DATA SET. Version 1. https://doi.org/10.17632/k67cwmhz6k.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/k67cwmhz6k/files/8441612e-7c6f-4506-88c8-2e4f8a8e8f9f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: FTIR DATA SET
+  expected_files:
+  - FTIRDATASET.xlsx
+  alive: true
+  notes: Release 1. 10.17632/k67cwmhz6k.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

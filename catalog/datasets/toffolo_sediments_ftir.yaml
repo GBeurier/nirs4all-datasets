@@ -1,0 +1,116 @@
+schema_version: '2.0'
+id: toffolo_sediments_ftir
+name: Archaeological sediment components in transmission and ATR
+description: Seventy-four named library materials represented in two optical modes. Native SPA absorbance
+  grids are retained.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- MIR
+citation: Toffolo, Michael (2024). FTIR spectral library of the major components of archaeological sediments.
+  Version v2. https://doi.org/10.5281/zenodo.14170891 © Copyright (C) 2024 The Author.
+sources:
+- source_id: X1
+  name: Sediments ATR
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.1568908691406
+  axis_max: 4000.123046875
+  signal_type: absorbance
+  n_observations: 74
+  n_variables: 7468
+- source_id: X2
+  name: Sediments Transmission
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.1568908691406
+  axis_max: 4000.123046875
+  signal_type: absorbance
+  n_observations: 74
+  n_variables: 7468
+variables:
+- name: material_label
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: optical_mode
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: heating_temperature_c
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_material
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Toffolo, Michael
+  reference_method: Use only explicitly stated furnace settings for the seven four-hour clay treatments
+    and two two-hour gypsum treatments in each mode. Unheated material has no numeric setpoint. Take the
+    reference material before the first underscore in each SPA name. Collapse heated and unheated clay
+    entries to Clay minerals, preserving the complete native label.
+  raw_sha256:
+  - 0cadc1f90fd8c29dc84fd7dfdf4a6b845de6979a338d5bd6e291422932bdbb4e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Material names match across modes. Physical aliquot identity is unknown. The CSV exports include one
+    additional leading zero. Keep source codes and label-related fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Toffolo, Michael
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Toffolo, Michael (2024).
+    FTIR spectral library of the major components of archaeological sediments. Version v2. https://doi.org/10.5281/zenodo.14170891
+    © Copyright (C) 2024 The Author.
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14170891/files/FTIR%20spectral%20library%20of%20archaeological%20sediments_Michael%20Toffolo.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: FTIR spectral library of the major components of archaeological sediments
+  expected_files:
+  - FTIR spectral library of archaeological sediments_Michael Toffolo.zip
+  alive: true
+  notes: Release v2. 10.5281/zenodo.14170891
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

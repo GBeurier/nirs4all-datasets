@@ -1,0 +1,297 @@
+schema_version: '2.0'
+id: forest_floor
+name: Northern Finland forest floor
+description: Raw and smoothed reflectance with quadrat measurements and forest site types.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Kening Huang; Samu Lassila; Aarne Hovi (2026). Understory spectral library and corresponding
+  forest attributes in northern Finland. Version 1. https://doi.org/10.17632/z4tydbn245.1
+sources:
+- source_id: X1
+  name: raw
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 135
+  n_variables: 2151
+- source_id: X2
+  name: smoothed
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 135
+  n_variables: 2151
+variables:
+- name: Plot_ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Quadrat_ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: SM_NorthWest_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SM_NorthEast_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SM_Center_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SM_SouthWest_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SM_SouthEast_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SM_NorthWest_mV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SM_NorthEast_mV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SM_Center_mV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SM_SouthWest_mV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SM_SouthEast_mV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: CF_graminoids
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_other_herbaceous_plants
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_woody_stemmed_plants
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_tree_seedlings
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_mosses
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_lichens
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_bare_peat_or_humus
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_litter
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_mineral_soil_or_stone
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: CF_unidentified
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Site
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Site_type
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: Date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: SWIR_class
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Kening Huang; Samu Lassila; Aarne Hovi
+  reference_method: Raw and smoothed reflectance with quadrat measurements and forest site types.
+  raw_sha256:
+  - 04d45f24ce0dc9add9e6838c4b63750af8abd1ee7c58bd2b562e5ecca7b93a58
+  - 1a4687c1c283d64783519ead69604f3cf1411a77c24aec735fde5aa574523194
+  - bc9a2c061847bc3a9bbf3d0b227549540f4b02796fb9f6431bfcf42e7c22b97d
+  - b18fc409b7a128a86c0c9e846831396827a3c9d8d0a9a7b74ff2777b1f484734
+  - 578f1158e80e64936bbeb9bd2fc88250e5ff05d261912e73dd38f765476c05a9
+  - ac7a119446142a774dc1d0423230ac55150161a5b39814ffd631b7882c5ce104
+  - efe1660acdb0aa767925c6fb36d5677d513f963de132facd48fb1325982cdb99
+  - 675e71b729bc8d314ecdeb3dede68fb9f504d84212b51e6008cf8577a330309f
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Keep all quadrats of one plot together. Smoothed spectra have masked bands.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Kening Huang; Samu Lassila; Aarne Hovi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Kening Huang; Samu Lassila;
+    Aarne Hovi (2026). Understory spectral library and corresponding forest attributes in northern Finland.
+    Version 1. https://doi.org/10.17632/z4tydbn245.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/13400774-9582-45ee-aa5a-04eaba037bca/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - other_data_quadrat_level.csv
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/17183e55-e470-4594-b3d6-ba41b8f0eee4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - Hemispherical_photos.zip
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/3228c2d0-bad4-4a88-9f80-04a9828687df/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - spectral_data_quadrat_level_smoothed.csv
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/79d4d64b-23ea-4641-963d-aa2e3fadb111/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - Forest_floor_photos.zip
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/859a0369-6111-4a4a-b192-dc947ffcd5e8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - other_data_plot_level.csv
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/9544a0e9-26ce-4fde-b943-6839973dbe4d/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - Forest_overview_photos.zip
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/df59f283-b219-486c-80af-8eb7cd66a169/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - spectral_data_quadrat_level_raw.csv
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4tydbn245/files/e0569db1-bf09-438f-a212-f36550c370e1/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Understory spectral library and corresponding forest attributes in northern Finland
+  expected_files:
+  - forest_inventory_data_tree_level.csv
+  alive: true
+  notes: Release 1. 10.17632/z4tydbn245.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

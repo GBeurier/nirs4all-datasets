@@ -1,0 +1,630 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "A. Catarina V. D. dos Santos; Bernhard Lendl; Georg Ramer (2021). AFM-IR images and spectra of commercial polymers. Version v1. https://doi.org/10.5281/zenodo.5607039",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Four commercial polymer series with local tapping IR amplitudes and separate diamond ATR profiles.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "atr_hifax",
+      "sha256": "7d65f761189556b493beb0a0f35c34c380299d0f8f1f707d72691013a37dadfb"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "afm_hifax",
+      "sha256": "75baa7daf1f51ad00f62ad1e9f8e5c0b89c05ccf239416a523116264cd3ab032"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "atr_exxon",
+      "sha256": "89be9936cde5146fc1957a672df370cfca3a1af9332fb890211321635f4f9424"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "afm_exxon",
+      "sha256": "30a53bfe4c2eadfbf54aff7e42f1db2b837b323603c3ab87a13e555f5d6a754c"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "atr_hh",
+      "sha256": "f6bf66d6cb2fbbf34bf09b2ff2f4235d87ebb13c31b9ec73d9f420c12d0f1f8f"
+    },
+    {
+      "@id": "file/X6.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "afm_hh",
+      "sha256": "0a514838d13b7e59fc48470e5c005469b44d594467e94211f1dd80f1f386b370"
+    },
+    {
+      "@id": "file/X7.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "atr_mt",
+      "sha256": "34793559b3cff45e382099e0f492c193ace84ce3d718eaece6e2e15a4cf5c6f9"
+    },
+    {
+      "@id": "file/X8.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "afm_mt",
+      "sha256": "dc4014deae6db8fabef8fd5c0ac657cd2930c756bf1ad1f55dd1471d0798ec24"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "2d2249c3abba5249eb15baed10e90f811533937f748f9cf22b11b98119102bbd"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "afm_polymers",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'atr_hifax' (1 observations x 4376 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'afm_hifax' (54 observations x 1066 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'atr_exxon' (1 observations x 1094 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'afm_exxon' (48 observations x 1041 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'atr_hh' (1 observations x 4376 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "X6",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'afm_hh' (48 observations x 1041 wavelengths).",
+      "field": [
+        {
+          "@id": "X6/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "name": "X6"
+    },
+    {
+      "@id": "X7",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'atr_mt' (1 observations x 4376 wavelengths).",
+      "field": [
+        {
+          "@id": "X7/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X7/observation_id"
+      },
+      "name": "X7"
+    },
+    {
+      "@id": "X8",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'afm_mt' (84 observations x 1041 wavelengths).",
+      "field": [
+        {
+          "@id": "X8/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X8/observation_id"
+      },
+      "name": "X8"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/location_x",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'location_x' (role metadata, type numeric).",
+          "name": "location_x",
+          "source": {
+            "extract": {
+              "column": "location_x"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/location_y",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'location_y' (role metadata, type numeric).",
+          "name": "location_y",
+          "source": {
+            "extract": {
+              "column": "location_y"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/coaverages",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'coaverages' (role metadata, type numeric).",
+          "name": "coaverages",
+          "source": {
+            "extract": {
+              "column": "coaverages"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/5607039/files/01_08_21_TPO_Hifax_full.axz?download=1",
+    "https://zenodo.org/records/5607039/files/06HH06T10%20Pre%20zero.0.txt?download=1",
+    "https://zenodo.org/records/5607039/files/06MT05C15%20Pre%20zero.2.txt?download=1",
+    "https://zenodo.org/records/5607039/files/11_08_21_LLDPE_CaCO3_ExxonMobil_images%20and%20spectra.axz?download=1",
+    "https://zenodo.org/records/5607039/files/18_08_21_PreZero_06HH06T10_images%20and%20spectra.axz?download=1",
+    "https://zenodo.org/records/5607039/files/27_08_21_PreZero_06MTO5C15_images%20and%20spectra.axz?download=1",
+    "https://zenodo.org/records/5607039/files/ExxonMobil_CaCO3_LLDPE.txt?download=1",
+    "https://zenodo.org/records/5607039/files/Hifax.txt?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,829 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "William Gilbraith; Chance Carter; Kristl Adams; Isio Sota-Uba; Barry Lavine; Josh Ottaway; Karl Booksh (2024). Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction of Naturally Aged Edible Oils. Version 2. https://doi.org/10.17632/ctgg7k4m5g.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Three campaigns on overlapping subsets of 100 oil bottles, including transmission, ATR and Raman spectra. Titrated peroxide values are available for collections 1 and 2.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "NIR8mm1A",
+      "sha256": "fe11d26a02e9e16780d9263eb5ac58a54e0cea0578810b26a6a3f65eeba67ad9"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "NIR24mm1A",
+      "sha256": "082a9287451aa3e3563093c8be87425fdebac927284aa21c769b16fd2222ae99"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "MIR1A",
+      "sha256": "0b6b3da01e11d5cb5d840ad68c71a6ed76de83c1518d2f7bcf1edf82dbc67da9"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Raman1A",
+      "sha256": "db2aab3cc93f337c1fc9eb8c2589eaaaaae4d135a318c23a14b4047bc8dceb29"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "NIR2mm1B",
+      "sha256": "f2656ee53446ae1415091290db7c12113114d3f077c793643babf75c48cf30db"
+    },
+    {
+      "@id": "file/X6.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "NIR24mm1B",
+      "sha256": "3eb10603a371b3ea9b4a83d43e583583378e6c6a79e65bb8d66f277039fb3746"
+    },
+    {
+      "@id": "file/X7.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Raman2",
+      "sha256": "6b11951bb9092d691f4681916390270d523f5bdf6c7c3d5a259841e8b0010129"
+    },
+    {
+      "@id": "file/X8.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ATRPure3",
+      "sha256": "b4d35cf3c8275d7206512bfadcc8c5903bab7a6dde21ffc23b9ef22f47b29f82"
+    },
+    {
+      "@id": "file/X9.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ATRAdulteration3",
+      "sha256": "c654811f3138dd23e37abed2e4b0aacd5cee3cc587d14480c33b71c639fab87f"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "649c7a8ede840ced49f468eebdae89909399f24f83e8d89f9573093ba9ebe323"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "naturally_aged_oils_ir_raman",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'NIR8mm1A' (100 observations x 11512 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'NIR24mm1A' (298 observations x 11616 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'MIR1A' (100 observations x 3423 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Raman1A' (99 observations x 1340 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'NIR2mm1B' (100 observations x 11615 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "X6",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'NIR24mm1B' (100 observations x 11615 wavelengths).",
+      "field": [
+        {
+          "@id": "X6/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "name": "X6"
+    },
+    {
+      "@id": "X7",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Raman2' (215 observations x 1044 wavelengths).",
+      "field": [
+        {
+          "@id": "X7/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X7/observation_id"
+      },
+      "name": "X7"
+    },
+    {
+      "@id": "X8",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ATRPure3' (356 observations x 6921 wavelengths).",
+      "field": [
+        {
+          "@id": "X8/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X8/observation_id"
+      },
+      "name": "X8"
+    },
+    {
+      "@id": "X9",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ATRAdulteration3' (120 observations x 6921 wavelengths).",
+      "field": [
+        {
+          "@id": "X9/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X9/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X9/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X9/observation_id"
+      },
+      "name": "X9"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Class",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Class' (role metadata, type categorical).",
+          "name": "Class",
+          "source": {
+            "extract": {
+              "column": "Class"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PeroxideValue",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PeroxideValue' (role target, type numeric, unit mEq O2/kg).",
+          "name": "PeroxideValue",
+          "source": {
+            "extract": {
+              "column": "PeroxideValue"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/file_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'file_row' (role metadata, type categorical).",
+          "name": "file_row",
+          "source": {
+            "extract": {
+              "column": "file_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/collection",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'collection' (role metadata, type categorical).",
+          "name": "collection",
+          "source": {
+            "extract": {
+              "column": "collection"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/collection_year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'collection_year' (role metadata, type categorical).",
+          "name": "collection_year",
+          "source": {
+            "extract": {
+              "column": "collection_year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/path_mm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'path_mm' (role metadata, type numeric, unit mm).",
+          "name": "path_mm",
+          "source": {
+            "extract": {
+              "column": "path_mm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/replicate_order",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'replicate_order' (role metadata, type categorical).",
+          "name": "replicate_order",
+          "source": {
+            "extract": {
+              "column": "replicate_order"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/class_name_key",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'class_name_key' (role metadata, type categorical).",
+          "name": "class_name_key",
+          "source": {
+            "extract": {
+              "column": "class_name_key"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EVOO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'EVOO' (role metadata, type numeric).",
+          "name": "EVOO",
+          "source": {
+            "extract": {
+              "column": "EVOO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Almond",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Almond' (role metadata, type numeric).",
+          "name": "Almond",
+          "source": {
+            "extract": {
+              "column": "Almond"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Canola",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Canola' (role metadata, type numeric).",
+          "name": "Canola",
+          "source": {
+            "extract": {
+              "column": "Canola"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Corn",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Corn' (role metadata, type numeric).",
+          "name": "Corn",
+          "source": {
+            "extract": {
+              "column": "Corn"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1177/27551857251340426",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/385ff762-d9dd-4d7b-84d7-01c665cbbfb3/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/3c449dd2-8699-44db-b6c5-d3c940e181a3/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/499662a7-467b-4394-b700-6ed647fbd3df/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/6a7dc111-968a-4fdd-9ce4-c2fff34666b5/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/abf49aee-c5d7-4a55-aec4-b59eea61affb/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/bbafc12e-4a05-467f-a497-6f8fe90c12a1/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/c29ad0ef-6124-4f95-ab7e-3725894aaa0c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/c9eb515e-4a4e-4882-9b33-88e1d1c7fbf7/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/dfcd5aa4-9043-4cab-859f-d0bacfc76c97/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/e58fca6d-fe52-46b5-980f-0eaa748dc86b/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

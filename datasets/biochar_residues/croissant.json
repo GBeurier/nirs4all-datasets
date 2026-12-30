@@ -1,0 +1,257 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Agus Munawar; Darusman Darusman; Zulfahrizal Zulfahrizal (2020). Datasets of NIRS spectra and Biochar properties actual data. Version 1. https://doi.org/10.17632/svsb3rhhsp.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Biochar absorbance, pH, electrical conductivity and feedstock on the same worksheet.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "biochar",
+      "sha256": "473b32e2b382bf502ab11c04b2eefc06964b65bd4214937ca4bca567dc3222fa"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "33d387951b7169bd3c07ac8ddc0133ce05c7d98c836675af2c4e71b3637b5f3e"
+    }
+  ],
+  "keywords": [
+    "Fuels",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "biochar_residues",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'biochar' (27 observations x 1557 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/number",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'number' (role metadata, type numeric).",
+          "name": "number",
+          "source": {
+            "extract": {
+              "column": "number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ph",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ph' (role target, type numeric, unit 1).",
+          "name": "ph",
+          "source": {
+            "extract": {
+              "column": "ph"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/conductivity",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'conductivity' (role target, type numeric, unit mS/cm).",
+          "name": "conductivity",
+          "source": {
+            "extract": {
+              "column": "conductivity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/volatile_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'volatile_reported' (role metadata, type numeric).",
+          "name": "volatile_reported",
+          "source": {
+            "extract": {
+              "column": "volatile_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ash_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ash_reported' (role metadata, type numeric).",
+          "name": "ash_reported",
+          "source": {
+            "extract": {
+              "column": "ash_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fixed_carbon_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fixed_carbon_reported' (role metadata, type numeric).",
+          "name": "fixed_carbon_reported",
+          "source": {
+            "extract": {
+              "column": "fixed_carbon_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/feedstock",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'feedstock' (role target, type categorical).",
+          "name": "feedstock",
+          "source": {
+            "extract": {
+              "column": "feedstock"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/svsb3rhhsp/files/ba19cefe-a238-4f34-b3b7-72a13dc7892a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/svsb3rhhsp/files/cf9819c0-1617-460e-a718-804488398ddd/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

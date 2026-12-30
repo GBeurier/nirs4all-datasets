@@ -1,0 +1,109 @@
+schema_version: '2.0'
+id: cinzas_isotopes
+name: Ilha das Cinzas soil isotopes
+description: Paired visible and mid-infrared soil spectra and isotopic signatures.
+domain: Soil science
+keywords:
+- Soil science
+- VSWIR
+citation: Gizachew Tiruneh (2026). Mid-infrared spectroscopy outperforms visible–near infrared spectroscopy
+  for predicting soil stable carbon isotopes. Version 1. https://doi.org/10.17632/bskdgjk2nt.1
+sources:
+- source_id: X1
+  name: nir
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 144
+  n_variables: 2149
+- source_id: X2
+  name: mir
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 700.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 144
+  n_variables: 3301
+variables:
+- name: ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Iso_N
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Iso_C
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: lulc
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: soil_layer
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Gizachew Tiruneh
+  reference_method: Paired visible and mid-infrared soil spectra and isotopic signatures.
+  raw_sha256:
+  - 4576496e8a32dae11738d9a9cfdbd7181f29cdcf7836d98d57bc6896d1a20601
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Isotope values are not elemental concentrations. Site identifiers and exact depths are absent.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Gizachew Tiruneh
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Gizachew Tiruneh (2026).
+    Mid-infrared spectroscopy outperforms visible–near infrared spectroscopy for predicting soil stable
+    carbon isotopes. Version 1. https://doi.org/10.17632/bskdgjk2nt.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/bskdgjk2nt/files/46f57b26-197e-4bf7-9c1d-94aa6f2857c1/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Mid-infrared spectroscopy outperforms visible–near infrared spectroscopy for predicting soil
+    stable carbon isotopes
+  expected_files:
+  - spectral and isotopic data.xlsx
+  alive: true
+  notes: Release 1. 10.17632/bskdgjk2nt.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

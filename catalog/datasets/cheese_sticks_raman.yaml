@@ -1,0 +1,88 @@
+schema_version: '2.0'
+id: cheese_sticks_raman
+name: Raman spectra of cheese sticks
+description: 'Raman shifts from 250 to 2000 cm-1 for 192 cheese stick profiles. The final workbook column
+  is the documented producer class: 0 (MK, Shanghai Milkground Food Tech) and 1 (SL, UK Jaredcheese Foods).'
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Yinsheng Zhang (2023). Raman spectra of cheese sticks from two producers. Version 1. https://doi.org/10.17632/v93kscswfg.1
+sources:
+- source_id: X
+  name: Cheese
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 250.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 192
+  n_variables: 1751
+variables:
+- name: Class
+  role: target
+  type: categorical
+  classes:
+  - '0'
+  - '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yinsheng Zhang
+  reference_method: Producer classes declared in the Mendeley Data v1 description and stored in the final
+    column of cheese_Raman.xlsx, Sheet1.
+  raw_sha256:
+  - 6d3c8bb9cdccc4a0e7fd294ea907353ae32d518fdb7c2069b8d44c7cddcca6e8
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Workbook rows identify observations. Independent specimens, batches, acquisition instrument, excitation
+    and signal units are unspecified.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yinsheng Zhang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yinsheng Zhang (2023).
+    Raman spectra of cheese sticks from two producers. Version 1. https://doi.org/10.17632/v93kscswfg.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/v93kscswfg/files/e73bffbb-6a0c-4bdf-844b-20142bb2cf63/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman spectra of cheese sticks from two producers
+  expected_files:
+  - cheese_Raman.xlsx
+  alive: true
+  notes: Release 1. 10.17632/v93kscswfg.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

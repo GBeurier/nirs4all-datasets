@@ -1,0 +1,164 @@
+schema_version: '2.0'
+id: hsdos
+name: Hungarian Soil Degradation Observation System
+description: Laboratory soil assays and visible to shortwave infrared reflectance.
+domain: Soil science
+keywords:
+- Soil science
+- VSWIR
+citation: Mészáros, János; Zsófia, Kovács; László, Péter; Vass-Meyndt, Szilvia; Koós, Sándor; Pirkó, Béla;
+  Szűcs-Vásárhelyi, Nóra; Bakacsi, Zsófia; Laborczi, Annamária; Balog, Kitti; Pásztor, László (2024).
+  Vis-NIR Soil Spectral Library of the Hungarian Soil Degradation Observation System. Version v2. https://doi.org/10.5281/zenodo.13955229
+sources:
+- source_id: X
+  name: visnir
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 5490
+  n_variables: 2151
+variables:
+- name: SAMPLE_TDR_ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: SAMPLING_DATE
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: NORTHING_EOV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: EASTING_EOV
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: LON_WGS84
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: LAT_WGS84
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: pH_KCl
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: PLI
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: SOM
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: CaCO3
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: TSC
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: TN
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: P2O5_AL
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: K2O_AL
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: PROFILE_LEVEL
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: profile_key
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Mészáros, János; Zsófia, Kovács; László, Péter; Vass-Meyndt, Szilvia; Koós, Sándor; Pirkó,
+    Béla; Szűcs-Vásárhelyi, Nóra; Bakacsi, Zsófia; Laborczi, Annamária; Balog, Kitti; Pásztor, László
+  reference_method: Laboratory soil assays and visible to shortwave infrared reflectance.
+  raw_sha256:
+  - d4d179981b86de28a36222bd46e823d3bb5133a820641bd94ec3d8380ebe48ed
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Group by profile and sampling area. The release tag differs from the internal CSV version.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Mészáros, János; Zsófia, Kovács; László, Péter; Vass-Meyndt, Szilvia; Koós, Sándor; Pirkó,
+    Béla; Szűcs-Vásárhelyi, Nóra; Bakacsi, Zsófia; Laborczi, Annamária; Balog, Kitti; Pásztor, László
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Mészáros, János; Zsófia,
+    Kovács; László, Péter; Vass-Meyndt, Szilvia; Koós, Sándor; Pirkó, Béla; Szűcs-Vásárhelyi, Nóra; Bakacsi,
+    Zsófia; Laborczi, Annamária; Balog, Kitti; Pásztor, László (2024). Vis-NIR Soil Spectral Library of
+    the Hungarian Soil Degradation Observation System. Version v2. https://doi.org/10.5281/zenodo.13955229
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/13955229/files/HSDOS_SSL_ver1.1.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Vis-NIR Soil Spectral Library of the Hungarian Soil Degradation Observation System
+  expected_files:
+  - HSDOS_SSL_ver1.1.csv
+  alive: true
+  notes: Release v2. 10.5281/zenodo.13955229
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

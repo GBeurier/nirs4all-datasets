@@ -1,0 +1,497 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Heinil\u00e4, Kirsikka; B\u00f6ttcher, Kristin; Mattila, Olli-Pekka (2019). Spectrometer measurements of snow and bare ground targets and simultaneous measurements of snow conditions. Version 1.0.0. https://doi.org/10.5281/zenodo.2653629",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Mean reflectance in 2010 and 2011 with field records and original atmospheric bands.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "snow",
+      "sha256": "3e12e543b8e0d3896597e5f55943a9433c2faecde6a3ea418a751a164053341f"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "bare",
+      "sha256": "11c84421e568da0f0baf254fd1ded78b0a1a2b482417d2b771e22cb326cd242c"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "149186837325c5fbfe827ca73d134601b35437d9c8743c9b7d7539fc797816c9"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "snow_field",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'snow' (82 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'bare' (5 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Lat' (role metadata, type numeric).",
+          "name": "Lat",
+          "source": {
+            "extract": {
+              "column": "Lat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lon",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Lon' (role metadata, type numeric).",
+          "name": "Lon",
+          "source": {
+            "extract": {
+              "column": "Lon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Date",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Date' (role metadata, type numeric).",
+          "name": "Date",
+          "source": {
+            "extract": {
+              "column": "Date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Hours",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Hours' (role metadata, type numeric).",
+          "name": "Hours",
+          "source": {
+            "extract": {
+              "column": "Hours"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Minutes",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Minutes' (role metadata, type numeric).",
+          "name": "Minutes",
+          "source": {
+            "extract": {
+              "column": "Minutes"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TargetType",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TargetType' (role metadata, type numeric).",
+          "name": "TargetType",
+          "source": {
+            "extract": {
+              "column": "TargetType"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cloudiness",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cloudiness' (role target, type numeric, unit octas).",
+          "name": "cloudiness",
+          "source": {
+            "extract": {
+              "column": "cloudiness"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SnowDepth",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SnowDepth' (role target, type numeric, unit cm).",
+          "name": "SnowDepth",
+          "source": {
+            "extract": {
+              "column": "SnowDepth"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SnowTemp5cm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SnowTemp5cm' (role target, type numeric, unit \u00b0C).",
+          "name": "SnowTemp5cm",
+          "source": {
+            "extract": {
+              "column": "SnowTemp5cm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SnowTempHalf",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SnowTempHalf' (role target, type numeric, unit \u00b0C).",
+          "name": "SnowTempHalf",
+          "source": {
+            "extract": {
+              "column": "SnowTempHalf"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SoilTemp",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SoilTemp' (role metadata, type numeric).",
+          "name": "SoilTemp",
+          "source": {
+            "extract": {
+              "column": "SoilTemp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AirTemp",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AirTemp' (role target, type numeric, unit \u00b0C).",
+          "name": "AirTemp",
+          "source": {
+            "extract": {
+              "column": "AirTemp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/GrainSize",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'GrainSize' (role target, type numeric, unit mm).",
+          "name": "GrainSize",
+          "source": {
+            "extract": {
+              "column": "GrainSize"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/GrainType",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'GrainType' (role metadata, type numeric).",
+          "name": "GrainType",
+          "source": {
+            "extract": {
+              "column": "GrainType"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SnowWater",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SnowWater' (role metadata, type numeric).",
+          "name": "SnowWater",
+          "source": {
+            "extract": {
+              "column": "SnowWater"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SnowPatch",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SnowPatch' (role target, type numeric, unit %).",
+          "name": "SnowPatch",
+          "source": {
+            "extract": {
+              "column": "SnowPatch"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Impurities",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Impurities' (role metadata, type numeric).",
+          "name": "Impurities",
+          "source": {
+            "extract": {
+              "column": "Impurities"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LandCover",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LandCover' (role metadata, type numeric).",
+          "name": "LandCover",
+          "source": {
+            "extract": {
+              "column": "LandCover"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/surface",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'surface' (role target, type categorical).",
+          "name": "surface",
+          "source": {
+            "extract": {
+              "column": "surface"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/2653629/files/reflectance_spectra_field_2010_2011.zip?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

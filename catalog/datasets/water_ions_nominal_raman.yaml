@@ -1,0 +1,154 @@
+schema_version: '2.0'
+id: water_ions_nominal_raman
+name: Raman spectra and nominal ion concentrations of aqueous preparations
+description: Raman measurements of 70 laboratory preparations with nitrate, nitrite and sulphate nominal
+  in mg/L. Concentration triplets identify a prepared solution per the depositor and replicate numbers
+  identify measurements. The instrument uses a 532 nm laser and five-second integration with ten accumulations.
+domain: Water
+keywords:
+- Water
+- Raman
+citation: Lorenzo Luciani; Antonio Nocera; Michela Raimondi; Agnese Sbrollini; Micaela Morettini; Rossana
+  Galassi (2026). A Dataset of Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate
+  for Application of Artificial Intelligence to Water Quality Sensing. Version 3. https://doi.org/10.17632/cxf3zxsc3k.3
+sources:
+- source_id: X
+  name: Raman spectra of aqueous ion mixtures
+  vendor: Horiba
+  instrument_name: iHR320
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 401.026
+  axis_max: 3898.75
+  signal_type: auto
+  n_observations: 694
+  n_variables: 1019
+variables:
+- name: Spectra ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: nitrate
+  role: target
+  type: numeric
+  unit: mg/L
+  semantic_role: experimental_context
+  original_name: Nitrate [mg/L]
+  derived_from: []
+- name: nitrite
+  role: target
+  type: numeric
+  unit: mg/L
+  semantic_role: experimental_context
+  original_name: Nitrite [mg/L]
+  derived_from: []
+- name: sulphate
+  role: target
+  type: numeric
+  unit: mg/L
+  semantic_role: experimental_context
+  original_name: Sulphate [mg/L]
+  derived_from: []
+- name: Counterions
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Mixture type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Concentration ratio
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Replicate number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Lorenzo Luciani; Antonio Nocera; Michela Raimondi; Agnese Sbrollini; Micaela Morettini;
+    Rossana Galassi
+  reference_method: Nominal composition of prepared solutions from dilution of stock salts in Milli-Q
+    water. Zero denotes the absence of that analyte.
+  raw_sha256:
+  - b964d272856248960a269fded01756e5866fab36592cc34a2d429f6fb6c694b3
+  - 2de83c2bc351cdf2face8685aaf8207f90bb03ee2486f2d2cf630bedec99f5e9
+  - ff4ace5252166d49414151fe86375ef2b1e2617cc0d446e59b63f2773c6d0499
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Two pairs have identical spectral values, one across incompatible concentration labels. All published
+    observations and labels are retained. The concentrations are nominal, and zero means analyte absent.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Lorenzo Luciani; Antonio Nocera; Michela Raimondi; Agnese Sbrollini; Micaela Morettini;
+    Rossana Galassi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Lorenzo Luciani; Antonio
+    Nocera; Michela Raimondi; Agnese Sbrollini; Micaela Morettini; Rossana Galassi (2026). A Dataset of
+    Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate for Application of Artificial
+    Intelligence to Water Quality Sensing. Version 3. https://doi.org/10.17632/cxf3zxsc3k.3
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/258909bf-8d63-405e-9631-b672b2a0a6b7/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Dataset of Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate for Application
+    of Artificial Intelligence to Water Quality Sensing
+  expected_files:
+  - full_sample_composition_table_CSV.csv
+  alive: true
+  notes: Release 3. 10.17632/cxf3zxsc3k.3
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/bb009b8d-0487-4cd7-9531-6f5da4025410/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Dataset of Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate for Application
+    of Artificial Intelligence to Water Quality Sensing
+  expected_files:
+  - all_spectra_dataset.xlsx
+  alive: true
+  notes: Release 3. 10.17632/cxf3zxsc3k.3
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/c9ab7163-89c2-4d53-b658-ba4d2d65de6a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Dataset of Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate for Application
+    of Artificial Intelligence to Water Quality Sensing
+  expected_files:
+  - all_spectra_dataset_CSV.csv
+  alive: true
+  notes: Release 3. 10.17632/cxf3zxsc3k.3
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

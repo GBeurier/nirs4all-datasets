@@ -1,0 +1,110 @@
+schema_version: '2.0'
+id: astragalus_raman_uv
+name: Raman and UV spectra of Astragalus roots
+description: Raman and UV absorption series of powdered root extracts with declared Chinese provenance
+  codes.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: Yinsheng Zhang (2021). Raman and UV spectra of radix astragali. Version 2. https://doi.org/10.17632/c2gdkcwvnj.2
+sources:
+- source_id: X1
+  name: raman
+  vendor: Enwave Optronics
+  instrument_name: ProttezRaman-D3
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.0
+  axis_max: 4278.0
+  signal_type: auto
+  n_observations: 40
+  n_variables: 2090
+- source_id: X2
+  name: uv
+  vendor: Purkinje General Instrument
+  instrument_name: T6 New Century
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 200.0
+  axis_max: 800.0
+  signal_type: absorbance
+  n_observations: 40
+  n_variables: 601
+variables:
+- name: code
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: origin
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yinsheng Zhang
+  reference_method: Raman and UV absorption series of powdered root extracts with declared Chinese provenance
+    codes.
+  raw_sha256:
+  - 9d135ec4979bf59b0b41bb6b2cd5dd42c821bac74f7f148e3486416bb601a1ff
+  - fd6fd3a712040615b639769b192971babafa3f617de4ba56a36ad69d995e83a5
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Only 40 rows per instrument are supplied despite the reported 160 samples. No individual cross-instrument
+    identifier.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yinsheng Zhang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yinsheng Zhang (2021).
+    Raman and UV spectra of radix astragali. Version 2. https://doi.org/10.17632/c2gdkcwvnj.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/c2gdkcwvnj/files/2617d39c-1507-462a-a72b-99515e01fe4c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman and UV spectra of radix astragali
+  expected_files:
+  - 7044.txt
+  alive: true
+  notes: Release 2. 10.17632/c2gdkcwvnj.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/c2gdkcwvnj/files/8e56cd8d-e9f7-425a-af57-578514540efb/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman and UV spectra of radix astragali
+  expected_files:
+  - 7143.txt
+  alive: true
+  notes: Release 2. 10.17632/c2gdkcwvnj.2
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

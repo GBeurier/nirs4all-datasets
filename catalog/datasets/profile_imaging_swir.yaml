@@ -1,0 +1,136 @@
+schema_version: '2.0'
+id: profile_imaging_swir
+name: Soil core profile imaging
+description: Native SWIR band indices with paired texture and carbon or nitrogen tables.
+domain: Soil science
+keywords:
+- Soil science
+- hyperspectral
+citation: 'Preston Sorenson; Sylvie Quideau; Miles Dyck; Benoit Rivard (2019). Data for: Distribution
+  Mapping of Soil Profile Carbon and Nitrogen With Laboratory Imaging Spectroscopy. Version 1. https://doi.org/10.17632/z4j4358356.1'
+sources:
+- source_id: X1
+  name: texture
+  vendor: Spectral Imaging (Specim)
+  instrument_name: SisuROCK
+  modality: hyperspectral
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 256.0
+  signal_type: reflectance
+  n_observations: 200
+  n_variables: 256
+- source_id: X2
+  name: tcn
+  vendor: Spectral Imaging (Specim)
+  instrument_name: SisuROCK
+  modality: hyperspectral
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 256.0
+  signal_type: reflectance
+  n_observations: 200
+  n_variables: 256
+variables:
+- name: sample
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: clay
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: silt
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: sand
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: fines
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: tn
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: tc
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Preston Sorenson; Sylvie Quideau; Miles Dyck; Benoit Rivard
+  reference_method: Native SWIR band indices with paired texture and carbon or nitrogen tables.
+  raw_sha256:
+  - 2a23799d46d147c2738a001a2647ab39c6951d3629552a6817ccb65209d9d320
+  - 898af1e94c72c9bfa1596099cd69b803b47484d36fe30bc58e2bf0c2080f83b6
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Four matching sample labels have different curves. Use each reference only with its own view. No physical
+    wavelengths or depth key supplied.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Preston Sorenson; Sylvie Quideau; Miles Dyck; Benoit Rivard
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Preston Sorenson; Sylvie
+    Quideau; Miles Dyck; Benoit Rivard (2019). Data for: Distribution Mapping of Soil Profile Carbon and
+    Nitrogen With Laboratory Imaging Spectroscopy. Version 1. https://doi.org/10.17632/z4j4358356.1'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4j4358356/files/30ebff1e-de80-4363-9038-ba5b9e97e1b2/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Distribution Mapping of Soil Profile Carbon and Nitrogen With Laboratory Imaging Spectroscopy'
+  expected_files:
+  - Texture_spectra.csv
+  alive: true
+  notes: Release 1. 10.17632/z4j4358356.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/z4j4358356/files/c4477d4e-bf78-4e6c-96ae-f720f40b1c38/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Distribution Mapping of Soil Profile Carbon and Nitrogen With Laboratory Imaging Spectroscopy'
+  expected_files:
+  - tcn_spectra.csv
+  alive: true
+  notes: Release 1. 10.17632/z4j4358356.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

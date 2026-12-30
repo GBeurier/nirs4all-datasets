@@ -1,0 +1,364 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Nadeak, Dedy Leonardo; Anlanger, Maximilian; Rennhofer, Patrick; Sulyok, Michael; Freitag, Stephan (2026). Near-Infrared spectral data of wheat samples contaminated with deoxynivalenol. Version v1. https://doi.org/10.5281/zenodo.20931697",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Two preparations of the same 408 wheat lots. DON and total DON by LC-MS/MS are reported separately in \u00b5g/kg. Values below 3.9 retain their raw censoring marks and have no numeric substitution.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "intact",
+      "sha256": "c43d63862ea0477721558cebb4f417f618bee8ca79c5323749a1a98b2e207b7d"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "milled",
+      "sha256": "87d384a586d1d22e89d9c9109672e0d06a80003d061329e5a604098e09294acd"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "92a98c48de1ede183df499d835aeacd2f32d65c0d57c7e2c9821553888167ee8"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "wheat_don_nir",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'intact' (408 observations x 4200 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'milled' (408 observations x 4200 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lot",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'lot' (role metadata, type categorical).",
+          "name": "lot",
+          "source": {
+            "extract": {
+              "column": "lot"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'year' (role metadata, type categorical).",
+          "name": "year",
+          "source": {
+            "extract": {
+              "column": "year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/country",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'country' (role metadata, type categorical).",
+          "name": "country",
+          "source": {
+            "extract": {
+              "column": "country"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/don_raw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'don_raw' (role metadata, type categorical).",
+          "name": "don_raw",
+          "source": {
+            "extract": {
+              "column": "don_raw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_don_raw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'total_don_raw' (role metadata, type categorical).",
+          "name": "total_don_raw",
+          "source": {
+            "extract": {
+              "column": "total_don_raw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/source_outlier",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'source_outlier' (role metadata, type categorical).",
+          "name": "source_outlier",
+          "source": {
+            "extract": {
+              "column": "source_outlier"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/don",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'don' (role target, type numeric, unit \u00b5g/kg).",
+          "name": "don",
+          "source": {
+            "extract": {
+              "column": "don"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/don_censored",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'don_censored' (role metadata, type categorical).",
+          "name": "don_censored",
+          "source": {
+            "extract": {
+              "column": "don_censored"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_don",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'total_don' (role target, type numeric, unit \u00b5g/kg).",
+          "name": "total_don",
+          "source": {
+            "extract": {
+              "column": "total_don"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_don_censored",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'total_don_censored' (role metadata, type categorical).",
+          "name": "total_don_censored",
+          "source": {
+            "extract": {
+              "column": "total_don_censored"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.26434/chemrxiv.15006267/v1",
+    "https://zenodo.org/records/20931697/files/nirs_intact.xlsx?download=1",
+    "https://zenodo.org/records/20931697/files/nirs_milled.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

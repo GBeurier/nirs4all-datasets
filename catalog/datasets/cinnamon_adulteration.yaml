@@ -1,0 +1,92 @@
+schema_version: '2.0'
+id: cinnamon_adulteration
+name: Cinnamon powder with shell or wood adulterants
+description: ATR spectra of cinnamon with graded additions of peanut shell powder, walnut shell powder
+  or wood dust.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Guru Prasad M S; Vikash Kumar; Naveen Kumar H N (2026). Multimodal Dataset for Cinnamon Powder
+  Adulteration Detection Using Colorimetry, FTIR Spectroscopy, and RGB Images. Version 1. https://doi.org/10.17632/rtbsf2r53x.1
+sources:
+- source_id: X
+  name: atr
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.47517
+  axis_max: 3997.60513
+  signal_type: absorbance
+  n_observations: 1950
+  n_variables: 2523
+variables:
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: adulterant
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: fraction_pct
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Guru Prasad M S; Vikash Kumar; Naveen Kumar H N
+  reference_method: ATR spectra of cinnamon with graded additions of peanut shell powder, walnut shell
+    powder or wood dust.
+  raw_sha256:
+  - 997c4884a4ba4a3f63f74f30ce6fe2afd6a943f5945e044d90d0989dbca91db3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - All pure controls share one class. Series codes describe preparation context. No independent assay
+    of mass fraction.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Guru Prasad M S; Vikash Kumar; Naveen Kumar H N
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Guru Prasad M S; Vikash
+    Kumar; Naveen Kumar H N (2026). Multimodal Dataset for Cinnamon Powder Adulteration Detection Using
+    Colorimetry, FTIR Spectroscopy, and RGB Images. Version 1. https://doi.org/10.17632/rtbsf2r53x.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/rtbsf2r53x/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Multimodal Dataset for Cinnamon Powder Adulteration Detection Using Colorimetry, FTIR Spectroscopy,
+    and RGB Images
+  expected_files:
+  - rtbsf2r53x-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/rtbsf2r53x.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

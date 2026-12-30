@@ -1,0 +1,2050 @@
+{
+  "alignment": {
+    "identity": {
+      "conclusion": null,
+      "evidence": [],
+      "method": "column",
+      "missing_source_columns": [],
+      "n_missing_identity": 381,
+      "n_observations_with_identity": 240,
+      "n_samples": 120,
+      "observations_per_unit": {
+        "2": 120
+      },
+      "sample_id_available": false,
+      "source_columns": [
+        "sample_id"
+      ],
+      "status": "partial",
+      "technical_repetitions": null,
+      "unit": "Source-declared unit; biological independence not established"
+    },
+    "identity_status": "partial",
+    "level": "observation",
+    "n_known_sample_units": 120,
+    "n_observation_groups": 501,
+    "n_observations_total": 621,
+    "n_samples": null,
+    "profile_scores": {
+      "integrity_risk": 0.0,
+      "local_artefact_risk": 0.6023818850857595,
+      "noise_risk": 0.004207628134911806,
+      "outlier_pressure": 0.5858054257710374,
+      "reference_spread": 0.2005114412057736,
+      "repeatability_risk": null,
+      "shape_drift": 0.9783182344717041,
+      "structure_complexity": 0.8831001339367881
+    },
+    "repetition_semantics": "exported_rows_per_unit_per_source; technical/biological independence requires source evidence",
+    "reps_per_sample": null,
+    "sample_id_available": false,
+    "source_coverage": {
+      "in_all_sources": null,
+      "in_one_source_only": null,
+      "n_sources": 2,
+      "pairwise_shared": null,
+      "per_source": {
+        "X1": 120,
+        "X2": 381
+      }
+    },
+    "technical_repetitions": null,
+    "unit": "Source-declared unit; biological independence not established"
+  },
+  "assets": {
+    "sources": {},
+    "variables": []
+  },
+  "curation": {
+    "contract_sha256": "8a8c4a6958c199ebd041b1d81321ab4bb059f54f7d7607e950cb8455b7510917",
+    "dataset_id": "apple_ssc_mpa",
+    "enrichments": [],
+    "grain": "observation",
+    "identity": {
+      "conclusion": null,
+      "evidence": [],
+      "method": "column",
+      "missing_source_columns": [],
+      "n_missing_identity": 381,
+      "n_observations_with_identity": 240,
+      "n_samples": 120,
+      "observations_per_unit": {
+        "2": 120
+      },
+      "sample_id_available": false,
+      "source_columns": [
+        "sample_id"
+      ],
+      "status": "partial",
+      "technical_repetitions": null,
+      "unit": "Source-declared unit; biological independence not established"
+    },
+    "mapping": "canonical/curation/mapping.json",
+    "missing_policy": "Whole-token text rules; NA/ND/none preserved unless a column rule says otherwise; no unconfirmed numeric sentinels or implicit imputation.",
+    "schema_version": "1.1",
+    "source_hashes": {
+      "M.csv": "b09336f60e12a59c8bc09cad7773285720507de897c2b45bb5e9265a56f125f6",
+      "Y.csv": "38cd504aad30a28ede5156a71f7b8a148c91a8c0224a425797f0624bd6c07084"
+    },
+    "source_values": "Immutable original M/Y tables retained separately; mappings do not make many-to-one NA normalization reversible.",
+    "variables": [
+      {
+        "grain": "observation",
+        "name": "reading",
+        "source_columns": [
+          {
+            "name": "reading",
+            "resource": "M.csv"
+          }
+        ],
+        "stats": {
+          "completeness_pct": 100.0,
+          "imbalance_ratio": 1.0,
+          "n_missing": 0,
+          "n_present": 621,
+          "n_rows": 621,
+          "n_unique": 621,
+          "type": "categorical"
+        },
+        "unit": null,
+        "view": "M"
+      },
+      {
+        "grain": "observation",
+        "name": "reading_code",
+        "source_columns": [
+          {
+            "name": "reading_code",
+            "resource": "M.csv"
+          }
+        ],
+        "stats": {
+          "completeness_pct": 38.64734299516908,
+          "imbalance_ratio": 1.0,
+          "n_missing": 381,
+          "n_present": 240,
+          "n_rows": 621,
+          "n_unique": 2,
+          "type": "categorical"
+        },
+        "unit": null,
+        "view": "M"
+      },
+      {
+        "grain": "observation",
+        "name": "acquired",
+        "source_columns": [
+          {
+            "name": "acquired",
+            "resource": "M.csv"
+          }
+        ],
+        "stats": {
+          "completeness_pct": 38.64734299516908,
+          "imbalance_ratio": 1.0,
+          "n_missing": 381,
+          "n_present": 240,
+          "n_rows": 621,
+          "n_unique": 240,
+          "type": "categorical"
+        },
+        "unit": null,
+        "view": "M"
+      },
+      {
+        "grain": "observation",
+        "name": "ssc",
+        "source_columns": [
+          {
+            "name": "ssc",
+            "resource": "Y.csv"
+          }
+        ],
+        "stats": {
+          "completeness_pct": 38.64734299516908,
+          "max": 16.8,
+          "min": 9.2,
+          "n_censored": 0,
+          "n_invalid": 0,
+          "n_missing": 381,
+          "n_present": 240,
+          "n_rows": 621,
+          "n_unique": 55,
+          "type": "numeric"
+        },
+        "unit": null,
+        "view": "Y"
+      }
+    ],
+    "views": {
+      "M": [
+        "reading",
+        "reading_code",
+        "acquired"
+      ],
+      "Y": [
+        "ssc"
+      ],
+      "measurements": [
+        "unkeyed_ssc"
+      ],
+      "passport": [
+        "source_sample_id",
+        "matrix_row"
+      ]
+    },
+    "warnings": []
+  },
+  "generated_at": "2026-12-17T07:45:01.943344+00:00",
+  "governance": {
+    "access_policy": "Open at the original provider. No raw files distributed here.",
+    "license": "CC-BY-4.0",
+    "permitted_use": "Attribute the original providers and identify the conversion. \u5a49\u65ed \u8d75 (2026). NIR spectral dataset and soluble solids content of apples. Version 1. https://doi.org/10.17632/bbhnwymkx7.1",
+    "redistribution_rights": "Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/",
+    "tier": "public"
+  },
+  "identity": {
+    "description": "One indexed 381-row matrix and 240 absorbance profiles keyed to two SSC readings for each of 120 apple codes. OPUS, MAT and CSV profiles agree for the latter series.",
+    "domain": "Food & beverages",
+    "id": "apple_ssc_mpa",
+    "keywords": [
+      "Food & beverages",
+      "NIR"
+    ],
+    "name": "Apple spectra and refractometric soluble solids",
+    "tier": "public"
+  },
+  "integrity": {
+    "content_hash": "64961758d042047a87ef9f6be373e706d7c9a2c540d342a5e9b78926b01d6dac",
+    "manifest": "manifest.json",
+    "metadata_hash": "7c9050b27a85669b0181b00cfe6f06b91c436cc4216560c1607d40a1c6e33c1c",
+    "processing_hash": "173746e282df0ffcf1d7d45a4851988296dbcd50d9917421938cc9bab6e4464e"
+  },
+  "protocol_version": "7",
+  "provenance": {
+    "contributor": "\u5a49\u65ed \u8d75",
+    "conversion_status": null,
+    "origin_sources": [
+      {
+        "access": "open",
+        "kind": "url",
+        "license": "CC-BY-4.0",
+        "locator": "https://data.mendeley.com/public-api/zip/bbhnwymkx7/download/1",
+        "title": "NIR spectral dataset and soluble solids content of apples"
+      }
+    ],
+    "publications": [],
+    "reference_method": "Refractometry per source description. Apple 2 values are keyed by fruit code and n0/n1 in the two-row workbook and checked against the separate label vector. The source does not name a unit.",
+    "warnings": [
+      "The first series has no fruit keys or explicit axis. Its SSC vector stays in metadata. No unit was declared for SSC. The two reading codes do not establish measurement geometry.",
+      "The signal is left as exported. The schema does not encode a verified optical transformation for these numbers.",
+      "Observation-level alignment. Do not equate distinct rows with independent physical samples."
+    ]
+  },
+  "qualification_provenance": {
+    "assessment_mode": "legacy",
+    "diagnostic_domain": null,
+    "interpretation": "uncalibrated_heuristic_signature",
+    "legacy_calculation_protocol": "7"
+  },
+  "schema_version": "2.0",
+  "sources": [
+    {
+      "assets": [],
+      "axis_max": 11998.5637451172,
+      "axis_min": 3999.84267578125,
+      "axis_unit": "cm-1",
+      "instrument_name": "MPA",
+      "modality": "NIR",
+      "n_observations": 240,
+      "n_variables": 8296,
+      "name": "Apple 2 absorbance",
+      "signal_type": null,
+      "signal_type_confidence": 0.0,
+      "source_id": "X1",
+      "spectral": {
+        "dimensionality": {
+          "cumulative_top10": null,
+          "effective_rank": null,
+          "n_components_95": null,
+          "n_components_99": null
+        },
+        "mean_max": 1.496143571039041,
+        "mean_min": 0.8443007816871008,
+        "n_outliers": null,
+        "pca": null,
+        "profile": {
+          "amplitude": {
+            "area_under_curve": 8829.890958117137,
+            "mean_reflectance": 1.1039315283091033,
+            "peak_to_peak": 0.6518427893519402,
+            "variance": 0.037930950891745877
+          },
+          "artefacts": {
+            "clip_fraction": 1.0045001607200257e-06,
+            "jump_count": 4608,
+            "jump_rate": 0.0023146473779385173,
+            "spike_count": 8535,
+            "spike_rate": 0.00428773812394502
+          },
+          "diagnostics": [
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9982737227500513,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Systematic effect of support, white/black, transflectance or measurement environment.",
+              "interpretation_kind": "possible_cause",
+              "key": "background_shift",
+              "label": "Signature compatible with a different background",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.5800286065335123,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.5800286065335123,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9982737227500513,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.428773812394502,
+                  "signal": "local artifacts"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Systematic discrepancy between campaigns, instruments or white reference.",
+              "interpretation_kind": "possible_cause",
+              "key": "white_calibration",
+              "label": "Offset compatible with a different white reference",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.5529243749027307,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.5529243749027307,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.8190332088620322,
+                  "signal": "PCA structure"
+                },
+                {
+                  "level": 0.571226187605498,
+                  "signal": "weak artifacts"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Different but physically plausible variety, species, batch or condition.",
+              "interpretation_kind": "possible_cause",
+              "key": "out_of_domain",
+              "label": "Signature compatible with a population shift",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.45719001291820127,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.45719001291820127,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 1.0,
+                  "signal": "High S/N roughness proxy"
+                },
+                {
+                  "level": 0.9934603406037215,
+                  "signal": "Low roughness sigma proxy"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.428773812394502,
+                  "signal": "Spike rate"
+                },
+                {
+                  "level": 0.2314647377938517,
+                  "signal": "Jump rate"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Digital artifacts or incorrect spectral processing.",
+              "interpretation_kind": "possible_cause",
+              "key": "resampling_error",
+              "label": "Signature compatible with resampling",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.45617099815711065,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.45617099815711065,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9982737227500513,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Partial spot coverage; contribution from the background or support.",
+              "interpretation_kind": "possible_cause",
+              "key": "partial_coverage",
+              "label": "Signature compatible with partial coverage",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.4312556782486869,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.4312556782486869,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 1.0,
+                  "signal": "Undegraded roughness S/N proxy"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.428773812394502,
+                  "signal": "Spike rate"
+                },
+                {
+                  "level": 0.2314647377938517,
+                  "signal": "Jump rate"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Break at detector junctions, local calibration or different probe.",
+              "interpretation_kind": "possible_cause",
+              "key": "splice",
+              "label": "Signature compatible with a spectral splice",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.4227036775434657,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.4227036775434657,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9982737227500513,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Changing illumination, collection, angle or probe-sample distance.",
+              "interpretation_kind": "possible_cause",
+              "key": "probe_geometry",
+              "label": "Signature compatible with a change in geometry",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.4213748581843086,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.4213748581843086,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.8190332088620322,
+                  "signal": "PCA structure"
+                },
+                {
+                  "level": 0.5565024524270495,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.47133067393063854,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.19873928292080892,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Mixture of campaigns, operators, batches, setups or spectral subpopulations.",
+              "interpretation_kind": "possible_cause",
+              "key": "multi_regime",
+              "label": "Multi-regime dataset",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.37696414336405354,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.37696414336405354,
+              "strength": "weak"
+            }
+          ],
+          "integrity": {
+            "finite_ratio": 1.0,
+            "inf_count": 0,
+            "nan_ratio": 0.0,
+            "zero_column_ratio": 0.0,
+            "zero_ratio": 0.0
+          },
+          "legacy_metric_aliases": {
+            "noise.bandwise_snr_median": "noise.bandwise_roughness_signal_to_noise_proxy_median",
+            "noise.bandwise_snr_min": "noise.bandwise_roughness_signal_to_noise_proxy_min",
+            "noise.noise_rms": "noise.roughness_sigma_proxy",
+            "noise.snr": "noise.roughness_signal_to_noise_proxy",
+            "noise.snr_db": "noise.roughness_signal_to_noise_proxy_db",
+            "structure.local_outlier_factor_p95": "structure.knn_distance_ratio_p95"
+          },
+          "noise": {
+            "bandwise_roughness_signal_to_noise_proxy_median": 3593.803116554184,
+            "bandwise_roughness_signal_to_noise_proxy_min": 587.9618534902493,
+            "bandwise_snr_median": 3593.803116554184,
+            "bandwise_snr_min": 587.9618534902493,
+            "noise_rms": 0.0003609668095977403,
+            "producer": {
+              "abi_version": "2.28.0",
+              "engine_version": "1.6.1+abi.2.28.0",
+              "library_sha256": "1662aaa96de4051758e72674e96bfd3b24bca95e17885804bf7574b790778d43",
+              "name": "nirs4all-methods",
+              "operation": "diagnostics.spectral_noise_proxy",
+              "protocol_version": "spectral-second-difference-mad-index.v1"
+            },
+            "roughness_sigma_proxy": 0.0003609668095977403,
+            "roughness_signal_to_noise_proxy": 3058.2632501290614,
+            "roughness_signal_to_noise_proxy_db": 69.70949732039907,
+            "snr": 3058.2632501290614,
+            "snr_db": 69.70949732039907,
+            "worst_band_axis": 11974.4566894531,
+            "worst_band_index": 8270
+          },
+          "outliers": {
+            "hotelling_t2_max": 9.822777585849963,
+            "hotelling_t2_median": 1.5778932544824944,
+            "hotelling_t2_p95": 5.608530202448491,
+            "hotelling_t2_ratio": 3.5544420932884555,
+            "mahalanobis_h_max": 3.1341310734954853,
+            "mahalanobis_h_median": 1.2561421242008244,
+            "mahalanobis_h_p95": 2.3682332558089536,
+            "mahalanobis_h_ratio": 1.8853226957225542,
+            "pca_q_max": 1.825938018897353,
+            "pca_q_median": 0.195216424628338,
+            "pca_q_p95": 0.8691073524776829,
+            "pca_q_ratio": 4.452019619416396
+          },
+          "profile_scores": {
+            "integrity_risk": 0.0,
+            "local_artefact_risk": 0.428773812394502,
+            "noise_risk": 0.006539659396278584,
+            "outlier_pressure": 0.5565024524270495,
+            "reference_spread": 0.19873928292080892,
+            "repeatability_risk": 0.07463620658546018,
+            "shape_drift": 0.9982737227500513,
+            "structure_complexity": 0.8190332088620322
+          },
+          "reference": {
+            "affine_gain_median": 0.9978497913191242,
+            "affine_gain_p95_abs_delta": 0.10316833336014254,
+            "affine_offset_median": 0.0014274291566190866,
+            "affine_offset_p95_abs": 0.10403227309004506,
+            "affine_residual_rms_median": 0.006336448849107007,
+            "affine_residual_rms_p95": 0.01165461655925001,
+            "peak_position_std": 611.3057812397028,
+            "rms_to_mean_spectrum": 0.023441439647166405,
+            "rms_to_mean_spectrum_p95": 0.05484864008245597,
+            "sam_to_mean_spectrum": 0.009032938448842998,
+            "sam_to_mean_spectrum_p95": 0.017659240275703085,
+            "xcorr_lag_p95_axis": 0.0,
+            "xcorr_lag_p95_features": 0.0
+          },
+          "repeatability": {
+            "cv_intra_id": 0.008799334959315869,
+            "distance_to_centroid_p95": 0.020913227684820613,
+            "n_repeat_groups": 120,
+            "rms_intra_id": 0.008239326160308102,
+            "sam_intra_id": 0.0037220109646627997
+          },
+          "shape": {
+            "baseline_slope": -0.5510129182131411,
+            "curvature_rms": 0.0015732123093239372,
+            "d1_rms": 0.0015874266502672295,
+            "edge_noise_ratio": 1.1159023556119565
+          },
+          "structure": {
+            "density_cv": 0.5219306360541768,
+            "isolation_forest_score_p95": 0.5776190269336862,
+            "knn_distance_ratio_p95": 2.4570996265860967,
+            "local_outlier_factor_p95": 2.4570996265860967,
+            "pca_score_density": 2.5425678715859683
+          }
+        },
+        "quality": {
+          "dynamic_range": 0.6518427893519402,
+          "noise_proxy_db": 69.70949732039907,
+          "saturation_fraction": 5.022500803600128e-07,
+          "smoothness": 0.0015450672829656453
+        },
+        "spacing": {
+          "is_uniform": true,
+          "max": 0.9642822266014264,
+          "mean": 0.9642822265625015,
+          "median": 0.9642822265604991,
+          "min": 0.964282226499563,
+          "std": 2.4469388718334536e-11
+        },
+        "value_max": 1.6035093069076538,
+        "value_min": 0.7826310992240906,
+        "xy": [
+          {
+            "argmax_axis": 4324.80578613281,
+            "curve": {
+              "abs_corr": [
+                0.1997310956290743,
+                0.2002469753510518,
+                0.2038312253380666,
+                0.20540999242204597,
+                0.21166807417092381,
+                0.2081168060096182,
+                0.23607864047892688,
+                0.21226753385570835,
+                0.17370702319844056,
+                0.16190990892453644,
+                0.16949719477631728,
+                0.1750096269188017,
+                0.17717759733152072,
+                0.17422428268627815,
+                0.16681753810774305,
+                0.16135741102488768,
+                0.15125759784411902,
+                0.14633004359722201,
+                0.1535148189157999,
+                0.15919928871476383,
+                0.16787128337090337,
+                0.177671587389405,
+                0.14411262876992637,
+                0.10757322437809376,
+                0.11165090975717623,
+                0.12320496716391048,
+                0.13022786370134498,
+                0.13766898024242705,
+                0.13792730106371928,
+                0.14800534909248333,
+                0.15638573280841056,
+                0.16949490059225783,
+                0.16826859292648802,
+                0.159822337433968,
+                0.14465850042806816,
+                0.13519327396723396,
+                0.13424563466622125,
+                0.13236078690049918,
+                0.13316874262675546,
+                0.13472034197427538,
+                0.13146267933478356,
+                0.13046456431249742,
+                0.12151046953968772,
+                0.11913762009310516,
+                0.11141218026349638,
+                0.10950588483024365,
+                0.10611154460347781,
+                0.10292367169750996,
+                0.10800584387209318,
+                0.10819417203683597,
+                0.10462422168972466,
+                0.10551487967518454,
+                0.09825572739475937,
+                0.08960340737862393,
+                0.07831528169990565,
+                0.07480921957708656,
+                0.07128767575528784,
+                0.08354935320790087,
+                0.0937584251124577,
+                0.09174878222924807,
+                0.08395760931939591,
+                0.08604850543705231,
+                0.09036794106642161,
+                0.09788930046885053,
+                0.0955850984893919,
+                0.10022604053415289,
+                0.10389995079105944,
+                0.10867424938670263,
+                0.10709605389418472,
+                0.11524290025904527,
+                0.11628853800571978,
+                0.11867397615107782,
+                0.11450873204818565,
+                0.12281396781279463,
+                0.12957848108134484,
+                0.1302292328963906,
+                0.12266032547841899,
+                0.11616911764390793,
+                0.11189797500899491,
+                0.10738288912028503,
+                0.10085347381756325,
+                0.0916014905957638,
+                0.08657377344284616,
+                0.09041094899808386,
+                0.09983158710279945,
+                0.10082900649894211,
+                0.10364494031917675,
+                0.10200992466473828,
+                0.10411998119391645,
+                0.11177278133862223,
+                0.12223294542810757,
+                0.11563864996799739,
+                0.11645399790930325,
+                0.11202280795734285,
+                0.12386258307647821,
+                0.11664555508445579,
+                0.11626633799572565,
+                0.11246132256130958,
+                0.12574852636824274,
+                0.12191376020056796,
+                0.11787697768032328,
+                0.10490128369615837,
+                0.10738882328556872,
+                0.10133012882542021,
+                0.10410276600132523,
+                0.09618168843720314,
+                0.09568057145440499,
+                0.09179992126183253,
+                0.0949846658504545,
+                0.10459399020913339,
+                0.08991451075476421,
+                0.06654644327755711,
+                0.0724465026765047,
+                0.08252038692877049,
+                0.09250518447500015,
+                0.09476949647967453,
+                0.09076033380860997,
+                0.09463599836438831,
+                0.0797902747246056,
+                0.10491165350268272,
+                0.09164648614812773,
+                0.10065358808794576,
+                0.10718730931370801,
+                0.07373847447862648,
+                0.0768254631910399,
+                0.0895673797064316,
+                0.09010025966647199,
+                0.06916424255106669,
+                0.07877725024450458,
+                0.08081326323444352,
+                0.08669581734325008,
+                0.07797958525707539,
+                0.0697900660140528,
+                0.0854068645833081,
+                0.09636496270297364,
+                0.07439409963633252,
+                0.09681128621335038,
+                0.09226240922040718,
+                0.08292182853412934,
+                0.06901556459298731
+              ],
+              "axis": [
+                3999.84267578125,
+                4057.699609375,
+                4114.59226074219,
+                4172.44919433594,
+                4230.30612792969,
+                4287.19877929688,
+                4345.05571289063,
+                4402.91264648438,
+                4459.80529785156,
+                4517.66223144531,
+                4575.51916503906,
+                4632.41181640625,
+                4690.26875,
+                4748.12568359375,
+                4805.01833496094,
+                4862.87526855469,
+                4920.73220214844,
+                4977.62485351563,
+                5035.48178710938,
+                5093.33872070313,
+                5151.19565429688,
+                5208.08830566406,
+                5265.94523925781,
+                5323.80217285156,
+                5380.69482421875,
+                5438.5517578125,
+                5496.40869140625,
+                5553.30134277344,
+                5611.15827636719,
+                5669.01520996094,
+                5725.90786132813,
+                5783.76479492188,
+                5841.62172851563,
+                5898.51437988281,
+                5956.37131347656,
+                6014.22824707031,
+                6071.1208984375,
+                6128.97783203125,
+                6186.834765625,
+                6243.72741699219,
+                6301.58435058594,
+                6359.44128417969,
+                6416.33393554688,
+                6474.19086914063,
+                6532.04780273438,
+                6588.94045410156,
+                6646.79738769531,
+                6704.65432128906,
+                6761.54697265625,
+                6819.40390625,
+                6877.26083984375,
+                6934.15349121094,
+                6992.01042480469,
+                7049.86735839844,
+                7107.72429199219,
+                7164.61694335938,
+                7222.47387695313,
+                7280.33081054688,
+                7337.22346191406,
+                7395.08039550781,
+                7452.93732910156,
+                7509.82998046875,
+                7567.6869140625,
+                7625.54384765625,
+                7682.43649902344,
+                7740.29343261719,
+                7798.15036621094,
+                7855.04301757812,
+                7912.89995117187,
+                7970.75688476562,
+                8027.64953613281,
+                8085.50646972656,
+                8143.36340332031,
+                8200.2560546875,
+                8258.11298828125,
+                8315.969921875,
+                8372.86257324219,
+                8430.71950683594,
+                8488.57644042969,
+                8545.46909179687,
+                8603.32602539062,
+                8661.18295898437,
+                8718.07561035156,
+                8775.93254394531,
+                8833.78947753906,
+                8890.68212890625,
+                8948.5390625,
+                9006.39599609375,
+                9064.2529296875,
+                9121.14558105469,
+                9179.00251464844,
+                9236.85944824219,
+                9293.75209960937,
+                9351.60903320312,
+                9409.46596679687,
+                9466.35861816406,
+                9524.21555175781,
+                9582.07248535156,
+                9638.96513671875,
+                9696.8220703125,
+                9754.67900390625,
+                9811.57165527344,
+                9869.42858886719,
+                9927.28552246094,
+                9984.17817382812,
+                10042.0351074219,
+                10099.8920410156,
+                10156.7846923828,
+                10214.6416259766,
+                10272.4985595703,
+                10329.3912109375,
+                10387.2481445312,
+                10445.105078125,
+                10501.9977294922,
+                10559.8546630859,
+                10617.7115966797,
+                10674.6042480469,
+                10732.4611816406,
+                10790.3181152344,
+                10847.2107666016,
+                10905.0677001953,
+                10962.9246337891,
+                11020.7815673828,
+                11077.67421875,
+                11135.5311523437,
+                11193.3880859375,
+                11250.2807373047,
+                11308.1376708984,
+                11365.9946044922,
+                11422.8872558594,
+                11480.7441894531,
+                11538.6011230469,
+                11595.4937744141,
+                11653.3507080078,
+                11711.2076416016,
+                11768.1002929687,
+                11825.9572265625,
+                11883.8141601562,
+                11940.7068115234,
+                11998.5637451172
+              ],
+              "corr": [
+                0.1997310956290743,
+                0.2002469753510518,
+                0.2038312253380666,
+                0.20540999242204597,
+                0.21166807417092381,
+                0.2081168060096182,
+                0.23607864047892688,
+                0.21226753385570835,
+                0.17370702319844056,
+                0.16190990892453644,
+                0.16949719477631728,
+                0.1750096269188017,
+                0.17717759733152072,
+                0.17422428268627815,
+                0.16681753810774305,
+                0.16135741102488768,
+                0.15125759784411902,
+                0.14633004359722201,
+                0.1535148189157999,
+                0.15919928871476383,
+                0.16787128337090337,
+                0.177671587389405,
+                0.14411262876992637,
+                0.10757322437809376,
+                0.11165090975717623,
+                0.12320496716391048,
+                0.13022786370134498,
+                0.13766898024242705,
+                0.13792730106371928,
+                0.14800534909248333,
+                0.15638573280841056,
+                0.16949490059225783,
+                0.16826859292648802,
+                0.159822337433968,
+                0.14465850042806816,
+                0.13519327396723396,
+                0.13424563466622125,
+                0.13236078690049918,
+                0.13316874262675546,
+                0.13472034197427538,
+                0.13146267933478356,
+                0.13046456431249742,
+                0.12151046953968772,
+                0.11913762009310516,
+                0.11141218026349638,
+                0.10950588483024365,
+                0.10611154460347781,
+                0.10292367169750996,
+                0.10800584387209318,
+                0.10819417203683597,
+                0.10462422168972466,
+                0.10551487967518454,
+                0.09825572739475937,
+                0.08960340737862393,
+                0.07831528169990565,
+                0.07480921957708656,
+                0.07128767575528784,
+                0.08354935320790087,
+                0.0937584251124577,
+                0.09174878222924807,
+                0.08395760931939591,
+                0.08604850543705231,
+                0.09036794106642161,
+                0.09788930046885053,
+                0.0955850984893919,
+                0.10022604053415289,
+                0.10389995079105944,
+                0.10867424938670263,
+                0.10709605389418472,
+                0.11524290025904527,
+                0.11628853800571978,
+                0.11867397615107782,
+                0.11450873204818565,
+                0.12281396781279463,
+                0.12957848108134484,
+                0.1302292328963906,
+                0.12266032547841899,
+                0.11616911764390793,
+                0.11189797500899491,
+                0.10738288912028503,
+                0.10085347381756325,
+                0.0916014905957638,
+                0.08657377344284616,
+                0.09041094899808386,
+                0.09983158710279945,
+                0.10082900649894211,
+                0.10364494031917675,
+                0.10200992466473828,
+                0.10411998119391645,
+                0.11177278133862223,
+                0.12223294542810757,
+                0.11563864996799739,
+                0.11645399790930325,
+                0.11202280795734285,
+                0.12386258307647821,
+                0.11664555508445579,
+                0.11626633799572565,
+                0.11246132256130958,
+                0.12574852636824274,
+                0.12191376020056796,
+                0.11787697768032328,
+                0.10490128369615837,
+                0.10738882328556872,
+                0.10133012882542021,
+                0.10410276600132523,
+                0.09618168843720314,
+                0.09568057145440499,
+                0.09179992126183253,
+                0.0949846658504545,
+                0.10459399020913339,
+                0.08991451075476421,
+                0.06654644327755711,
+                0.0724465026765047,
+                0.08252038692877049,
+                0.09250518447500015,
+                0.09476949647967453,
+                0.09076033380860997,
+                0.09463599836438831,
+                0.0797902747246056,
+                0.10491165350268272,
+                0.09164648614812773,
+                0.10065358808794576,
+                0.10718730931370801,
+                0.07373847447862648,
+                0.0768254631910399,
+                0.0895673797064316,
+                0.09010025966647199,
+                0.06916424255106669,
+                0.07877725024450458,
+                0.08081326323444352,
+                0.08669581734325008,
+                0.07797958525707539,
+                0.0697900660140528,
+                0.0854068645833081,
+                0.09636496270297364,
+                0.07439409963633252,
+                0.09681128621335038,
+                0.09226240922040718,
+                0.08292182853412934,
+                0.06901556459298731
+              ]
+            },
+            "frac_abs_corr_gt_0_5": 0.0,
+            "max_abs_corr": 0.23858916440312006,
+            "mean_abs_corr": 0.11746251676904253,
+            "n": 240,
+            "target": "ssc"
+          }
+        ]
+      },
+      "warnings": [
+        "x-outlier detection failed: ModuleNotFoundError",
+        "signal-type detection failed: ModuleNotFoundError"
+      ]
+    },
+    {
+      "assets": [],
+      "axis_max": 1037.0,
+      "axis_min": 1.0,
+      "axis_unit": "index",
+      "instrument_name": null,
+      "modality": "NIR",
+      "n_observations": 381,
+      "n_variables": 1037,
+      "name": "Apple 1 matrix",
+      "signal_type": null,
+      "signal_type_confidence": 0.0,
+      "source_id": "X2",
+      "spectral": {
+        "dimensionality": {
+          "cumulative_top10": null,
+          "effective_rank": null,
+          "n_components_95": null,
+          "n_components_99": null
+        },
+        "mean_max": 1.495480275216691,
+        "mean_min": 0.8771590133664489,
+        "n_outliers": null,
+        "pca": null,
+        "profile": {
+          "amplitude": {
+            "area_under_curve": 1173.9787438439885,
+            "mean_reflectance": 1.133317807305458,
+            "peak_to_peak": 0.618321261850242,
+            "variance": 0.03560973212328812
+          },
+          "artefacts": {
+            "clip_fraction": 5.062048054022177e-06,
+            "jump_count": 2434,
+            "jump_rate": 0.0061664589223644345,
+            "spike_count": 3060,
+            "spike_rate": 0.00775989957777017
+          },
+          "diagnostics": [
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9583627461933567,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.775989957777017,
+                  "signal": "local artifacts"
+                },
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.5245839125432072,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.2022835994907383,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Systematic discrepancy between campaigns, instruments or white reference.",
+              "interpretation_kind": "possible_cause",
+              "key": "white_calibration",
+              "label": "Offset compatible with a different white reference",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.588020117758347,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.588020117758347,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 1.0,
+                  "signal": "Undegraded roughness S/N proxy"
+                },
+                {
+                  "level": 0.775989957777017,
+                  "signal": "Spike rate"
+                },
+                {
+                  "level": 0.6166458922364434,
+                  "signal": "Jump rate"
+                },
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.2022835994907383,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Break at detector junctions, local calibration or different probe.",
+              "interpretation_kind": "possible_cause",
+              "key": "splice",
+              "label": "Signature compatible with a spectral splice",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.5818930339114321,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.5818930339114321,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9583627461933567,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.5245839125432072,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.2022835994907383,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Systematic effect of support, white/black, transflectance or measurement environment.",
+              "interpretation_kind": "possible_cause",
+              "key": "background_shift",
+              "label": "Signature compatible with a different background",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.5599176537560044,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.5599176537560044,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.947167059011544,
+                  "signal": "PCA structure"
+                },
+                {
+                  "level": 0.5245839125432072,
+                  "signal": "Mahalanobis / T2"
+                },
+                {
+                  "level": 0.22401004222298304,
+                  "signal": "weak artifacts"
+                },
+                {
+                  "level": 0.2022835994907383,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Different but physically plausible variety, species, batch or condition.",
+              "interpretation_kind": "possible_cause",
+              "key": "out_of_domain",
+              "label": "Signature compatible with a population shift",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.42769568162164334,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.42769568162164334,
+              "strength": "medium"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.9583627461933567,
+                  "signal": "Baseline/mean/area"
+                },
+                {
+                  "level": 0.6166458922364434,
+                  "signal": "Jump rate"
+                },
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Detector saturated or insufficient dynamic range.",
+              "interpretation_kind": "possible_cause",
+              "key": "clipping",
+              "label": "Signature compatible with clipping",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.38889421805221047,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.38889421805221047,
+              "strength": "weak"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.775989957777017,
+                  "signal": "Spike rate"
+                },
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.2022835994907383,
+                  "signal": "RMS/SAM to mean spectrum"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Weak signal, detector problem, lamp or unstable acquisition.",
+              "interpretation_kind": "possible_cause",
+              "key": "very_noisy",
+              "label": "High spectral roughness signature",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.25270328505559586,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.25270328505559586,
+              "strength": "weak"
+            },
+            {
+              "availability": "available",
+              "confidence_status": "unvalidated",
+              "evidence": [
+                {
+                  "level": 0.6151083991150252,
+                  "signal": "PCA Q"
+                },
+                {
+                  "level": 0.22401004222298304,
+                  "signal": "weak artifacts"
+                }
+              ],
+              "evidence_coverage": 1.0,
+              "interpretation": "Bad contact, missing sample, degraded measurement or very low dynamic range.",
+              "interpretation_kind": "possible_cause",
+              "key": "flat_low_signal",
+              "label": "Flat spectrum/weak signal",
+              "missing_evidence": [],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": 0.14542268404530337,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": 0.14542268404530337,
+              "strength": "weak"
+            },
+            {
+              "availability": "partial",
+              "confidence_status": "unvalidated",
+              "evidence": [],
+              "evidence_coverage": 0.9,
+              "interpretation": "Weak signatures on available metrics; does not certify either physical validity or the absence of defects.",
+              "interpretation_kind": "descriptive_signature",
+              "key": "normal",
+              "label": "Weak signatures observed",
+              "missing_evidence": [
+                "repeatability"
+              ],
+              "recommended_verifications": [
+                "Check the white/black reference actually acquired and its metadata.",
+                "Check instrument, probe, geometry, campaign and processing/resampling log.",
+                "Check the repeat protocol before interpreting an intra-ID dispersion."
+              ],
+              "reference_scope": "dataset_mean_not_independent_reference",
+              "score": null,
+              "score_explanation": "A signature at 0.78 is not a causal probability of 78%.",
+              "score_kind": "heuristic_signature",
+              "signal_strength": null,
+              "strength": "unknown"
+            }
+          ],
+          "integrity": {
+            "finite_ratio": 1.0,
+            "inf_count": 0,
+            "nan_ratio": 0.0,
+            "zero_column_ratio": 0.0,
+            "zero_ratio": 0.0
+          },
+          "legacy_metric_aliases": {
+            "noise.bandwise_snr_median": "noise.bandwise_roughness_signal_to_noise_proxy_median",
+            "noise.bandwise_snr_min": "noise.bandwise_roughness_signal_to_noise_proxy_min",
+            "noise.noise_rms": "noise.roughness_sigma_proxy",
+            "noise.snr": "noise.roughness_signal_to_noise_proxy",
+            "noise.snr_db": "noise.roughness_signal_to_noise_proxy_db",
+            "structure.local_outlier_factor_p95": "structure.knn_distance_ratio_p95"
+          },
+          "noise": {
+            "bandwise_roughness_signal_to_noise_proxy_median": 13494.30838731772,
+            "bandwise_roughness_signal_to_noise_proxy_min": 1901.0416135813603,
+            "bandwise_snr_median": 13494.30838731772,
+            "bandwise_snr_min": 1901.0416135813603,
+            "noise_rms": 0.00010628236680575115,
+            "producer": {
+              "abi_version": "2.28.0",
+              "engine_version": "1.6.1+abi.2.28.0",
+              "library_sha256": "1662aaa96de4051758e72674e96bfd3b24bca95e17885804bf7574b790778d43",
+              "name": "nirs4all-methods",
+              "operation": "diagnostics.spectral_noise_proxy",
+              "protocol_version": "spectral-second-difference-mad-index.v1"
+            },
+            "roughness_sigma_proxy": 0.00010628236680575115,
+            "roughness_signal_to_noise_proxy": 10663.272199957555,
+            "roughness_signal_to_noise_proxy_db": 80.55780991054516,
+            "snr": 10663.272199957555,
+            "snr_db": 80.55780991054516,
+            "worst_band_axis": 176.0,
+            "worst_band_index": 175
+          },
+          "outliers": {
+            "hotelling_t2_max": 13.645293762345444,
+            "hotelling_t2_median": 1.3950779510156497,
+            "hotelling_t2_p95": 5.854683598772403,
+            "hotelling_t2_ratio": 4.196671300345658,
+            "mahalanobis_h_max": 3.693953676258738,
+            "mahalanobis_h_median": 1.1811341799370847,
+            "mahalanobis_h_p95": 2.419645345659649,
+            "mahalanobis_h_ratio": 2.0485778726584103,
+            "pca_q_max": 0.18019742355879625,
+            "pca_q_median": 0.020151925461754514,
+            "pca_q_p95": 0.09916494887892108,
+            "pca_q_ratio": 4.920867192920202
+          },
+          "profile_scores": {
+            "integrity_risk": 0.0,
+            "local_artefact_risk": 0.775989957777017,
+            "noise_risk": 0.0018755968735450275,
+            "outlier_pressure": 0.6151083991150252,
+            "reference_spread": 0.2022835994907383,
+            "repeatability_risk": null,
+            "shape_drift": 0.9583627461933567,
+            "structure_complexity": 0.947167059011544
+          },
+          "reference": {
+            "affine_gain_median": 0.997809511464906,
+            "affine_gain_p95_abs_delta": 0.10750620051463455,
+            "affine_offset_median": -0.001264456540555292,
+            "affine_offset_p95_abs": 0.1138858349457097,
+            "affine_residual_rms_median": 0.004747782623341431,
+            "affine_residual_rms_p95": 0.011580275978604993,
+            "peak_position_std": 59.799833972607296,
+            "rms_to_mean_spectrum": 0.022883277785864044,
+            "rms_to_mean_spectrum_p95": 0.05731290135717474,
+            "sam_to_mean_spectrum": 0.008357478944726547,
+            "sam_to_mean_spectrum_p95": 0.017934196946204423,
+            "xcorr_lag_p95_axis": 0.0,
+            "xcorr_lag_p95_features": 0.0
+          },
+          "repeatability": {
+            "cv_intra_id": null,
+            "distance_to_centroid_p95": null,
+            "n_repeat_groups": 0,
+            "rms_intra_id": null,
+            "sam_intra_id": null
+          },
+          "shape": {
+            "baseline_slope": -0.5430647830595461,
+            "curvature_rms": 0.0004733266371802239,
+            "d1_rms": 0.002291673862391834,
+            "edge_noise_ratio": 1.1215591960475062
+          },
+          "structure": {
+            "density_cv": 0.7519386250053555,
+            "isolation_forest_score_p95": 0.5871153062513018,
+            "knn_distance_ratio_p95": 2.841501177034632,
+            "local_outlier_factor_p95": 2.841501177034632,
+            "pca_score_density": 9.487354189598161
+          }
+        },
+        "quality": {
+          "dynamic_range": 0.618321261850242,
+          "noise_proxy_db": 80.55780991054516,
+          "saturation_fraction": 2.5310240270110885e-06,
+          "smoothness": 0.0004994673255683973
+        },
+        "spacing": {
+          "is_uniform": true,
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "std": 0.0
+        },
+        "value_max": 1.5952708721160889,
+        "value_min": 0.8116316199302673,
+        "xy": []
+      },
+      "warnings": [
+        "x-outlier detection failed: ModuleNotFoundError",
+        "signal-type detection failed: ModuleNotFoundError"
+      ]
+    }
+  ],
+  "splits": [],
+  "variable_join_key": "observation_id",
+  "variables": [
+    {
+      "assets": [],
+      "balance": {
+        "gini_simpson": 0.998389694041868,
+        "imbalance_ratio": 1.0,
+        "minority_fraction": 0.001610305958132045,
+        "n_classes": 621,
+        "normalized_entropy": 1.0
+      },
+      "denominator": "canonical_observations",
+      "name": "reading",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 621,
+        "invalid": 0,
+        "missing": 0,
+        "missing_values": [],
+        "name": "reading",
+        "numeric_sentinels": [],
+        "original_name": "reading",
+        "present": 621,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "metadata",
+      "stats": {
+        "n": 621,
+        "n_classes": 621,
+        "n_missing": 0,
+        "top_classes": [
+          {
+            "count": 1,
+            "name": "001n0"
+          },
+          {
+            "count": 1,
+            "name": "001n1"
+          },
+          {
+            "count": 1,
+            "name": "002n0"
+          },
+          {
+            "count": 1,
+            "name": "002n1"
+          },
+          {
+            "count": 1,
+            "name": "003n0"
+          },
+          {
+            "count": 1,
+            "name": "003n1"
+          },
+          {
+            "count": 1,
+            "name": "004n0"
+          },
+          {
+            "count": 1,
+            "name": "004n1"
+          },
+          {
+            "count": 1,
+            "name": "005n0"
+          },
+          {
+            "count": 1,
+            "name": "005n1"
+          },
+          {
+            "count": 1,
+            "name": "006n0"
+          },
+          {
+            "count": 1,
+            "name": "006n1"
+          },
+          {
+            "count": 1,
+            "name": "007n0"
+          },
+          {
+            "count": 1,
+            "name": "007n1"
+          },
+          {
+            "count": 1,
+            "name": "008n0"
+          },
+          {
+            "count": 1,
+            "name": "008n1"
+          },
+          {
+            "count": 1,
+            "name": "009n0"
+          },
+          {
+            "count": 1,
+            "name": "009n1"
+          },
+          {
+            "count": 1,
+            "name": "010n0"
+          },
+          {
+            "count": 1,
+            "name": "010n1"
+          }
+        ]
+      },
+      "type": "categorical",
+      "unit": null
+    },
+    {
+      "assets": [],
+      "balance": {
+        "gini_simpson": 0.5,
+        "imbalance_ratio": 1.0,
+        "minority_fraction": 0.5,
+        "n_classes": 2,
+        "normalized_entropy": 1.0
+      },
+      "denominator": "canonical_observations",
+      "name": "reading_code",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 2,
+        "invalid": 0,
+        "missing": 381,
+        "missing_values": [],
+        "name": "reading_code",
+        "numeric_sentinels": [],
+        "original_name": "reading_code",
+        "present": 240,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "metadata",
+      "stats": {
+        "n": 621,
+        "n_classes": 2,
+        "n_missing": 381,
+        "top_classes": [
+          {
+            "count": 120,
+            "name": "n0"
+          },
+          {
+            "count": 120,
+            "name": "n1"
+          }
+        ]
+      },
+      "type": "categorical",
+      "unit": null
+    },
+    {
+      "assets": [],
+      "balance": {
+        "gini_simpson": 0.9958333333333333,
+        "imbalance_ratio": 1.0,
+        "minority_fraction": 0.004166666666666667,
+        "n_classes": 240,
+        "normalized_entropy": 0.9999999999999999
+      },
+      "denominator": "canonical_observations",
+      "name": "acquired",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 240,
+        "invalid": 0,
+        "missing": 381,
+        "missing_values": [],
+        "name": "acquired",
+        "numeric_sentinels": [],
+        "original_name": "acquired",
+        "present": 240,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "metadata",
+      "stats": {
+        "n": 621,
+        "n_classes": 240,
+        "n_missing": 381,
+        "top_classes": [
+          {
+            "count": 1,
+            "name": "19/07/2026 02:22:25.452 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:24:54.937 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:27:52.611 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:29:11.727 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:30:31.726 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:34:37.996 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:38:49.952 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:40:07.891 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:41:22.714 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:42:25.563 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:43:34.153 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:44:58.330 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:46:21.009 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:47:26.468 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:48:31.943 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:49:34.299 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:50:58.482 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:52:08.488 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:53:20.202 (GMT+8)"
+          },
+          {
+            "count": 1,
+            "name": "19/07/2026 02:54:24.089 (GMT+8)"
+          }
+        ]
+      },
+      "type": "categorical",
+      "unit": null
+    },
+    {
+      "assets": [],
+      "denominator": "canonical_observations",
+      "name": "ssc",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 55,
+        "invalid": 0,
+        "missing": 381,
+        "missing_values": [],
+        "name": "ssc",
+        "numeric_sentinels": [],
+        "original_name": "ssc",
+        "present": 240,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "target",
+      "shape": {
+        "cv": 0.09466344143766171,
+        "is_normal": false,
+        "kurtosis": 0.8930751299852884,
+        "normality_p": 0.0020358979033761704,
+        "skewness": -0.4336916015752844
+      },
+      "stats": {
+        "max": 16.8,
+        "mean": 13.573749999999999,
+        "median": 13.6,
+        "min": 9.2,
+        "n": 621,
+        "n_missing": 381,
+        "q1": 12.9,
+        "q3": 14.4,
+        "std": 1.2849378882144606
+      },
+      "type": "numeric",
+      "unit": null
+    },
+    {
+      "assets": [],
+      "denominator": "canonical_observations",
+      "name": "matrix_row",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 381,
+        "invalid": 0,
+        "missing": 240,
+        "missing_values": [],
+        "name": "matrix_row",
+        "numeric_sentinels": [],
+        "original_name": "matrix_row",
+        "present": 381,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "metadata",
+      "shape": {
+        "cv": 0.5765940799074278,
+        "is_normal": false,
+        "kurtosis": -1.2,
+        "normality_p": 2.5545193925786085e-49,
+        "skewness": 0.0
+      },
+      "stats": {
+        "max": 381.0,
+        "mean": 191.0,
+        "median": 191.0,
+        "min": 1.0,
+        "n": 621,
+        "n_missing": 240,
+        "q1": 96.0,
+        "q3": 286.0,
+        "std": 110.12946926231871
+      },
+      "type": "numeric",
+      "unit": null
+    },
+    {
+      "assets": [],
+      "denominator": "canonical_observations",
+      "name": "unkeyed_ssc",
+      "normalization": {
+        "censored": 0,
+        "decimal_separator": ",",
+        "distinct": 81,
+        "invalid": 0,
+        "missing": 240,
+        "missing_values": [],
+        "name": "unkeyed_ssc",
+        "numeric_sentinels": [],
+        "original_name": "unkeyed_ssc",
+        "present": 381,
+        "protocol_version": "1.1",
+        "thousands_separator": null,
+        "total": 621,
+        "unit": null
+      },
+      "role": "metadata",
+      "shape": {
+        "cv": 0.14268038026221172,
+        "is_normal": true,
+        "kurtosis": 0.07164406944734836,
+        "normality_p": 0.6940999306294582,
+        "skewness": 0.09364154026803279
+      },
+      "stats": {
+        "max": 17.1,
+        "mean": 12.323622047244095,
+        "median": 12.2,
+        "min": 7.8,
+        "n": 621,
+        "n_missing": 240,
+        "q1": 11.3,
+        "q3": 13.4,
+        "std": 1.7583390799085634
+      },
+      "type": "numeric",
+      "unit": null
+    }
+  ],
+  "versions": {
+    "content": "1.0.0",
+    "schema_protocol": "2.0"
+  },
+  "warnings": [
+    "conversion: X2.csv: 381 observation_id(s) have no row in M.csv; used identity sample_id for them.",
+    "conversion: variables: column 'ssc' varies within a sample_id; retained at observation grain.",
+    "conversion: variables: column 'reading' varies within a sample_id; retained at observation grain.",
+    "conversion: variables: column 'reading_code' varies within a sample_id; retained at observation grain.",
+    "conversion: variables: column 'acquired' varies within a sample_id; retained at observation grain.",
+    "source X1: x-outlier detection failed: ModuleNotFoundError",
+    "source X1: signal-type detection failed: ModuleNotFoundError",
+    "source X2: x-outlier detection failed: ModuleNotFoundError",
+    "source X2: signal-type detection failed: ModuleNotFoundError"
+  ]
+}

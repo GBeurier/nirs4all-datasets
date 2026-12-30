@@ -1,0 +1,323 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "St\u0119pie\u0144, Justyna (2026). Outcome dataset for project: Miniatura 2023/07/X/ST8/01311. Version 1.0.0.. https://doi.org/10.5281/zenodo.20755510",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "FTIR absorbance profiles paired to binder-level penetration and softening point records.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ftir",
+      "sha256": "117e3613678d4cfc3b499c0114482696c61fd1b8735b8a9d22f5fadbf1ba3931"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "c03a1c926b3b3b973a7b117af25280a20a1ced9dd96187f645f4b39b4770fc16"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "rap_binders",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ftir' (55 observations x 7209 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lepiszcze",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Lepiszcze' (role metadata, type numeric).",
+          "name": "Lepiszcze",
+          "source": {
+            "extract": {
+              "column": "Lepiszcze"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sample' (role metadata, type numeric).",
+          "name": "Sample",
+          "source": {
+            "extract": {
+              "column": "Sample"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Destrukt2",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Destrukt2' (role metadata, type categorical).",
+          "name": "Destrukt2",
+          "source": {
+            "extract": {
+              "column": "Destrukt2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/RAP_typ",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'RAP_typ' (role metadata, type categorical).",
+          "name": "RAP_typ",
+          "source": {
+            "extract": {
+              "column": "RAP_typ"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/RAP_Lepiszcze",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'RAP_Lepiszcze' (role metadata, type categorical).",
+          "name": "RAP_Lepiszcze",
+          "source": {
+            "extract": {
+              "column": "RAP_Lepiszcze"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Czas",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Czas' (role metadata, type numeric).",
+          "name": "Czas",
+          "source": {
+            "extract": {
+              "column": "Czas"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/T_zag",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'T_zag' (role metadata, type numeric).",
+          "name": "T_zag",
+          "source": {
+            "extract": {
+              "column": "T_zag"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Label",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Label' (role metadata, type categorical).",
+          "name": "Label",
+          "source": {
+            "extract": {
+              "column": "Label"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Destrukt",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Destrukt' (role metadata, type categorical).",
+          "name": "Destrukt",
+          "source": {
+            "extract": {
+              "column": "Destrukt"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Pen",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Pen' (role target, type numeric).",
+          "name": "Pen",
+          "source": {
+            "extract": {
+              "column": "Pen"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PiK",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PiK' (role target, type numeric).",
+          "name": "PiK",
+          "source": {
+            "extract": {
+              "column": "PiK"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/20755510/files/FTIR_Index.csv?download=1",
+    "https://zenodo.org/records/20755510/files/FTIR_Index_srednie.csv?download=1",
+    "https://zenodo.org/records/20755510/files/FTIR_Spectro.csv?download=1",
+    "https://zenodo.org/records/20755510/files/MINI_OSC.csv?download=1",
+    "https://zenodo.org/records/20755510/files/PEN-PIK%20do%20R.csv?download=1",
+    "https://zenodo.org/records/20755510/files/Wyniki_ITS_CTIndex.csv?download=1",
+    "https://zenodo.org/records/20755510/files/Wyniki_ITS_Mieszanki_CTIndex.csv?download=1",
+    "https://zenodo.org/records/20755510/files/Wyniki_ITS_krzywe.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

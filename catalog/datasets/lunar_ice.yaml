@@ -1,0 +1,218 @@
+schema_version: '2.0'
+id: lunar_ice
+name: Water ice and lunar highlands simulant
+description: Laboratory mixtures and pure water ice with abundance, size, shape and viewing conditions.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- VSWIR
+citation: de Castro, Nina (2025). Data for de Castro & Li (2025). Version v1. https://doi.org/10.5281/zenodo.14667999
+sources:
+- source_id: X1
+  name: condensation
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 12
+  n_variables: 2151
+- source_id: X2
+  name: abundance
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 101
+  n_variables: 2151
+- source_id: X3
+  name: shape
+  modality: VSWIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 2151.0
+  signal_type: auto
+  n_observations: 188
+  n_variables: 2151
+- source_id: X4
+  name: mixture_angles
+  modality: VSWIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 2151.0
+  signal_type: auto
+  n_observations: 214
+  n_variables: 2151
+- source_id: X5
+  name: ice_angles
+  modality: VSWIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 2151.0
+  signal_type: auto
+  n_observations: 270
+  n_variables: 2151
+variables:
+- name: file_label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sheet
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: source_column
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: time_s
+  role: target
+  type: numeric
+  unit: s
+  semantic_role: experimental_context
+  derived_from: []
+- name: ice_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+- name: phase_deg
+  role: target
+  type: numeric
+  unit: °
+  semantic_role: experimental_context
+  derived_from: []
+- name: size_bin
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: grain_shape
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: de Castro, Nina
+  reference_method: Laboratory mixtures and pure water ice with abundance, size, shape and viewing conditions.
+  raw_sha256:
+  - bd4f732600df1f42a2a5dfaaf044fa53862a947a2e6f2a9f0a8d519ce489a8a9
+  - c6417315b0e683181b927cc30872d0c0ed5760848b885928311580f6f39bcf2a
+  - 19868d54ee8086d0e07e169719e9b4e52af27ba39e108b95a54c0b69ab2b3be2
+  - 1bd40fb7779e60e0a9883592abd52228eeb2a2f6ef0b05be9e60acc96391ac6d
+  - ee9163aa91dd8e4fff1b33f7684a36e673ad2e224a196d22ddb9884535445e31
+  - 4afcae8106968796a8ba2bb91e161c9916dd2dc629c6a4b994220301e3333fd6
+  - 36c08f04e2a901e64735269c5d25f754f7cc111a2eb309298cd9a929cb397370
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Three experiments lack wavelength columns. Their channel numbers are not wavelengths. Keep shared
+    preparations together.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: de Castro, Nina
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. de Castro, Nina (2025).
+    Data for de Castro & Li (2025). Version v1. https://doi.org/10.5281/zenodo.14667999
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/processed_figure_data_compiled.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - processed_figure_data_compiled.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_condensation_test.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_condensation_test.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_ice_abundance_mixtures.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_ice_abundance_mixtures.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_particle_shape.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_particle_shape.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_particle_size.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_particle_size.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_viewing_geometry_mixtures.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_viewing_geometry_mixtures.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14667999/files/raw_data_viewing_geometry_pure_ice.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for de Castro & Li (2025)
+  expected_files:
+  - raw_data_viewing_geometry_pure_ice.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14667999
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

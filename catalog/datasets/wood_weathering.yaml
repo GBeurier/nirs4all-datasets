@@ -1,0 +1,123 @@
+schema_version: '2.0'
+id: wood_weathering
+name: Xenon-weathered wood coatings
+description: Alkyd and acrylic ATR-FTIR series at two irradiances. Identical initial observations are
+  represented once.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- MIR
+citation: TERAMOTO, Yoshikuni (2026). Data and code for GAWNSPLS analysis of accelerated weathering spectra
+  of wood coatings. Version v1. https://doi.org/10.5281/zenodo.22971354
+sources:
+- source_id: X1
+  name: pc_60w
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 3595
+- source_id: X2
+  name: pc_120w
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 50
+  n_variables: 3595
+- source_id: X3
+  name: sfc_60w
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 3597
+- source_id: X4
+  name: sfc_120w
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 50
+  n_variables: 3597
+variables:
+- name: wavenumber
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: time
+  role: target
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: coating
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: irradiance
+  role: target
+  type: numeric
+  unit: W/m²
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: TERAMOTO, Yoshikuni
+  reference_method: Alkyd and acrylic ATR-FTIR series at two irradiances. Identical initial observations
+    are represented once.
+  raw_sha256:
+  - 555c18a2f9836e3ebe52cad2110d6d7abb944629c45e587bbef0936023f086ab
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - No verified specimen mapping across all exposure times. Baseline rows are shared across irradiances.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: TERAMOTO, Yoshikuni
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. TERAMOTO, Yoshikuni (2026).
+    Data and code for GAWNSPLS analysis of accelerated weathering spectra of wood coatings. Version v1.
+    https://doi.org/10.5281/zenodo.22971354
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/22971354/files/PDST_GAWNSPLS_data_and_codes.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data and code for GAWNSPLS analysis of accelerated weathering spectra of wood coatings
+  expected_files:
+  - PDST_GAWNSPLS_data_and_codes.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.22971354
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

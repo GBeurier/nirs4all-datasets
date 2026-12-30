@@ -1,0 +1,256 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Xinjie Yu (2017). Nondestructive freshness discriminating of shrimp using visible/near-infrared hyperspectral imaging technique and deep learning algorithm. Version 1. https://doi.org/10.17632/7t72vbszh6.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Mean profiles for 256 rows on 443 indexed bands. Freshness classes and original partition codes are attached to individual rows.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Shrimp mean spectra",
+      "sha256": "81a1ce9e7f04f4d7eed06e6c49a62fc97799818b0dfffb4fdf5dca08703596a2"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5c15845167bd39bb1deb2bb1d3e64bdff2d230cc49569acd94f4de63bce2591b"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "hyperspectral"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "shrimp_freshness_hsi",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Shrimp mean spectra' (256 observations x 443 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the index axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Variable 'sample_number' (role metadata, type identifier).",
+          "name": "sample_number",
+          "source": {
+            "extract": {
+              "column": "sample_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/partition_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'partition_code' (role metadata, type categorical).",
+          "name": "partition_code",
+          "source": {
+            "extract": {
+              "column": "partition_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/storage_day",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'storage_day' (role metadata, type numeric, unit d).",
+          "name": "storage_day",
+          "source": {
+            "extract": {
+              "column": "storage_day"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tvb_n",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'tvb_n' (role metadata, type numeric).",
+          "name": "tvb_n",
+          "source": {
+            "extract": {
+              "column": "tvb_n"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/freshness",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'freshness' (role target, type categorical).",
+          "name": "freshness",
+          "source": {
+            "extract": {
+              "column": "freshness"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/csv_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'csv_row' (role metadata, type numeric).",
+          "name": "csv_row",
+          "source": {
+            "extract": {
+              "column": "csv_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/7t72vbszh6/files/bc4fedf4-177a-4972-8ed9-5d3d2cc198a3/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

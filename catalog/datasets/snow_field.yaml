@@ -1,0 +1,189 @@
+schema_version: '2.0'
+id: snow_field
+name: Snow and snow-free field targets
+description: Mean reflectance in 2010 and 2011 with field records and original atmospheric bands.
+domain: Soil science
+keywords:
+- Soil science
+- VSWIR
+citation: Heinilä, Kirsikka; Böttcher, Kristin; Mattila, Olli-Pekka (2019). Spectrometer measurements
+  of snow and bare ground targets and simultaneous measurements of snow conditions. Version 1.0.0. https://doi.org/10.5281/zenodo.2653629
+sources:
+- source_id: X1
+  name: snow
+  vendor: Analytical Spectral Devices
+  instrument_name: Field Spec Pro JR
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 82
+  n_variables: 2151
+- source_id: X2
+  name: bare
+  vendor: Analytical Spectral Devices
+  instrument_name: Field Spec Pro JR
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 5
+  n_variables: 2151
+variables:
+- name: Lat
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Lon
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Date
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Hours
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Minutes
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TargetType
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: cloudiness
+  role: target
+  type: numeric
+  unit: octas
+  semantic_role: experimental_context
+  derived_from: []
+- name: SnowDepth
+  role: target
+  type: numeric
+  unit: cm
+  semantic_role: measured_trait
+  derived_from: []
+- name: SnowTemp5cm
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: measured_trait
+  derived_from: []
+- name: SnowTempHalf
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: measured_trait
+  derived_from: []
+- name: SoilTemp
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: AirTemp
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: measured_trait
+  derived_from: []
+- name: GrainSize
+  role: target
+  type: numeric
+  unit: mm
+  semantic_role: measured_trait
+  derived_from: []
+- name: GrainType
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SnowWater
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: SnowPatch
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Impurities
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: LandCover
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: surface
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Heinilä, Kirsikka; Böttcher, Kristin; Mattila, Olli-Pekka
+  reference_method: Mean reflectance in 2010 and 2011 with field records and original atmospheric bands.
+  raw_sha256:
+  - 4c986b871ec8e51f25d5bdb6f9677b03dbbdfcf8a93699453f09f551267db79a
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Each record averages thirty scans. Nearby targets and same-site readings need not be independent.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Heinilä, Kirsikka; Böttcher, Kristin; Mattila, Olli-Pekka
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Heinilä, Kirsikka; Böttcher,
+    Kristin; Mattila, Olli-Pekka (2019). Spectrometer measurements of snow and bare ground targets and
+    simultaneous measurements of snow conditions. Version 1.0.0. https://doi.org/10.5281/zenodo.2653629
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/2653629/files/reflectance_spectra_field_2010_2011.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Spectrometer measurements of snow and bare ground targets and simultaneous measurements of snow
+    conditions
+  expected_files:
+  - reflectance_spectra_field_2010_2011.zip
+  alive: true
+  notes: Release 1.0.0. 10.5281/zenodo.2653629
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

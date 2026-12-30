@@ -1,0 +1,204 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Qing Liang (2025). \"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with Chemometrics\"Supplementary documents. Version 1. https://doi.org/10.17632/fdsz3z2c7x.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Milk water study, untreated near infrared series. Original measurement support and native keys.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Unprocessed",
+      "sha256": "127724d3b69552c33f479d8e96525782d1ba491872e80ac5b92375c002dfb556"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "c443278dcd557d5fd5a2182db7ed24b077db289f5082c43d8071c67855e8b741"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "milk_water_levels_nir",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Unprocessed' (160 observations x 901 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the index axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reported_level",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'reported_level' (role target, type numeric, unit %).",
+          "name": "reported_level",
+          "source": {
+            "extract": {
+              "column": "reported_level"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/discriminant_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'discriminant_code' (role metadata, type categorical).",
+          "name": "discriminant_code",
+          "source": {
+            "extract": {
+              "column": "discriminant_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/adulteration_status",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'adulteration_status' (role target, type categorical).",
+          "name": "adulteration_status",
+          "source": {
+            "extract": {
+              "column": "adulteration_status"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.3168/jds.2025-26631",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/09295371-9e54-4c1e-9101-2ac566fad499/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/5e7449ea-fc4c-46d4-8c1b-8ab044f0ede9/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/6ae7bb3e-9cf2-4abf-810a-8bdb3c5bbc4f/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/b2d55bcc-682b-4972-9325-4f43a3cbb3d9/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/c402611a-1ae4-4ecd-a403-b3aad32c649c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/dbd52f6d-6a03-4c03-a982-8a9c4f479484/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/eb5a05d5-58c8-4265-98dc-2424dc3c1b76/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/edcf6356-ef0d-4fe1-a44c-f8c605e47d46/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

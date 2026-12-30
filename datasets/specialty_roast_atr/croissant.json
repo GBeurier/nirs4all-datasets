@@ -1,0 +1,247 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Gentil Andres Collazos-Escobar; Andr\u00e9s Felipe Baham\u00f3n-Monje; Nelson Gutierrez Guzman (2025). Statistical dataset on water sorption isotherms in roasted specialty coffee (Coffee arabica L.). Version 2. https://doi.org/10.17632/6dnw4dymkp.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Roasted specialty coffee, ATR infrared spectra. Native measured series, with the original sampling retained.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Roasted",
+      "sha256": "326b8f92a7dbdc9f099a5f7e61b431a6698ae7cf8a5046dbe1b9098f09efe83a"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "10853a627a2905a854a934e1ac8c238654f23d857b748451cdc74855c2bf9863"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "specialty_roast_atr",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Roasted' (27 observations x 900 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sample_number' (role metadata, type categorical).",
+          "name": "sample_number",
+          "source": {
+            "extract": {
+              "column": "sample_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/repeat_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'repeat_number' (role metadata, type categorical).",
+          "name": "repeat_number",
+          "source": {
+            "extract": {
+              "column": "repeat_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sieve_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sieve_um' (role metadata, type categorical).",
+          "name": "sieve_um",
+          "source": {
+            "extract": {
+              "column": "sieve_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lot_moisture_wet_basis",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'lot_moisture_wet_basis' (role target, type numeric, unit %).",
+          "name": "lot_moisture_wet_basis",
+          "source": {
+            "extract": {
+              "column": "lot_moisture_wet_basis"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lot_moisture_dry_basis",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'lot_moisture_dry_basis' (role target, type numeric, unit %).",
+          "name": "lot_moisture_dry_basis",
+          "source": {
+            "extract": {
+              "column": "lot_moisture_dry_basis"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lot_water_activity",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'lot_water_activity' (role target, type numeric, unit 1).",
+          "name": "lot_water_activity",
+          "source": {
+            "extract": {
+              "column": "lot_water_activity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/3235a984-6aa5-4b16-a545-20999506cd6e/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/42aa501c-a0e4-4f02-b4ca-48575ab660ba/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/65ebff69-b548-45ec-a1a1-a00d96839da5/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/c7288186-0b2e-433c-9312-6f0df49be341/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/d473abcb-9c6b-45fe-947d-7a4011fd848a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/d4e7da9a-81d6-44bc-ba95-5d34e8f351bd/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/6dnw4dymkp/files/f1ddc51d-b551-42db-9311-5b5245ac5951/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

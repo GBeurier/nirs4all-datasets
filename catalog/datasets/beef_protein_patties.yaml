@@ -1,0 +1,136 @@
+schema_version: '2.0'
+id: beef_protein_patties
+name: Beef patties with added plant proteins
+description: Repeated point NIR spectra and published hyperspectral means for the same beef patties.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: 'León-Ecay, Sara; Insausti, Kizkitza; Arazuri, Silvia; López-Molina, Carlos; López-Maestresalas,
+  Ainara (2026). Dataset of near-infrared spectra for beef patties enriched with plant-based proteins:
+  point-based vs hyperspectral imaging. Version v1. https://doi.org/10.5281/zenodo.21639596'
+sources:
+- source_id: X1
+  name: micronir
+  vendor: VIAVI Solutions
+  instrument_name: MicroNIR 1700 OnSite-W
+  modality: NIR
+  axis_unit: nm
+  axis_min: 908.1
+  axis_max: 1676.2
+  signal_type: absorbance
+  n_observations: 1200
+  n_variables: 125
+- source_id: X2
+  name: hsi
+  vendor: Xenics
+  instrument_name: Xeva-1.7-320
+  modality: NIR
+  axis_unit: nm
+  axis_min: 900.0
+  axis_max: 1700.0
+  signal_type: auto
+  n_observations: 240
+  n_variables: 256
+variables:
+- name: replicate
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein_code
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: fraction_pct
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: experimental_context
+  derived_from: []
+- name: serial
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: temperature
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: acquired
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: integration_time
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: mask_member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: León-Ecay, Sara; Insausti, Kizkitza; Arazuri, Silvia; López-Molina, Carlos; López-Maestresalas,
+    Ainara
+  reference_method: Repeated point NIR spectra and published hyperspectral means for the same beef patties.
+  raw_sha256:
+  - c51e26eda47fdc9d7a9412cbb36fbf665668e685445a730cf6045ba7545db852
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Group by patty. P1 control, P2 pea, P3 soybean, P4 chickpea. Measurement date and formulation are
+    confounded.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: León-Ecay, Sara; Insausti, Kizkitza; Arazuri, Silvia; López-Molina, Carlos; López-Maestresalas,
+    Ainara
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. León-Ecay, Sara; Insausti,
+    Kizkitza; Arazuri, Silvia; López-Molina, Carlos; López-Maestresalas, Ainara (2026). Dataset of near-infrared
+    spectra for beef patties enriched with plant-based proteins: point-based vs hyperspectral imaging.
+    Version v1. https://doi.org/10.5281/zenodo.21639596'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21639596/files/Burger_Dataset.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset of near-infrared spectra for beef patties enriched with plant-based proteins: point-based
+    vs hyperspectral imaging'
+  expected_files:
+  - Burger_Dataset.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.21639596
+publications:
+- doi: 10.1016/j.foodcont.2025.111793
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

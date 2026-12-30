@@ -1,0 +1,129 @@
+schema_version: '2.0'
+id: metformin_variogram
+name: Metformin blend variography
+description: Unprocessed near-infrared spectra of metformin blends across three calibration sets and one
+  shared validation set.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- NIR
+citation: 'Rodolfo Romañach; Kim Esbensen; Nobel Sierra; Rafael Mendez; Vanessa Cardenas; Adriluz Sanchez-Paternina
+  (2019). Data for: Variographic analysis: A new methodology for quality assurance of pharmaceutical blending
+  processes. Version 1. https://doi.org/10.17632/3nzwcbxgsr.1'
+sources:
+- source_id: X1
+  name: model1
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 500
+  n_variables: 4148
+- source_id: X2
+  name: model2
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 500
+  n_variables: 4148
+- source_id: X3
+  name: model3
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 500
+  n_variables: 4148
+- source_id: X4
+  name: validation
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 400
+  n_variables: 4148
+variables:
+- name: primary_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: partition_name
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: metformin_pct
+  role: target
+  type: numeric
+  unit: '% w/w'
+  semantic_role: experimental_context
+  derived_from: []
+- name: acquisition_order
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Rodolfo Romañach; Kim Esbensen; Nobel Sierra; Rafael Mendez; Vanessa Cardenas; Adriluz
+    Sanchez-Paternina
+  reference_method: Unprocessed near-infrared spectra of metformin blends across three calibration sets
+    and one shared validation set.
+  raw_sha256:
+  - fce9ea94ca5d0f1dfc1c92b953bb9444679eec44d26e13e83bc1ffb04b451bb6
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Keep the common validation set once and group repeated measurements by blend.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Rodolfo Romañach; Kim Esbensen; Nobel Sierra; Rafael Mendez; Vanessa Cardenas; Adriluz
+    Sanchez-Paternina
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Rodolfo Romañach; Kim
+    Esbensen; Nobel Sierra; Rafael Mendez; Vanessa Cardenas; Adriluz Sanchez-Paternina (2019). Data for:
+    Variographic analysis: A new methodology for quality assurance of pharmaceutical blending processes.
+    Version 1. https://doi.org/10.17632/3nzwcbxgsr.1'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3nzwcbxgsr/files/0ae6eb1d-852a-4835-96f1-5d455f4fb7bd/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Variographic analysis: A new methodology for quality assurance of pharmaceutical blending
+    processes'
+  expected_files:
+  - Raw data - Variogram paper.xlsx
+  alive: true
+  notes: Release 1. 10.17632/3nzwcbxgsr.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

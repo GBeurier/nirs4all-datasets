@@ -1,0 +1,101 @@
+schema_version: '2.0'
+id: evoo_ageing_raman
+name: Resonant Raman measurements of thermally aged extra virgin olive oils
+description: Thirty aliquots from five oils at six ageing times, including five fresh references. Detector
+  wavelength and uncorrected intensity are retained.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Edward Curran Eggertson; Francesca Venturini (2023). Resonant Raman Spectroscopy Dataset of
+  Carotenoids in Aging of Extra Virgin Olive Oil. Version 1. https://doi.org/10.17632/45v8n4n68c.1
+sources:
+- source_id: X
+  name: Olive oil Raman
+  vendor: Princeton Instruments
+  instrument_name: IsoPlane 160
+  modality: Raman
+  axis_unit: nm
+  axis_min: 501.7805164553053
+  axis_max: 547.8924118089436
+  signal_type: auto
+  n_observations: 30
+  n_variables: 1024
+variables:
+- name: oil_code
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+  derived_from: []
+- name: ageing_days
+  role: target
+  type: numeric
+  unit: d
+  semantic_role: experimental_context
+  derived_from: []
+- name: file_timestamp
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Edward Curran Eggertson; Francesca Venturini
+  reference_method: Accelerated storage duration at 60 °C in darkness, recorded for each aliquot. No carotenoid
+    reference assays.
+  raw_sha256:
+  - c73d3c092c6f26f2f94188508ceef3ea495b6e435ffc9b32fea8d8615e0f927b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Ageing is an imposed condition. No carotenoid concentrations were supplied. Group aliquots by parent
+    oil. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Edward Curran Eggertson; Francesca Venturini
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Edward Curran Eggertson;
+    Francesca Venturini (2023). Resonant Raman Spectroscopy Dataset of Carotenoids in Aging of Extra Virgin
+    Olive Oil. Version 1. https://doi.org/10.17632/45v8n4n68c.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/45v8n4n68c/files/d3ad4099-2839-45ae-a288-d8e9f6bf4108/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Resonant Raman Spectroscopy Dataset of Carotenoids in Aging of Extra Virgin Olive Oil
+  expected_files:
+  - Journal Data.zip
+  alive: true
+  notes: Release 1. 10.17632/45v8n4n68c.1
+publications:
+- doi: 10.3390/s23177621
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

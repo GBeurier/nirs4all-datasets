@@ -1,0 +1,481 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Yuanbo Lv; Shibo Wang; En Yang; Shirong Ge (2024). A near infrared spectroscopy dataset of coal and coal-measure rock under diverse conditions. Version v3. https://doi.org/10.5281/zenodo.11075661",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Near-infrared reflectance from 24 materials at multiple illumination angles, detector geometries and grain sizes. Sample documentation links the spectra to coal analyses and XRF percentages.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "reflectance",
+      "sha256": "b20f89c2cafdf034fe92942f37c2f136cd70710cca8ad2ea5beab2b8bfc2b307"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "e31dca880cf91cfe4200b3ebaf9b4b837e61d1c17a1123ee571ea26b6331dee0"
+    }
+  ],
+  "keywords": [
+    "Geology & planetary materials",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "coal_multiangle",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'reflectance' (10496 observations x 1500 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/light_deg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'light_deg' (role metadata, type numeric).",
+          "name": "light_deg",
+          "source": {
+            "extract": {
+              "column": "light_deg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/light_dm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'light_dm' (role metadata, type numeric).",
+          "name": "light_dm",
+          "source": {
+            "extract": {
+              "column": "light_dm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/detector_deg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'detector_deg' (role metadata, type numeric).",
+          "name": "detector_deg",
+          "source": {
+            "extract": {
+              "column": "detector_deg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/detector_dm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'detector_dm' (role metadata, type numeric).",
+          "name": "detector_dm",
+          "source": {
+            "extract": {
+              "column": "detector_dm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/azimuth_deg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'azimuth_deg' (role metadata, type numeric).",
+          "name": "azimuth_deg",
+          "source": {
+            "extract": {
+              "column": "azimuth_deg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/granularity",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'granularity' (role metadata, type categorical).",
+          "name": "granularity",
+          "source": {
+            "extract": {
+              "column": "granularity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/material_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'material_type' (role metadata, type categorical).",
+          "name": "material_type",
+          "source": {
+            "extract": {
+              "column": "material_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/base_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'base_type' (role target, type categorical).",
+          "name": "base_type",
+          "source": {
+            "extract": {
+              "column": "base_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/producer",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'producer' (role metadata, type categorical).",
+          "name": "producer",
+          "source": {
+            "extract": {
+              "column": "producer"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectrograph",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spectrograph' (role metadata, type categorical).",
+          "name": "spectrograph",
+          "source": {
+            "extract": {
+              "column": "spectrograph"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Fcad",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Fcad' (role target, type numeric, unit %).",
+          "name": "Fcad",
+          "source": {
+            "extract": {
+              "column": "Fcad"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Vad",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Vad' (role target, type numeric, unit %).",
+          "name": "Vad",
+          "source": {
+            "extract": {
+              "column": "Vad"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Aad",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Aad' (role target, type numeric, unit %).",
+          "name": "Aad",
+          "source": {
+            "extract": {
+              "column": "Aad"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mad",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mad' (role target, type numeric, unit %).",
+          "name": "Mad",
+          "source": {
+            "extract": {
+              "column": "Mad"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SiO2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SiO2' (role target, type numeric, unit %).",
+          "name": "SiO2",
+          "source": {
+            "extract": {
+              "column": "SiO2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Al2O3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Al2O3' (role target, type numeric, unit %).",
+          "name": "Al2O3",
+          "source": {
+            "extract": {
+              "column": "Al2O3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Fe2O3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Fe2O3' (role target, type numeric, unit %).",
+          "name": "Fe2O3",
+          "source": {
+            "extract": {
+              "column": "Fe2O3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/K2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'K2O' (role target, type numeric, unit %).",
+          "name": "K2O",
+          "source": {
+            "extract": {
+              "column": "K2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/MgO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'MgO' (role target, type numeric, unit %).",
+          "name": "MgO",
+          "source": {
+            "extract": {
+              "column": "MgO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Na2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Na2O' (role target, type numeric, unit %).",
+          "name": "Na2O",
+          "source": {
+            "extract": {
+              "column": "Na2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CaO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CaO' (role target, type numeric, unit %).",
+          "name": "CaO",
+          "source": {
+            "extract": {
+              "column": "CaO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Substrate",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Substrate' (role target, type numeric, unit %).",
+          "name": "Substrate",
+          "source": {
+            "extract": {
+              "column": "Substrate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/11075661/files/Spectroscopy%20dataset.tgz?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,205 @@
+schema_version: '2.0'
+id: apple_bolzano
+name: Bolzano apple chamber experiment
+description: Leaf reflectance, logged leaf temperature and date-matched midday stem pressure.
+domain: Agriculture
+keywords:
+- Agriculture
+- VSWIR
+citation: Cameron Cullinan; Nicola Giuliani; Katrin Janik; massimo tagliavini (2026). Dataset accompanying
+  "Optical Reflectance and Thermal Radiation Responses to Combined Drought and Heat Stress in Apple".
+  Version 1. https://doi.org/10.17632/jw3jc4x4mv.1
+sources:
+- source_id: X
+  name: leaf
+  vendor: Spectral Evolution
+  instrument_name: SR-3500
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance%
+  n_observations: 1200
+  n_variables: 2151
+variables:
+- name: Date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: scan
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sed_time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: foreoptic
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: instrument
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: integration
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: averages
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Chamber
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TreeID
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Treatment
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: LeafID
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Temp
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: measured_trait
+  derived_from: []
+- name: Error
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sampling
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: hour
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: minute
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: hour_shifted
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: minute_shifted
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: timing
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: pressure
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: offset_minutes
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Cameron Cullinan; Nicola Giuliani; Katrin Janik; massimo tagliavini
+  reference_method: Leaf reflectance, logged leaf temperature and date-matched midday stem pressure.
+  raw_sha256:
+  - fe1a2f072063a909585329dff7c7136d5015be01ad8551d542b59dc37eff669a
+  - cb5f5a877d14a64a730b55fc1a13d57017f2a11715c0bb49fcc8bfa749209899
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Pressure is repeated by tree and date. Acquisition and pressure times differ. Keep tree groups and
+    optics.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Cameron Cullinan; Nicola Giuliani; Katrin Janik; massimo tagliavini
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Cameron Cullinan; Nicola
+    Giuliani; Katrin Janik; massimo tagliavini (2026). Dataset accompanying "Optical Reflectance and Thermal
+    Radiation Responses to Combined Drought and Heat Stress in Apple". Version 1. https://doi.org/10.17632/jw3jc4x4mv.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/jw3jc4x4mv/files/2b9ec0ba-2718-44a4-bcec-9ea5d79cf9d6/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset accompanying "Optical Reflectance and Thermal Radiation Responses to Combined Drought
+    and Heat Stress in Apple"
+  expected_files:
+  - Data_log_spectral_measurements_tXc_July_2023.xlsx
+  alive: true
+  notes: Release 1. 10.17632/jw3jc4x4mv.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/jw3jc4x4mv/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Dataset accompanying "Optical Reflectance and Thermal Radiation Responses to Combined Drought
+    and Heat Stress in Apple"
+  expected_files:
+  - apple.zip
+  alive: true
+  notes: Release 1. 10.17632/jw3jc4x4mv.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

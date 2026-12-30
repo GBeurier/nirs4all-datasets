@@ -1,0 +1,95 @@
+schema_version: '2.0'
+id: garlic_raman_pls
+name: Garlic clove Raman spectra by exposure duration
+description: One Raman profile per peeled garlic clove. Five biological replicates in each of five radiofrequency
+  exposure groups. Hour is a controlled treatment duration.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Muhammad Zamir Mohyedin (2025). Garlic Raman Spectra (Raw Data) for PLS Analysis. Version 1.
+  https://doi.org/10.17632/9h76kntxr5.1
+sources:
+- source_id: X
+  name: Garlic Raman spectra
+  vendor: Oxford Instruments
+  instrument_name: WITec Alpha 300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 501.300411208169
+  axis_max: 2000.61838417902
+  signal_type: auto
+  n_observations: 25
+  n_variables: 359
+variables:
+- name: clove_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Hour
+  role: metadata
+  type: numeric
+  unit: h
+  semantic_role: provenance
+  derived_from: []
+- name: rf_exposure_duration
+  role: target
+  type: numeric
+  unit: h
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Muhammad Zamir Mohyedin
+  reference_method: Nominal 3.5 GHz radiofrequency exposure duration from Hour in the Raman DAT, checked
+    against clove codes.
+  raw_sha256:
+  - cf78b49c9e37e7d8ce9b15fa8f7aadce47051b2f5d3531b410185d85ab840ab9
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The 359 Raman shifts form a nonuniform grid. The signal is consistent with the reported normalization
+    near 1460 cm-1. The repository calls it raw. No independent assay accompanies the clove spectra. Keep
+    source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Muhammad Zamir Mohyedin
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Muhammad Zamir Mohyedin
+    (2025). Garlic Raman Spectra (Raw Data) for PLS Analysis. Version 1. https://doi.org/10.17632/9h76kntxr5.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/9h76kntxr5/files/98ffc46d-cccd-4af5-9954-5885c706f6f5/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Garlic Raman Spectra (Raw Data) for PLS Analysis
+  expected_files:
+  - Raman spectra for PLS analysis.dat
+  alive: true
+  notes: Release 1. 10.17632/9h76kntxr5.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

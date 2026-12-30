@@ -1,0 +1,177 @@
+schema_version: '2.0'
+id: finland_branch_optics
+name: Boreal and temperate branch reflectance in Finland
+description: Integrating sphere and contact probe measurements with separate source, tree, segment and
+  measurement codes.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Jussi Juola; Miina Rautiainen; Aarne Hovi (2025). A dataset of branch reflectance spectra for
+  seven boreal and temperate tree species. Version 2. https://doi.org/10.17632/kvnx6vt8x9.2
+sources:
+- source_id: X1
+  name: integrating_sphere_spectral_measurements
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 351.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 210
+  n_variables: 2150
+- source_id: X2
+  name: contact_probe_spectral_measurements
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 351.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 840
+  n_variables: 2150
+variables:
+- name: tree_ID
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: tree_species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: segment
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: measurement_ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: measurement_key
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: dbh
+  role: target
+  type: numeric
+  unit: cm
+  semantic_role: measured_trait
+  derived_from: []
+- name: tree_height
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+- name: branch_height
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+- name: crown_base_height
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+- name: branch_total_length
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+- name: branch_length_to_0_5cm
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Jussi Juola; Miina Rautiainen; Aarne Hovi
+  reference_method: Field height of the cut branch above ground, recorded once per sampled tree. Measured
+    branch length from base to the 0.5 cm diameter point, linked by tree_ID and species. Total measured
+    length of the cut branch, shared by all readings from the sampled tree. Field height of the living
+    crown base above ground, recorded once per tree. Field stem diameter at breast height (1.3 m) from
+    the auxiliary tree table. Total field height of the sampled tree from the auxiliary tree table. Recorded
+    tree species cross-checked against the auxiliary tree table for both instrument setups.
+  raw_sha256:
+  - 6ae8054f80eefdfb5cfdad73c60f579260c669c6ca4fe626e2b342b726925b34
+  - 80c0fa8e151ec1d6abe16356dcff9a9fb0f0fd9dfbfee336d5e23b36cd130dc5
+  - 9040824fc5785d61a2f9a1ae184443d016cc636243b837e9090b60ffeff853b7
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Unequal supports. Segment numbers alone do not identify a tree or a matched measurement. Keep source
+    codes and label-related fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Jussi Juola; Miina Rautiainen; Aarne Hovi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Jussi Juola; Miina Rautiainen;
+    Aarne Hovi (2025). A dataset of branch reflectance spectra for seven boreal and temperate tree species.
+    Version 2. https://doi.org/10.17632/kvnx6vt8x9.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/01dbe87d-348e-470b-afd6-d67f7a747922/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of branch reflectance spectra for seven boreal and temperate tree species
+  expected_files:
+  - integrating_sphere_spectral_measurements.csv
+  alive: true
+  notes: Release 2. 10.17632/kvnx6vt8x9.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/0c2dc7df-45aa-4dea-aba7-db300629dfd8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of branch reflectance spectra for seven boreal and temperate tree species
+  expected_files:
+  - contact_probe_spectral_measurements.csv
+  alive: true
+  notes: Release 2. 10.17632/kvnx6vt8x9.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/59a5be9b-ad8c-44bf-9efd-61643e93fdb8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of branch reflectance spectra for seven boreal and temperate tree species
+  expected_files:
+  - sampled_tree_descriptions.csv
+  alive: true
+  notes: Release 2. 10.17632/kvnx6vt8x9.2
+publications:
+- doi: 10.1016/j.dib.2025.112255
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

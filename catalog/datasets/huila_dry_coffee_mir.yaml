@@ -1,0 +1,143 @@
+schema_version: '2.0'
+id: huila_dry_coffee_mir
+name: Green and parchment coffee, dry process
+description: Initial characterization, green beans and detached husk only. Wet-basis oven moisture at
+  105 degrees Celsius and water activity measured by VSA Aqualab. Nominal sample and replicate keys.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Gentil Andres Collazos-Escobar; Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman (2025). Dataset,
+  chemometric, and machine learning tools for modeling water sorption isotherms in dried coffee beans.
+  Version 1. https://doi.org/10.17632/p39cd74rwv.1
+sources:
+- source_id: X1
+  name: Green
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: auto
+  n_observations: 27
+  n_variables: 900
+- source_id: X2
+  name: Parchment
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: auto
+  n_observations: 27
+  n_variables: 900
+variables:
+- name: sample_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: repeat_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: coffee_form
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_wb
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: water_activity
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Gentil Andres Collazos-Escobar; Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman
+  reference_method: Initial characterization, green beans and detached husk only. Wet-basis oven moisture
+    at 105 degrees Celsius and water activity measured by VSA Aqualab. Nominal sample and replicate keys.
+  raw_sha256:
+  - a02757989b72e195f37ec7900c2f335e782b238fd3eb819ed95ca47b595e3f7e
+  - eec7c1d0f7484a675058ccca9ea6cd1ee404c180dfe9f61e08d2aa7601089902
+  - a0ae274fefa2c465c4e65fd848cd9a1f3d3ca5f460b3a03fd394cce0e538fb34
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The parchment spectra represent detached hulls. 25 green profiles also occur in the green and roasted
+    collection. The replicate key is nominal. Do not equate numbered lots across studies or confuse the
+    additional Parchment series with Parchment coffee.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Gentil Andres Collazos-Escobar; Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Gentil Andres Collazos-Escobar;
+    Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman (2025). Dataset, chemometric, and machine learning
+    tools for modeling water sorption isotherms in dried coffee beans. Version 1. https://doi.org/10.17632/p39cd74rwv.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/p39cd74rwv/files/0fef439a-5c85-4ac7-bbc5-8c5c454b9626/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset, chemometric, and machine learning tools for modeling water sorption isotherms in dried
+    coffee beans
+  expected_files:
+  - Mid_InfraredSpectraCoffee.xlsx
+  alive: true
+  notes: Release 1. 10.17632/p39cd74rwv.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/p39cd74rwv/files/1a9d9602-62ca-4437-a66f-4c215fea9d39/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset, chemometric, and machine learning tools for modeling water sorption isotherms in dried
+    coffee beans
+  expected_files:
+  - WorkingSorptionIsotherms.xlsx
+  alive: true
+  notes: Release 1. 10.17632/p39cd74rwv.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/p39cd74rwv/files/77322f11-4bce-4e77-b2ba-2925aeb3dfa4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset, chemometric, and machine learning tools for modeling water sorption isotherms in dried
+    coffee beans
+  expected_files:
+  - InitialCharacterizationCoffee.xlsx
+  alive: true
+  notes: Release 1. 10.17632/p39cd74rwv.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,119 @@
+schema_version: '2.0'
+id: turmeric_wheat
+name: Wheat flour in turmeric powder
+description: ATR spectra and HunterLab reflectance of turmeric powder prepared with nominal wheat flour
+  fractions.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Guru Prasad M S; Ashwini Yeole; Santosh Kumar (2026). Multimodal Dataset for Turmeric Adulteration
+  Detection Using Imaging, ATR-FTIR Spectroscopy, and Color Measurements. Version 1. https://doi.org/10.17632/cb5kbt7bgv.1
+sources:
+- source_id: X1
+  name: atr
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.47297
+  axis_max: 3996.15644
+  signal_type: auto
+  n_observations: 350
+  n_variables: 2522
+- source_id: X2
+  name: hunterlab
+  vendor: HunterLab
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 360.0
+  axis_max: 780.0
+  signal_type: reflectance
+  n_observations: 350
+  n_variables: 43
+variables:
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: adulterant
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: fraction_pct
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: experimental_context
+  derived_from: []
+- name: cie_L
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: cie_a
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: cie_b
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Guru Prasad M S; Ashwini Yeole; Santosh Kumar
+  reference_method: ATR spectra and HunterLab reflectance of turmeric powder prepared with nominal wheat
+    flour fractions.
+  raw_sha256:
+  - 77f52176bc651c6c9ae75a73a469feb4df6436907f8b6c02a23b79a47b1728fb
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Nominal mass fractions. Shared identifiers across views. Batch independence unknown. ATR signal scale
+    unspecified.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Guru Prasad M S; Ashwini Yeole; Santosh Kumar
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Guru Prasad M S; Ashwini
+    Yeole; Santosh Kumar (2026). Multimodal Dataset for Turmeric Adulteration Detection Using Imaging,
+    ATR-FTIR Spectroscopy, and Color Measurements. Version 1. https://doi.org/10.17632/cb5kbt7bgv.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/cb5kbt7bgv/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Multimodal Dataset for Turmeric Adulteration Detection Using Imaging, ATR-FTIR Spectroscopy,
+    and Color Measurements
+  expected_files:
+  - cb5kbt7bgv-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/cb5kbt7bgv.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

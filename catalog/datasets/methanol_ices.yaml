@@ -1,0 +1,85 @@
+schema_version: '2.0'
+id: methanol_ices
+name: Methanol isotope ice transmission
+description: Methanol isotope ice transmission. Measured source exports on separate native grids.
+domain: Chemistry
+keywords:
+- Chemistry
+- MIR
+citation: Vyjidak, Adam (2026). Raw FTIR transmission spectra of methanol isotopologues in pure and mixed
+  ice analogues. Version v2. https://doi.org/10.5281/zenodo.18646890
+sources:
+- source_id: X
+  name: ratio
+  vendor: Bruker
+  instrument_name: Vertex 70v
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 29.8952931482544
+  axis_max: 5999.31027984808
+  signal_type: transmittance
+  n_observations: 102
+  n_variables: 12381
+variables:
+- name: temperature_k
+  role: target
+  type: numeric
+  unit: K
+  semantic_role: experimental_context
+  derived_from: []
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Vyjidak, Adam
+  reference_method: Methanol isotope ice transmission. Measured source exports on separate native grids.
+  raw_sha256:
+  - 2db99054e02148c66da5dbd751c2d8d69d41efc9e39a1c789486410cd3b8b024
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Retain acquisition groups and the original signal convention. Experimental settings are not independent
+    reference assays.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Vyjidak, Adam
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Vyjidak, Adam (2026). Raw
+    FTIR transmission spectra of methanol isotopologues in pure and mixed ice analogues. Version v2. https://doi.org/10.5281/zenodo.18646890
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18646890/files/FTIR_Methanol_Isotopologue_Ices.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Raw FTIR transmission spectra of methanol isotopologues in pure and mixed ice analogues
+  expected_files:
+  - FTIR_Methanol_Isotopologue_Ices.zip
+  alive: true
+  notes: Release v2. 10.5281/zenodo.18646890
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

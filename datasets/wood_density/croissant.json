@@ -1,0 +1,271 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Michael Douglas Roque Lima; Paulo Trugilho; Lina Bufalino; Ananias Dias J\u00fanior; Fernanda Ramalho; Thiago Prot\u00e1sio; Paulo Hein (2021). Near-infrared spectroscopy efficiency in classifying Amazonian wood wastes for bioenergy generation. Version 1. https://doi.org/10.17632/ftmr7ryjrk.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Radial and transverse wood spectra by taxon and log, with wet-basis moisture and basic density where keys match.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "sphere",
+      "sha256": "92cb26e95984d50860c68fe7025f0c8cfe3d4c1b7344b0d6b7bc698a7d74b903"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "39bad3a15070c4bb0ea217333b15517b8bf1521071c7af49ad5e81bcebcf025f"
+    }
+  ],
+  "keywords": [
+    "Fuels",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "wood_density",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'sphere' (1724 observations x 2307 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sequence",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sequence' (role metadata, type numeric).",
+          "name": "sequence",
+          "source": {
+            "extract": {
+              "column": "sequence"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/species",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'species' (role target, type categorical).",
+          "name": "species",
+          "source": {
+            "extract": {
+              "column": "species"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/surface",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'surface' (role metadata, type categorical).",
+          "name": "surface",
+          "source": {
+            "extract": {
+              "column": "surface"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/route",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'route' (role metadata, type categorical).",
+          "name": "route",
+          "source": {
+            "extract": {
+              "column": "route"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/log",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'log' (role metadata, type numeric).",
+          "name": "log",
+          "source": {
+            "extract": {
+              "column": "log"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reference_species",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reference_species' (role metadata, type categorical).",
+          "name": "reference_species",
+          "source": {
+            "extract": {
+              "column": "reference_species"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture_wet",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture_wet' (role target, type numeric, unit %).",
+          "name": "moisture_wet",
+          "source": {
+            "extract": {
+              "column": "moisture_wet"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/basic_density",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'basic_density' (role target, type numeric, unit g/cm3).",
+          "name": "basic_density",
+          "source": {
+            "extract": {
+              "column": "basic_density"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/ftmr7ryjrk/files/fcdd5429-357d-49f6-8faf-0b580218fd9e/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

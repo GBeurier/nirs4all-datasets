@@ -1,0 +1,203 @@
+schema_version: '2.0'
+id: potato_manitoba
+name: Manitoba Russet Burbank potato plots
+description: Plot averages for canopy, fresh leaf and dried powder with petiole nitrate nitrogen.
+domain: Agriculture
+keywords:
+- Agriculture
+- VSWIR
+citation: Ehsan Chatraei; Nasem Badreldin (2026). Plot-level VNIR–SWIR hyperspectral reflectance dataset
+  for potato under nitrogen fertilization and field-to-laboratory measurement conditions. Version 2. https://doi.org/10.17632/vtw96y8k47.2
+sources:
+- source_id: X1
+  name: field_canopy
+  vendor: ASD
+  instrument_name: FieldSpec Pro
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 60
+  n_variables: 2151
+- source_id: X2
+  name: lab_fresh_leaf
+  vendor: ASD
+  instrument_name: FieldSpec Pro
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 60
+  n_variables: 2151
+- source_id: X3
+  name: lab_powder
+  vendor: ASD
+  instrument_name: FieldSpec Pro
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 60
+  n_variables: 2151
+variables:
+- name: plot_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: plot_num
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: year
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: crop
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cultivar
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: location_name
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: growth_stage
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: treatment_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: block
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: instrument
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: software
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: wavelength_min_nm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: wavelength_max_nm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectral_interval_nm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: fertilizer_source
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: N_rate_kg_ha
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: treatment_notes
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: PNN_percent
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: original_plot_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: pnn_source_file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sample_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Ehsan Chatraei; Nasem Badreldin
+  reference_method: Plot averages for canopy, fresh leaf and dried powder with petiole nitrate nitrogen.
+  raw_sha256:
+  - 267226975e4b0e5cb061b7bc6e4a7502c7c196029fa4e5a4648b2a83a3dafde2
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The three reflectance means per plot share one nitrate assay. Preserve the source blocks.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Ehsan Chatraei; Nasem Badreldin
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Ehsan Chatraei; Nasem Badreldin
+    (2026). Plot-level VNIR–SWIR hyperspectral reflectance dataset for potato under nitrogen fertilization
+    and field-to-laboratory measurement conditions. Version 2. https://doi.org/10.17632/vtw96y8k47.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/vtw96y8k47/files/080e9bee-0dce-403c-88da-8c961f14609f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Plot-level VNIR–SWIR hyperspectral reflectance dataset for potato under nitrogen fertilization
+    and field-to-laboratory measurement conditions
+  expected_files:
+  - potato_vnir_swir_pnn_2024.zip
+  alive: true
+  notes: Release 2. 10.17632/vtw96y8k47.2
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

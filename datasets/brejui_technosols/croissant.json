@@ -1,0 +1,648 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Angelo Maia (2026). Infrared spectra with metal concentrations and geochemical data for scheelite-derived Technosols (Breju\u00ed Mine, Northeastern Brazil). Version 1. https://doi.org/10.17632/cjnj5k47nk.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Linked NIR and MIR spectra of mine soils with metal concentrations, oxide composition and pH.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "nir",
+      "sha256": "87425d0b8f2a171dc58337b2808e5061d54803dc1337cf6e572638e1f1b956dd"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "mir",
+      "sha256": "ede0f0e4d3d89eb113baef3f8def3b9fc60f17277592a6411d790211e29d0fd2"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5937a65264da0984c20521165f9145a596ced99cd728b39304d562f3dbe32629"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "brejui_technosols",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'nir' (120 observations x 13769 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'mir' (120 observations x 3451 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/id",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'id' (role metadata, type categorical).",
+          "name": "id",
+          "source": {
+            "extract": {
+              "column": "id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/area",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'area' (role metadata, type categorical).",
+          "name": "area",
+          "source": {
+            "extract": {
+              "column": "area"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_H2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_H2O' (role target, type numeric).",
+          "name": "pH_H2O",
+          "source": {
+            "extract": {
+              "column": "pH_H2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_KCl",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_KCl' (role target, type numeric).",
+          "name": "pH_KCl",
+          "source": {
+            "extract": {
+              "column": "pH_KCl"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Na2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Na2O' (role target, type numeric, unit %).",
+          "name": "Na2O",
+          "source": {
+            "extract": {
+              "column": "Na2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/MgO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'MgO' (role target, type numeric, unit %).",
+          "name": "MgO",
+          "source": {
+            "extract": {
+              "column": "MgO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Al2O3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Al2O3' (role target, type numeric, unit %).",
+          "name": "Al2O3",
+          "source": {
+            "extract": {
+              "column": "Al2O3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SiO2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SiO2' (role target, type numeric, unit %).",
+          "name": "SiO2",
+          "source": {
+            "extract": {
+              "column": "SiO2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/P2O5",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'P2O5' (role target, type numeric, unit %).",
+          "name": "P2O5",
+          "source": {
+            "extract": {
+              "column": "P2O5"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SO3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SO3' (role target, type numeric, unit %).",
+          "name": "SO3",
+          "source": {
+            "extract": {
+              "column": "SO3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/K2O",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'K2O' (role target, type numeric, unit %).",
+          "name": "K2O",
+          "source": {
+            "extract": {
+              "column": "K2O"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CaO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CaO' (role target, type numeric, unit %).",
+          "name": "CaO",
+          "source": {
+            "extract": {
+              "column": "CaO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TiO2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TiO2' (role target, type numeric, unit %).",
+          "name": "TiO2",
+          "source": {
+            "extract": {
+              "column": "TiO2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/MnO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'MnO' (role target, type numeric, unit %).",
+          "name": "MnO",
+          "source": {
+            "extract": {
+              "column": "MnO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Fe2O3T",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Fe2O3T' (role target, type numeric, unit %).",
+          "name": "Fe2O3T",
+          "source": {
+            "extract": {
+              "column": "Fe2O3T"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CuO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CuO' (role target, type numeric, unit %).",
+          "name": "CuO",
+          "source": {
+            "extract": {
+              "column": "CuO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ZnO",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ZnO' (role target, type numeric, unit %).",
+          "name": "ZnO",
+          "source": {
+            "extract": {
+              "column": "ZnO"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Cd",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Cd' (role target, type numeric, unit mg/kg).",
+          "name": "Cd",
+          "source": {
+            "extract": {
+              "column": "Cd"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Co",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Co' (role target, type numeric, unit mg/kg).",
+          "name": "Co",
+          "source": {
+            "extract": {
+              "column": "Co"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Cr",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Cr' (role target, type numeric, unit mg/kg).",
+          "name": "Cr",
+          "source": {
+            "extract": {
+              "column": "Cr"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Cu",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Cu' (role target, type numeric, unit mg/kg).",
+          "name": "Cu",
+          "source": {
+            "extract": {
+              "column": "Cu"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Ni",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Ni' (role target, type numeric, unit mg/kg).",
+          "name": "Ni",
+          "source": {
+            "extract": {
+              "column": "Ni"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Pb",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Pb' (role target, type numeric, unit mg/kg).",
+          "name": "Pb",
+          "source": {
+            "extract": {
+              "column": "Pb"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sn",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sn' (role target, type numeric, unit mg/kg).",
+          "name": "Sn",
+          "source": {
+            "extract": {
+              "column": "Sn"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sr",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Sr' (role target, type numeric, unit mg/kg).",
+          "name": "Sr",
+          "source": {
+            "extract": {
+              "column": "Sr"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Ti",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Ti' (role target, type numeric, unit mg/kg).",
+          "name": "Ti",
+          "source": {
+            "extract": {
+              "column": "Ti"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/V",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'V' (role target, type numeric, unit mg/kg).",
+          "name": "V",
+          "source": {
+            "extract": {
+              "column": "V"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Zn",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Zn' (role target, type numeric, unit mg/kg).",
+          "name": "Zn",
+          "source": {
+            "extract": {
+              "column": "Zn"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/years_of_accumulation",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'years_of_accumulation' (role metadata, type numeric).",
+          "name": "years_of_accumulation",
+          "source": {
+            "extract": {
+              "column": "years_of_accumulation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/cjnj5k47nk/files/4ec62456-6cce-4bbc-8ee5-ac2716a080ee/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/cjnj5k47nk/files/5801402d-552d-4a0f-903b-4b29d4617246/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

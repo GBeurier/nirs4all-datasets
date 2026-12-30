@@ -1,0 +1,286 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Michael Douglas Roque Lima; Fernanda Ramalho; Edgar Silveira; Lina Bufalino; Jonas Massuque; Thiago Prot\u00e1sio; Paulo Fernando Trugilho; Paulo Hein (2025). Spectral Modeling to Identify and Classify Charcoal Produced from Amazonian Wood Wastes. Version 2. https://doi.org/10.17632/x6w46276z7.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Near-infrared scans of charcoal from 12 wood origins linked to quality measurements on short logs.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "charcoal",
+      "sha256": "23ab2d273837ad0ae9247389000ce2f6e0e5466e5bf19310f607358ceec92c9e"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "f700d00d79606dc82a8096b28ab47cd92e8af0d891677837aa90cd2c11fe7432"
+    }
+  ],
+  "keywords": [
+    "Fuels",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "amazon_charcoal",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'charcoal' (690 observations x 2307 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/species",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'species' (role target, type categorical).",
+          "name": "species",
+          "source": {
+            "extract": {
+              "column": "species"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/short_log",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'short_log' (role metadata, type numeric).",
+          "name": "short_log",
+          "source": {
+            "extract": {
+              "column": "short_log"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/piece",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'piece' (role metadata, type numeric).",
+          "name": "piece",
+          "source": {
+            "extract": {
+              "column": "piece"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture' (role target, type numeric, unit %).",
+          "name": "moisture",
+          "source": {
+            "extract": {
+              "column": "moisture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/volatiles",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'volatiles' (role target, type numeric, unit %).",
+          "name": "volatiles",
+          "source": {
+            "extract": {
+              "column": "volatiles"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ash",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ash' (role target, type numeric, unit %).",
+          "name": "ash",
+          "source": {
+            "extract": {
+              "column": "ash"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fixed_carbon",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fixed_carbon' (role metadata, type numeric).",
+          "name": "fixed_carbon",
+          "source": {
+            "extract": {
+              "column": "fixed_carbon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/apparent_density",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'apparent_density' (role target, type numeric, unit g/cm3).",
+          "name": "apparent_density",
+          "source": {
+            "extract": {
+              "column": "apparent_density"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/wood_density",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'wood_density' (role target, type numeric, unit g/cm3).",
+          "name": "wood_density",
+          "source": {
+            "extract": {
+              "column": "wood_density"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/x6w46276z7/files/956e2c30-d6a6-4ff2-98fe-13a4c01fdc32/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

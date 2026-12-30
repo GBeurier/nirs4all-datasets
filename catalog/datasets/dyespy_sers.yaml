@@ -1,0 +1,111 @@
+schema_version: '2.0'
+id: dyespy_sers
+name: DyeSPY measured SERS series
+description: SERS codes for colourants, mixtures and commercial products acquired in solution or on hair.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: 'Aidan P. Holman; Avery Maalouf; Dmitry Kurouski (2026). Dataset for: DyeSPY: Establishing the
+  First Forensic SERS Reference for Hair Dye Colorant Evidence. Version v1. https://doi.org/10.5281/zenodo.18881839'
+sources:
+- source_id: X
+  name: sers
+  vendor: Princeton Instruments
+  instrument_name: IsoPlane-320
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 308.5360413
+  axis_max: 1952.093506
+  signal_type: auto
+  n_observations: 2595
+  n_variables: 1340
+variables:
+- name: Label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ID
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: Mix
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: material
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: formulation
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: curve_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Aidan P. Holman; Avery Maalouf; Dmitry Kurouski
+  reference_method: SERS codes for colourants, mixtures and commercial products acquired in solution or
+    on hair.
+  raw_sha256:
+  - 9547ea4695f68d34e5075f1aa57518219f61966e41a4ea8092ab84e92841ad8e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Excludes synD and duplicate AuNRs aliases. Shares 200 curves with the hair brand series. Group by
+    curve_group across releases. Formulation codes do not identify donors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Aidan P. Holman; Avery Maalouf; Dmitry Kurouski
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Aidan P. Holman; Avery
+    Maalouf; Dmitry Kurouski (2026). Dataset for: DyeSPY: Establishing the First Forensic SERS Reference
+    for Hair Dye Colorant Evidence. Version v1. https://doi.org/10.5281/zenodo.18881839'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881839/files/ALL_SPEC.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: DyeSPY: Establishing the First Forensic SERS Reference for Hair Dye Colorant Evidence'
+  expected_files:
+  - ALL_SPEC.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881839
+publications:
+- doi: 10.1021/acs.analchem.5c05023
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

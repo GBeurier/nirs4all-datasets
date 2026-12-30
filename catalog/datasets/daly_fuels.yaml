@@ -1,0 +1,97 @@
+schema_version: '2.0'
+id: daly_fuels
+name: OSU and LBNL fuel ATR library
+description: Liquid absorption profiles of neat compounds, fuels and volume blends.
+domain: Fuels
+keywords:
+- Fuels
+- MIR
+citation: Daly, Shane; Chen, Sharon; Comesana, Ana; Hagen, Chris; Niemeyer, Kyle; Rapp, Vi (2026). Liquid
+  FTIR-ATR absorption spectra of aviation and automotive fuels, neat hydrocarbons and alcohols, and their
+  blends. Version v1. https://doi.org/10.5281/zenodo.21245871
+sources:
+- source_id: X1
+  name: grid_1
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS50
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 649.9209
+  axis_max: 4000.051
+  signal_type: absorbance
+  n_observations: 211
+  n_variables: 13898
+- source_id: X2
+  name: grid_2
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.9224
+  axis_max: 4000.188
+  signal_type: absorbance
+  n_observations: 37
+  n_variables: 14936
+variables:
+- name: member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: formulation
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Daly, Shane; Chen, Sharon; Comesana, Ana; Hagen, Chris; Niemeyer, Kyle; Rapp, Vi
+  reference_method: Liquid absorption profiles of neat compounds, fuels and volume blends.
+  raw_sha256:
+  - dc35eec69bdb27566c0b32643caa1eb02acfa6fcb0fc2a438fc5a4bed3f941f8
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Reference formulation codes are nominal. Do not equate distinct codes with independent batches.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Daly, Shane; Chen, Sharon; Comesana, Ana; Hagen, Chris; Niemeyer, Kyle; Rapp, Vi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Daly, Shane; Chen, Sharon;
+    Comesana, Ana; Hagen, Chris; Niemeyer, Kyle; Rapp, Vi (2026). Liquid FTIR-ATR absorption spectra of
+    aviation and automotive fuels, neat hydrocarbons and alcohols, and their blends. Version v1. https://doi.org/10.5281/zenodo.21245871
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21245871/files/FTIR-ATR-spectra-OSU-LBNL.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Liquid FTIR-ATR absorption spectra of aviation and automotive fuels, neat hydrocarbons and alcohols,
+    and their blends
+  expected_files:
+  - FTIR-ATR-spectra-OSU-LBNL.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.21245871
+publications:
+- doi: 10.1016/j.fuel.2025.137588
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

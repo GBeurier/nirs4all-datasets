@@ -1,0 +1,203 @@
+schema_version: '2.0'
+id: coffee_parchment_atr
+name: Wet and semi-dry processed coffee by ATR-FTIR
+description: Four separate absorbance tables for ground green beans and ground parchment. Nine sample
+  codes per table with three labelled replicates each. Origin version 1.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Gentil Andres Collazos-Escobar; Valeria Hurtado-Cortés; Andrés F. Bahamón-Monje; Nelson Gutierrez
+  Guzman (2024). Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans
+  processed by wet and semi-dry postharvest methods. Version 1. https://doi.org/10.17632/pffnhth7xd.1
+sources:
+- source_id: X1
+  name: Green, Wet-processed
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: absorbance
+  n_observations: 27
+  n_variables: 900
+- source_id: X2
+  name: Green, Semi-dry-processed
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: absorbance
+  n_observations: 27
+  n_variables: 900
+- source_id: X3
+  name: Parchment, Wet-processed
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: absorbance
+  n_observations: 27
+  n_variables: 900
+- source_id: X4
+  name: Parchment, Semi-dry-processed
+  vendor: Agilent Technologies
+  instrument_name: Cary 630
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: absorbance
+  n_observations: 27
+  n_variables: 900
+variables:
+- name: native_label
+  role: metadata
+  type: identifier
+  semantic_role: provenance
+  derived_from: []
+- name: fraction
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: postharvest
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: sample_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: replicate
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: postharvest_method
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: coffee_fraction
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Gentil Andres Collazos-Escobar; Valeria Hurtado-Cortés; Andrés F. Bahamón-Monje; Nelson
+    Gutierrez Guzman
+  reference_method: Green coffee or parchment fraction as named in the ATR workbook. Postharvest method
+    explicitly encoded in the source workbook and spectral column labels.
+  raw_sha256:
+  - f3f5ada392a5c31cc38ab36a9c4afa3bd170591ffc23a012f9446f0254990a95
+  - 835c2e747ba1078efc524e2616c9374cae6dac142b642cc96e726cbe9f7e9248
+  - 97554575970b02bc596f229ae9c5eecd8c1f2e747066e238af8d6b82515e305e
+  - 63623c91dfea16f59e2a398217677a590dcbdbbaabcb01a8f129aff0ebc0d168
+  - 345f6e746af0680747721d79a313eebd870530dea321f79619a6e8c26e9d956d
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Samples were split for processing. Numbered samples cannot be matched across tables or studies with
+    certainty. Two wet green columns are identical. Water sorption curves have a different observation
+    unit and remain separate. Keep source codes and label-related fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Gentil Andres Collazos-Escobar; Valeria Hurtado-Cortés; Andrés F. Bahamón-Monje; Nelson
+    Gutierrez Guzman
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Gentil Andres Collazos-Escobar;
+    Valeria Hurtado-Cortés; Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman (2024). Experimental water
+    sorption isotherms and mid-infrared spectra of parchment coffee beans processed by wet and semi-dry
+    postharvest methods. Version 1. https://doi.org/10.17632/pffnhth7xd.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pffnhth7xd/files/3c266300-2eb4-4dea-95c5-4ed18e7fd1e3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans processed
+    by wet and semi-dry postharvest methods
+  expected_files:
+  - Parchment Wet-processed_ATR-FTIR spectra.xlsx
+  alive: true
+  notes: Release 1. 10.17632/pffnhth7xd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pffnhth7xd/files/458a2c50-16ef-42bc-b751-fd633628dcbc/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans processed
+    by wet and semi-dry postharvest methods
+  expected_files:
+  - Parchment Semi-dry processed_ATR-FTIR spectra.xlsx
+  alive: true
+  notes: Release 1. 10.17632/pffnhth7xd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pffnhth7xd/files/74d77d0a-aac8-4010-9780-8d2f2441e69e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans processed
+    by wet and semi-dry postharvest methods
+  expected_files:
+  - Green Semi-dry processed_ATR-FTIR spectra.xlsx
+  alive: true
+  notes: Release 1. 10.17632/pffnhth7xd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pffnhth7xd/files/a93f2265-b6b0-437c-9a06-9ab21e36a6de/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans processed
+    by wet and semi-dry postharvest methods
+  expected_files:
+  - Green Wet-processed_ATR-FTIR spectra.xlsx
+  alive: true
+  notes: Release 1. 10.17632/pffnhth7xd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pffnhth7xd/files/b71250ba-600a-4025-9fe0-fd02d603ed10/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Experimental water sorption isotherms and mid-infrared spectra of parchment coffee beans processed
+    by wet and semi-dry postharvest methods
+  expected_files:
+  - Experimental Water Sorption Isotherms.xlsx
+  alive: true
+  notes: Release 1. 10.17632/pffnhth7xd.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

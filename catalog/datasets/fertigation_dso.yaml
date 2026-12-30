@@ -1,0 +1,107 @@
+schema_version: '2.0'
+id: fertigation_dso
+name: Reclaimed wastewater fertigation
+description: Transflectance measurements of inlet and outlet solutions with original DSO row classes.
+domain: Water
+keywords:
+- Water
+- NIR
+citation: Riccardo Gasbarrone; Giuseppe Bonifazi (2026). A dataset of Near InfraRed (NIR) spectra collected
+  in transflectance mode on acqueos fetigation solutions from reclaimed wastewater. Version 1. https://doi.org/10.17632/7r7ydtgw4v.1
+sources:
+- source_id: X
+  name: water
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1000.0
+  axis_max: 1800.0
+  signal_type: auto
+  n_observations: 1620
+  n_variables: 801
+variables:
+- name: native_file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: dso_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: location
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: conductivity
+  role: target
+  type: numeric
+  unit: mS/cm
+  semantic_role: measured_trait
+  derived_from: []
+- name: ph
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: temperature
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Riccardo Gasbarrone; Giuseppe Bonifazi
+  reference_method: Transflectance measurements of inlet and outlet solutions with original DSO row classes.
+  raw_sha256:
+  - 8927c3cc6e4ed3ffcb614b6ceb5774bf9dd23032437253d58ceb1b77ecaba1f7
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Group by sampling event. Replicates share a reference.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Riccardo Gasbarrone; Giuseppe Bonifazi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Riccardo Gasbarrone; Giuseppe
+    Bonifazi (2026). A dataset of Near InfraRed (NIR) spectra collected in transflectance mode on acqueos
+    fetigation solutions from reclaimed wastewater. Version 1. https://doi.org/10.17632/7r7ydtgw4v.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7r7ydtgw4v/files/c103f60c-d60b-4986-bc39-19b8813bf711/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of Near InfraRed (NIR) spectra collected in transflectance mode on acqueos fetigation
+    solutions from reclaimed wastewater
+  expected_files:
+  - Wastewater_fertigation2026.mat
+  alive: true
+  notes: Release 1. 10.17632/7r7ydtgw4v.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

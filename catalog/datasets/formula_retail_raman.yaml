@@ -1,0 +1,144 @@
+schema_version: '2.0'
+id: formula_retail_raman
+name: Infant formula retail samples by Raman spectroscopy
+description: The 373 Raman profiles are labelled by online or offline sales channel through the 24-entry
+  source dictionary. Anonymized brand and age stage identify 12 product groups; the original numeric code
+  and full label also remain available.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Yinsheng Zhang (2020). Raman spectra of infant formula products from online and offline channels.
+  Version 2. https://doi.org/10.17632/4j8bj5vv52.2
+sources:
+- source_id: X
+  name: Formula
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 50.15215
+  axis_max: 3399.899
+  signal_type: auto
+  n_observations: 373
+  n_variables: 1738
+variables:
+- name: Label
+  role: metadata
+  type: categorical
+  semantic_role: derived
+  derived_from:
+  - sales_channel
+  - formula_stage
+  - brand_code
+- name: product_code
+  role: metadata
+  type: categorical
+  semantic_role: derived
+  derived_from:
+  - sales_channel
+  - formula_stage
+  - brand_code
+- name: brand_code
+  role: metadata
+  type: categorical
+  classes:
+  - A
+  - B
+  - N
+  - Q
+  semantic_role: experimental_context
+  derived_from: []
+- name: formula_stage
+  role: metadata
+  type: categorical
+  classes:
+  - '1'
+  - '2'
+  - '3'
+  semantic_role: experimental_context
+  derived_from: []
+- name: sales_channel
+  role: target
+  type: categorical
+  classes:
+  - offline
+  - online
+  semantic_role: measured_trait
+  derived_from: []
+- name: product
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from:
+  - brand_code
+  - formula_stage
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yinsheng Zhang
+  reference_method: First column Label in Raman spectra.csv joined to all 24 entries of Raman spectra
+    labels.txt. The published code supplies the online or offline purchase channel.
+  raw_sha256:
+  - ff53ed7f6fb4aa6a20bff72619abb190238d36d87f1c588f9d702455f570cd46
+  - 3c82dd1384b9e7d809ee1df5feffd8699b9c1185c79d3e898188126f8b89caa7
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The native Label and full product_code encode the sales-channel target. The dictionary provides no
+    individual package, lot identity or replicate structure. Product groups are defined by brand and stage;
+    individual commercial products are not identifiable.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yinsheng Zhang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yinsheng Zhang (2020).
+    Raman spectra of infant formula products from online and offline channels. Version 2. https://doi.org/10.17632/4j8bj5vv52.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4j8bj5vv52/files/6fa009c1-641b-4923-8823-2403e7f792f6/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman spectra of infant formula products from online and offline channels
+  expected_files:
+  - Raman spectra labels.txt
+  alive: true
+  notes: Release 2. 10.17632/4j8bj5vv52.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4j8bj5vv52/files/fc1bf154-d8cb-46ba-8d2f-be7b1b344042/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman spectra of infant formula products from online and offline channels
+  expected_files:
+  - Raman spectra.csv
+  alive: true
+  notes: Release 2. 10.17632/4j8bj5vv52.2
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

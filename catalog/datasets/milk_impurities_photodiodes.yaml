@@ -1,0 +1,276 @@
+schema_version: '2.0'
+id: milk_impurities_photodiodes
+name: Milk impurities by eight photodiodes
+description: Elementary solid and liquid milk recordings from an eight-band sensor. Solid purity labels
+  are matched on timestamp, settings and all eight counts.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- VSWIR
+citation: Pranali Modi; Janvi Bhanushali; Maahi Shah; Dhruvi Dhulia; Madhuri Barochiya (2024). A Spectral
+  Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection. Version 1. https://doi.org/10.17632/3gxjgxkg76.1
+sources:
+- source_id: X1
+  name: solid
+  modality: VSWIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 8.0
+  signal_type: auto
+  n_observations: 23777
+  n_variables: 8
+- source_id: X2
+  name: liquid
+  modality: VSWIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 8.0
+  signal_type: auto
+  n_observations: 19143
+  n_variables: 8
+variables:
+- name: time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: integration
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: current
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: purity
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: recording
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Pranali Modi; Janvi Bhanushali; Maahi Shah; Dhruvi Dhulia; Madhuri Barochiya
+  reference_method: Purity from the labelled solid CSV exports on exact timestamp, integration time, current
+    and detector readings. No labels inferred from filenames.
+  raw_sha256:
+  - e0ce417100d406b675af8d44ca67305b7a51091949daa81b13989e5a9f6f6edf
+  - aa1d386d1e65edeca88084b6f4db2b41d1c5d5d5f613a5ef90dc1c79e9e844dc
+  - 4bed518878b3710a3309295fd2de70cf5d5b435c28ea6ed973a867dd33ea1e3b
+  - ba94532008c426b1d387be1d6a95529452e0fe85a8674e6752e1c04fde2759bd
+  - edde0a79f8a87b7d66a32c357fabcf53e4d0b39f2327c1dc04dd4ad4f2ade890
+  - f4cf0643388483ffac0f4f05ab34647cbf544ba9fcea649540e165d8c313f52c
+  - ea6f1403936158b8b01d068938b4e1470db140f1b4b47db5f01f0bcd5df3a580
+  - b4dfafe27ba43a0c8b71eaf54cadc0e1831f11b16d080646061e514b951695b8
+  - 24e7665ee3d0e1a9879ec7e09af3db7dbcc0c094936764fedee92a911e7eefa3
+  - 66b42d6c1b3fa4774874977e4cee2547562595928937f8be7ed1ce3a049b150c
+  - c70560d3de55c20e4977ce52c6969158631eff92c9a8b0c2ede989154d77b097
+  - 336bf63474268f4ef2ec6879cf7cc0f4a46844faffca465134691e315ca21963
+  - b9f5bacad50a348621a7bf2f7f4cd3e27469cd75bcfdb6ccf38f33a83e2aeb0b
+  - 3a963ad17644e0f3b7cea650005fc5f2c8a91b6a4cebd85c0931f17e1c784d2e
+  - d81fa77172174285d64d84ae6ae06909119151cd956de73a5c1c54293deef7b3
+  - 089bbb195fc773f10b9f3a3953512de203cbd73db3f5d3454cbd80660c71bf61
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Eight indexed bands, no wavelength centers. Repeated readings do not identify independent preparations.
+    Aggregate tables are not additional measurements. Liquid labels are unavailable.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Pranali Modi; Janvi Bhanushali; Maahi Shah; Dhruvi Dhulia; Madhuri Barochiya
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Pranali Modi; Janvi Bhanushali;
+    Maahi Shah; Dhruvi Dhulia; Madhuri Barochiya (2024). A Spectral Dataset of both Liquid and Solid Milk
+    with Impurities for some Milk Impurity Detection. Version 1. https://doi.org/10.17632/3gxjgxkg76.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/0dc343e0-7aca-4969-bb3e-adcf360469c2/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-labelled.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/44aa8bb5-7ae5-4913-bc61-0274aa12d9f4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-coffeepowder-labelled.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/5c1871ff-815f-4aa7-a4ce-f20d77c191bd/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-refinedflour.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/6527d63b-3437-43f5-a3d6-91ca9c484e39/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - final-solid-samples.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/7d49738a-be35-45ae-a46d-d292ca6df61a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-coffeepowder.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/8ebea9ab-5683-4e8e-912e-1c56d97af008/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-liquid-milk-using-powder(patanjali)-refinedsugar.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/a269cf08-3e50-4d9a-93db-a3d437adf574/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-sugar-powder-labelled.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/a566343c-58c1-4611-8e2b-a87ec823c9cf/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-liquid-milk-using-powder(patanjali)-coffee-powder.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/b19ac9d6-cc6e-4fef-8440-d8167db0676a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-sugar-powder.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/b9947190-648a-4609-8653-262c10ba4df6/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-amul.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/c1fac313-f506-4de9-8254-fe0e74d9d396/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-liquid-milk-using-powder(patanjali).csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/cba68a45-3b87-418f-a2bd-ba9f2125eb5f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-liquid-milk-using-powder(patanjali)-refinedflour.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/e6460c4c-d3db-4a93-8165-eb03b3a1cb8e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-amul-labelled.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/ec84203d-5ee7-4f12-96ed-04cc33c83377/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/f3b9c901-d367-4707-8ee5-aa470bea44e8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - final-01.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/feafe8ac-1f01-4cbf-8a9f-0ccd6c5c2019/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection
+  expected_files:
+  - pure-milk-powder-patanjali-refinedflour-labelled.csv
+  alive: true
+  notes: Release 1. 10.17632/3gxjgxkg76.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,277 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Pakeman, Robin J; Fielding, Debbie A; Stockan, Jenni A (2025). Supporting datasets for Grazing management impacts the quality of invertebrate resources for an insectivorous bird. Version v1. https://doi.org/10.5281/zenodo.16362666 \u00a9 Copyright (c). The Authors.",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "FTIR absorbance of invertebrate groups by grazing treatment, camera location, block and year.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ftir",
+      "sha256": "e6ac0aaed84e126c95e0ca31e0572ebd90106f1df3ec5cd49bf86fb230a7a164"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "375a2be4510355d8ed86d2578b199c2ad7c029262aa9c3be61f200edcb009cb9"
+    }
+  ],
+  "keywords": [
+    "Zoology",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "grazing_invertebrates",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ftir' (123 observations x 1882 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SampleName",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'SampleName' (role metadata, type categorical).",
+          "name": "SampleName",
+          "source": {
+            "extract": {
+              "column": "SampleName"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Group",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Group' (role target, type categorical).",
+          "name": "Group",
+          "source": {
+            "extract": {
+              "column": "Group"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Block",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Block' (role metadata, type categorical).",
+          "name": "Block",
+          "source": {
+            "extract": {
+              "column": "Block"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Treatment' (role metadata, type categorical).",
+          "name": "Treatment",
+          "source": {
+            "extract": {
+              "column": "Treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Camera",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Camera' (role metadata, type numeric).",
+          "name": "Camera",
+          "source": {
+            "extract": {
+              "column": "Camera"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Year",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Year' (role metadata, type numeric).",
+          "name": "Year",
+          "source": {
+            "extract": {
+              "column": "Year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/grazing",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'grazing' (role target, type categorical).",
+          "name": "grazing",
+          "source": {
+            "extract": {
+              "column": "grazing"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/location_year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'location_year' (role metadata, type categorical).",
+          "name": "location_year",
+          "source": {
+            "extract": {
+              "column": "location_year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/16362666/files/FTIR.csv?download=1",
+    "https://zenodo.org/records/16362666/files/InverebrateAbundance.csv?download=1",
+    "https://zenodo.org/records/16362666/files/InvertebrateMass.csv?download=1",
+    "https://zenodo.org/records/16362666/files/NIRSoutput.csv?download=1",
+    "https://zenodo.org/records/16362666/files/PlantSpeciesTraits.csv?download=1",
+    "https://zenodo.org/records/16362666/files/VegetationCover.csv?download=1",
+    "https://zenodo.org/records/16362666/files/VegetationHeight.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

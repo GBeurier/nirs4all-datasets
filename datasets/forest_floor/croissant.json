@@ -1,0 +1,609 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Kening Huang; Samu Lassila; Aarne Hovi (2026). Understory spectral library and corresponding forest attributes in northern Finland. Version 1. https://doi.org/10.17632/z4tydbn245.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Raw and smoothed reflectance with quadrat measurements and forest site types.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "raw",
+      "sha256": "2fb03d26fa637ac77133653fc7904e0b3567b682bc456e0492d5bf1ea502e4e6"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "smoothed",
+      "sha256": "91c38aa9d63b7c60f689791cbf3c4550d3280a08cdfc7df89f32c782946bbbe5"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "0c5cc3f20f3a314feee90a4ccec1bcd4d309b0d8b39a7b8b6884e603730ccbec"
+    }
+  ],
+  "keywords": [
+    "Plant ecology & vegetation",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "forest_floor",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'raw' (135 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'smoothed' (135 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Plot_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Plot_ID' (role metadata, type categorical).",
+          "name": "Plot_ID",
+          "source": {
+            "extract": {
+              "column": "Plot_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Quadrat_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Quadrat_ID' (role metadata, type categorical).",
+          "name": "Quadrat_ID",
+          "source": {
+            "extract": {
+              "column": "Quadrat_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_NorthWest_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_NorthWest_percent' (role target, type numeric, unit %).",
+          "name": "SM_NorthWest_percent",
+          "source": {
+            "extract": {
+              "column": "SM_NorthWest_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_NorthEast_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_NorthEast_percent' (role target, type numeric, unit %).",
+          "name": "SM_NorthEast_percent",
+          "source": {
+            "extract": {
+              "column": "SM_NorthEast_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_Center_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_Center_percent' (role target, type numeric, unit %).",
+          "name": "SM_Center_percent",
+          "source": {
+            "extract": {
+              "column": "SM_Center_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_SouthWest_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_SouthWest_percent' (role target, type numeric, unit %).",
+          "name": "SM_SouthWest_percent",
+          "source": {
+            "extract": {
+              "column": "SM_SouthWest_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_SouthEast_percent",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_SouthEast_percent' (role target, type numeric, unit %).",
+          "name": "SM_SouthEast_percent",
+          "source": {
+            "extract": {
+              "column": "SM_SouthEast_percent"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_NorthWest_mV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_NorthWest_mV' (role metadata, type numeric).",
+          "name": "SM_NorthWest_mV",
+          "source": {
+            "extract": {
+              "column": "SM_NorthWest_mV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_NorthEast_mV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_NorthEast_mV' (role metadata, type numeric).",
+          "name": "SM_NorthEast_mV",
+          "source": {
+            "extract": {
+              "column": "SM_NorthEast_mV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_Center_mV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_Center_mV' (role metadata, type numeric).",
+          "name": "SM_Center_mV",
+          "source": {
+            "extract": {
+              "column": "SM_Center_mV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_SouthWest_mV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_SouthWest_mV' (role metadata, type numeric).",
+          "name": "SM_SouthWest_mV",
+          "source": {
+            "extract": {
+              "column": "SM_SouthWest_mV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM_SouthEast_mV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SM_SouthEast_mV' (role metadata, type numeric).",
+          "name": "SM_SouthEast_mV",
+          "source": {
+            "extract": {
+              "column": "SM_SouthEast_mV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_graminoids",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_graminoids' (role target, type numeric).",
+          "name": "CF_graminoids",
+          "source": {
+            "extract": {
+              "column": "CF_graminoids"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_other_herbaceous_plants",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_other_herbaceous_plants' (role target, type numeric).",
+          "name": "CF_other_herbaceous_plants",
+          "source": {
+            "extract": {
+              "column": "CF_other_herbaceous_plants"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_woody_stemmed_plants",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_woody_stemmed_plants' (role target, type numeric).",
+          "name": "CF_woody_stemmed_plants",
+          "source": {
+            "extract": {
+              "column": "CF_woody_stemmed_plants"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_tree_seedlings",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_tree_seedlings' (role target, type numeric).",
+          "name": "CF_tree_seedlings",
+          "source": {
+            "extract": {
+              "column": "CF_tree_seedlings"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_mosses",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_mosses' (role target, type numeric).",
+          "name": "CF_mosses",
+          "source": {
+            "extract": {
+              "column": "CF_mosses"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_lichens",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_lichens' (role target, type numeric).",
+          "name": "CF_lichens",
+          "source": {
+            "extract": {
+              "column": "CF_lichens"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_bare_peat_or_humus",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_bare_peat_or_humus' (role target, type numeric).",
+          "name": "CF_bare_peat_or_humus",
+          "source": {
+            "extract": {
+              "column": "CF_bare_peat_or_humus"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_litter",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_litter' (role target, type numeric).",
+          "name": "CF_litter",
+          "source": {
+            "extract": {
+              "column": "CF_litter"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_mineral_soil_or_stone",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_mineral_soil_or_stone' (role target, type numeric).",
+          "name": "CF_mineral_soil_or_stone",
+          "source": {
+            "extract": {
+              "column": "CF_mineral_soil_or_stone"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CF_unidentified",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CF_unidentified' (role target, type numeric).",
+          "name": "CF_unidentified",
+          "source": {
+            "extract": {
+              "column": "CF_unidentified"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Site",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Site' (role metadata, type categorical).",
+          "name": "Site",
+          "source": {
+            "extract": {
+              "column": "Site"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Site_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Site_type' (role target, type categorical).",
+          "name": "Site_type",
+          "source": {
+            "extract": {
+              "column": "Site_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Date' (role metadata, type categorical).",
+          "name": "Date",
+          "source": {
+            "extract": {
+              "column": "Date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SWIR_class",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SWIR_class' (role metadata, type numeric).",
+          "name": "SWIR_class",
+          "source": {
+            "extract": {
+              "column": "SWIR_class"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/13400774-9582-45ee-aa5a-04eaba037bca/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/17183e55-e470-4594-b3d6-ba41b8f0eee4/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/3228c2d0-bad4-4a88-9f80-04a9828687df/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/79d4d64b-23ea-4641-963d-aa2e3fadb111/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/859a0369-6111-4a4a-b192-dc947ffcd5e8/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/9544a0e9-26ce-4fde-b943-6839973dbe4d/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/df59f283-b219-486c-80af-8eb7cd66a169/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/z4tydbn245/files/e0569db1-bf09-438f-a212-f36550c370e1/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,97 @@
+schema_version: '2.0'
+id: hair_burial
+name: Hair dyes during burial in soil
+description: Raw hair SERS readings with dye code, exposure week and soil code.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: 'Aidan P. Holman; Mackenzi Peterson; Emily Linhart; Dmitry Kurouski (2026). Dataset for: Using
+  surface-enhanced Raman spectroscopy to probe artificial dye degradation on hair buried in multiple soils
+  for up to eight weeks. Version v1. https://doi.org/10.5281/zenodo.18881633'
+sources:
+- source_id: X
+  name: burial
+  vendor: Princeton Instruments
+  instrument_name: IsoPlane-320
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 308.5360413
+  axis_max: 1952.093506
+  signal_type: auto
+  n_observations: 6501
+  n_variables: 1340
+variables:
+- name: Week
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Color
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: Soil
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Aidan P. Holman; Mackenzi Peterson; Emily Linhart; Dmitry Kurouski
+  reference_method: Raw hair SERS readings with dye code, exposure week and soil code.
+  raw_sha256:
+  - 149ad69ab12c6f942be930b4526d51681be9ad4b30c966b2fb7c62ddd1758f4e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Color and soil groups are conservative series keys. Biological donors are unidentified. Two confirmed
+    file copies are omitted.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Aidan P. Holman; Mackenzi Peterson; Emily Linhart; Dmitry Kurouski
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Aidan P. Holman; Mackenzi
+    Peterson; Emily Linhart; Dmitry Kurouski (2026). Dataset for: Using surface-enhanced Raman spectroscopy
+    to probe artificial dye degradation on hair buried in multiple soils for up to eight weeks. Version
+    v1. https://doi.org/10.5281/zenodo.18881633'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881633/files/All_Spectra_Raw.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: Using surface-enhanced Raman spectroscopy to probe artificial dye degradation on
+    hair buried in multiple soils for up to eight weeks'
+  expected_files:
+  - All_Spectra_Raw.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881633
+publications:
+- doi: 10.1038/s41598-024-57147-2
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

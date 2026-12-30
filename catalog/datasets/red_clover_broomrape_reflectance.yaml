@@ -1,0 +1,172 @@
+schema_version: '2.0'
+id: red_clover_broomrape_reflectance
+name: Red clover leaf reflectance under small broomrape parasitism
+description: Four source workbooks separate field and greenhouse campaigns in 2024 and 2025. Native reflectance
+  represents means of two to three readings per leaf, with source treatment annotations.
+domain: Agriculture
+keywords:
+- Agriculture
+- VSWIR
+citation: 'Prayusha Bhattarai; Iram Mujahid Iqbal; Jing Zhou; Carol Mallory-Smith; Pete Berry (2026).
+  Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover. Version 1. https://doi.org/10.17632/4kmm7j3kfz.1'
+sources:
+- source_id: X1
+  name: 2024 Field
+  vendor: Malvern Panalytical
+  instrument_name: ASD FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 24
+  n_variables: 2151
+- source_id: X2
+  name: 2024 GH
+  vendor: Malvern Panalytical
+  instrument_name: ASD FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 24
+  n_variables: 2151
+- source_id: X3
+  name: 2025 Field
+  vendor: Malvern Panalytical
+  instrument_name: ASD FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 20
+  n_variables: 2151
+- source_id: X4
+  name: 2025 GH
+  vendor: Malvern Panalytical
+  instrument_name: ASD FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 46
+  n_variables: 2151
+variables:
+- name: native_sample_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: treatment
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: treatment_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: campaign
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Prayusha Bhattarai; Iram Mujahid Iqbal; Jing Zhou; Carol Mallory-Smith; Pete Berry
+  reference_method: Post-emergence healthy or parasitized red clover status in Sheet1, cross-checked against
+    the treatment code in every campaign.
+  raw_sha256:
+  - ac3034bcf2d6e68d4fd94b91c8dc3fdef80266d2562086559fd11486ff06e069
+  - bea5da1065966612fe38a4ee50106372c3964ba7bbd27a6ce4edb515f40fef20
+  - 006bac97e4d835c34630bc75f2923ccf7683b743a0098f5c7dc215ed1e73d2bd
+  - 9b3528c78c226e3c13355d473fcac434c868f355e188a8df6ef50610510586c6
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Plant codes recur across workbooks and sometimes across treatments in the same workbook. No cross-campaign
+    physical plant identity is established. Keep source codes and label-related fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Prayusha Bhattarai; Iram Mujahid Iqbal; Jing Zhou; Carol Mallory-Smith; Pete Berry
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Prayusha Bhattarai; Iram
+    Mujahid Iqbal; Jing Zhou; Carol Mallory-Smith; Pete Berry (2026). Data for: Hyperspectral sensing
+    to identify Orobanche minor parasitism in red clover. Version 1. https://doi.org/10.17632/4kmm7j3kfz.1'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/01b77fa7-ff40-4e56-8cfe-d445fde804ec/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover'
+  expected_files:
+  - 2024 Field.xlsx
+  alive: true
+  notes: Release 1. 10.17632/4kmm7j3kfz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/14cbe137-b1ee-4e29-84fe-dba3f4b7216c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover'
+  expected_files:
+  - 2025 GH.xlsx
+  alive: true
+  notes: Release 1. 10.17632/4kmm7j3kfz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/214cbca5-38dc-43e2-a6fc-5d3988cb4f2e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover'
+  expected_files:
+  - 2024 GH.xlsx
+  alive: true
+  notes: Release 1. 10.17632/4kmm7j3kfz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/4kmm7j3kfz/files/8e056a95-124c-40fa-99d7-f2adc6917132/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Hyperspectral sensing to identify Orobanche minor parasitism in red clover'
+  expected_files:
+  - 2025 Field.xlsx
+  alive: true
+  notes: Release 1. 10.17632/4kmm7j3kfz.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

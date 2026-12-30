@@ -1,0 +1,350 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Lucas Rios do Amaral; Marcos Antonio Neris Coutinho; Fernando de Oliveira Alari; M\u00e1rcia Miguel Castro Ferreira (2018). Data for: Influence of soil sample preparation on the quantification of NPK content through spectroscopy. Version 1. https://doi.org/10.17632/ny6ks93bnp.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Paired diffuse Vis-NIR and ATR-MIR exports for six preparation conditions of sandy and clayey soils.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "vis_nir",
+      "sha256": "a8289f355e994c5086df08e00007c1ccf672abaeeb6590e81ad3b49f122ca0dd"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "atr",
+      "sha256": "ec883bea40f475151a83fab154c8adcf557e0eeb3c2e5ab1164a1da206f8b1d1"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "99de6f52718f8fb3c2c67dd19631a3b04430f0bd4a6683f4d1e56a9a12443661"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "npk_preparations",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'vis_nir' (1200 observations x 2051 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'atr' (1200 observations x 1932 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/id",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'id' (role metadata, type numeric).",
+          "name": "id",
+          "source": {
+            "extract": {
+              "column": "id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_reported' (role metadata, type numeric).",
+          "name": "N_reported",
+          "source": {
+            "extract": {
+              "column": "N_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/P_reported",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'P_reported' (role metadata, type numeric).",
+          "name": "P_reported",
+          "source": {
+            "extract": {
+              "column": "P_reported"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/potassium",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'potassium' (role target, type numeric, unit mmolc/dm3).",
+          "name": "potassium",
+          "source": {
+            "extract": {
+              "column": "potassium"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/texture",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'texture' (role metadata, type categorical).",
+          "name": "texture",
+          "source": {
+            "extract": {
+              "column": "texture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/drying_c",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'drying_c' (role metadata, type numeric).",
+          "name": "drying_c",
+          "source": {
+            "extract": {
+              "column": "drying_c"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sieve_mm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sieve_mm' (role metadata, type numeric).",
+          "name": "sieve_mm",
+          "source": {
+            "extract": {
+              "column": "sieve_mm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sheet",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sheet' (role metadata, type categorical).",
+          "name": "sheet",
+          "source": {
+            "extract": {
+              "column": "sheet"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/P_available",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'P_available' (role target, type numeric, unit mg/dm3).",
+          "name": "P_available",
+          "source": {
+            "extract": {
+              "column": "P_available"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/51ea57ee-4ae3-49c7-8cbc-5aa705d96574/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/6dbc69f3-51cd-4822-a41d-238754e33cde/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/90169604-5812-4d82-8389-3f92ef571d0c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/a1e71a9c-ed80-424f-a400-c6fe9d62f9d9/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

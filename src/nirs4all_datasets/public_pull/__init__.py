@@ -15,7 +15,7 @@ from filelock import FileLock
 from nirs4all_datasets.public_pull.common import PullContext
 from nirs4all_datasets.schema import AlignmentLevel, AxisUnit, ConversionStatus, DatasetDescriptor, Tier, Variable, VariableRole, VarType
 
-_FAMILIES = ("ecosis", "dryad", "mendeley", "fairdata", "harvard_forage", "huelva", "sediment", "other")
+_FAMILIES = ("ecosis", "dryad", "mendeley", "fairdata", "harvard_forage", "huelva", "sediment", "other", "measured")
 
 
 def _recipe(dataset_id: str) -> Any:
@@ -70,6 +70,10 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
     package_root = Path(__file__).parent.parent
     paths = {Path(__file__), Path(__file__).with_name("common.py"), module_path, package_root / "canonical.py", package_root / "curation.py", package_root / "curation_contracts.json"}
     paths.update(module_path.parent.glob(module_path.stem + "*.json"))
+    if module_path.stem == "measured":
+        # These readers dispatch into separate provider-specific helpers.
+        for pattern in ("measured_*.py", "priority_*.py", "wave[45]_*.py", "recover_*.py", "read_bark_v2.py"):
+            paths.update(module_path.parent.glob(pattern))
     for path in sorted(paths):
         fingerprint.update(path.read_bytes())
     destination = base / "public" / descriptor.id / fingerprint.hexdigest()[:24]

@@ -1,0 +1,923 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Busch, Christoph (2026). Data collection: Consistency-guided vapor-liquid-equilibrium measurements with Raman spectroscopy. Version 5f8bb442-fa68-47c5-a73c-489a05ad840f. https://doi.org/10.3929/ethz-c-000808177",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Single acquisitions, their exact medians and corrected vapor calibrations for four binary systems. Liquid calibration fractions are attached to median spectra only.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE dark median",
+      "sha256": "f50b87074c4866a2b992eaafda90ab4de570a15fe6e7592f6a1384ae4f2523ca"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE dark single",
+      "sha256": "890eafe24063673051307e95235ab7b43119bb6c1f47f021933fb2a026927e9e"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE liquid median",
+      "sha256": "14e478e0ded051421d346530de2279b99b1f8ea30a435db1b1b8e2985843ce52"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE liquid single",
+      "sha256": "635e6d2261f227ca5a2d69137f42c71009549dc7408a5ce7ebf11e71fb3a3fbd"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE vapor corrected",
+      "sha256": "2a24bf8016e31c390a194a3b933f24644e366e298a16f7a0ba7cbdaa45c9e8da"
+    },
+    {
+      "@id": "file/X6.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE vapor corrected original grid",
+      "sha256": "e063b62706ff9a4556ea9a60f2a015058c4a6c6a6e60fb492bde9ff4a03f13cd"
+    },
+    {
+      "@id": "file/X7.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE vapor median",
+      "sha256": "23a9652b6db4da5b0044fac5b2d38996efc2620c8dbff6645ce1ba38b4a1d340"
+    },
+    {
+      "@id": "file/X8.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "auRaVLE vapor single",
+      "sha256": "5210aa2be04a213f38eb18ba7ef167fa33ae6b950a3b23656f8e085f82e4075c"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "36d8406ff14af4f4984d5fd32c6efee5edbb2c00aa15539ff8b7287fa4ad511f"
+    }
+  ],
+  "keywords": [
+    "Chemistry",
+    "Raman"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "auravle_binary_raman",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE dark median' (8 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE dark single' (24 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE liquid median' (250 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE liquid single' (750 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE vapor corrected' (25 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "X6",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE vapor corrected original grid' (1 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X6/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "name": "X6"
+    },
+    {
+      "@id": "X7",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE vapor median' (274 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X7/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X7/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X7/observation_id"
+      },
+      "name": "X7"
+    },
+    {
+      "@id": "X8",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'auRaVLE vapor single' (822 observations x 2000 wavelengths).",
+      "field": [
+        {
+          "@id": "X8/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X8/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X8/observation_id"
+      },
+      "name": "X8"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/system",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'system' (role metadata, type categorical).",
+          "name": "system",
+          "source": {
+            "extract": {
+              "column": "system"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/run",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'run' (role metadata, type categorical).",
+          "name": "run",
+          "source": {
+            "extract": {
+              "column": "run"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/stage_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'stage_code' (role metadata, type categorical).",
+          "name": "stage_code",
+          "source": {
+            "extract": {
+              "column": "stage_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/phase",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'phase' (role metadata, type categorical).",
+          "name": "phase",
+          "source": {
+            "extract": {
+              "column": "phase"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/series",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'series' (role metadata, type categorical).",
+          "name": "series",
+          "source": {
+            "extract": {
+              "column": "series"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/timestamp_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'timestamp_code' (role metadata, type categorical).",
+          "name": "timestamp_code",
+          "source": {
+            "extract": {
+              "column": "timestamp_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/measurement",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'measurement' (role metadata, type categorical).",
+          "name": "measurement",
+          "source": {
+            "extract": {
+              "column": "measurement"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nominal_x1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'nominal_x1' (role target, type numeric, unit 1).",
+          "name": "nominal_x1",
+          "source": {
+            "extract": {
+              "column": "nominal_x1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/corrected_x1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'corrected_x1' (role metadata, type numeric, unit 1).",
+          "name": "corrected_x1",
+          "source": {
+            "extract": {
+              "column": "corrected_x1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/corrected_y1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'corrected_y1' (role metadata, type numeric, unit 1).",
+          "name": "corrected_y1",
+          "source": {
+            "extract": {
+              "column": "corrected_y1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/corrected_valid",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'corrected_valid' (role metadata, type categorical).",
+          "name": "corrected_valid",
+          "source": {
+            "extract": {
+              "column": "corrected_valid"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/equilibrium_time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'equilibrium_time' (role metadata, type categorical).",
+          "name": "equilibrium_time",
+          "source": {
+            "extract": {
+              "column": "equilibrium_time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/temperature_K",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'temperature_K' (role metadata, type numeric, unit K).",
+          "name": "temperature_K",
+          "source": {
+            "extract": {
+              "column": "temperature_K"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pressure_Pa",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pressure_Pa' (role metadata, type numeric, unit Pa).",
+          "name": "pressure_Pa",
+          "source": {
+            "extract": {
+              "column": "pressure_Pa"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/initial_x1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'initial_x1' (role metadata, type numeric, unit 1).",
+          "name": "initial_x1",
+          "source": {
+            "extract": {
+              "column": "initial_x1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/initial_y1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'initial_y1' (role metadata, type numeric, unit 1).",
+          "name": "initial_y1",
+          "source": {
+            "extract": {
+              "column": "initial_y1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/initial_valid",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'initial_valid' (role metadata, type categorical).",
+          "name": "initial_valid",
+          "source": {
+            "extract": {
+              "column": "initial_valid"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/single_x1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'single_x1' (role metadata, type numeric, unit 1).",
+          "name": "single_x1",
+          "source": {
+            "extract": {
+              "column": "single_x1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/single_y1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'single_y1' (role metadata, type numeric, unit 1).",
+          "name": "single_y1",
+          "source": {
+            "extract": {
+              "column": "single_y1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/single_valid",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'single_valid' (role metadata, type categorical).",
+          "name": "single_valid",
+          "source": {
+            "extract": {
+              "column": "single_valid"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/component",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'component' (role metadata, type categorical).",
+          "name": "component",
+          "source": {
+            "extract": {
+              "column": "component"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nitrogen_fraction",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'nitrogen_fraction' (role metadata, type numeric, unit 1).",
+          "name": "nitrogen_fraction",
+          "source": {
+            "extract": {
+              "column": "nitrogen_fraction"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://www.research-collection.ethz.ch/server/api/core/bitstreams/5f8bb442-fa68-47c5-a73c-489a05ad840f/content"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

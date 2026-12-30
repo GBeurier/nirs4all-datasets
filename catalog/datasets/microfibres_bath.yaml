@@ -1,0 +1,96 @@
+schema_version: '2.0'
+id: microfibres_bath
+name: Wastewater microfibres and foulants
+description: Transmittance profiles of cake foulants, reference materials and membrane.
+domain: Water
+keywords:
+- Water
+- MIR
+citation: Liana Zoumpouli; Sebastian Krapfl; Michael Burkhardt; John Chew; Bing Wu (2025). Dataset for
+  "Impact of microplastic fibres on direct membrane filtration of low-strength primary wastewater". Version
+  1. https://doi.org/10.15125/BATH-01566
+sources:
+- source_id: X1
+  name: cake
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 398.95027
+  axis_max: 3998.05162
+  signal_type: transmittance
+  n_observations: 6
+  n_variables: 2527
+- source_id: X2
+  name: materials
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 398.95027
+  axis_max: 3998.05162
+  signal_type: transmittance
+  n_observations: 4
+  n_variables: 2527
+variables:
+- name: preparation
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: family
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Liana Zoumpouli; Sebastian Krapfl; Michael Burkhardt; John Chew; Bing Wu
+  reference_method: Transmittance profiles of cake foulants, reference materials and membrane.
+  raw_sha256:
+  - a7f699b25ee2a319626c9ba7a8da97f8f9dbcef1f742a3dbf447405c2bb40bd1
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Treatment codes do not supply individual membrane performance values.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Liana Zoumpouli; Sebastian Krapfl; Michael Burkhardt; John Chew; Bing Wu
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Liana Zoumpouli; Sebastian
+    Krapfl; Michael Burkhardt; John Chew; Bing Wu (2025). Dataset for "Impact of microplastic fibres on
+    direct membrane filtration of low-strength primary wastewater". Version 1. https://doi.org/10.15125/BATH-01566
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://researchdata.bath.ac.uk/1566/3/FT-IR%20spectra.xlsx
+  access: open
+  license: CC-BY-4.0
+  title: Dataset for "Impact of microplastic fibres on direct membrane filtration of low-strength primary
+    wastewater"
+  expected_files:
+  - FT-IR spectra.xlsx
+  alive: true
+  notes: Release 1. 10.15125/BATH-01566
+publications:
+- doi: 10.1016/j.jece.2025.118476
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

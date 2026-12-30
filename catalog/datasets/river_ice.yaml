@@ -1,0 +1,263 @@
+schema_version: '2.0'
+id: river_ice
+name: Songhua and Yellow River ice
+description: Paired reflectance and target radiance across freeze-up and break-up.
+domain: Water
+keywords:
+- Water
+- VSWIR
+citation: Xu, Weimeng; Su, Hongjun (2026). A Field Hyperspectral Dataset of River Ice Types Across Freeze-up
+  and Break-up period. Version 1.0. https://doi.org/10.5281/zenodo.21640048
+sources:
+- source_id: X1
+  name: freeze_reflectance
+  vendor: SVC
+  instrument_name: HR-1024i
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance%
+  n_observations: 298
+  n_variables: 1076
+- source_id: X2
+  name: freeze_radiance
+  vendor: SVC
+  instrument_name: HR-1024i
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 298
+  n_variables: 1076
+- source_id: X3
+  name: breakup_reflectance
+  vendor: SVC
+  instrument_name: HR-1024i
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance%
+  n_observations: 83
+  n_variables: 1076
+- source_id: X4
+  name: breakup_radiance
+  vendor: SVC
+  instrument_name: HR-1024i
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 83
+  n_variables: 1076
+variables:
+- name: river
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: period
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: date
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectrum_file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: photo_file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: location
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: tier1_main
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: tier1_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: shape
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: bubble
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: color
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: tier2_color
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: longitude
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: latitude
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: capture_time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: instrument
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: bands_numbers
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: session
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ice_class
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: surface
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: longitude_sig
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: latitude_sig
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Xu, Weimeng; Su, Hongjun
+  reference_method: Paired reflectance and target radiance across freeze-up and break-up.
+  raw_sha256:
+  - 469af66029ce94d32fc444f7a6af5cbe37ad59e83c49fb4dca6fe8ffd622c092
+  - f81442fc094380fbe01775d8fe09c1f18e3e214adaacb4fe46eb9b53230cb9d6
+  - e81244858a69ed1e351ca3e0720656e56dcb4af71cc0b51852308c9c20993ba5
+  - ca32803f0b8d52ba41c29d1a9eaea20c497d91cb5d7942dfb9389619d09508b7
+  - 492fc5fc37f54517b264a065621ea708c56ec59b5d03f4aaf0fd01aa66319792
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Group views of each acquisition and hold out complete sessions.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Xu, Weimeng; Su, Hongjun
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Xu, Weimeng; Su, Hongjun
+    (2026). A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period. Version
+    1.0. https://doi.org/10.5281/zenodo.21640048
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21640048/files/2025Freeze-upPeriodSVCSpectralDataSummary.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period
+  expected_files:
+  - 2025Freeze-upPeriodSVCSpectralDataSummary.xlsx
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.21640048
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21640048/files/2026Break-upPeriodSVCSpectralDataSummary.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period
+  expected_files:
+  - 2026Break-upPeriodSVCSpectralDataSummary.xlsx
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.21640048
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21640048/files/S2.rar?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period
+  expected_files:
+  - S2.rar
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.21640048
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21640048/files/master_metadata.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period
+  expected_files:
+  - master_metadata.csv
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.21640048
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21640048/files/pictures.rar?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Field Hyperspectral Dataset of River Ice Types Across Freeze-up and Break-up period
+  expected_files:
+  - pictures.rar
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.21640048
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

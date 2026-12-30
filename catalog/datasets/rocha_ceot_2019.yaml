@@ -1,0 +1,108 @@
+schema_version: '2.0'
+id: rocha_ceot_2019
+name: Rocha pear spectra and soluble solids from CEOT (2019)
+description: Task 16. Soluble solids by digital refractometry (Atago PAL-1). The TG-9405CA export is narrower
+  than the acquisition range.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Rui Guerra, Dário Passos and CEOT–University of Algarve, CEOT pear spectroscopy datasets, distributed
+  through NIRBENCH-DL v0.1, CC BY 4.0. © 2026 Dário Passos. See https://doi.org/10.3390/s19235165. Provided
+  as-is without warranties.
+sources:
+- source_id: X
+  name: Rocha
+  vendor: Hamamatsu
+  instrument_name: Hamamatsu TG-9405CA
+  modality: NIR
+  axis_unit: nm
+  axis_min: 499.605
+  axis_max: 1102.362
+  signal_type: auto
+  n_observations: 3300
+  n_variables: 875
+variables:
+- name: measurement
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: brix
+  role: target
+  type: numeric
+  unit: °Brix
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: CEOT task 16 file names
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Rui Guerra, Dário Passos and CEOT–University of Algarve
+  reference_method: Task 16. Soluble solids by digital refractometry (Atago PAL-1). The TG-9405CA export
+    is narrower than the acquisition range.
+  raw_sha256:
+  - 6ece294571b84402b148cd883f10d9e45654280a0aed0f0176b2c9b42a503c37
+  - 85a94a54fff5aefb943f1209b35859a00dc3efed47ad411336f99d75291e3969
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Measurement numbers do not establish physical fruit identity. Reflectance and log(1/R) are both discussed
+    in the article. Native file membership retained.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Rui Guerra, Dário Passos and CEOT–University of Algarve
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Rui Guerra, Dário Passos
+    and CEOT–University of Algarve, CEOT pear spectroscopy datasets, distributed through NIRBENCH-DL v0.1,
+    CC BY 4.0. © 2026 Dário Passos. See https://doi.org/10.3390/s19235165. Provided as-is without warranties.
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://raw.githubusercontent.com/DeepLightLab/NIRBENCH_DL_v0.1/5228f229ac3b284f227b12b0c15884291ef9b2b2/datasets/16-CEOT_pears_2019_brix/data_test.csv
+  access: open
+  license: CC-BY-4.0
+  title: CEOT pear spectroscopy datasets, 16-CEOT_pears_2019_brix
+  expected_files:
+  - data_test.csv
+  alive: true
+  notes: Release 5228f229ac3b284f227b12b0c15884291ef9b2b2. https://github.com/DeepLightLab/NIRBENCH_DL_v0.1
+- kind: url
+  mode: raw
+  locator: https://raw.githubusercontent.com/DeepLightLab/NIRBENCH_DL_v0.1/5228f229ac3b284f227b12b0c15884291ef9b2b2/datasets/16-CEOT_pears_2019_brix/data_train.csv
+  access: open
+  license: CC-BY-4.0
+  title: CEOT pear spectroscopy datasets, 16-CEOT_pears_2019_brix
+  expected_files:
+  - data_train.csv
+  alive: true
+  notes: Release 5228f229ac3b284f227b12b0c15884291ef9b2b2. https://github.com/DeepLightLab/NIRBENCH_DL_v0.1
+publications:
+- doi: 10.3390/s19235165
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

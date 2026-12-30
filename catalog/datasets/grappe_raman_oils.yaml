@@ -1,0 +1,144 @@
+schema_version: '2.0'
+id: grappe_raman_oils
+name: Raman spectra of olive and sunflower oil mixtures
+description: Ocean Insight QEPro, 785 nm laser, Raman shift in reciprocal centimetres. Fractions are nominal
+  preparation percentages. Exposure, power, date and scan codes are preserved.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Pierre PICOUET, GRAPPE (École Supérieure des Agricultures, INRAE), data.gouv.fr. Updated 2023-04-28.
+  https://www.data.gouv.fr/datasets/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures
+sources:
+- source_id: X
+  name: Raman
+  vendor: Ocean Insight
+  instrument_name: Ocean Insight QEPro
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 500.48
+  axis_max: 2499.305
+  signal_type: auto
+  n_observations: 605
+  n_variables: 710
+variables:
+- name: date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: obs_day
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: replicate
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: evoo_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sunflower_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: integration_ms
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: scans
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: power_mw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: series_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: evoo
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: mixture_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Original Type column, preserved as series_type.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Pierre PICOUET
+  reference_method: Ocean Insight QEPro, 785 nm laser, Raman shift in reciprocal centimetres. Fractions
+    are nominal preparation percentages. Exposure, power, date and scan codes are preserved.
+  raw_sha256:
+  - c426967faac3005b1145385d5f8da5bfa85078084f7c5931b30a9bf9fcb11758
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Groups reconstructed only for consistent days with complete five-read series. Thirty readings remain
+    unassigned. Signal is native Raman intensity.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: etalab-2.0
+  owner_steward: Pierre PICOUET
+  redistribution_rights: Under etalab-2.0. https://raw.githubusercontent.com/etalab/Licence-Ouverte/master/LO.md
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Pierre PICOUET, GRAPPE
+    (École Supérieure des Agricultures, INRAE), data.gouv.fr. Updated 2023-04-28. https://www.data.gouv.fr/datasets/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://static.data.gouv.fr/resources/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures/20230428-094746/raman-oils-raw.csv
+  access: open
+  license: etalab-2.0
+  title: Spectres Raman de mélanges d'Huiles d'Olive et de Tournesol / Raman Spectra of Olive and Sunflower
+    oil mixtures
+  expected_files:
+  - raman-oils-raw.csv
+  alive: true
+  notes: Release 2023-04-28T09:49:42.747000+00:00. https://www.data.gouv.fr/datasets/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

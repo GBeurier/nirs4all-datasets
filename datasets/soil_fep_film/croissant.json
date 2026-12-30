@@ -1,0 +1,531 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Erika Liguori (2026). FEP / MIR soil spectroscopy - chemometric analysis. Version v1. https://doi.org/10.5281/zenodo.20692826",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Handheld mid-infrared scans paired by soil depth code with laboratory results and two film controls.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "direct",
+      "sha256": "6fa07359d04f463fa5a027d87d29704957ee37c795897acaa18440e71bed24b6"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "indirect",
+      "sha256": "28e5327dd55b908df461c9f0d44580803db602b5c6ff0875faa93ec8bcf8c51d"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "film",
+      "sha256": "7f0bc1581dcdc4f5133c6b13fb7335fb4206002dffa6a0f263efbc2c26006980"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "8c266df44925a8a6927de9bbd61472a38987a9d6a9656667dc3a9d8952dfee43"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "soil_fep_film",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'direct' (130 observations x 1798 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'indirect' (130 observations x 1798 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'film' (2 observations x 1798 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/DOC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'DOC' (role target, type numeric).",
+          "name": "DOC",
+          "source": {
+            "extract": {
+              "column": "DOC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/acidity",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'acidity' (role target, type numeric).",
+          "name": "acidity",
+          "source": {
+            "extract": {
+              "column": "acidity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Al",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Al' (role target, type numeric).",
+          "name": "Al",
+          "source": {
+            "extract": {
+              "column": "Al"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Ca",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Ca' (role target, type numeric).",
+          "name": "Ca",
+          "source": {
+            "extract": {
+              "column": "Ca"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/H",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'H' (role target, type numeric).",
+          "name": "H",
+          "source": {
+            "extract": {
+              "column": "H"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mg' (role target, type numeric).",
+          "name": "Mg",
+          "source": {
+            "extract": {
+              "column": "Mg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/K",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'K' (role target, type numeric).",
+          "name": "K",
+          "source": {
+            "extract": {
+              "column": "K"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Na",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Na' (role target, type numeric).",
+          "name": "Na",
+          "source": {
+            "extract": {
+              "column": "Na"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LOI",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LOI' (role target, type numeric).",
+          "name": "LOI",
+          "source": {
+            "extract": {
+              "column": "LOI"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_CaCl2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_CaCl2' (role target, type numeric).",
+          "name": "pH_CaCl2",
+          "source": {
+            "extract": {
+              "column": "pH_CaCl2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_water",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_water' (role target, type numeric).",
+          "name": "pH_water",
+          "source": {
+            "extract": {
+              "column": "pH_water"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture' (role target, type numeric).",
+          "name": "moisture",
+          "source": {
+            "extract": {
+              "column": "moisture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_carbon",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'total_carbon' (role target, type numeric).",
+          "name": "total_carbon",
+          "source": {
+            "extract": {
+              "column": "total_carbon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/total_nitrogen",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'total_nitrogen' (role target, type numeric).",
+          "name": "total_nitrogen",
+          "source": {
+            "extract": {
+              "column": "total_nitrogen"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/client",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'client' (role metadata, type categorical).",
+          "name": "client",
+          "source": {
+            "extract": {
+              "column": "client"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/site",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'site' (role metadata, type categorical).",
+          "name": "site",
+          "source": {
+            "extract": {
+              "column": "site"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/horizon",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'horizon' (role metadata, type categorical).",
+          "name": "horizon",
+          "source": {
+            "extract": {
+              "column": "horizon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/20692826/files/Direct%20original%20scans.xlsx?download=1",
+    "https://zenodo.org/records/20692826/files/FEP_scan.csv?download=1",
+    "https://zenodo.org/records/20692826/files/Indirect%20original%20scans.xlsx?download=1",
+    "https://zenodo.org/records/20692826/files/Reference%20lab%20results.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

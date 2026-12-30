@@ -1,0 +1,156 @@
+schema_version: '2.0'
+id: broiler_tissue_nir
+name: Fresh and thawed broiler tissue spectra
+description: Preprocessed mean NIR spectra from 775 Cobb 500 broiler portions. Storage state is the documented
+  class. Tissue, portion and bird identity remain available; bird_id combines set and position_in_set.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Shahidul Islam; Asif Ahmmed; Md. Abul Hashem (2026). Handheld near-infrared spectra of fresh-chilled
+  and frozen–thawed broiler breast, thigh, drumstick and liver with scan time stamps and sample metadata.
+  Version 1. https://doi.org/10.17632/7hv3yzbdwy.1
+sources:
+- source_id: X
+  name: Published sample means
+  vendor: Stratio
+  instrument_name: Stratio LinkSquare LS-2B
+  modality: NIR
+  axis_unit: nm
+  axis_min: 711.24
+  axis_max: 1080.7
+  signal_type: auto
+  n_observations: 775
+  n_variables: 382
+variables:
+- name: sample
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: tissue
+  role: metadata
+  type: categorical
+  classes:
+  - Breast
+  - Drumstick
+  - Liver
+  - Thigh
+  semantic_role: experimental_context
+  derived_from: []
+- name: state
+  role: target
+  type: categorical
+  classes:
+  - FC
+  - FT
+  semantic_role: measured_trait
+  derived_from: []
+- name: set
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: position_in_set
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: scanning_day
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: scan_time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: acquisition_order
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: file
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: first_file_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: last_file_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: count
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: bird_id
+  role: metadata
+  type: categorical
+  semantic_role: identifier
+  derived_from:
+  - set
+  - position_in_set
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Shahidul Islam; Asif Ahmmed; Md. Abul Hashem
+  reference_method: Documented storage allocation in metadata/samples.csv and spectra/sample_spectra.csv,
+    keyed by portion; the rows of metadata/row_log.csv establish scan membership.
+  raw_sha256:
+  - 97bc4c7d2f7aa3a481936164a820f1db5bc3377c9a4b731b9a05a49c0f17c2e2
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The 775 portion means represent 100 birds. Fresh-chilled and frozen–thawed portions were scanned in
+    different sessions and dates. The source file and scan date encode storage state. The averages contain
+    source-normalized and smoothed values.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Shahidul Islam; Asif Ahmmed; Md. Abul Hashem
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Shahidul Islam; Asif Ahmmed;
+    Md. Abul Hashem (2026). Handheld near-infrared spectra of fresh-chilled and frozen–thawed broiler
+    breast, thigh, drumstick and liver with scan time stamps and sample metadata. Version 1. https://doi.org/10.17632/7hv3yzbdwy.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7hv3yzbdwy/files/54f15995-e9a5-4d73-ac5a-df7b824998d1/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Handheld near-infrared spectra of fresh-chilled and frozen–thawed broiler breast, thigh, drumstick
+    and liver with scan time stamps and sample metadata
+  expected_files:
+  - Mendeley_Data_dataset.zip
+  alive: true
+  notes: Release 1. 10.17632/7hv3yzbdwy.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

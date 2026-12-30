@@ -1,0 +1,238 @@
+schema_version: '2.0'
+id: venus_golden_bagged_apples_nir
+name: Venus Golden apples through paper bags
+description: Apparent absorbance in three conditions per apple, empty paper controls, paired refractometer
+  readings and instrumental CIE color.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: yunlei ren (2026). Near-infrared spectra, SSC and colour measurements of paper-bagged Venus
+  Golden apples with reproducible maturity classification code. Version 1. https://doi.org/10.17632/psg85kd2md.1
+sources:
+- source_id: X1
+  name: through_bag_equator
+  instrument_name: Antaris II
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.6398925781245
+  axis_max: 10001.0283203125
+  signal_type: log(1/R)
+  n_observations: 130
+  n_variables: 1557
+- source_id: X2
+  name: through_bag_bottom
+  instrument_name: Antaris II
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.6398925781245
+  axis_max: 10001.0283203125
+  signal_type: log(1/R)
+  n_observations: 130
+  n_variables: 1557
+- source_id: X3
+  name: after_removal_equator
+  instrument_name: Antaris II
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.6398925781245
+  axis_max: 10001.0283203125
+  signal_type: log(1/R)
+  n_observations: 130
+  n_variables: 1557
+- source_id: X4
+  name: empty_bag_spectra
+  instrument_name: Antaris II
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.6398925781245
+  axis_max: 10001.0283203125
+  signal_type: log(1/R)
+  n_observations: 3
+  n_variables: 1557
+variables:
+- name: ssc_reading_1_brix
+  role: target
+  type: numeric
+  unit: °Brix
+  semantic_role: measured_trait
+  derived_from: []
+- name: ssc_reading_2_brix
+  role: target
+  type: numeric
+  unit: °Brix
+  semantic_role: measured_trait
+  derived_from: []
+- name: ssc_mean_brix
+  role: metadata
+  type: numeric
+  unit: °Brix
+  semantic_role: derived
+  derived_from: []
+- name: mature_class
+  role: metadata
+  type: categorical
+  semantic_role: derived
+  derived_from: []
+- name: equator_L_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: equator_a_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: equator_b_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: bottom_L_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: bottom_a_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: bottom_b_star
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: mean_L_star
+  role: metadata
+  type: numeric
+  unit: '1'
+  semantic_role: derived
+  derived_from: []
+- name: mean_a_star
+  role: metadata
+  type: numeric
+  unit: '1'
+  semantic_role: derived
+  derived_from: []
+- name: mean_b_star
+  role: metadata
+  type: numeric
+  unit: '1'
+  semantic_role: derived
+  derived_from: []
+- name: original_fold_0
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: original_fold_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: original_fold_2
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: original_fold_3
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: original_fold_4
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: condition
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectra_date_start
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectra_date_end
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ssc_date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: bag_condition
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Source folds per measurement retained as metadata.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: yunlei ren
+  reference_method: Duplicate SSC refractometer readings and instrumental equator and bottom CIE L*a*b*
+    per apple after removal. The stored means and maturity are derived metadata.
+  raw_sha256:
+  - e02dc322662f5a58e147ffddc5a34b54bf478daf04f2fe6f734dc25f4a613f1d
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Five original folds are retained by repeat. Maturity is thresholded at mean SSC ≥15 °Brix. Dates are
+    protocol ranges. Paper controls have no fruit labels.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: yunlei ren
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. yunlei ren (2026). Near-infrared
+    spectra, SSC and colour measurements of paper-bagged Venus Golden apples with reproducible maturity
+    classification code. Version 1. https://doi.org/10.17632/psg85kd2md.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/psg85kd2md/files/d25967e8-f592-4de6-ab3e-913a808337b5/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Near-infrared spectra, SSC and colour measurements of paper-bagged Venus Golden apples with reproducible
+    maturity classification code
+  expected_files:
+  - Mendeley_Data_Venus_Golden_NIR_20261117.zip
+  alive: true
+  notes: Release 1. 10.17632/psg85kd2md.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

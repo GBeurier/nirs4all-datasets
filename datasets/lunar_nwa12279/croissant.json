@@ -1,0 +1,646 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Hong-Yi Chen (2025). Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar Meteorite. Version 1. https://doi.org/10.17632/y8mhm65jfm.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Six V-NIR rock profiles and 93 Raman points across three phases. Olivine point keys match S10 and both reported peaks. Ten EPMA oxides retain explicit below-detection masks.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "profile",
+      "sha256": "2740dac2cc6e2f10e81797d6566f0345b934ac8ec05d8aa86713629ef1b12880"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "spinel_1",
+      "sha256": "9ab36514f6924b827154537e3b30a51fae660ba0a438d06d341a8fb49d16eefb"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "spinel_2",
+      "sha256": "1d5c6cd2b597850b50769de43a1989069c4bd58c68b474f4473321e371922961"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "spinel_3",
+      "sha256": "35fd6e5ad26556803266e1d1d118fae71862b71e59473975c25666dd83670b90"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "olivine",
+      "sha256": "70047f6d59eb0b8d54c889c1acd872e8de4558feae13169ca6c2a6378ded59dc"
+    },
+    {
+      "@id": "file/X6.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "pyroxene",
+      "sha256": "ee8f275c01a6dfdd186d446c78974c206c3f4c05d641e2c4be97071a457657bc"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "92e7e57d5aa321f8c6e31064cf546716f050269221637c9b74daae434e4a09c5"
+    }
+  ],
+  "keywords": [
+    "Geology & planetary materials",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "lunar_nwa12279",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'profile' (6 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'spinel_1' (2 observations x 1236 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'spinel_2' (1 observations x 1739 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'spinel_3' (28 observations x 953 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'olivine' (32 observations x 953 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "X6",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'pyroxene' (30 observations x 953 wavelengths).",
+      "field": [
+        {
+          "@id": "X6/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X6/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "name": "X6"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/phase",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'phase' (role target, type categorical).",
+          "name": "phase",
+          "source": {
+            "extract": {
+              "column": "phase"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sio2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sio2' (role target, type numeric, unit wt.%).",
+          "name": "sio2",
+          "source": {
+            "extract": {
+              "column": "sio2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tio2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'tio2' (role target, type numeric, unit wt.%).",
+          "name": "tio2",
+          "source": {
+            "extract": {
+              "column": "tio2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/al2o3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'al2o3' (role target, type numeric, unit wt.%).",
+          "name": "al2o3",
+          "source": {
+            "extract": {
+              "column": "al2o3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cr2o3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cr2o3' (role target, type numeric, unit wt.%).",
+          "name": "cr2o3",
+          "source": {
+            "extract": {
+              "column": "cr2o3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/feo",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'feo' (role target, type numeric, unit wt.%).",
+          "name": "feo",
+          "source": {
+            "extract": {
+              "column": "feo"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mno",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mno' (role target, type numeric, unit wt.%).",
+          "name": "mno",
+          "source": {
+            "extract": {
+              "column": "mno"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mgo",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mgo' (role target, type numeric, unit wt.%).",
+          "name": "mgo",
+          "source": {
+            "extract": {
+              "column": "mgo"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cao",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cao' (role target, type numeric, unit wt.%).",
+          "name": "cao",
+          "source": {
+            "extract": {
+              "column": "cao"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/na2o",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'na2o' (role target, type numeric, unit wt.%).",
+          "name": "na2o",
+          "source": {
+            "extract": {
+              "column": "na2o"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/k2o",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'k2o' (role target, type numeric, unit wt.%).",
+          "name": "k2o",
+          "source": {
+            "extract": {
+              "column": "k2o"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/below_detection",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'below_detection' (role metadata, type categorical).",
+          "name": "below_detection",
+          "source": {
+            "extract": {
+              "column": "below_detection"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/0b44022f-d2df-4a89-9968-c2e944024af4/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/32981f92-9f11-49b7-9019-2f8ceeaa894b/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/54954306-28be-49f2-ab36-f2711d0aedcf/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/60a59475-8ae9-4598-a198-0b28bec6bb73/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/6693b6fe-d989-497e-aace-9000034f4a5f/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/9024298a-e397-4689-aa7b-aa615638e5b2/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/a85cdcbd-f63e-4d03-81d3-26aae17e3e82/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/b682cf07-b324-4289-96db-b026eadaa5f5/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/c05287ba-c5ae-48d6-bce6-9622b9e4a40e/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/ceb7f285-780d-4836-8cd6-d2d14c394049/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/e8259c0b-05ad-489a-8bd6-7ed9fd4786d6/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

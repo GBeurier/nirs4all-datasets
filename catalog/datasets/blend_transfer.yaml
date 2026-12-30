@@ -1,0 +1,139 @@
+schema_version: '2.0'
+id: blend_transfer
+name: Croscarmellose process transfer
+description: NIR spectra by calibration, testing, development and continuous manufacturing line.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- NIR
+citation: 'Rodolfo Romañach; Andrés D. Román-Ospino; James V. Scicolone; Barbara B. Alvarado-Hernandez;
+  Carlos Ortega-Zuniga (2019). Data for: Method transfer of a near-infrared spectroscopic method for blend
+  uniformity in a poorly flowing and hygroscopic blend. Version 1. https://doi.org/10.17632/gs3mhnxsr5.1'
+sources:
+- source_id: X1
+  name: calibration
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 615
+  n_variables: 4148
+- source_id: X2
+  name: test
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.94
+  axis_max: 11997.9
+  signal_type: auto
+  n_observations: 160
+  n_variables: 4148
+- source_id: X3
+  name: development
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.79
+  axis_max: 11997.4
+  signal_type: auto
+  n_observations: 1362
+  n_variables: 4148
+- source_id: X4
+  name: additional
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.79
+  axis_max: 11997.4
+  signal_type: auto
+  n_observations: 850
+  n_variables: 4148
+- source_id: X5
+  name: cm_line
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.79
+  axis_max: 11997.4
+  signal_type: auto
+  n_observations: 379
+  n_variables: 4148
+variables:
+- name: primary_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: partition_name
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reported_class
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cross_level
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Rodolfo Romañach; Andrés D. Román-Ospino; James V. Scicolone; Barbara B. Alvarado-Hernandez;
+    Carlos Ortega-Zuniga
+  reference_method: NIR spectra by calibration, testing, development and continuous manufacturing line.
+  raw_sha256:
+  - 0ec79baaae6acda75df139fc8bd7b04a71296ab0b7cfc2c8cd1df0598ad3a38b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Only the original calibration class percentage is retained. It is relative to the formulation target.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Rodolfo Romañach; Andrés D. Román-Ospino; James V. Scicolone; Barbara B. Alvarado-Hernandez;
+    Carlos Ortega-Zuniga
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Rodolfo Romañach; Andrés
+    D. Román-Ospino; James V. Scicolone; Barbara B. Alvarado-Hernandez; Carlos Ortega-Zuniga (2019). Data
+    for: Method transfer of a near-infrared spectroscopic method for blend uniformity in a poorly flowing
+    and hygroscopic blend. Version 1. https://doi.org/10.17632/gs3mhnxsr5.1'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/gs3mhnxsr5/files/63fc3aaf-943e-4ace-8d70-9d6172a1f630/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Method transfer of a near-infrared spectroscopic method for blend uniformity in a
+    poorly flowing and hygroscopic blend.'
+  expected_files:
+  - Spectral Matrix Paper data.xlsx
+  alive: true
+  notes: Release 1. 10.17632/gs3mhnxsr5.1
+publications:
+- doi: 10.1016/j.jpba.2019.113054
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

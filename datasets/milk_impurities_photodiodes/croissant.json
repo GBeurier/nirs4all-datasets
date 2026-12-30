@@ -1,0 +1,302 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Pranali Modi; Janvi Bhanushali; Maahi Shah; Dhruvi Dhulia; Madhuri Barochiya (2024). A Spectral Dataset of both Liquid and Solid Milk with Impurities for some Milk Impurity Detection. Version 1. https://doi.org/10.17632/3gxjgxkg76.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Elementary solid and liquid milk recordings from an eight-band sensor. Solid purity labels are matched on timestamp, settings and all eight counts.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "solid",
+      "sha256": "10d878a8c487f0870a546b072bbd4be880ade204fdad6e3856c598179a4bd280"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "liquid",
+      "sha256": "aac2e6c38e02cec9e02af6cf5d0079a570a1787591d4532ee2440a3e8fb53a38"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "eb8420de1dd46caeb2b16328e20eb2aee6a13b1eba0364cfe8e497393dfe9aa5"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "milk_impurities_photodiodes",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'solid' (23777 observations x 8 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the index axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'liquid' (19143 observations x 8 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the index axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'time' (role metadata, type categorical).",
+          "name": "time",
+          "source": {
+            "extract": {
+              "column": "time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/integration",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'integration' (role metadata, type categorical).",
+          "name": "integration",
+          "source": {
+            "extract": {
+              "column": "integration"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/current",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'current' (role metadata, type categorical).",
+          "name": "current",
+          "source": {
+            "extract": {
+              "column": "current"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/purity",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'purity' (role target, type categorical).",
+          "name": "purity",
+          "source": {
+            "extract": {
+              "column": "purity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/recording",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'recording' (role metadata, type categorical).",
+          "name": "recording",
+          "source": {
+            "extract": {
+              "column": "recording"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/0dc343e0-7aca-4969-bb3e-adcf360469c2/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/44aa8bb5-7ae5-4913-bc61-0274aa12d9f4/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/5c1871ff-815f-4aa7-a4ce-f20d77c191bd/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/6527d63b-3437-43f5-a3d6-91ca9c484e39/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/7d49738a-be35-45ae-a46d-d292ca6df61a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/8ebea9ab-5683-4e8e-912e-1c56d97af008/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/a269cf08-3e50-4d9a-93db-a3d437adf574/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/a566343c-58c1-4611-8e2b-a87ec823c9cf/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/b19ac9d6-cc6e-4fef-8440-d8167db0676a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/b9947190-648a-4609-8653-262c10ba4df6/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/c1fac313-f506-4de9-8254-fe0e74d9d396/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/cba68a45-3b87-418f-a2bd-ba9f2125eb5f/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/e6460c4c-d3db-4a93-8165-eb03b3a1cb8e/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/ec84203d-5ee7-4f12-96ed-04cc33c83377/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/f3b9c901-d367-4707-8ee5-aa470bea44e8/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3gxjgxkg76/files/feafe8ac-1f01-4cbf-8a9f-0ccd6c5c2019/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

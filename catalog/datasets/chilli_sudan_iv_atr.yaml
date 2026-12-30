@@ -1,0 +1,127 @@
+schema_version: '2.0'
+id: chilli_sudan_iv_atr
+name: Pure and Sudan IV adulterated red chilli powders
+description: Two native ATR-FTIR wavenumber grids. The source sheets declare pure and intentionally adulterated
+  powders. Preserve all 56 pure and 84 adulterated readings by sheet and workbook column.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Dilpreet Singh Brar; Birmohan Singh; Vikas Nanda (2026). ATR-FTIR Spectral Data of Pure Red
+  Chilli Powder and Sudan(IV) adulterated Red Chilli Powder. Version 1. https://doi.org/10.17632/gwgn2th6mg.1
+sources:
+- source_id: X1
+  name: RcP_Adulterted_with_SudanIV
+  vendor: Perkin Elmer
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.4205
+  axis_max: 3999.4335
+  signal_type: transmittance
+  n_observations: 84
+  n_variables: 1798
+- source_id: X2
+  name: Pure_RcP
+  vendor: Perkin Elmer
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 700.7395
+  axis_max: 3699.3828
+  signal_type: transmittance%
+  n_observations: 56
+  n_variables: 1610
+variables:
+- name: native_label
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+  derived_from: []
+- name: workbook_column
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sudan_status
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: variety_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: dose_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: source_suffix
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: variety_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Dilpreet Singh Brar; Birmohan Singh; Vikas Nanda
+  reference_method: Preparation status from the two named worksheets. The source reports deliberate addition
+    of Sudan IV to selected powders.
+  raw_sha256:
+  - 57ea835b32bf7ba371b40ce509bf188fae518759271f7c5255b2951651abc574
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The sheet and grid reveal the treatment class. Repeated labels and exact spectral duplicates occur.
+    The dose strings conflict with a reported 100 ppm minimum and are not quantitative references. Only
+    the pure sheet explicitly labels percent.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Dilpreet Singh Brar; Birmohan Singh; Vikas Nanda
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Dilpreet Singh Brar; Birmohan
+    Singh; Vikas Nanda (2026). ATR-FTIR Spectral Data of Pure Red Chilli Powder and Sudan(IV) adulterated
+    Red Chilli Powder. Version 1. https://doi.org/10.17632/gwgn2th6mg.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/gwgn2th6mg/files/79531594-5639-4a5a-beb0-dbea428ee0d0/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: ATR-FTIR Spectral Data of Pure Red Chilli Powder and Sudan(IV) adulterated Red Chilli Powder
+  expected_files:
+  - FTIR_DATA_Pure_RcP_Sudan(IV)_AdulteratedRcP.xlsx
+  alive: true
+  notes: Release 1. 10.17632/gwgn2th6mg.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

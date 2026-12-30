@@ -1,0 +1,482 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Zablon, Faith; Pathiraja, Gayani; Aravamudhan, Shyam; Dellinger, Kristen (2026). Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'. Version v1. https://doi.org/10.5281/zenodo.18658130",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Raman references and SERS series on gold decorated molybdenum disulfide. Native measured series, with the original sampling retained.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Raman_MoS2_MoS2@Au",
+      "sha256": "46aab7fc5e12b3806da7fa9714cce8a521fcf8cb74bfdd694d96a41bcbf91624"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Synthetic indistinguishable labels",
+      "sha256": "1bd4d40f58971618bea3152ab47a6209bed776db98c7f99ab6216cf4867fb39b"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Cellular miR-210-3p_Cy3",
+      "sha256": "1a96204e31893132f4523beda489f0717ae1cd3a851cd36be0f5532b3cd10bee"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Cellular miR-9-3p_Cy5.5",
+      "sha256": "1b5faeb8de3284b9ca35175b2c2787ffe384777d01acf8e685eb2e18e33bcb96"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "MoS2@Au_Cy3_Cy5.5 controls",
+      "sha256": "4a754d176310289c204dc23b43babc47222273a785e827f0dffcc94093336578"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "f07fe2d4f9ff52cc4a1cf21805fd4d7281234ec39a5e36b285b568a1f9fe3b73"
+    }
+  ],
+  "keywords": [
+    "Chemistry",
+    "Raman"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "mos2_gold_raman",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Raman_MoS2_MoS2@Au' (2 observations x 219 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Synthetic indistinguishable labels' (10 observations x 775 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Cellular miR-210-3p_Cy3' (8 observations x 772 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Cellular miR-9-3p_Cy5.5' (7 observations x 775 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'MoS2@Au_Cy3_Cy5.5 controls' (2 observations x 438 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/series_name",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'series_name' (role metadata, type categorical).",
+          "name": "series_name",
+          "source": {
+            "extract": {
+              "column": "series_name"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/native_condition",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'native_condition' (role metadata, type categorical).",
+          "name": "native_condition",
+          "source": {
+            "extract": {
+              "column": "native_condition"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/synthetic_nominal_nmolar",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'synthetic_nominal_nmolar' (role target, type numeric, unit nM).",
+          "name": "synthetic_nominal_nmolar",
+          "source": {
+            "extract": {
+              "column": "synthetic_nominal_nmolar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cellular_mir210_nominal_nmolar",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cellular_mir210_nominal_nmolar' (role target, type numeric, unit nM).",
+          "name": "cellular_mir210_nominal_nmolar",
+          "source": {
+            "extract": {
+              "column": "cellular_mir210_nominal_nmolar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cellular_mir9_nominal_nmolar",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cellular_mir9_nominal_nmolar' (role target, type numeric, unit nM).",
+          "name": "cellular_mir9_nominal_nmolar",
+          "source": {
+            "extract": {
+              "column": "cellular_mir9_nominal_nmolar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/18658130/files/Fig%202a_Raman_MoS2_MoS2%40Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%202b_UV-Vis%20MoS2_MoS2%40Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%204a_XPS%20Mo3d%20after%20Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%204b_XPS%20Sp2%20after%20Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%204c_XPS%20Au4f%20with%20MoS2.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%206a_SUPP%20S4b_Raman_Synthetic%20miR-9-3p_Cy5.5.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%207a_SUPP%20S4d_Raman_Cellular%20miR-210-3p_Cy3.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig%208a_SUPP%20S4c_Raman_Cellular%20miR-9-3p_Cy5.5.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/Fig5a_SUPP%20S4a_Raman_Synthetic%20miR-210-3p_Cy3.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/SUPP%20S1a_XPS_Mo3d%20before%20Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/SUPP%20S1b_XPS_S2s%20before%20Au.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/SUPP%20S2_Raman_MoS2%40Au_Cy3_Cy5.5%20controls.xlsx?download=1",
+    "https://zenodo.org/records/18658130/files/SUPP%20S3_PCR%20data_cell%20derived%20miRNA.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

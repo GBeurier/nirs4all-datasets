@@ -1,0 +1,118 @@
+schema_version: '2.0'
+id: baltic_bark_reflectance
+name: Stem bark reflectance by tree species
+description: Ten original species means (X) and 200 individual stem spectra (X2) on the same 204 bands,
+  20 per taxon.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- hyperspectral
+citation: Jussi Juola; Aarne Hovi; Miina Rautiainen (2021). A dataset of stem bark reflectance spectra
+  for boreal and temperate tree species. Version 1. https://doi.org/10.17632/pwfxgzz5fj.1 Also cite Juola,
+  Hovi and Rautiainen (2022), doi:10.17632/pwfxgzz5fj.2 and doi:10.1002/ece3.8718.
+sources:
+- source_id: X
+  name: Species means
+  vendor: Specim
+  instrument_name: Specim IQ
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: reflectance
+  n_observations: 10
+  n_variables: 204
+- source_id: X2
+  name: Individual trees
+  vendor: Specim
+  instrument_name: Specim IQ
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: reflectance
+  n_observations: 200
+  n_variables: 204
+variables:
+- name: taxon
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Jussi Juola; Aarne Hovi; Miina Rautiainen
+  reference_method: Botanical species recorded per individual stem image in Juola et al., Mendeley Data
+    v2. Each v1 species mean is also labelled but must be excluded from model validation.
+  raw_sha256:
+  - 530a658c335f57e59ea4e15c8915c57544c3c521c7062911f440d35df60c7a60
+  - eb7ccfeb481d3a0e4a42e9afa73d3e8fc250f51b2a51ebe65bf0d9e3f4aebb1a
+  - 670181b1aed0130a7fed89a89b6a91fd752f79768bdaab9d851955d16b38dea1
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The ten prototypes are means of the individual spectra. Never pool them or use them as a held-out
+    set. Tree codes are row identifiers only. Keep source codes and label-related fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Jussi Juola; Aarne Hovi; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Jussi Juola; Aarne Hovi;
+    Miina Rautiainen (2021). A dataset of stem bark reflectance spectra for boreal and temperate tree
+    species. Version 1. https://doi.org/10.17632/pwfxgzz5fj.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pwfxgzz5fj/files/fb0cd23a-f51a-41bf-9ed5-b8c42ab16646/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of stem bark reflectance spectra for boreal and temperate tree species
+  expected_files:
+  - a_dataset_of_stem_bark_reflectance_spectra_for_boreal_and_temperate_tree_species_Juola_et_al_2021.csv
+  alive: true
+  notes: Release 1. 10.17632/pwfxgzz5fj.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pwfxgzz5fj/files/0171736c-d95a-4f4f-a3b5-a4ac0e970469/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of stem bark reflectance spectra for boreal and temperate tree species
+  expected_files:
+  - 200_stem_bark_reflectance_spectra_Juola_et_al_2022.csv
+  alive: true
+  notes: Release 2. doi:10.17632/pwfxgzz5fj.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/pwfxgzz5fj/files/84d788f8-6ae6-4cef-a268-42b869bfa353/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: A dataset of stem bark reflectance spectra for boreal and temperate tree species
+  expected_files:
+  - mean_tree_species_stem_bark_reflectance_spectra_Juola_et_al_2021.csv
+  alive: true
+  notes: Release 2. doi:10.17632/pwfxgzz5fj.2
+publications:
+- doi: 10.1002/ece3.8718
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

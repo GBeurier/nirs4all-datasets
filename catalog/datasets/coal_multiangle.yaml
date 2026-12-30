@@ -1,0 +1,199 @@
+schema_version: '2.0'
+id: coal_multiangle
+name: Multi-angle coal and host rock reflectance
+description: Near-infrared reflectance from 24 materials at multiple illumination angles, detector geometries
+  and grain sizes. Sample documentation links the spectra to coal analyses and XRF percentages.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- NIR
+citation: Yuanbo Lv; Shibo Wang; En Yang; Shirong Ge (2024). A near infrared spectroscopy dataset of coal
+  and coal-measure rock under diverse conditions. Version v3. https://doi.org/10.5281/zenodo.11075661
+sources:
+- source_id: X
+  name: reflectance
+  vendor: Avantes
+  instrument_name: AvaSpec-NIR512-2.5-HSC-EVO
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1000.0
+  axis_max: 2499.0
+  signal_type: reflectance%
+  n_observations: 10496
+  n_variables: 1500
+variables:
+- name: light_deg
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: light_dm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: detector_deg
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: detector_dm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: azimuth_deg
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: granularity
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: material_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: base_type
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: producer
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectrograph
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Fcad
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Vad
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Aad
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Mad
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: SiO2
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Al2O3
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Fe2O3
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: K2O
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: MgO
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Na2O
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: CaO
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Substrate
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yuanbo Lv; Shibo Wang; En Yang; Shirong Ge
+  reference_method: Near-infrared reflectance from 24 materials at multiple illumination angles, detector
+    geometries and grain sizes. Sample documentation links the spectra to coal analyses and XRF percentages.
+  raw_sha256:
+  - b960ddf154c05843065302048670eb5d93c6ad3c642d630bd6dba32c127effa9
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Chemistry is shared across all readings of a material. Three conflicting XRF profiles and an unconfirmed
+    sodium oxide zero are withheld. Geometry coverage varies by material. Keep each sample together.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yuanbo Lv; Shibo Wang; En Yang; Shirong Ge
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yuanbo Lv; Shibo Wang;
+    En Yang; Shirong Ge (2024). A near infrared spectroscopy dataset of coal and coal-measure rock under
+    diverse conditions. Version v3. https://doi.org/10.5281/zenodo.11075661
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/11075661/files/Spectroscopy%20dataset.tgz?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A near infrared spectroscopy dataset of coal and coal-measure rock under diverse conditions
+  expected_files:
+  - Spectroscopy dataset.tgz
+  alive: true
+  notes: Release v3. 10.5281/zenodo.11075661
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,369 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Belt, Tiina; Awais, Muhammad (2024). Progressive degradation of acetylated wood by the brown rot fungi Coniophora puteana and Rhodonia placenta. Version v1. https://doi.org/10.5281/zenodo.12570844",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Scots pine exposed to brown rot with ATR-FTIR measurements, masses and assayed acetyl content.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "processed",
+      "sha256": "bad9feda809ac83528eec104c32bbe57b2fa17841c633c85b5a17104f36d61a8"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "raw",
+      "sha256": "8c1dec1dc359e56ed5c8311f7de2db0c1cbcd147479a6f01860bad574c2b5186"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5954b331905ce18f39aa46345e7f3e9332cc319e04739c089a7ea44204715e67"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "acetylated_pine_decay",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'processed' (269 observations x 519 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'raw' (269 observations x 1868 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/preparation",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'preparation' (role target, type categorical).",
+          "name": "preparation",
+          "source": {
+            "extract": {
+              "column": "preparation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fungus",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'fungus' (role target, type categorical).",
+          "name": "fungus",
+          "source": {
+            "extract": {
+              "column": "fungus"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tube",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'tube' (role metadata, type numeric).",
+          "name": "tube",
+          "source": {
+            "extract": {
+              "column": "tube"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/position",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'position' (role metadata, type numeric).",
+          "name": "position",
+          "source": {
+            "extract": {
+              "column": "position"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/initial_mass",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'initial_mass' (role target, type numeric, unit g).",
+          "name": "initial_mass",
+          "source": {
+            "extract": {
+              "column": "initial_mass"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/modified_mass",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'modified_mass' (role target, type numeric, unit g).",
+          "name": "modified_mass",
+          "source": {
+            "extract": {
+              "column": "modified_mass"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/wet_mass",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'wet_mass' (role target, type numeric, unit g).",
+          "name": "wet_mass",
+          "source": {
+            "extract": {
+              "column": "wet_mass"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/decayed_mass",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'decayed_mass' (role target, type numeric, unit g).",
+          "name": "decayed_mass",
+          "source": {
+            "extract": {
+              "column": "decayed_mass"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/acetyl",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'acetyl' (role target, type numeric, unit %).",
+          "name": "acetyl",
+          "source": {
+            "extract": {
+              "column": "acetyl"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/occurrence",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'occurrence' (role metadata, type numeric).",
+          "name": "occurrence",
+          "source": {
+            "extract": {
+              "column": "occurrence"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1007/s00226-024-01620-8",
+    "https://zenodo.org/records/12570844/files/Mass%20data%20and%20acetyl%20content.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Preprocessed%20FTIR%20spectra_18%25.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Preprocessed%20FTIR%20spectra_9%25.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Preprocessed%20FTIR%20spectra_reference.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Unprocessed%20FTIR%20spectra_18%25.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Unprocessed%20FTIR%20spectra_9%25.csv?download=1",
+    "https://zenodo.org/records/12570844/files/Unprocessed%20FTIR%20spectra_reference.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

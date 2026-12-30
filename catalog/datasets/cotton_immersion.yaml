@@ -1,0 +1,168 @@
+schema_version: '2.0'
+id: cotton_immersion
+name: Dyed cotton after water immersion
+description: Cotton Raman scans with source week, medium and dye labels. Shared unexposed controls are
+  represented once.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: 'Claire Sasaki; Shannon Bober; Aidan P. Holman; Dmitry Kurouski (2026). Dataset for: Identification
+  of dyes on fabric exposed to lake and ocean water using near-infrared excitation Raman spectroscopy.
+  Version v1. https://doi.org/10.5281/zenodo.18881278'
+sources:
+- source_id: X1
+  name: blue_lake
+  vendor: Agilent
+  instrument_name: Resolve
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 350.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 141
+  n_variables: 1651
+- source_id: X2
+  name: blue_ocean
+  vendor: Agilent
+  instrument_name: Resolve
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 350.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 174
+  n_variables: 1651
+- source_id: X3
+  name: mag_lake
+  vendor: Agilent
+  instrument_name: Resolve
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 350.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 198
+  n_variables: 1651
+- source_id: X4
+  name: mag_ocean
+  vendor: Agilent
+  instrument_name: Resolve
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 350.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 175
+  n_variables: 1651
+variables:
+- name: dye
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: medium
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: week
+  role: target
+  type: numeric
+  unit: week
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Claire Sasaki; Shannon Bober; Aidan P. Holman; Dmitry Kurouski
+  reference_method: Cotton Raman scans with source week, medium and dye labels. Shared unexposed controls
+    are represented once.
+  raw_sha256:
+  - 115cadfcde29ef842a7749ab3a74bdf644d2edcb0f2adbf16f4e470b8d40faca
+  - 94a5b9dc02b808acd78768415dc00e3d79e55d52327615ff1396fec7750f2353
+  - e0048c19b6236a0cd880a6af932da8a66af85cced23be4780ca70ad47deb5e15
+  - 4f3c7872d4865532597d51ce471da9dddf9f1081cf3a15184a04a51dd5f7dec4
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Two control identifiers recur under both dyes with nearly identical spectra. The four ambiguous dye
+    labels are masked.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Claire Sasaki; Shannon Bober; Aidan P. Holman; Dmitry Kurouski
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Claire Sasaki; Shannon
+    Bober; Aidan P. Holman; Dmitry Kurouski (2026). Dataset for: Identification of dyes on fabric exposed
+    to lake and ocean water using near-infrared excitation Raman spectroscopy. Version v1. https://doi.org/10.5281/zenodo.18881278'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881278/files/BlueLakeFabric_Raw.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: Identification of dyes on fabric exposed to lake and ocean water using near-infrared
+    excitation Raman spectroscopy'
+  expected_files:
+  - BlueLakeFabric_Raw.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881278
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881278/files/BlueOceanFabric_Raw.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: Identification of dyes on fabric exposed to lake and ocean water using near-infrared
+    excitation Raman spectroscopy'
+  expected_files:
+  - BlueOceanFabric_Raw.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881278
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881278/files/MagentaLakeFabric_Raw.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: Identification of dyes on fabric exposed to lake and ocean water using near-infrared
+    excitation Raman spectroscopy'
+  expected_files:
+  - MagentaLakeFabric_Raw.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881278
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18881278/files/MagentaOceanFabric_Raw.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset for: Identification of dyes on fabric exposed to lake and ocean water using near-infrared
+    excitation Raman spectroscopy'
+  expected_files:
+  - MagentaOceanFabric_Raw.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18881278
+publications:
+- doi: 10.1039/D5AY01973G
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

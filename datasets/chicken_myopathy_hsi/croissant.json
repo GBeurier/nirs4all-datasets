@@ -1,0 +1,466 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "M\u00edriam Mu\u00f1oz-Lapeira (2024). VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES AND THEIR DURABILITY. Version 1. https://doi.org/10.17632/3k6t4jnsrz.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Three self-identifying tabular exports from hyperspectral imaging of chicken breast fillets. Native region, storage-time and myopathy codes are retained where supplied.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Source-labelled absorbance",
+      "sha256": "adc689d51a6ba806c36662e452fa5d9155ed12034b1b2ca9ae57bdb7bb609bbd"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ROI spectra",
+      "sha256": "aa392fe4c7e43a15d84bcad7ddb75087b898eab5fcbada206b947a9fc17520dd"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Additional ROI spectra",
+      "sha256": "037ee6c809765d4a334c952f34dd5ef5bae39259c021d49e8c41669d04e71ede"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "3a9aa6a35691af57dbe3729cf49c957f59c8a2612ffbe15f4cd455412dba8204"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "hyperspectral"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "chicken_myopathy_hsi",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Source-labelled absorbance' (234 observations x 300 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ROI spectra' (309 observations x 300 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Additional ROI spectra' (6 observations x 300 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/source_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'source_row' (role metadata, type categorical).",
+          "name": "source_row",
+          "source": {
+            "extract": {
+              "column": "source_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/roi_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'roi_code' (role metadata, type categorical).",
+          "name": "roi_code",
+          "source": {
+            "extract": {
+              "column": "roi_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/storage_time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'storage_time' (role metadata, type categorical).",
+          "name": "storage_time",
+          "source": {
+            "extract": {
+              "column": "storage_time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/WB",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'WB' (role metadata, type categorical).",
+          "name": "WB",
+          "source": {
+            "extract": {
+              "column": "WB"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SM",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'SM' (role metadata, type categorical).",
+          "name": "SM",
+          "source": {
+            "extract": {
+              "column": "SM"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/chicken_group",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'chicken_group' (role metadata, type categorical).",
+          "name": "chicken_group",
+          "source": {
+            "extract": {
+              "column": "chicken_group"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/wooden_breast_grade",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'wooden_breast_grade' (role target, type categorical).",
+          "name": "wooden_breast_grade",
+          "source": {
+            "extract": {
+              "column": "wooden_breast_grade"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spaghetti_meat_grade",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spaghetti_meat_grade' (role target, type categorical).",
+          "name": "spaghetti_meat_grade",
+          "source": {
+            "extract": {
+              "column": "spaghetti_meat_grade"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/storage_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'storage_stage' (role target, type categorical).",
+          "name": "storage_stage",
+          "source": {
+            "extract": {
+              "column": "storage_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/myopathy",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'myopathy' (role metadata, type categorical).",
+          "name": "myopathy",
+          "source": {
+            "extract": {
+              "column": "myopathy"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/roi_myopathy",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'roi_myopathy' (role target, type categorical).",
+          "name": "roi_myopathy",
+          "source": {
+            "extract": {
+              "column": "roi_myopathy"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/00c1e9d5-8343-4aab-bf95-452c137a3095/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/032c534c-c7a5-47d5-bcb7-26148e5be765/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/1ec9ed2f-f7fb-460c-bfe8-1869afc37867/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/387d861b-22f4-4125-a640-bb8df470fe72/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/5853cc0d-3ee0-413f-86a4-7871efcd418f/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/66bd19fd-d301-4ce9-a4f0-01819f3e7ef8/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/7fe74e0b-1a67-4583-b700-ec332828868c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/86e02ab6-52b2-4a69-a89b-bee6545d8d67/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/896b4568-a78a-4a12-ac49-943ac9790502/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/9307d3e8-23f1-4308-aefe-6518e69256f9/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/c685de37-f066-44ec-af0d-e833b765f34a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/d8272234-413b-4a8d-a986-d51ce054b946/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/e9602964-4510-49ff-80cb-10106d3cc6b3/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/ffe7b1e9-599a-4617-bd39-afabcbab6617/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

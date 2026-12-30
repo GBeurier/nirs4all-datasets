@@ -1,0 +1,201 @@
+schema_version: '2.0'
+id: coffee_silverskin_atr
+name: ATR-FTIR spectra of fermented coffee silverskin
+description: The 420 spectra and wet-basis moisture values are unchanged between releases 3 and 5. Cultivars
+  and fermentation settings follow the revised workbook.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Gentil Andres Collazos-Escobar; Anyi Lorena Ramón Ossa; Maria Elena Medina Orjuela; Andrés F.
+  Bahamón-Monje; Nelson Gutierrez Guzman (2026). Exploratory modeling of the influence of coffee fermentation
+  on silverskin spectral fingerprints using Fourier-Transform Infrared spectral data and R-based statistical
+  tools. Version 3. https://doi.org/10.17632/zk545wdcz2.3 Also cite Collazos-Escobar et al. (2026), Mendeley
+  Data release 5, doi:10.17632/zk545wdcz2.5.
+sources:
+- source_id: X
+  name: Coffee silverskin ATR-FTIR
+  modality: MIR
+  axis_unit: none
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: auto
+  n_observations: 420
+  n_variables: 900
+variables:
+- name: Treatment
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Washed
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Semi-dry
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Caturra
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Colombia
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Castillo
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: ED
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: T(15ºC)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: T(25ºC)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: T(35ºC)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: F(12h)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: F(24h)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: F(48h)
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: moisture_wet_basis
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  original_name: Moisture content (%wet basis)
+  derived_from: []
+- name: workbook_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: coffee_process
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: coffee_cultivar
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: fermentation_temperature
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: experimental_context
+  derived_from: []
+- name: fermentation_duration
+  role: target
+  type: numeric
+  unit: h
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Gentil Andres Collazos-Escobar; Anyi Lorena Ramón Ossa; Maria Elena Medina Orjuela; Andrés
+    F. Bahamón-Monje; Nelson Gutierrez Guzman
+  reference_method: Cultivar from release 5 indicators verified against Treatment. Ten contradictory labels
+    in release 3 are resolved in both releases 4 and 5. Washed or semi-dry treatment from mutually exclusive
+    indicators checked against Treatment. Nominal fermentation duration in hours from the F indicators
+    and Treatment. Nominal setpoint in release 5. Settings of 20, 25 and 32 degrees Celsius replace the
+    earlier 15, 25 and 35. ED rows have no numeric temperature. Reported wet-basis moisture percentage
+    in column N of data, repeated across spectral readings.
+  raw_sha256:
+  - 8ad3d9c967ae8b1743a5abbb7ee58f334cdea03b2b57ab27209339f18ba59a01
+  - 9e5e078deda0cfdd90e6f0e002569a4a2657258a3d87cd7bd12838c8804d0815
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Original indicators in metadata preserve edition 3. Use the corrected labels from edition 5 for cultivar
+    and temperature. The companion R script uses older settings. Temperatures are nominal and missing
+    for ED. The exported axis and signal units are unspecified. Keep repeated treatments grouped. Keep
+    source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Gentil Andres Collazos-Escobar; Anyi Lorena Ramón Ossa; Maria Elena Medina Orjuela; Andrés
+    F. Bahamón-Monje; Nelson Gutierrez Guzman
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Gentil Andres Collazos-Escobar;
+    Anyi Lorena Ramón Ossa; Maria Elena Medina Orjuela; Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman
+    (2026). Exploratory modeling of the influence of coffee fermentation on silverskin spectral fingerprints
+    using Fourier-Transform Infrared spectral data and R-based statistical tools. Version 3. https://doi.org/10.17632/zk545wdcz2.3
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/zk545wdcz2/files/734c44d9-1aaa-43bc-9280-97c949cccd7a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Exploratory modeling of the influence of coffee fermentation on silverskin spectral fingerprints
+    using Fourier-Transform Infrared spectral data and R-based statistical tools
+  expected_files:
+  - SpectralDataSilverskin.xlsx
+  alive: true
+  notes: Release 3. 10.17632/zk545wdcz2.3
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/zk545wdcz2/files/1d27fc57-8128-447e-bf19-2763e77d9735/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Exploratory modeling of the influence of coffee fermentation on silverskin spectral fingerprints
+    using Fourier-Transform Infrared spectral data and R-based statistical tools
+  expected_files:
+  - RawSpectralDataCoffeeSilverskin.xlsx
+  alive: true
+  notes: Release 5. doi:10.17632/zk545wdcz2.5
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,422 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Petri R. Forsstr\u00f6m; Aarne Hovi; Jussi Juola; Miina Rautiainen (2024). Dataset of tree canopy structure, understory reflectance spectra and fractional cover in hemiboreal and temperate forest areas in Estonia and the Czech Republic. Version 2. https://doi.org/10.17632/9dx32rszp8.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Release 2. Fifteen positions in each of 31 stands. Stand characteristics joined by stand number.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Understory",
+      "sha256": "8c8586d553ff54b8f5e9245692c473ec408c1f74d8b23a172cfc125b13fb7cf9"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "8f4ba1ef8ceb7612aefa38cdefe38e892a80b6d85d06b616af9abc94c41380f1"
+    }
+  ],
+  "keywords": [
+    "Plant ecology & vegetation",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "hemiboreal_understory",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Understory' (465 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Stand nr",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Stand nr' (role metadata, type categorical).",
+          "name": "Stand nr",
+          "source": {
+            "extract": {
+              "column": "Stand nr"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Position",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Position' (role metadata, type categorical).",
+          "name": "Position",
+          "source": {
+            "extract": {
+              "column": "Position"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Study site",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Study site' (role metadata, type categorical).",
+          "name": "Study site",
+          "source": {
+            "extract": {
+              "column": "Study site"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ID' (role metadata, type categorical).",
+          "name": "ID",
+          "source": {
+            "extract": {
+              "column": "ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Year' (role metadata, type categorical).",
+          "name": "Year",
+          "source": {
+            "extract": {
+              "column": "Year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Basal area [m\u00b2 ha\u207b\u00b9]",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Basal area [m\u00b2 ha\u207b\u00b9]' (role target, type numeric, unit m\u00b2 ha\u207b\u00b9).",
+          "name": "Basal area [m\u00b2 ha\u207b\u00b9]",
+          "source": {
+            "extract": {
+              "column": "Basal area [m\u00b2 ha\u207b\u00b9]"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Tree height [m]",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Tree height [m]' (role target, type numeric, unit m).",
+          "name": "Tree height [m]",
+          "source": {
+            "extract": {
+              "column": "Tree height [m]"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/DIFN",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'DIFN' (role target, type numeric, unit 1).",
+          "name": "DIFN",
+          "source": {
+            "extract": {
+              "column": "DIFN"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PAIe",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PAIe' (role target, type numeric, unit m\u00b2 m\u207b\u00b2).",
+          "name": "PAIe",
+          "source": {
+            "extract": {
+              "column": "PAIe"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/%-Pine",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable '%-Pine' (role target, type numeric, unit %).",
+          "name": "%-Pine",
+          "source": {
+            "extract": {
+              "column": "%-Pine"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/%-Spruce",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable '%-Spruce' (role target, type numeric, unit %).",
+          "name": "%-Spruce",
+          "source": {
+            "extract": {
+              "column": "%-Spruce"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/%-Broadleaf",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable '%-Broadleaf' (role target, type numeric, unit %).",
+          "name": "%-Broadleaf",
+          "source": {
+            "extract": {
+              "column": "%-Broadleaf"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Vascular plant",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Vascular plant' (role target, type numeric, unit 1).",
+          "name": "Vascular plant",
+          "source": {
+            "extract": {
+              "column": "Vascular plant"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Non-vascular plant",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Non-vascular plant' (role target, type numeric, unit 1).",
+          "name": "Non-vascular plant",
+          "source": {
+            "extract": {
+              "column": "Non-vascular plant"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Intact plant litter",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Intact plant litter' (role target, type numeric, unit 1).",
+          "name": "Intact plant litter",
+          "source": {
+            "extract": {
+              "column": "Intact plant litter"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Decomposed plant litter",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Decomposed plant litter' (role target, type numeric, unit 1).",
+          "name": "Decomposed plant litter",
+          "source": {
+            "extract": {
+              "column": "Decomposed plant litter"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lichen",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Lichen' (role target, type numeric, unit 1).",
+          "name": "Lichen",
+          "source": {
+            "extract": {
+              "column": "Lichen"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/position_key",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'position_key' (role metadata, type categorical).",
+          "name": "position_key",
+          "source": {
+            "extract": {
+              "column": "position_key"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.agrformet.2023.109481",
+    "https://data.mendeley.com/public-files/datasets/9dx32rszp8/files/850326c0-c4b6-4b8e-876e-75bb4dcb59ab/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

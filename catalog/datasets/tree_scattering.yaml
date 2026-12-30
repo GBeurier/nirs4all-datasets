@@ -1,0 +1,282 @@
+schema_version: '2.0'
+id: tree_scattering
+name: European tree scattering and tissue optics
+description: Directional tree spectra with leaf, needle and bark measurements.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Aarne Hovi; Petri R. Forsström; Giulia Ghielmetti; Michael E. Schaepman; Miina Rautiainen (2021).
+  Spectral libraries of trees, leaves, needles and bark of three common European tree species. Version
+  1. https://doi.org/10.17632/7myhzwz6w9.1
+sources:
+- source_id: X1
+  name: raw
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 972
+  n_variables: 2151
+- source_id: X2
+  name: filtered
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 972
+  n_variables: 2151
+- source_id: X3
+  name: reflectance
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 119
+  n_variables: 2151
+- source_id: X4
+  name: transmittance
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: transmittance
+  n_observations: 108
+  n_variables: 2151
+variables:
+- name: tree_ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: azimuth
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: zenith
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: bark_measured
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: other_measured
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: canvas_height
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: tree_height
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: FM
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: PA_to_FM
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TA_to_PA
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TA_foliage
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TA_wood
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: TA_all
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sph_avg_S_tree_all
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sph_avg_S_tree_wood
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: STAR_foliage
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: STAR_all
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: element
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sample_nr
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: side
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: quantity
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Aarne Hovi; Petri R. Forsström; Giulia Ghielmetti; Michael E. Schaepman; Miina Rautiainen
+  reference_method: Directional tree spectra with leaf, needle and bark measurements.
+  raw_sha256:
+  - 0d07b4343d92edfba0cef62572a3ceef3dc47ee932ec4a57e09847bc06bf5193
+  - a6dc0c34770464462887d1a6e86c023682e11be920c33f0494d2ddd48caed11d
+  - 60f253ab54b368b7292f7f0f47b03ea5a8e3493d6c2bfba107e1f38a1a12243b
+  - e25ec19a4de4e53daf3e1cffdb0dfef43a78a3960aa6ee939d60b52dec8e5f36
+  - abc473e615abfd06aeffce9ee6ac614c1e3d8f4a6b6c6d83d6eb29793e903e1f
+  - 8f9a25657878ede0f325a7688b639d47f15b7045153232a6552666bf5f828f87
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Keep all angles, tissues and derived views of one tree together.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Aarne Hovi; Petri R. Forsström; Giulia Ghielmetti; Michael E. Schaepman; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Aarne Hovi; Petri R. Forsström;
+    Giulia Ghielmetti; Michael E. Schaepman; Miina Rautiainen (2021). Spectral libraries of trees, leaves,
+    needles and bark of three common European tree species. Version 1. https://doi.org/10.17632/7myhzwz6w9.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/309a7b5b-80fc-41a1-b9e4-0f35127c2cdf/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - elementspectra-list_of_samples.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/3c76f74b-2ca4-4320-bfde-bbe8f1e2f8a3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - trees.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/669b2603-d281-4fde-b955-d737a7d949fa/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - treespectra-DSC_tree_filt.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/74a8a635-0fb7-40dd-92f9-8f1851ffe734/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - treespectra-angles.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/9b97de6d-00fc-45f2-8884-d72413ccaf7a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - treespectra-DSC_tree_raw.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7myhzwz6w9/files/ee7f5eb5-3d99-4df8-b14a-307e5b9f116b/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral libraries of trees, leaves, needles and bark of three common European tree species
+  expected_files:
+  - elementspectra-spectra.csv
+  alive: true
+  notes: Release 1. 10.17632/7myhzwz6w9.1
+publications:
+- doi: 10.1016/j.dib.2021.106820
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,157 @@
+schema_version: '2.0'
+id: waste_wood_italy
+name: Industrial waste wood in northern Italy
+description: Field and laboratory absorbance, moisture and net calorific values of industrial waste wood.
+domain: Fuels
+keywords:
+- Fuels
+- NIR
+citation: Manuela Mancini; Åsmund Rinnan (2021). Sampling study and collection phase (mNIR data). Version
+  v1. https://doi.org/10.5281/zenodo.4896523
+sources:
+- source_id: X1
+  name: field
+  vendor: VIAVI Solutions
+  instrument_name: MicroNIR OnSite
+  modality: NIR
+  axis_unit: nm
+  axis_min: 908.1
+  axis_max: 1676.2
+  signal_type: absorbance
+  n_observations: 3842
+  n_variables: 125
+- source_id: X2
+  name: lab
+  vendor: VIAVI Solutions
+  instrument_name: MicroNIR OnSite
+  modality: NIR
+  axis_unit: nm
+  axis_min: 908.1
+  axis_max: 1676.2
+  signal_type: absorbance
+  n_observations: 1280
+  n_variables: 125
+variables:
+- name: lot
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: rep
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: day
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: pcn_reported
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: scan
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: net_calorific
+  role: target
+  type: numeric
+  unit: J/g
+  semantic_role: measured_trait
+  derived_from: []
+- name: rep2
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: aliquot
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Manuela Mancini; Åsmund Rinnan
+  reference_method: Field and laboratory absorbance, moisture and net calorific values of industrial waste
+    wood.
+  raw_sha256:
+  - 96459d3c7f75bf9d144db69f6f663564b463c266a5e957ecb5e5b0a5a50a12c3
+  - 3213271b380c8467dc88db6504e614c594d79f9ef81d428a6c45b48c63884dca
+  - dccccf72044aabe276b848e2e4bf57e78efd15ea460c8077f325aff8102a0674
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The reduced field file is a strict subset and adds annotations only. S8-7 and S8-14 have conflicting
+    calorific values and are masked.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Manuela Mancini; Åsmund Rinnan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Manuela Mancini; Åsmund
+    Rinnan (2021). Sampling study and collection phase (mNIR data). Version v1. https://doi.org/10.5281/zenodo.4896523
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/4896523/files/DT-Lab_210602_v01.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Sampling study and collection phase (mNIR data)
+  expected_files:
+  - DT-Lab_210602_v01.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.4896523
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/4896523/files/DT-Sam_Red_210302_v01.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Sampling study and collection phase (mNIR data)
+  expected_files:
+  - DT-Sam_Red_210302_v01.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.4896523
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/4896523/files/DT-Sam_Tot_210602_v01.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Sampling study and collection phase (mNIR data)
+  expected_files:
+  - DT-Sam_Tot_210602_v01.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.4896523
+publications:
+- doi: 10.1016/j.renene.2021.05.137
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

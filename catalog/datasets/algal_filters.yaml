@@ -1,0 +1,125 @@
+schema_version: '2.0'
+id: algal_filters
+name: Cell counts and nine spectral bands
+description: Chlorella and Monoraphidium filter measurements with reported cell counts and original partitions.
+domain: Water
+keywords:
+- Water
+- UV-Vis
+citation: Yuan Ju Teoh; Wei Kitt Wong; Jessica Siew Kiong Ling; Sie Yon Lau (2025). Microalgae Model Training
+  and Testing Datasets. Version 1. https://doi.org/10.17632/5gx78878rm.1
+sources:
+- source_id: X
+  name: filters
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 415.0
+  axis_max: 890.0
+  signal_type: auto
+  n_observations: 1761
+  n_variables: 9
+variables:
+- name: genus
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: source_partition
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cells_per_ml
+  role: target
+  type: numeric
+  unit: cells/mL
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yuan Ju Teoh; Wei Kitt Wong; Jessica Siew Kiong Ling; Sie Yon Lau
+  reference_method: Chlorella and Monoraphidium filter measurements with reported cell counts and original
+    partitions.
+  raw_sha256:
+  - f1bbb81cf9c07e62cf1448c73d9be8010427f994ab9dd999b0ce15154da6f423
+  - 901762c11cd99ee1cb2641b029e2f68ce52b601dfeda2fabec6e59884c655ec9
+  - d21133c175b269d5060e4eeb92794ee8dbf9db7026bbf16a278438588e488924
+  - 90c141effdd8121d66a5f0b02c8dc13df482a4f9140032ae4db2189505dc5e2e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Band midpoints are derived from ranges. Keep native partitions and avoid assuming independent cultures.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yuan Ju Teoh; Wei Kitt Wong; Jessica Siew Kiong Ling; Sie Yon Lau
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yuan Ju Teoh; Wei Kitt
+    Wong; Jessica Siew Kiong Ling; Sie Yon Lau (2025). Microalgae Model Training and Testing Datasets.
+    Version 1. https://doi.org/10.17632/5gx78878rm.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/5gx78878rm/files/2b4e72ca-a01e-47c2-8962-99d5f1e140e0/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Microalgae Model Training and Testing Datasets
+  expected_files:
+  - Chlorella Cells per mL - Test Data.csv
+  alive: true
+  notes: Release 1. 10.17632/5gx78878rm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/5gx78878rm/files/a96e20f1-e1ab-4c2a-ab74-eee4c44335b8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Microalgae Model Training and Testing Datasets
+  expected_files:
+  - Chlorella Cells per mL - Training Data.csv
+  alive: true
+  notes: Release 1. 10.17632/5gx78878rm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/5gx78878rm/files/d707ea34-a097-4c67-9c27-aef7c5b1aa13/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Microalgae Model Training and Testing Datasets
+  expected_files:
+  - Monoraphidium Cells per mL - Training Data.csv
+  alive: true
+  notes: Release 1. 10.17632/5gx78878rm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/5gx78878rm/files/dd58de08-4c80-4d47-bafe-dd2b8f7d5f58/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Microalgae Model Training and Testing Datasets
+  expected_files:
+  - Monoraphidium Cells per mL - Test Data.csv
+  alive: true
+  notes: Release 1. 10.17632/5gx78878rm.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

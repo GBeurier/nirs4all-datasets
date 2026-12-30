@@ -1,0 +1,321 @@
+schema_version: '2.0'
+id: chicken_myopathy_hsi
+name: Visible and near-infrared breast-fillet spectra and myopathy annotations
+description: Three self-identifying tabular exports from hyperspectral imaging of chicken breast fillets.
+  Native region, storage-time and myopathy codes are retained where supplied.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- hyperspectral
+citation: Míriam Muñoz-Lapeira (2024). VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE
+  CHICKEN BREASTS WITH MYOPATHIES AND THEIR DURABILITY. Version 1. https://doi.org/10.17632/3k6t4jnsrz.1
+sources:
+- source_id: X1
+  name: Source-labelled absorbance
+  vendor: Resonon
+  instrument_name: Pika L
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 386.63
+  axis_max: 1015.78
+  signal_type: auto
+  n_observations: 234
+  n_variables: 300
+- source_id: X2
+  name: ROI spectra
+  vendor: Resonon
+  instrument_name: Pika L
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 386.63
+  axis_max: 1015.78
+  signal_type: auto
+  n_observations: 309
+  n_variables: 300
+- source_id: X3
+  name: Additional ROI spectra
+  vendor: Resonon
+  instrument_name: Pika L
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 386.63
+  axis_max: 1015.78
+  signal_type: auto
+  n_observations: 6
+  n_variables: 300
+variables:
+- name: source_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: roi_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: storage_time
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: WB
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: SM
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: chicken_group
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: wooden_breast_grade
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: spaghetti_meat_grade
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: storage_stage
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: myopathy
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: roi_myopathy
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Míriam Muñoz-Lapeira
+  reference_method: Regional MIOP category from hsi_roimod.txt. Empty cells remain unlabelled. SM source
+    grade on storage trial spectra, including the additional regions. Time code for storage trial measurements.
+    The original codes are retained as categories. WB source grade on storage trial spectra, including
+    the additional regions.
+  raw_sha256:
+  - c9aa42f093cebe9d0b3c69f9772c472cd208f11058bc6c05689959ed3de8873b
+  - 1a04848b584e4f3099071f70c9cb7a9e9bb673bf8411aa173b0c67fe444073f4
+  - 5378a27dd156955b318cfc1d132400e175ca13682024521bdae7a2e8998300ef
+  - f97b599aa6127b4d47c238b55150ab409741bb333b52777178cdd437a6c642bc
+  - a96541fa1b480099386bfce207ba7c67c8902745014043d6fc1e058f8727e977
+  - 4ba9ca2a27585c76d85a61d70c69ec91e5dbc40928c3d5ac1890adc0f1a6fe32
+  - b16de69ebbcd484ef74f998c7f2ca52f4b6618eff7ff8f623a34e4b4d2971f3c
+  - 54273bb5e33ae762dec88ce695deaa40d7d2c3022b91649ba08959893328fd74
+  - 125abd50f35099448eab03781bfd06dddf3e536177e3fea13d3760aa3ec688d7
+  - 56935f729031032d36adb15190c1990dc951139c97d18d35d85a03b3acafbb2e
+  - b86173be6a04f8993b6e0a922f4b5e199d427956892fed5f925b36be872fcff2
+  - c93802239f44d3d2281b80721354575ddf39dd9b961acf34faa9e78440cfd4c7
+  - f433f5d67ec900f7e175587677c375162952aa5302ea706ae9e1312c1f6cc16c
+  - e2ba65e78c9c89c3e49f2e058a0f7f35b89ebb0c799f14f4f30c991a8ee8ad45
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The six additional ROI traces reappear on the absorbance scale. Keep linked groups together. Missing
+    myopathy labels stay missing. Do not equate group codes across experiments. Keep source codes and
+    label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Míriam Muñoz-Lapeira
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Míriam Muñoz-Lapeira (2024).
+    VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY. Version 1. https://doi.org/10.17632/3k6t4jnsrz.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/00c1e9d5-8343-4aab-bf95-452c137a3095/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - myopathy_class.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/032c534c-c7a5-47d5-bcb7-26148e5be765/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - hsi_roimod.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/1ec9ed2f-f7fb-460c-bfe8-1869afc37867/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - additional_spectra.xlsx
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/387d861b-22f4-4125-a640-bb8df470fe72/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - d14_names.csv
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/5853cc0d-3ee0-413f-86a4-7871efcd418f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - hys_raw_spectra.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/66bd19fd-d301-4ce9-a4f0-01819f3e7ef8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - names_in_order_for_hsi.csv
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/7fe74e0b-1a67-4583-b700-ec332828868c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - clase_regions.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/86e02ab6-52b2-4a69-a89b-bee6545d8d67/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - dia_mostreig.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/896b4568-a78a-4a12-ac49-943ac9790502/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - absorvance_spectra.csv
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/9307d3e8-23f1-4308-aefe-6518e69256f9/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - hys_class.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/c685de37-f066-44ec-af0d-e833b765f34a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - HSI_wavelength.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/d8272234-413b-4a8d-a986-d51ce054b946/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - mean_spectra_d14_ice.csv
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/e9602964-4510-49ff-80cb-10106d3cc6b3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - hsi_mean_spectra_ice.csv
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3k6t4jnsrz/files/ffe7b1e9-599a-4617-bd39-afabcbab6617/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: VISIBLE NEAR-INFRARED HYPERSPECTRAL IMAGING AS A TOOL TO CHARACTERISE CHICKEN BREASTS WITH MYOPATHIES
+    AND THEIR DURABILITY
+  expected_files:
+  - additional_spectra.txt
+  alive: true
+  notes: Release 1. 10.17632/3k6t4jnsrz.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,195 @@
+schema_version: '2.0'
+id: grainit_cereals_nir
+name: GraiNit spectra of barley, maize and wheat
+description: Three member-specific reference dictionaries with percentages on an as-is basis. Zero placeholders
+  are masked in the numeric assays.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: sensAIfood (IG19145) (2025). 2) sensAIfood cereal NIR data (wheat, corn, barley) and reference
+  protein and moisture (Grainit set). Version 1. https://doi.org/10.5281/zenodo.15838272. Data contribution
+  by Paolo Berzaghi. © sensAIfood (IG19145)
+sources:
+- source_id: X1
+  name: Barley_sensAIfood_Grainit.csv
+  instrument_name: AuroraNIR
+  modality: NIR
+  axis_unit: nm
+  axis_min: 950.0
+  axis_max: 1650.0
+  signal_type: auto
+  n_observations: 86
+  n_variables: 351
+- source_id: X2
+  name: Corn_sensAIfood_Grainit.csv
+  instrument_name: AuroraNIR
+  modality: NIR
+  axis_unit: nm
+  axis_min: 950.0
+  axis_max: 1650.0
+  signal_type: auto
+  n_observations: 187
+  n_variables: 351
+- source_id: X3
+  name: Wheat_sensAIfood_Grainit.csv
+  instrument_name: AuroraNIR
+  modality: NIR
+  axis_unit: nm
+  axis_min: 950.0
+  axis_max: 1650.0
+  signal_type: auto
+  n_observations: 410
+  n_variables: 351
+variables:
+- name: ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Spectrometer
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Cereal
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Variety
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Country
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: preparation
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_unit
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_method
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: protein_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein_unit
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein_method
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: moisture_basis
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: sensAIfood (IG19145)
+  reference_method: Three member-specific reference dictionaries with percentages on an as-is basis. Zero
+    placeholders are masked in the numeric assays.
+  raw_sha256:
+  - 8948c63b1cdb6af8a824cc3570094ad1f43410c9ff6b306a9f670c0ee0f875b9
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Reference methods are table-level declarations. Outside Italy the analytical assignment is unresolved.
+    Repeated spectra occur. IDs may recur in other collections.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+  - Outside Italy the dictionary appears to reverse the oven and Kjeldahl assignments. Check with the
+    depositor.
+governance:
+  license: CC-BY-4.0
+  owner_steward: sensAIfood (IG19145)
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. sensAIfood (IG19145) (2025).
+    2) sensAIfood cereal NIR data (wheat, corn, barley) and reference protein and moisture (Grainit set).
+    Version 1. https://doi.org/10.5281/zenodo.15838272. Data contribution by Paolo Berzaghi. © sensAIfood
+    (IG19145)
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/15838272/files/sensAIfood_Grainit.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 2) sensAIfood cereal NIR data (wheat, corn, barley) and reference protein and moisture (Grainit
+    set)
+  expected_files:
+  - sensAIfood_Grainit.zip
+  alive: true
+  notes: Release 1. 10.5281/zenodo.15838272
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

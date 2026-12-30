@@ -1,0 +1,302 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Yuda Hadiwijaya; Grace Pratiwi Manurung; Kusumiyati Kusumiyati; Ine Elisa Putri (2025). Dataset of spectra and biochemical profiles of shallots under water deficit stress. Version 2. https://doi.org/10.17632/smcr58spsx.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Visible and near-infrared absorbance with sample-level biochemical values, cultivar and watering labels.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "bulbs",
+      "sha256": "8b3ae1c489ce1f93e752326f550a4b3162ac097c27a7490dff1a55166fe1ce4b"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "01e61d62366ae58469a476e37996a386f4ebc24c6cbc991146cae14f25fa1d46"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "shallot_water_stress",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'bulbs' (144 observations x 229 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'treatment' (role metadata, type categorical).",
+          "name": "treatment",
+          "source": {
+            "extract": {
+              "column": "treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/number",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'number' (role metadata, type numeric).",
+          "name": "number",
+          "source": {
+            "extract": {
+              "column": "number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/flavonoids",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'flavonoids' (role target, type numeric, unit mg/100 g).",
+          "name": "flavonoids",
+          "source": {
+            "extract": {
+              "column": "flavonoids"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/phenolics",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'phenolics' (role target, type numeric, unit mg/100 g).",
+          "name": "phenolics",
+          "source": {
+            "extract": {
+              "column": "phenolics"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/quercetin",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'quercetin' (role target, type numeric, unit mg/g).",
+          "name": "quercetin",
+          "source": {
+            "extract": {
+              "column": "quercetin"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/kaempferol",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'kaempferol' (role target, type numeric, unit mg/g).",
+          "name": "kaempferol",
+          "source": {
+            "extract": {
+              "column": "kaempferol"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/IC50",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'IC50' (role target, type numeric, unit mg/L).",
+          "name": "IC50",
+          "source": {
+            "extract": {
+              "column": "IC50"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AEAC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AEAC' (role target, type numeric, unit mg/100 g).",
+          "name": "AEAC",
+          "source": {
+            "extract": {
+              "column": "AEAC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cultivar",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'cultivar' (role target, type categorical).",
+          "name": "cultivar",
+          "source": {
+            "extract": {
+              "column": "cultivar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/watering",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'watering' (role target, type categorical).",
+          "name": "watering",
+          "source": {
+            "extract": {
+              "column": "watering"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/smcr58spsx/files/ce7a20fc-2697-40d3-9976-90498d086f0c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/smcr58spsx/files/f374305f-6849-4ef4-bcfe-0e59c18492cc/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

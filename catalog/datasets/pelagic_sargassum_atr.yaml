@@ -1,0 +1,166 @@
+schema_version: '2.0'
+id: pelagic_sargassum_atr
+name: Pelagic Sargassum biomass, extracts and ATR standards
+description: Triplicate infrared spectra of freeze-dried biomass and aqueous extracts, with a separate
+  measured-standard block.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- MIR
+citation: Peniche Pavía, Héctor Arturo; Collí Dulá, Reyna Cristina (2026). ATR-FTIR Spectra of Crude Extracts
+  and Solid Biomass of Pelagic Sargassum in Different Decomposition Stages. Version v1. https://doi.org/10.5281/zenodo.19446323
+sources:
+- source_id: X1
+  name: Crude extract
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 499.955
+  axis_max: 4000.122
+  signal_type: absorbance
+  n_observations: 24
+  n_variables: 7261
+- source_id: X2
+  name: Biomass Ma23
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 499.955
+  axis_max: 4000.122
+  signal_type: absorbance
+  n_observations: 72
+  n_variables: 7261
+- source_id: X3
+  name: Biomass Ma24
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 499.955
+  axis_max: 4000.122
+  signal_type: absorbance
+  n_observations: 6
+  n_variables: 7261
+- source_id: X4
+  name: Measured standards
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 499.95501708984375
+  axis_max: 4000.1220703125
+  signal_type: absorbance
+  n_observations: 3
+  n_variables: 7261
+variables:
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: campaign_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: material_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: stage_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: sample_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: repeat_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: decomposition_days
+  role: target
+  type: numeric
+  unit: d
+  semantic_role: experimental_context
+  derived_from: []
+- name: sargassum_fraction
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Peniche Pavía, Héctor Arturo; Collí Dulá, Reyna Cristina
+  reference_method: Decode the six documented Ma23 decomposition stages from the CSV keys. No duration
+    is assigned to the natural Ma24 sample or chemical standards. Decode CE and SB in the spectrum keys
+    as aqueous crude extract and solid biomass according to the authors’ version 2 README.
+  raw_sha256:
+  - 3ede891b197b3ddde142fae2a8eae6d46485cd7a86796de32a39597ac3a0ec6c
+  - c734bc7ceebb9b0c4c28e9e8c2795c6f9b1d97cae7cfce1f99519d38a7ed12cd
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Two duplicated profile pairs were retained as recorded. The externally sourced NIST reference set
+    is excluded. Keep source codes and label-related fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Peniche Pavía, Héctor Arturo; Collí Dulá, Reyna Cristina
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Peniche Pavía, Héctor Arturo;
+    Collí Dulá, Reyna Cristina (2026). ATR-FTIR Spectra of Crude Extracts and Solid Biomass of Pelagic
+    Sargassum in Different Decomposition Stages. Version v1. https://doi.org/10.5281/zenodo.19446323
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19446323/files/ATR-FTIR%20Spectra%20of%20Standards.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: ATR-FTIR Spectra of Crude Extracts and Solid Biomass of Pelagic Sargassum in Different Decomposition
+    Stages
+  expected_files:
+  - ATR-FTIR Spectra of Standards.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19446323
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19446323/files/ATR-FTIR%20spectra%20of%20CE%20and%20SB%20from%20Sargassum.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: ATR-FTIR Spectra of Crude Extracts and Solid Biomass of Pelagic Sargassum in Different Decomposition
+    Stages
+  expected_files:
+  - ATR-FTIR spectra of CE and SB from Sargassum.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19446323
+publications:
+- doi: 10.1007/s10811-023-03167-w
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

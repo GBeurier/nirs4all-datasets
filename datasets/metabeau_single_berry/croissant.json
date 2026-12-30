@@ -1,0 +1,451 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Tavernier, Flora, Recherche Data Gouv. Updated 2024-11-26. https://doi.org/10.57745/NX5RBR v2.0. File https://doi.org/10.57745/I2TZKG",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Year and sample_ID identify 153 freeze-dried berries. Spectra and HPLC concentrations occur in the same row. The protocol reports glucose and fructose in mM and tartaric and malic acids in mEq. All eleven expert stages and the original selection flag are retained.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Syrah single berries",
+      "sha256": "7529259882fca153a97af6fbe9d7dc9e7e0dc0a19048fae5d271bce555c9c171"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "a232e92aead470cd5a84e641580adb9fb3aec03dcdfd1849b681446faa62fde9"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "VSWIR"
+  ],
+  "license": "etalab-2.0",
+  "name": "metabeau_single_berry",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Syrah single berries' (153 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ID' (role metadata, type categorical).",
+          "name": "ID",
+          "source": {
+            "extract": {
+              "column": "ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sample' (role metadata, type categorical).",
+          "name": "sample",
+          "source": {
+            "extract": {
+              "column": "sample"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/berry",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'berry' (role metadata, type categorical).",
+          "name": "berry",
+          "source": {
+            "extract": {
+              "column": "berry"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/berry_sample_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Variable 'berry_sample_code' (role metadata, type identifier).",
+          "name": "berry_sample_code",
+          "source": {
+            "extract": {
+              "column": "berry_sample_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/year",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'year' (role metadata, type categorical).",
+          "name": "year",
+          "source": {
+            "extract": {
+              "column": "year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/daf",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'daf' (role metadata, type categorical).",
+          "name": "daf",
+          "source": {
+            "extract": {
+              "column": "daf"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/expert_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'expert_stage' (role metadata, type categorical).",
+          "name": "expert_stage",
+          "source": {
+            "extract": {
+              "column": "expert_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/selection",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'selection' (role metadata, type categorical).",
+          "name": "selection",
+          "source": {
+            "extract": {
+              "column": "selection"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/rna",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'rna' (role metadata, type categorical).",
+          "name": "rna",
+          "source": {
+            "extract": {
+              "column": "rna"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/berry_volume",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'berry_volume' (role metadata, type numeric).",
+          "name": "berry_volume",
+          "source": {
+            "extract": {
+              "column": "berry_volume"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_glucose",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_glucose' (role target, type numeric, unit mM).",
+          "name": "hplc_glucose",
+          "source": {
+            "extract": {
+              "column": "hplc_glucose"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_fructose",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_fructose' (role target, type numeric, unit mM).",
+          "name": "hplc_fructose",
+          "source": {
+            "extract": {
+              "column": "hplc_fructose"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_tartaric",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_tartaric' (role target, type numeric, unit mEq).",
+          "name": "hplc_tartaric",
+          "source": {
+            "extract": {
+              "column": "hplc_tartaric"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_malic",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_malic' (role target, type numeric, unit mEq).",
+          "name": "hplc_malic",
+          "source": {
+            "extract": {
+              "column": "hplc_malic"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_shikimic",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_shikimic' (role metadata, type numeric).",
+          "name": "hplc_shikimic",
+          "source": {
+            "extract": {
+              "column": "hplc_shikimic"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_sum_GF",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_sum_GF' (role metadata, type numeric).",
+          "name": "hplc_sum_GF",
+          "source": {
+            "extract": {
+              "column": "hplc_sum_GF"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_ratio_MT",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_ratio_MT' (role metadata, type numeric).",
+          "name": "hplc_ratio_MT",
+          "source": {
+            "extract": {
+              "column": "hplc_ratio_MT"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_ratio_GF",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_ratio_GF' (role metadata, type numeric).",
+          "name": "hplc_ratio_GF",
+          "source": {
+            "extract": {
+              "column": "hplc_ratio_GF"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hplc_K",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hplc_K' (role metadata, type numeric).",
+          "name": "hplc_K",
+          "source": {
+            "extract": {
+              "column": "hplc_K"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/berry_volume_raw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'berry_volume_raw' (role metadata, type categorical).",
+          "name": "berry_volume_raw",
+          "source": {
+            "extract": {
+              "column": "berry_volume_raw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://entrepot.recherche.data.gouv.fr/api/access/datafile/568917?format=original"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

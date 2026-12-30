@@ -1,0 +1,324 @@
+schema_version: '2.0'
+id: kraft_pulp
+name: Bleached kraft pulps and extractives
+description: NIR and Raman measurements with original, derivative, normalized, combined and outlier-filtered
+  views.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- NIR
+citation: Chrzastowska, Julia; Sokalski, Tomasz; Korotkova, Ekaterina; Bobacka, Johan; Xu, Chunlin (2026).
+  Novel non-destructive machine learning-assisted spectroscopic method for quality control of bleached
+  kraft pulps. Version v2. https://doi.org/10.5281/zenodo.21789850
+sources:
+- source_id: X1
+  name: nir_raw
+  vendor: PerkinElmer
+  instrument_name: Lambda 1050+
+  modality: NIR
+  axis_unit: nm
+  axis_min: 750.0
+  axis_max: 2200.0
+  signal_type: auto
+  n_observations: 432
+  n_variables: 146
+- source_id: X2
+  name: nir_derivative
+  vendor: PerkinElmer
+  instrument_name: Lambda 1050+
+  modality: NIR
+  axis_unit: nm
+  axis_min: 750.0
+  axis_max: 2200.0
+  signal_type: auto
+  n_observations: 432
+  n_variables: 146
+- source_id: X3
+  name: nir_snv
+  vendor: PerkinElmer
+  instrument_name: Lambda 1050+
+  modality: NIR
+  axis_unit: nm
+  axis_min: 750.0
+  axis_max: 2200.0
+  signal_type: auto
+  n_observations: 432
+  n_variables: 146
+- source_id: X4
+  name: nir_combined
+  vendor: PerkinElmer
+  instrument_name: Lambda 1050+
+  modality: NIR
+  axis_unit: nm
+  axis_min: 750.0
+  axis_max: 2200.0
+  signal_type: auto
+  n_observations: 432
+  n_variables: 146
+- source_id: X5
+  name: nir_filtered
+  vendor: PerkinElmer
+  instrument_name: Lambda 1050+
+  modality: NIR
+  axis_unit: nm
+  axis_min: 750.0
+  axis_max: 2200.0
+  signal_type: auto
+  n_observations: 404
+  n_variables: 146
+- source_id: X6
+  name: raman_raw
+  vendor: Renishaw
+  instrument_name: inVia Qontor
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 150.632813
+  axis_max: 3201.797852
+  signal_type: auto
+  n_observations: 198
+  n_variables: 3170
+- source_id: X7
+  name: raman_derivative
+  vendor: Renishaw
+  instrument_name: inVia Qontor
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 150.632813
+  axis_max: 3201.797852
+  signal_type: auto
+  n_observations: 198
+  n_variables: 3170
+- source_id: X8
+  name: raman_snv
+  vendor: Renishaw
+  instrument_name: inVia Qontor
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 150.632813
+  axis_max: 3201.797852
+  signal_type: auto
+  n_observations: 198
+  n_variables: 3170
+- source_id: X9
+  name: raman_combined
+  vendor: Renishaw
+  instrument_name: inVia Qontor
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 150.632813
+  axis_max: 3201.797852
+  signal_type: auto
+  n_observations: 198
+  n_variables: 3170
+- source_id: X10
+  name: raman_filtered
+  vendor: Renishaw
+  instrument_name: inVia Qontor
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 150.632813
+  axis_max: 3201.797852
+  signal_type: auto
+  n_observations: 191
+  n_variables: 3170
+variables:
+- name: code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: wood_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: batch
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: carboxylic_acids
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: sugars
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: alcohols
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: fatty_acids
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: stearic_acid
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: triterpenoids_prenols
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: betulinol
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: triglycerides
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: steryl_esters
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: other_esters
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: other
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: small_molecules
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: short_gc
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: long_gc
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: total_gc
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: gravimetric
+  role: target
+  type: numeric
+  unit: mg/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: pulp_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_basis
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: pulp_concordance
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Chrzastowska, Julia; Sokalski, Tomasz; Korotkova, Ekaterina; Bobacka, Johan; Xu, Chunlin
+  reference_method: NIR and Raman measurements with original, derivative, normalized, combined and outlier-filtered
+    views.
+  raw_sha256:
+  - aa46e782ed10489a6a2a6878877d394acfe72494e5a405c74744fe05158e30fd
+  - 826a9212d1eefe5058851a16408b9214ebea698837a15009270b232262b3efbc
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Use pulp codes for grouping. Exact assay conflicts are flagged. Sample-level links require agreement
+    within one workbook.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Chrzastowska, Julia; Sokalski, Tomasz; Korotkova, Ekaterina; Bobacka, Johan; Xu, Chunlin
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Chrzastowska, Julia; Sokalski,
+    Tomasz; Korotkova, Ekaterina; Bobacka, Johan; Xu, Chunlin (2026). Novel non-destructive machine learning-assisted
+    spectroscopic method for quality control of bleached kraft pulps. Version v2. https://doi.org/10.5281/zenodo.21789850
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21789850/files/Data%20NIR.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Novel non-destructive machine learning-assisted spectroscopic method for quality control of bleached
+    kraft pulps
+  expected_files:
+  - Data NIR.xlsx
+  alive: true
+  notes: Release v2. 10.5281/zenodo.21789850
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21789850/files/Data%20Raman.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Novel non-destructive machine learning-assisted spectroscopic method for quality control of bleached
+    kraft pulps
+  expected_files:
+  - Data Raman.xlsx
+  alive: true
+  notes: Release v2. 10.5281/zenodo.21789850
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

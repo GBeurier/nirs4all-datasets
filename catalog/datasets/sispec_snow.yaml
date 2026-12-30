@@ -1,0 +1,234 @@
+schema_version: '2.0'
+id: sispec_snow
+name: SISpec Antarctic snow
+description: Surface reflectance and microphysical field measurements in Antarctica.
+domain: Water
+keywords:
+- Water
+- VSWIR
+citation: Salzano, Roberto; Salvatori, Rosamaria; Boldrini, Enrico; Roncella, Roberto (2021). Snow hyperspectral
+  measurements in Terra Nova Bay (Antarctica) and supplementary materials. Version v2. https://doi.org/10.5281/zenodo.5534929
+sources:
+- source_id: X
+  name: reflectance
+  vendor: ASD
+  instrument_name: FieldSpec FSP350-2500P
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 47
+  n_variables: 2151
+variables:
+- name: station
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: instrument
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: serial
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: lat
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: lon
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: time
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: rough_code
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: rough_lat
+  role: target
+  type: numeric
+  unit: cm
+  semantic_role: measured_trait
+  derived_from: []
+- name: rough_vert
+  role: target
+  type: numeric
+  unit: cm
+  semantic_role: measured_trait
+  derived_from: []
+- name: air_temp
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: cloud
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: wind
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: main_type_1
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sub_type_1
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: snow_temp
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: measured_trait
+  derived_from: []
+- name: density
+  role: target
+  type: numeric
+  unit: kg/m³
+  semantic_role: measured_trait
+  derived_from: []
+- name: thickness
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: hardness
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: wetness
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: main_type_2
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: main_type_3
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sub_type_2
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sub_type_3
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: fraction_1
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: fraction_2
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: fraction_3
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: size_1
+  role: target
+  type: numeric
+  unit: mm
+  semantic_role: measured_trait
+  derived_from: []
+- name: size_2
+  role: target
+  type: numeric
+  unit: mm
+  semantic_role: measured_trait
+  derived_from: []
+- name: size_3
+  role: target
+  type: numeric
+  unit: mm
+  semantic_role: measured_trait
+  derived_from: []
+- name: alt
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Salzano, Roberto; Salvatori, Rosamaria; Boldrini, Enrico; Roncella, Roberto
+  reference_method: Surface reflectance and microphysical field measurements in Antarctica.
+  raw_sha256:
+  - 030f185d7947ca10755c1e66ee6787c5893c4494904512e1cd59a0e4b0977663
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Group observations by station. Grain fields retain their reported order.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Salzano, Roberto; Salvatori, Rosamaria; Boldrini, Enrico; Roncella, Roberto
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Salzano, Roberto; Salvatori,
+    Rosamaria; Boldrini, Enrico; Roncella, Roberto (2021). Snow hyperspectral measurements in Terra Nova
+    Bay (Antarctica) and supplementary materials. Version v2. https://doi.org/10.5281/zenodo.5534929
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5534929/files/SISPEC_netcdf.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Snow hyperspectral measurements in Terra Nova Bay (Antarctica) and supplementary materials
+  expected_files:
+  - SISPEC_netcdf.zip
+  alive: true
+  notes: Release v2. 10.5281/zenodo.5534929
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

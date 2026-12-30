@@ -1,0 +1,106 @@
+schema_version: '2.0'
+id: pani_bath
+name: Polyaniline membrane preparation series
+description: UV-visible and FTIR profiles of polyaniline preparations and membranes.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- UV-Vis
+citation: 'Lili Xu (2018). Electrically tuneable polyaniline membranes: Influence of polymerization temperature
+  on in-filtration electrical tuneability of flux and MWCO. Version 1. https://doi.org/10.15125/BATH-00319'
+sources:
+- source_id: X1
+  name: uv_vis
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 262.0
+  axis_max: 758.0
+  signal_type: auto
+  n_observations: 3
+  n_variables: 497
+- source_id: X2
+  name: ftir_pani
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 3
+  n_variables: 1851
+- source_id: X3
+  name: ftir_membrane
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.0
+  axis_max: 2000.0
+  signal_type: auto
+  n_observations: 3
+  n_variables: 1351
+variables:
+- name: preparation
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: family
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Lili Xu
+  reference_method: UV-visible and FTIR profiles of polyaniline preparations and membranes.
+  raw_sha256:
+  - 6f87f7d58d3e1d26f479c4e23d966d7a9fc3ced66dd65e29d8b08daaf5dfb6ae
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Preparation suffixes identify experimental series. Conductivity keys refer to other material labels.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Lili Xu
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Lili Xu (2018). Electrically
+    tuneable polyaniline membranes: Influence of polymerization temperature on in-filtration electrical
+    tuneability of flux and MWCO. Version 1. https://doi.org/10.15125/BATH-00319'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://researchdata.bath.ac.uk/319/1/Data.xlsx
+  access: open
+  license: CC-BY-4.0
+  title: 'Electrically tuneable polyaniline membranes: Influence of polymerization temperature on in-filtration
+    electrical tuneability of flux and MWCO'
+  expected_files:
+  - Data.xlsx
+  alive: true
+  notes: Release 1. 10.15125/BATH-00319
+publications:
+- doi: 10.1016/j.memsci.2018.01.070
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

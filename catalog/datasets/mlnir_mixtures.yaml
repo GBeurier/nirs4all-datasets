@@ -1,0 +1,154 @@
+schema_version: '2.0'
+id: mlnir_mixtures
+name: Hydrocarbon mixtures and normalized density
+description: Raw and supplied Savitzky–Golay derivative views of 208 hydrocarbon mixtures.
+domain: Fuels
+keywords:
+- Fuels
+- NIR
+citation: 'Duval, Laurent; Alsouki, Louna; Laxalde, Jérémy; Caillol, Noémie (2025). MLNIRdata: 208 near-infrared
+  spectroscopic spectra and densities of hydrocarbon mixtures for chemometrics, data science, machine
+  learning or signal processing. Version 1.0.1. https://doi.org/10.5281/zenodo.16783068'
+sources:
+- source_id: X1
+  name: raw
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3961.4970948696136
+  axis_max: 9041.62530708313
+  signal_type: auto
+  n_observations: 208
+  n_variables: 2635
+- source_id: X2
+  name: derivative
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 4000.070581674576
+  axis_max: 9001.12314593792
+  signal_type: auto
+  n_observations: 208
+  n_variables: 2594
+variables:
+- name: normalized_density
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Duval, Laurent; Alsouki, Louna; Laxalde, Jérémy; Caillol, Noémie
+  reference_method: Raw and supplied Savitzky–Golay derivative views of 208 hydrocarbon mixtures.
+  raw_sha256:
+  - c4cd4aab0423fb45388a309c1f736d1b56acc5e76d985438e36b44182cfe3e24
+  - fe8f9d7a540def1bb336a28be9338e62ad63f6662bd1bfd34a554c2c5573f940
+  - 169308967e9ef6d9c5368c787c37e9c79ef9233737ef97f336118f9aeb711fe8
+  - 2f9d37e03b2098af723bbe2bc8a4e44f8239d6dcac44712d204f46e78b050720
+  - bb77ed81f5a41e745b10a6d92a29d02e8167856da19e0adea54ff108225d3691
+  - c379a90f6a03cc474a0ecd03949f2d813e0993c550bab8df00d53040dd0fae5b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Density normalized to the unit interval. Views share the same mixtures.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Duval, Laurent; Alsouki, Louna; Laxalde, Jérémy; Caillol, Noémie
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Duval, Laurent; Alsouki,
+    Louna; Laxalde, Jérémy; Caillol, Noémie (2025). MLNIRdata: 208 near-infrared spectroscopic spectra
+    and densities of hydrocarbon mixtures for chemometrics, data science, machine learning or signal processing.
+    Version 1.0.1. https://doi.org/10.5281/zenodo.16783068'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIR_matrixX_NirSpectrumData.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIR_matrixX_NirSpectrumData.csv
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIR_matrixX_NirSpectrumDataAxis.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIR_matrixX_NirSpectrumDataAxis.csv
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIR_matrixX_NirSpectrumDerivative.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIR_matrixX_NirSpectrumDerivative.csv
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIR_matrixX_NirSpectrumDerivativeAxis.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIR_matrixX_NirSpectrumDerivativeAxis.csv
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIR_matrixY_NirPropertyDensityNormalized.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIR_matrixY_NirPropertyDensityNormalized.csv
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16783068/files/MLNIRdata_matrixXY_NirSpectrum_DensityNormalized.mat?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'MLNIRdata: 208 near-infrared spectroscopic spectra and densities of hydrocarbon mixtures for
+    chemometrics, data science, machine learning or signal processing'
+  expected_files:
+  - MLNIRdata_matrixXY_NirSpectrum_DensityNormalized.mat
+  alive: true
+  notes: Release 1.0.1. 10.5281/zenodo.16783068
+publications:
+- doi: 10.1016/j.chemolab.2023.104813
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,652 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Lhot\u00e1kov\u00e1, Zuzana; Neuwirthov\u00e1, Eva; Hunt, Lena; Pot\u016f\u010dkov\u00e1, Mark\u00e9ta; \u010cerven\u00e1, Lucie; Luke\u0161, Petr; Kupkov\u00e1, Lucie; Albrechtov\u00e1, Jana (2025). Mind the leaf anatomy while taking ground truth with portable chlorophyll meters. Version v2. https://doi.org/10.5281/zenodo.14615430",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Laminar leaf survey and separate original floodplain validation with native contact-probe reflectance and meter readings.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "survey",
+      "sha256": "33a96d2805e43810b2bbd573033305a236c079762fe6bb3f4b5d72e21e1cfbb3"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "validation",
+      "sha256": "d87e5f38f0bcaa87dde96f55a6e9e79240746f745e7b1e837974e6b7ac05f5c3"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "0695eedc3e06f5a5633b06dcccdb1f42f68d9aee7de8e104df9a768862e7b366"
+    }
+  ],
+  "keywords": [
+    "Plant ecology & vegetation",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "laminar_chlorophyll",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'survey' (193 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'validation' (233 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Year",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Year' (role metadata, type numeric).",
+          "name": "Year",
+          "source": {
+            "extract": {
+              "column": "Year"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/DOY",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'DOY' (role metadata, type numeric).",
+          "name": "DOY",
+          "source": {
+            "extract": {
+              "column": "DOY"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Anatomy",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Anatomy' (role metadata, type categorical).",
+          "name": "Anatomy",
+          "source": {
+            "extract": {
+              "column": "Anatomy"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Species",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Species' (role metadata, type categorical).",
+          "name": "Species",
+          "source": {
+            "extract": {
+              "column": "Species"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/leaf_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'leaf_type' (role metadata, type categorical).",
+          "name": "leaf_type",
+          "source": {
+            "extract": {
+              "column": "leaf_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TotalChl_ugcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TotalChl_ugcm2' (role target, type numeric, unit \u00b5g/cm2).",
+          "name": "TotalChl_ugcm2",
+          "source": {
+            "extract": {
+              "column": "TotalChl_ugcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CCMCFR",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CCMCFR' (role metadata, type numeric).",
+          "name": "CCMCFR",
+          "source": {
+            "extract": {
+              "column": "CCMCFR"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Dxvalues",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Dxvalues' (role metadata, type numeric).",
+          "name": "Dxvalues",
+          "source": {
+            "extract": {
+              "column": "Dxvalues"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SPADvalues",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SPADvalues' (role metadata, type numeric).",
+          "name": "SPADvalues",
+          "source": {
+            "extract": {
+              "column": "SPADvalues"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/MSPQvalues",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'MSPQvalues' (role metadata, type numeric).",
+          "name": "MSPQvalues",
+          "source": {
+            "extract": {
+              "column": "MSPQvalues"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Exposition",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Exposition' (role metadata, type categorical).",
+          "name": "Exposition",
+          "source": {
+            "extract": {
+              "column": "Exposition"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/needle_age",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'needle_age' (role metadata, type numeric).",
+          "name": "needle_age",
+          "source": {
+            "extract": {
+              "column": "needle_age"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Plot",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Plot' (role metadata, type categorical).",
+          "name": "Plot",
+          "source": {
+            "extract": {
+              "column": "Plot"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/taxon",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'taxon' (role metadata, type categorical).",
+          "name": "taxon",
+          "source": {
+            "extract": {
+              "column": "taxon"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Leaf_Thickness_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Leaf_Thickness_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Leaf_Thickness_um",
+          "source": {
+            "extract": {
+              "column": "Leaf_Thickness_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mesophyll_thickness_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mesophyll_thickness_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Mesophyll_thickness_um",
+          "source": {
+            "extract": {
+              "column": "Mesophyll_thickness_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Palisade_Parenchyma_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Palisade_Parenchyma_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Palisade_Parenchyma_um",
+          "source": {
+            "extract": {
+              "column": "Palisade_Parenchyma_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Spongy_Parenchyma_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Spongy_Parenchyma_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Spongy_Parenchyma_um",
+          "source": {
+            "extract": {
+              "column": "Spongy_Parenchyma_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Lower_Epidermis_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Lower_Epidermis_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Lower_Epidermis_um",
+          "source": {
+            "extract": {
+              "column": "Lower_Epidermis_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Upper_Epidermis_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Upper_Epidermis_um' (role target, type numeric, unit \u00b5m).",
+          "name": "Upper_Epidermis_um",
+          "source": {
+            "extract": {
+              "column": "Upper_Epidermis_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LMA_gcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LMA_gcm2' (role target, type numeric, unit g/cm2).",
+          "name": "LMA_gcm2",
+          "source": {
+            "extract": {
+              "column": "LMA_gcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EWT_gcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'EWT_gcm2' (role target, type numeric, unit g/cm2).",
+          "name": "EWT_gcm2",
+          "source": {
+            "extract": {
+              "column": "EWT_gcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Car_nmolcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Car_nmolcm2' (role target, type numeric, unit nmol/cm2).",
+          "name": "Car_nmolcm2",
+          "source": {
+            "extract": {
+              "column": "Car_nmolcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TotalChl_nmolcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TotalChl_nmolcm2' (role metadata, type numeric).",
+          "name": "TotalChl_nmolcm2",
+          "source": {
+            "extract": {
+              "column": "TotalChl_nmolcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Anth_nmolcm2",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Anth_nmolcm2' (role target, type numeric, unit nmol/cm2).",
+          "name": "Anth_nmolcm2",
+          "source": {
+            "extract": {
+              "column": "Anth_nmolcm2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Anth_category",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Anth_category' (role metadata, type categorical).",
+          "name": "Anth_category",
+          "source": {
+            "extract": {
+              "column": "Anth_category"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mesophyll_area_fraction",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Mesophyll_area_fraction' (role target, type numeric, unit 1).",
+          "name": "Mesophyll_area_fraction",
+          "source": {
+            "extract": {
+              "column": "Mesophyll_area_fraction"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Non_photos_area_fraction",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Non_photos_area_fraction' (role target, type numeric, unit 1).",
+          "name": "Non_photos_area_fraction",
+          "source": {
+            "extract": {
+              "column": "Non_photos_area_fraction"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Photo_NonPhoto_ratio",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Photo_NonPhoto_ratio' (role metadata, type numeric).",
+          "name": "Photo_NonPhoto_ratio",
+          "source": {
+            "extract": {
+              "column": "Photo_NonPhoto_ratio"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/14615430/files/01_2025Lhotakova_et_al_All%20leaves_LMA_PhotosTissues.txt?download=1",
+    "https://zenodo.org/records/14615430/files/01_2025Lhotakova_et_al_All%20leaves_chlorophyll_meters.txt?download=1",
+    "https://zenodo.org/records/14615430/files/01_2025Lhotakova_et_al_Floodplain_validation.txt?download=1",
+    "https://zenodo.org/records/14615430/files/01_2025Lhotakova_et_al_Laminar_Chlm_anatomy.txt?download=1",
+    "https://zenodo.org/records/14615430/files/01_2025Lhotakova_et_al_Laminar_Chlm_biophys.txt?download=1",
+    "https://zenodo.org/records/14615430/files/02_2024Lhotakova_et_al_Laminar_LA_HA.txt?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

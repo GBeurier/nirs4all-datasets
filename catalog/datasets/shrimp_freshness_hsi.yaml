@@ -1,0 +1,118 @@
+schema_version: '2.0'
+id: shrimp_freshness_hsi
+name: Shrimp freshness by visible and near-infrared hyperspectral imaging
+description: Mean profiles for 256 rows on 443 indexed bands. Freshness classes and original partition
+  codes are attached to individual rows.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- hyperspectral
+citation: Xinjie Yu (2017). Nondestructive freshness discriminating of shrimp using visible/near-infrared
+  hyperspectral imaging technique and deep learning algorithm. Version 1. https://doi.org/10.17632/7t72vbszh6.1
+sources:
+- source_id: X
+  name: Shrimp mean spectra
+  modality: hyperspectral
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 443.0
+  signal_type: auto
+  n_observations: 256
+  n_variables: 443
+variables:
+- name: sample_number
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+  derived_from: []
+- name: partition_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: storage_day
+  role: metadata
+  type: numeric
+  unit: d
+  semantic_role: experimental_context
+  derived_from: []
+- name: tvb_n
+  role: metadata
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: freshness
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: csv_row
+  role: metadata
+  type: numeric
+  semantic_role: acquisition_index
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Meanspectra.csv column B, partition_code 0 calibration or 1 testing.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Xinjie Yu
+  reference_method: Source class in Meanspectra.csv column E. The bundled classification script defines
+    0 as fresh. TVB-N remains metadata because its unit and the exact label construction are undocumented.
+  raw_sha256:
+  - 0e658ca1b1413ef5f8960479ca626c38eaa17f4b915172b0ffc2f4fae82099e3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Identifier 184 occurs twice. Storage day and TVB-N are associated with freshness. Pixel training data
+    and model outputs are excluded.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Xinjie Yu
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Xinjie Yu (2017). Nondestructive
+    freshness discriminating of shrimp using visible/near-infrared hyperspectral imaging technique and
+    deep learning algorithm. Version 1. https://doi.org/10.17632/7t72vbszh6.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7t72vbszh6/files/bc4fedf4-177a-4972-8ed9-5d3d2cc198a3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Nondestructive freshness discriminating of shrimp using visible/near-infrared hyperspectral imaging
+    technique and deep learning algorithm
+  expected_files:
+  - codes_data.zip
+  alive: true
+  notes: Release 1. 10.17632/7t72vbszh6.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

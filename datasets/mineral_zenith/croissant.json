@@ -1,0 +1,263 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Tingxuan Jiang; Harald van der Werff; Frank van Ruitenbeek; Caroline Lievens; Mark van der Meijde (2022). Effects of changing illumination zenith on mineral spectra. Version 2. https://doi.org/10.17632/d2d5pccps9.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Measured mineral spectra at nine zenith angles with five repeated readings.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "pure",
+      "sha256": "6f44b1e87aa683098f4be4bd26775e8d0bbfb8dc6e06543082ca81f2a1da9ca2"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "kao",
+      "sha256": "4157db2ff10c5499520e297eea78366bc9259f15b6612b92e1f4ffaa92bada0d"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "136fa06abb19d2e29689716615af4b353748a9f07e7de873068f371e6a5d12a3"
+    }
+  ],
+  "keywords": [
+    "Geology & planetary materials",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "mineral_zenith",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'pure' (270 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'kao' (45 observations x 100 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mineral",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'mineral' (role target, type categorical).",
+          "name": "mineral",
+          "source": {
+            "extract": {
+              "column": "mineral"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/zenith",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'zenith' (role target, type numeric, unit \u00b0).",
+          "name": "zenith",
+          "source": {
+            "extract": {
+              "column": "zenith"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/repeat",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'repeat' (role metadata, type categorical).",
+          "name": "repeat",
+          "source": {
+            "extract": {
+              "column": "repeat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/1171f3c3-8d9b-4260-aae7-f7442308f1f0/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/174eb8d0-e0ae-4cfe-87be-dc725fd0d604/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/34da978a-c884-45a7-98f0-ea74143b91e9/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/ae69c508-9ccd-42e1-a752-99bf6aef1300/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/b9795043-8fa8-42af-9cd6-9aadcdc980dd/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/c47e4ccf-2978-40ad-95a8-031697430c5c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/d2d5pccps9/files/d8d67b18-e0cb-4e96-a9c6-dabbadbbf3c6/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

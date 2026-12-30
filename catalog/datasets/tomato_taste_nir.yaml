@@ -1,0 +1,129 @@
+schema_version: '2.0'
+id: tomato_taste_nir
+name: Tomato taste compounds and soluble solids
+description: Reference columns B to G from each varietal sheet, in their original units. The general model
+  sheets are redundant.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Ibañez, Ginés; Cebolla-Cornejo, Jaime; Martí, Raul; Roselló, Salvador; Valcárcel, Mercedes (2019).
+  Non-destructive determination of taste-related compounds in tomato using NIR spectra. Version v1. https://doi.org/10.5281/zenodo.10633732
+sources:
+- source_id: X
+  name: Tomato
+  modality: NIR
+  axis_unit: nm
+  axis_min: 902.964721679688
+  axis_max: 2094.65307617187
+  signal_type: auto
+  n_observations: 650
+  n_variables: 174
+variables:
+- name: native_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ssc
+  role: target
+  type: numeric
+  unit: °Brix
+  semantic_role: measured_trait
+  derived_from: []
+- name: malic
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: citric
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: glutamic
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: fructose
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: glucose
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: source_sheet
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Source workbook CAL and VAL sheets retained as metadata.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Ibañez, Ginés; Cebolla-Cornejo, Jaime; Martí, Raul; Roselló, Salvador; Valcárcel, Mercedes
+  reference_method: Reference columns B to G from each varietal sheet, in their original units. The general
+    model sheets are redundant.
+  raw_sha256:
+  - ed2d9c65cfec7c14d361a8560143021a621006775e27602a167660f72a502887
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Two duplicated profiles bridge varietal groups, including a CAL to VAL repeat. Native subsets are
+    descriptive only. Retain the CC BY-SA 4.0 conditions on adaptations.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-SA-4.0
+  owner_steward: Ibañez, Ginés; Cebolla-Cornejo, Jaime; Martí, Raul; Roselló, Salvador; Valcárcel, Mercedes
+  redistribution_rights: Under CC-BY-SA-4.0. https://creativecommons.org/licenses/by-sa/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Ibañez, Ginés; Cebolla-Cornejo,
+    Jaime; Martí, Raul; Roselló, Salvador; Valcárcel, Mercedes (2019). Non-destructive determination of
+    taste-related compounds in tomato using NIR spectra. Version v1. https://doi.org/10.5281/zenodo.10633732
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10633732/files/Data%20Journal%20of%20Food%20Engineering%202019_Non-destructive%20determination%20of%20taste-related%20compounds%20in%20tomato%20using%20NIR.xlsx?download=1
+  access: open
+  license: CC-BY-SA-4.0
+  title: Non-destructive determination of taste-related compounds in tomato using NIR spectra
+  expected_files:
+  - Data Journal of Food Engineering 2019_Non-destructive determination of taste-related compounds in
+    tomato using NIR.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10633732
+publications:
+- doi: 10.1016/j.jfoodeng.2019.07.004
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

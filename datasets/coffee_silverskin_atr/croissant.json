@@ -1,0 +1,437 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Gentil Andres Collazos-Escobar; Anyi Lorena Ram\u00f3n Ossa; Maria Elena Medina Orjuela; Andr\u00e9s F. Baham\u00f3n-Monje; Nelson Gutierrez Guzman (2026). Exploratory modeling of the influence of coffee fermentation on silverskin spectral fingerprints using Fourier-Transform Infrared spectral data and R-based statistical tools. Version 3. https://doi.org/10.17632/zk545wdcz2.3 Also cite Collazos-Escobar et al. (2026), Mendeley Data release 5, doi:10.17632/zk545wdcz2.5.",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "The 420 spectra and wet-basis moisture values are unchanged between releases 3 and 5. Cultivars and fermentation settings follow the revised workbook.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Coffee silverskin ATR-FTIR",
+      "sha256": "f24efc9e777e4346011b32e83c05d64d3a13bfcd6b804bafafd5cf83119b3295"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "0b8dccac4dfa9920977f953967abd84bffa7400450ac539135130d639ea62e39"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "coffee_silverskin_atr",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Coffee silverskin ATR-FTIR' (420 observations x 900 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Treatment' (role metadata, type categorical).",
+          "name": "Treatment",
+          "source": {
+            "extract": {
+              "column": "Treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Washed",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Washed' (role metadata, type categorical).",
+          "name": "Washed",
+          "source": {
+            "extract": {
+              "column": "Washed"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Semi-dry",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Semi-dry' (role metadata, type categorical).",
+          "name": "Semi-dry",
+          "source": {
+            "extract": {
+              "column": "Semi-dry"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Caturra",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Caturra' (role metadata, type categorical).",
+          "name": "Caturra",
+          "source": {
+            "extract": {
+              "column": "Caturra"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Colombia",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Colombia' (role metadata, type categorical).",
+          "name": "Colombia",
+          "source": {
+            "extract": {
+              "column": "Colombia"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Castillo",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Castillo' (role metadata, type categorical).",
+          "name": "Castillo",
+          "source": {
+            "extract": {
+              "column": "Castillo"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ED",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ED' (role metadata, type categorical).",
+          "name": "ED",
+          "source": {
+            "extract": {
+              "column": "ED"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/T(15\u00baC)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'T(15\u00baC)' (role metadata, type categorical).",
+          "name": "T(15\u00baC)",
+          "source": {
+            "extract": {
+              "column": "T(15\u00baC)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/T(25\u00baC)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'T(25\u00baC)' (role metadata, type categorical).",
+          "name": "T(25\u00baC)",
+          "source": {
+            "extract": {
+              "column": "T(25\u00baC)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/T(35\u00baC)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'T(35\u00baC)' (role metadata, type categorical).",
+          "name": "T(35\u00baC)",
+          "source": {
+            "extract": {
+              "column": "T(35\u00baC)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/F(12h)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'F(12h)' (role metadata, type categorical).",
+          "name": "F(12h)",
+          "source": {
+            "extract": {
+              "column": "F(12h)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/F(24h)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'F(24h)' (role metadata, type categorical).",
+          "name": "F(24h)",
+          "source": {
+            "extract": {
+              "column": "F(24h)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/F(48h)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'F(48h)' (role metadata, type categorical).",
+          "name": "F(48h)",
+          "source": {
+            "extract": {
+              "column": "F(48h)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture_wet_basis",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture_wet_basis' (role target, type numeric, unit %).",
+          "name": "moisture_wet_basis",
+          "source": {
+            "extract": {
+              "column": "moisture_wet_basis"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/workbook_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'workbook_row' (role metadata, type categorical).",
+          "name": "workbook_row",
+          "source": {
+            "extract": {
+              "column": "workbook_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/coffee_process",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'coffee_process' (role target, type categorical).",
+          "name": "coffee_process",
+          "source": {
+            "extract": {
+              "column": "coffee_process"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/coffee_cultivar",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'coffee_cultivar' (role target, type categorical).",
+          "name": "coffee_cultivar",
+          "source": {
+            "extract": {
+              "column": "coffee_cultivar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fermentation_temperature",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fermentation_temperature' (role target, type numeric, unit \u00b0C).",
+          "name": "fermentation_temperature",
+          "source": {
+            "extract": {
+              "column": "fermentation_temperature"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fermentation_duration",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fermentation_duration' (role target, type numeric, unit h).",
+          "name": "fermentation_duration",
+          "source": {
+            "extract": {
+              "column": "fermentation_duration"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/zk545wdcz2/files/734c44d9-1aaa-43bc-9280-97c949cccd7a/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/zk545wdcz2/files/1d27fc57-8128-447e-bf19-2763e77d9735/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

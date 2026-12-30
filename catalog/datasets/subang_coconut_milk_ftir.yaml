@@ -1,0 +1,99 @@
+schema_version: '2.0'
+id: subang_coconut_milk_ftir
+name: Water addition to coconut milk in Subang by FTIR
+description: Native wavelength table for market and instant coconut milk, with three declared water addition
+  levels.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Agustami Sitorus; Ramayanty Bulan (2021). FTIR Spectroscopy (2500-4000 nm) dataset for adulteration
+  coconut milk. Version 1. https://doi.org/10.17632/byww6nrp2z.1
+sources:
+- source_id: X
+  name: Coconut milk FTIR
+  vendor: Bruker
+  instrument_name: Alpha II
+  modality: MIR
+  axis_unit: nm
+  axis_min: 2501.423279203432
+  axis_max: 4000.2184615307087
+  signal_type: auto
+  n_observations: 42
+  n_variables: 729
+variables:
+- name: milk_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: added_water
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: worksheet_row
+  role: metadata
+  type: numeric
+  semantic_role: acquisition_index
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Agustami Sitorus; Ramayanty Bulan
+  reference_method: Nominal water addition from Add water (%) in the source workbook. The source does
+    not specify mass or volume basis.
+  raw_sha256:
+  - 63d7b9d85858a23fb66e8ff9a9f62df00f1dbf0a8b48b25e19a3463b55d57295
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - No individual lot identifier, percentage basis or explicit signal representation. Repeated rows at
+    the same treatment need not be independent.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Agustami Sitorus; Ramayanty Bulan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Agustami Sitorus; Ramayanty
+    Bulan (2021). FTIR Spectroscopy (2500-4000 nm) dataset for adulteration coconut milk. Version 1. https://doi.org/10.17632/byww6nrp2z.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/byww6nrp2z/files/0f9baad2-06c9-4237-8249-d9ea2c9124cd/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: FTIR Spectroscopy (2500-4000 nm) dataset for adulteration coconut milk
+  expected_files:
+  - 2. 2021_Raw Data.xlsx
+  alive: true
+  notes: Release 1. 10.17632/byww6nrp2z.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

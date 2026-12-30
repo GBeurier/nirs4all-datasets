@@ -1,0 +1,100 @@
+schema_version: '2.0'
+id: led_soils
+name: Seven-LED soil reflectance
+description: Discrete near infrared soil reflectance with gravimetric moisture.
+domain: Soil science
+keywords:
+- Soil science
+- NIR
+citation: ATAĞ, Ahmet Harun; KIZILAY, Ahmet; KADI, Ömer Faruk; ERTURK, Mehtap; NASIBLI, Humbet (2026).
+  Soil Discrete Spectrum. Version v1. https://doi.org/10.5281/zenodo.21457181
+sources:
+- source_id: X
+  name: led
+  modality: NIR
+  axis_unit: nm
+  axis_min: 970.0
+  axis_max: 1900.0
+  signal_type: reflectance
+  n_observations: 872
+  n_variables: 7
+variables:
+- name: 'No'
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: soil_type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: dish
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: particle_size_mm
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_pct
+  role: target
+  type: numeric
+  unit: '%mc'
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: ATAĞ, Ahmet Harun; KIZILAY, Ahmet; KADI, Ömer Faruk; ERTURK, Mehtap; NASIBLI, Humbet
+  reference_method: Discrete near infrared soil reflectance with gravimetric moisture.
+  raw_sha256:
+  - 8a5738cc556694f952dd36b50e2a49fb4e7a46127a95399d34f8d938247181f4
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Repeated dish labels and suspect particle size strings are retained.
+governance:
+  license: CC-BY-4.0
+  owner_steward: ATAĞ, Ahmet Harun; KIZILAY, Ahmet; KADI, Ömer Faruk; ERTURK, Mehtap; NASIBLI, Humbet
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. ATAĞ, Ahmet Harun; KIZILAY,
+    Ahmet; KADI, Ömer Faruk; ERTURK, Mehtap; NASIBLI, Humbet (2026). Soil Discrete Spectrum. Version v1.
+    https://doi.org/10.5281/zenodo.21457181
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/21457181/files/Soil-Discrete-Spectrum.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Soil Discrete Spectrum
+  expected_files:
+  - Soil-Discrete-Spectrum.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.21457181
+publications:
+- doi: 10.1016/j.compag.2026.111948
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

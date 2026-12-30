@@ -1,0 +1,89 @@
+schema_version: '2.0'
+id: al_substituted_iron_oxides
+name: Al-substituted ferrihydrite and goethite
+description: Phase labels from the two mineral directories. X-ray diffraction is reported for phase identification.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- VSWIR
+citation: keyan chen (2024). Visible short-wave infrared reflectance spectroscopy (VSWIR) of Al-substituted
+  goethite and Al-substituted ferrihydrite. Version 1. https://doi.org/10.17632/684bwg68w2.1
+sources:
+- source_id: X
+  name: Minerals
+  vendor: ASD
+  instrument_name: ASD TerraSpec4 Hi-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 13
+  n_variables: 2151
+variables:
+- name: mineral
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: substitution_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: keyan chen
+  reference_method: Phase labels from the two mineral directories. X-ray diffraction is reported for phase
+    identification.
+  raw_sha256:
+  - 9734f81c360715a09a55ef6b61d72a610dd51dce8aab9ba17395c210d75418db
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - First ASD intensity vector only. The reference is separate. Filename suffixes are codes, not measured
+    aluminium concentrations. Replicate identities are unavailable.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: keyan chen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. keyan chen (2024). Visible
+    short-wave infrared reflectance spectroscopy (VSWIR) of Al-substituted goethite and Al-substituted
+    ferrihydrite. Version 1. https://doi.org/10.17632/684bwg68w2.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/684bwg68w2/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Visible short-wave infrared reflectance spectroscopy (VSWIR) of Al-substituted goethite and Al-substituted
+    ferrihydrite
+  expected_files:
+  - 684bwg68w2-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/684bwg68w2.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

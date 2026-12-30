@@ -1,0 +1,634 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Nicholas Anderson; Kerry Walsh; Phul Subedi; Jeremy Walsh (2026). Mango DMC and NIR spectra. Version 6. https://doi.org/10.17632/46htwnp833.6",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Release 6. The 12,011 v3 spectra (device 15006) form a verified subset of 85,401 v4 spectra from 31 device codes. Both views retain their native labels. Dry matter by oven drying. Group by reference_no and identify repeated spectra by spectra_no.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "MangoDMC_NIR_Data_v3",
+      "sha256": "e2aee6059439399d89371fe724dd2bcfb94fbcd4195c456d6b701583e1f19818"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "MangoDMC_NIR_Data_v4",
+      "sha256": "d8a5570d18aa858069cdd318eb91486337f936703fd952c778de6c2e9e439edd"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "a2995b99784c55147e06c40de032e6a3947fe1374c2d3681e7fcae304c76e14b"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "mango_dmc_f750",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'MangoDMC_NIR_Data_v3' (12011 observations x 306 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'MangoDMC_NIR_Data_v4' (85401 observations x 306 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Set",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Set' (role metadata, type categorical).",
+          "name": "legacy_Set",
+          "source": {
+            "extract": {
+              "column": "legacy_Set"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Season",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Season' (role metadata, type categorical).",
+          "name": "legacy_Season",
+          "source": {
+            "extract": {
+              "column": "legacy_Season"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Region",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Region' (role metadata, type categorical).",
+          "name": "legacy_Region",
+          "source": {
+            "extract": {
+              "column": "legacy_Region"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Date' (role metadata, type categorical).",
+          "name": "legacy_Date",
+          "source": {
+            "extract": {
+              "column": "legacy_Date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Type' (role metadata, type categorical).",
+          "name": "legacy_Type",
+          "source": {
+            "extract": {
+              "column": "legacy_Type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Cultivar",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Cultivar' (role metadata, type categorical).",
+          "name": "legacy_Cultivar",
+          "source": {
+            "extract": {
+              "column": "legacy_Cultivar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Pop",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Pop' (role metadata, type categorical).",
+          "name": "legacy_Pop",
+          "source": {
+            "extract": {
+              "column": "legacy_Pop"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_Temp",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_Temp' (role metadata, type categorical).",
+          "name": "legacy_Temp",
+          "source": {
+            "extract": {
+              "column": "legacy_Temp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/legacy_DM",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'legacy_DM' (role metadata, type categorical).",
+          "name": "legacy_DM",
+          "source": {
+            "extract": {
+              "column": "legacy_DM"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/dry_matter",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'dry_matter' (role target, type numeric, unit %).",
+          "name": "dry_matter",
+          "source": {
+            "extract": {
+              "column": "dry_matter"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reference_no",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reference_no' (role metadata, type categorical).",
+          "name": "reference_no",
+          "source": {
+            "extract": {
+              "column": "reference_no"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/instrument",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'instrument' (role metadata, type categorical).",
+          "name": "instrument",
+          "source": {
+            "extract": {
+              "column": "instrument"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectra_no",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spectra_no' (role metadata, type categorical).",
+          "name": "spectra_no",
+          "source": {
+            "extract": {
+              "column": "spectra_no"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/partition_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'partition_1' (role metadata, type categorical).",
+          "name": "partition_1",
+          "source": {
+            "extract": {
+              "column": "partition_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/outlier_flag_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'outlier_flag_1' (role metadata, type categorical).",
+          "name": "outlier_flag_1",
+          "source": {
+            "extract": {
+              "column": "outlier_flag_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/subsequent_flag_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'subsequent_flag_1' (role metadata, type categorical).",
+          "name": "subsequent_flag_1",
+          "source": {
+            "extract": {
+              "column": "subsequent_flag_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/train_partition_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'train_partition_1' (role metadata, type categorical).",
+          "name": "train_partition_1",
+          "source": {
+            "extract": {
+              "column": "train_partition_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample_order_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sample_order_1' (role metadata, type categorical).",
+          "name": "sample_order_1",
+          "source": {
+            "extract": {
+              "column": "sample_order_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/partition_ext",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'partition_ext' (role metadata, type categorical).",
+          "name": "partition_ext",
+          "source": {
+            "extract": {
+              "column": "partition_ext"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/origin",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'origin' (role metadata, type categorical).",
+          "name": "origin",
+          "source": {
+            "extract": {
+              "column": "origin"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/population",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'population' (role metadata, type categorical).",
+          "name": "population",
+          "source": {
+            "extract": {
+              "column": "population"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'date' (role metadata, type categorical).",
+          "name": "date",
+          "source": {
+            "extract": {
+              "column": "date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/season",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'season' (role metadata, type categorical).",
+          "name": "season",
+          "source": {
+            "extract": {
+              "column": "season"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/region",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'region' (role metadata, type categorical).",
+          "name": "region",
+          "source": {
+            "extract": {
+              "column": "region"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cultivar",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'cultivar' (role metadata, type categorical).",
+          "name": "cultivar",
+          "source": {
+            "extract": {
+              "column": "cultivar"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/physio_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'physio_stage' (role metadata, type categorical).",
+          "name": "physio_stage",
+          "source": {
+            "extract": {
+              "column": "physio_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/temp",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'temp' (role metadata, type categorical).",
+          "name": "temp",
+          "source": {
+            "extract": {
+              "column": "temp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.saa.2024.124003",
+    "https://data.mendeley.com/public-files/datasets/46htwnp833/files/10975117-717b-4504-a372-7845b4c42237/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/46htwnp833/files/747b2613-4d0a-4628-8aaf-8fc5547d286e/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

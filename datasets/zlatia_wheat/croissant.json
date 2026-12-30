@@ -1,0 +1,905 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Dimitrov, Petar; Roumenina, Eugenia; Jelev, Georgi; Filchev, Lachezar; Gikov, Alexander; Kamenova, Ilina; Ilieva, Iliana; Ganeva, Dessislava; Kercheva, Milena; Banov, Martin; Krasteva, Veneta; Kolchakov, Viktor; Dimitrov, Emil; Miteva, Nevena (2025). In-situ and UAV dataset with crop and soil parameters obtained from winter wheat fields. Version 1.0.0. https://doi.org/10.5281/zenodo.17475742 \u00a9 Copyright (C) 2025 SRTI-BAS",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Wheat canopy reflectance with field, biomass, nitrogen and soil measurements.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "canopy",
+      "sha256": "53a175ac8dc21f4de4b6f511f5860f4b366897dac85e3c9de405d56ae8369b51"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "b976b5b1da2db271a765f5584165ab99e6ebc054815f3b8f5dbce4e9a3fe3856"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "zlatia_wheat",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'canopy' (134 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Point_X_UTM34",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Point_X_UTM34' (role metadata, type numeric).",
+          "name": "Point_X_UTM34",
+          "source": {
+            "extract": {
+              "column": "Point_X_UTM34"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Point_Y_UTM34",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Point_Y_UTM34' (role metadata, type numeric).",
+          "name": "Point_Y_UTM34",
+          "source": {
+            "extract": {
+              "column": "Point_Y_UTM34"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ESU_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ESU_ID' (role metadata, type categorical).",
+          "name": "ESU_ID",
+          "source": {
+            "extract": {
+              "column": "ESU_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Campaign",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Campaign' (role metadata, type categorical).",
+          "name": "Campaign",
+          "source": {
+            "extract": {
+              "column": "Campaign"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Measurement_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Measurement_date' (role metadata, type categorical).",
+          "name": "Measurement_date",
+          "source": {
+            "extract": {
+              "column": "Measurement_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LP80_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'LP80_date' (role metadata, type categorical).",
+          "name": "LP80_date",
+          "source": {
+            "extract": {
+              "column": "LP80_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LP80_DOY",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LP80_DOY' (role metadata, type numeric).",
+          "name": "LP80_DOY",
+          "source": {
+            "extract": {
+              "column": "LP80_DOY"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LP80_ext_sen",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'LP80_ext_sen' (role metadata, type categorical).",
+          "name": "LP80_ext_sen",
+          "source": {
+            "extract": {
+              "column": "LP80_ext_sen"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LP80_conditions",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'LP80_conditions' (role metadata, type categorical).",
+          "name": "LP80_conditions",
+          "source": {
+            "extract": {
+              "column": "LP80_conditions"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LAI_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LAI_mean' (role target, type numeric).",
+          "name": "LAI_mean",
+          "source": {
+            "extract": {
+              "column": "LAI_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LAI_std",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LAI_std' (role metadata, type numeric).",
+          "name": "LAI_std",
+          "source": {
+            "extract": {
+              "column": "LAI_std"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fIPAR_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fIPAR_mean' (role target, type numeric).",
+          "name": "fIPAR_mean",
+          "source": {
+            "extract": {
+              "column": "fIPAR_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fIPAR_std",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fIPAR_std' (role metadata, type numeric).",
+          "name": "fIPAR_std",
+          "source": {
+            "extract": {
+              "column": "fIPAR_std"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fAPAR_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fAPAR_mean' (role target, type numeric).",
+          "name": "fAPAR_mean",
+          "source": {
+            "extract": {
+              "column": "fAPAR_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fAPAR_std",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fAPAR_std' (role metadata, type numeric).",
+          "name": "fAPAR_std",
+          "source": {
+            "extract": {
+              "column": "fAPAR_std"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fCover_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fCover_mean' (role target, type numeric).",
+          "name": "fCover_mean",
+          "source": {
+            "extract": {
+              "column": "fCover_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fCover_std",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fCover_std' (role metadata, type numeric).",
+          "name": "fCover_std",
+          "source": {
+            "extract": {
+              "column": "fCover_std"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CC_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CC_mean' (role target, type numeric, unit \u00b5g/cm\u00b2).",
+          "name": "CC_mean",
+          "source": {
+            "extract": {
+              "column": "CC_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CC_std",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CC_std' (role metadata, type numeric).",
+          "name": "CC_std",
+          "source": {
+            "extract": {
+              "column": "CC_std"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Biological_yield",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Biological_yield' (role metadata, type numeric).",
+          "name": "Biological_yield",
+          "source": {
+            "extract": {
+              "column": "Biological_yield"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AGB_N_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'AGB_N_date' (role metadata, type categorical).",
+          "name": "AGB_N_date",
+          "source": {
+            "extract": {
+              "column": "AGB_N_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AGBd_wheat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AGBd_wheat' (role target, type numeric, unit g/m\u00b2).",
+          "name": "AGBd_wheat",
+          "source": {
+            "extract": {
+              "column": "AGBd_wheat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AGBd_weeds",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AGBd_weeds' (role target, type numeric, unit g/m\u00b2).",
+          "name": "AGBd_weeds",
+          "source": {
+            "extract": {
+              "column": "AGBd_weeds"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AGBf_wheat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AGBf_wheat' (role target, type numeric, unit g/m\u00b2).",
+          "name": "AGBf_wheat",
+          "source": {
+            "extract": {
+              "column": "AGBf_wheat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/AGBf_weeds",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'AGBf_weeds' (role target, type numeric, unit g/m\u00b2).",
+          "name": "AGBf_weeds",
+          "source": {
+            "extract": {
+              "column": "AGBf_weeds"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_concentration_wheat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_concentration_wheat' (role target, type numeric, unit %).",
+          "name": "N_concentration_wheat",
+          "source": {
+            "extract": {
+              "column": "N_concentration_wheat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_concentration_weeds",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_concentration_weeds' (role target, type numeric, unit %).",
+          "name": "N_concentration_weeds",
+          "source": {
+            "extract": {
+              "column": "N_concentration_weeds"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_uptake_wheat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_uptake_wheat' (role target, type numeric, unit g N/m\u00b2).",
+          "name": "N_uptake_wheat",
+          "source": {
+            "extract": {
+              "column": "N_uptake_wheat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/N_uptake_weeds",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'N_uptake_weeds' (role target, type numeric, unit g N/m\u00b2).",
+          "name": "N_uptake_weeds",
+          "source": {
+            "extract": {
+              "column": "N_uptake_weeds"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/phenology_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'phenology_date' (role metadata, type categorical).",
+          "name": "phenology_date",
+          "source": {
+            "extract": {
+              "column": "phenology_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Variety",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Variety' (role target, type categorical).",
+          "name": "Variety",
+          "source": {
+            "extract": {
+              "column": "Variety"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Development_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Development_stage' (role metadata, type categorical).",
+          "name": "Development_stage",
+          "source": {
+            "extract": {
+              "column": "Development_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Density",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Density' (role target, type numeric, unit plants/m\u00b2).",
+          "name": "Density",
+          "source": {
+            "extract": {
+              "column": "Density"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Height",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Height' (role target, type numeric, unit cm).",
+          "name": "Height",
+          "source": {
+            "extract": {
+              "column": "Height"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TAC",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'TAC' (role metadata, type categorical).",
+          "name": "TAC",
+          "source": {
+            "extract": {
+              "column": "TAC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Damages",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Damages' (role metadata, type numeric).",
+          "name": "Damages",
+          "source": {
+            "extract": {
+              "column": "Damages"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Crop_weediness",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Crop_weediness' (role metadata, type numeric).",
+          "name": "Crop_weediness",
+          "source": {
+            "extract": {
+              "column": "Crop_weediness"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Weeds_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Weeds_type' (role metadata, type categorical).",
+          "name": "Weeds_type",
+          "source": {
+            "extract": {
+              "column": "Weeds_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Weeds_development_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Weeds_development_stage' (role metadata, type categorical).",
+          "name": "Weeds_development_stage",
+          "source": {
+            "extract": {
+              "column": "Weeds_development_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Weeds_height",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Weeds_height' (role metadata, type categorical).",
+          "name": "Weeds_height",
+          "source": {
+            "extract": {
+              "column": "Weeds_height"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Self_seeded_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Self_seeded_type' (role metadata, type categorical).",
+          "name": "Self_seeded_type",
+          "source": {
+            "extract": {
+              "column": "Self_seeded_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Self_seeded_development_stage",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Self_seeded_development_stage' (role metadata, type categorical).",
+          "name": "Self_seeded_development_stage",
+          "source": {
+            "extract": {
+              "column": "Self_seeded_development_stage"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Self_seeded_height (cm)",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Self_seeded_height (cm)' (role metadata, type categorical).",
+          "name": "Self_seeded_height (cm)",
+          "source": {
+            "extract": {
+              "column": "Self_seeded_height (cm)"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/WRB2014",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'WRB2014' (role metadata, type categorical).",
+          "name": "WRB2014",
+          "source": {
+            "extract": {
+              "column": "WRB2014"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil_moisture_content_0_5",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Soil_moisture_content_0_5' (role target, type numeric, unit %).",
+          "name": "Soil_moisture_content_0_5",
+          "source": {
+            "extract": {
+              "column": "Soil_moisture_content_0_5"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil_moisture_content_0_30",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Soil_moisture_content_0_30' (role target, type numeric, unit %).",
+          "name": "Soil_moisture_content_0_30",
+          "source": {
+            "extract": {
+              "column": "Soil_moisture_content_0_30"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil_moisture_content_30_60",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Soil_moisture_content_30_60' (role target, type numeric, unit %).",
+          "name": "Soil_moisture_content_30_60",
+          "source": {
+            "extract": {
+              "column": "Soil_moisture_content_30_60"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil_moisture_content_60_100",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Soil_moisture_content_60_100' (role target, type numeric, unit %).",
+          "name": "Soil_moisture_content_60_100",
+          "source": {
+            "extract": {
+              "column": "Soil_moisture_content_60_100"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/soil_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'soil_date' (role metadata, type categorical).",
+          "name": "soil_date",
+          "source": {
+            "extract": {
+              "column": "soil_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/unit_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'unit_code' (role metadata, type categorical).",
+          "name": "unit_code",
+          "source": {
+            "extract": {
+              "column": "unit_code"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.3390/data11020035",
+    "https://zenodo.org/records/17475742/files/ESU_Biophysical_and_biochemical_crop_data.txt?download=1",
+    "https://zenodo.org/records/17475742/files/ESU_Field_spectral_data.txt?download=1",
+    "https://zenodo.org/records/17475742/files/ESU_Phenological_data.txt?download=1",
+    "https://zenodo.org/records/17475742/files/ESU_Soil_data.txt?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

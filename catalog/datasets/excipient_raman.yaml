@@ -1,0 +1,147 @@
+schema_version: '2.0'
+id: excipient_raman
+name: Low-frequency and FT-Raman pharmaceutical excipients
+description: 75 excipient codes in ten source categories. FT-Raman OPUS matches the SPC copy. Low-frequency
+  WinSpec counts on the original pixel grid and supplied SPC spectra share sample keys.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: Be̅rziņš, Ka̅rlis; Sales, Ruth E.; Barnsley, Jonathan E.; Walker, Greg; Fraser-Miller, Sara
+  J.; Gordon, Keith C. (2020). Reference data to the low-wavenumber Raman spectral database of pharamceutical
+  excipients. Version 1.1. https://doi.org/10.5281/zenodo.3614035
+sources:
+- source_id: X1
+  name: ft_raman
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 202.53336560726166
+  axis_max: 4001.8052912950516
+  signal_type: auto
+  n_observations: 75
+  n_variables: 1971
+- source_id: X2
+  name: lf_pixel
+  modality: Raman
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 1340.0
+  signal_type: auto
+  n_observations: 75
+  n_variables: 1340
+- source_id: X3
+  name: lf_spc_1
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -358.0804216854947
+  axis_max: 2027.1443071832198
+  signal_type: auto
+  n_observations: 51
+  n_variables: 1340
+- source_id: X4
+  name: lf_spc_2
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -356.598786832305
+  axis_max: 2081.024013073957
+  signal_type: auto
+  n_observations: 24
+  n_variables: 1340
+variables:
+- name: category
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Be̅rziņš, Ka̅rlis; Sales, Ruth E.; Barnsley, Jonathan E.; Walker, Greg; Fraser-Miller,
+    Sara J.; Gordon, Keith C.
+  reference_method: 75 excipient codes in ten source categories. FT-Raman OPUS matches the SPC copy. Low-frequency
+    WinSpec counts on the original pixel grid and supplied SPC spectra share sample keys.
+  raw_sha256:
+  - cd00289186e513be9761c59bbbc315bf150f3c6370db718baa1ba45d61b63e22
+  - 34dab875538c7268f54cf9ed02f8fdf695e8902131f63cdb0a0df8ef53db5a74
+  - 0ea500d7f51b2446f57523883c40f2f3e4551321a30c168e89dca10cf14713ce
+  - 56c356fa17f0f61ee32fbaa7a861c79328028d06a8e3b84bb264f30559d770fd
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - One export per excipient and system. The LF SPC export uses a linear calibrated grid with reversed
+    endpoints and changed interior intensities. It is a view, not an additional specimen.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Be̅rziņš, Ka̅rlis; Sales, Ruth E.; Barnsley, Jonathan E.; Walker, Greg; Fraser-Miller,
+    Sara J.; Gordon, Keith C.
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Be̅rziņš, Ka̅rlis; Sales,
+    Ruth E.; Barnsley, Jonathan E.; Walker, Greg; Fraser-Miller, Sara J.; Gordon, Keith C. (2020). Reference
+    data to the low-wavenumber Raman spectral database of pharamceutical excipients. Version 1.1. https://doi.org/10.5281/zenodo.3614035
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/3614035/files/FT-Raman.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Reference data to the low-wavenumber Raman spectral database of pharamceutical excipients
+  expected_files:
+  - FT-Raman.zip
+  alive: true
+  notes: Release 1.1. 10.5281/zenodo.3614035
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/3614035/files/FT-Raman_spc_file_format.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Reference data to the low-wavenumber Raman spectral database of pharamceutical excipients
+  expected_files:
+  - FT-Raman_spc_file_format.zip
+  alive: true
+  notes: Release 1.1. 10.5281/zenodo.3614035
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/3614035/files/LF-785.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Reference data to the low-wavenumber Raman spectral database of pharamceutical excipients
+  expected_files:
+  - LF-785.zip
+  alive: true
+  notes: Release 1.1. 10.5281/zenodo.3614035
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/3614035/files/LF-785_spc_file_format.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Reference data to the low-wavenumber Raman spectral database of pharamceutical excipients
+  expected_files:
+  - LF-785_spc_file_format.zip
+  alive: true
+  notes: Release 1.1. 10.5281/zenodo.3614035
+publications:
+- doi: 10.1016/j.vibspec.2020.103021
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

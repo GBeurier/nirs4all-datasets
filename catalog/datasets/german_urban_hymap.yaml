@@ -1,0 +1,130 @@
+schema_version: '2.0'
+id: german_urban_hymap
+name: German image spectral library of urban surface materials
+description: HyMap pixels acquired over Dresden (1999, 2000, 2003), Potsdam (1999) and Munich (2007).
+  The three native classifications are linked to each spectrum through its header and the material dictionary.
+  The 113 original coordinates are in micrometres (0.455 to 2.449), with a reported FWHM of 0.015 micrometre.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- hyperspectral
+citation: Heiden, Uta; Heldens, Wieke; Jilge, Marianne; Ji, Chaonan (2024). German image spectral library
+  of urban surface materials. Version v1.0.0. https://doi.org/10.5281/zenodo.12192460
+sources:
+- source_id: X
+  name: HyMap
+  instrument_name: HyMap
+  modality: hyperspectral
+  axis_unit: none
+  axis_min: 0.455
+  axis_max: 2.449
+  signal_type: reflectance
+  n_observations: 5102
+  n_variables: 113
+variables:
+- name: lc_old
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: description
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: GENLIB_LCH_BuC_MG
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: GENLIB_LCH_BuC_AMT
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: EAGLE_LCC
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: native_axis_unit
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Heiden, Uta; Heldens, Wieke; Jilge, Marianne; Ji, Chaonan
+  reference_method: Depositor labels from field-supported selection of pure pixels and spectral dissimilarity
+    analysis. ENVI header arrays were checked against lut.csv for each material code.
+  raw_sha256:
+  - e20b72f3801cf804629b4f6c677a44b428bd7fffc1c08d31ee0318058070d408
+  - 5772b83bcfc96ef486c103ac687a760f1ae5708bc689e83ed784c24600c2c3a6
+  - 95aa153ed5fa2043f67e987c6036d3bbc24c58882a0ed41801b801c203edbad3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The catalog enum has no micrometre value. Axis unit none keeps the native numerical grid, with its
+    unit in native_axis_unit. 986 rows repeat other spectra exactly. No city or date is assigned to individual
+    rows. Detailed artificial material type is missing on 1,657 rows.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Heiden, Uta; Heldens, Wieke; Jilge, Marianne; Ji, Chaonan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Heiden, Uta; Heldens, Wieke;
+    Jilge, Marianne; Ji, Chaonan (2024). German image spectral library of urban surface materials. Version
+    v1.0.0. https://doi.org/10.5281/zenodo.12192460
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12192460/files/DLR.hdr?download=1
+  access: open
+  license: CC-BY-4.0
+  title: German image spectral library of urban surface materials
+  expected_files:
+  - DLR.hdr
+  alive: true
+  notes: Release v1.0.0. 10.5281/zenodo.12192460
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12192460/files/DLR.sli?download=1
+  access: open
+  license: CC-BY-4.0
+  title: German image spectral library of urban surface materials
+  expected_files:
+  - DLR.sli
+  alive: true
+  notes: Release v1.0.0. 10.5281/zenodo.12192460
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12192460/files/lut.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: German image spectral library of urban surface materials
+  expected_files:
+  - lut.csv
+  alive: true
+  notes: Release v1.0.0. 10.5281/zenodo.12192460
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

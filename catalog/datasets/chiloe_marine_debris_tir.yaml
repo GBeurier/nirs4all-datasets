@@ -1,0 +1,127 @@
+schema_version: '2.0'
+id: chiloe_marine_debris_tir
+name: Thermal reflectance of marine debris and natural materials from Chiloé
+description: HyLogger-3 thermal infrared reflectance. The collection includes sand and debris such as
+  buoys, ropes, nets and Styrofoam. Each row retains the source event, coordinates, sample code, beach
+  and any inside or outside suffix.
+domain: Water
+keywords:
+- Water
+- TIR
+citation: Tomás Acuña-Ruz; Cristian Mattar B (2020). Thermal infrared spectral database of marine litter
+  debris in Archipelago of Chiloé, Chile. Version 10.1594/PANGAEA.919536. https://doi.org/10.1594/PANGAEA.919536
+sources:
+- source_id: X
+  name: Thermal infrared
+  instrument_name: HyLogger-3
+  modality: TIR
+  axis_unit: nm
+  axis_min: 6000.0
+  axis_max: 14500.0
+  signal_type: reflectance
+  n_observations: 76
+  n_variables: 341
+variables:
+- name: Event 2
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Event
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Latitude
+  role: metadata
+  type: numeric
+  unit: degrees
+  semantic_role: experimental_context
+  derived_from: []
+- name: Longitude
+  role: metadata
+  type: numeric
+  unit: degrees
+  semantic_role: experimental_context
+  derived_from: []
+- name: Sample ID
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: beach
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: surface
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: event_prefix
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: material_origin
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Tomás Acuña-Ruz; Cristian Mattar B
+  reference_method: Manual reading of the seven labelled HyLogger trays in Acuna_pictures.zip, matching
+    object tags to PANGAEA event codes for sediment versus anthropogenic debris. Uncertain and out-of-scope
+    tags are missing.
+  raw_sha256:
+  - a7b2d1aa02de85867e2abc29a30105d1c8c15875b32935852d6703affee84599
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - 76 signatures correspond to 61 events, including 15 inside/outside pairs. Negative reflectances are
+    retained. The source does not map every event code to a material class. The event prefix is not a
+    class label. Keep source codes and label-related fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Tomás Acuña-Ruz; Cristian Mattar B
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Tomás Acuña-Ruz; Cristian
+    Mattar B (2020). Thermal infrared spectral database of marine litter debris in Archipelago of Chiloé,
+    Chile. Version 10.1594/PANGAEA.919536. https://doi.org/10.1594/PANGAEA.919536
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://doi.pangaea.de/10.1594/PANGAEA.919536?format=textfile
+  access: open
+  license: CC-BY-4.0
+  title: Thermal infrared spectral database of marine litter debris in Archipelago of Chiloé, Chile
+  expected_files:
+  - PANGAEA.919536.tsv
+  alive: true
+  notes: Release 10.1594/PANGAEA.919536. 10.1594/PANGAEA.919536
+publications:
+- doi: 10.1016/j.rse.2018.08.008
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

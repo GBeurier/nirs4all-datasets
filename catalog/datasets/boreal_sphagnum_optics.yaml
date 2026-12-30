@@ -1,0 +1,170 @@
+schema_version: '2.0'
+id: boreal_sphagnum_optics
+name: Boreal Sphagnum moss reflectance
+description: Version 3 raw and smoothed reflectance, species, elapsed time and gravimetric moisture on
+  Finnish moss specimens.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Sini-Selina Salko; Jussi Juola; Iuliia Burdun; Harri Vasander; Aarne Hovi; Miina Rautiainen
+  (2023). Reflectance spectra of nine boreal Sphagnum moss species. Version 1. https://doi.org/10.17632/wm5fcxdmzd.1
+  Updated measurements and assignments from Salko et al. (2024), doi:10.17632/wm5fcxdmzd.3 (CC BY 4.0).
+sources:
+- source_id: X1
+  name: raw
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 360
+  n_variables: 2151
+- source_id: X2
+  name: smoothed
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 360
+  n_variables: 2151
+variables:
+- name: Sample
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: specimen_number
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Moisture_percent
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Time
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Location
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: verified_moisture
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: raw_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: smoothed_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Sini-Selina Salko; Jussi Juola; Iuliia Burdun; Harri Vasander; Aarne Hovi; Miina Rautiainen
+  reference_method: Version 3 raw and smoothed reflectance, species, elapsed time and gravimetric moisture
+    on Finnish moss specimens.
+  raw_sha256:
+  - b0248ce6852a2cf7cf53042541a21954e7bcca2898d44f6916c089b9991884f4
+  - e4cd9a76ca1ae757442ca2637f8d9db17a1946ac279dbf9d5f3fe6a9f484c38f
+  - e5fb91247c612bc2d9c600da06c119af55cde4ae74385ffed90d7f54fd9a46e0
+  - 98ea4679356df53200127dc83167fa90fc53c36da092410715cb02a6c8490b01
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Only version 3 assignments and moisture are used. Version 1 spectra are checked without joining across
+    releases. Four ambiguous moisture assignments remain metadata.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Sini-Selina Salko; Jussi Juola; Iuliia Burdun; Harri Vasander; Aarne Hovi; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Sini-Selina Salko; Jussi
+    Juola; Iuliia Burdun; Harri Vasander; Aarne Hovi; Miina Rautiainen (2023). Reflectance spectra of
+    nine boreal Sphagnum moss species. Version 1. https://doi.org/10.17632/wm5fcxdmzd.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/wm5fcxdmzd/files/bcff4779-0da1-4714-8309-e6c579b7cd09/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Reflectance spectra of nine boreal Sphagnum moss species
+  expected_files:
+  - Reflectance_spectra_of_nine_boreal_Sphagnum_moss_species_raw.csv
+  alive: true
+  notes: Release 1. 10.17632/wm5fcxdmzd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/wm5fcxdmzd/files/c59de424-84bb-466e-b6cb-c192899ecb96/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Reflectance spectra of nine boreal Sphagnum moss species
+  expected_files:
+  - Reflectance_spectra_of_nine_boreal_Sphagnum_moss_species_smoothed.csv
+  alive: true
+  notes: Release 1. 10.17632/wm5fcxdmzd.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/wm5fcxdmzd/files/36f1e077-07d1-4e47-a473-1a045737e29e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Reflectance spectra of nine boreal Sphagnum moss species
+  expected_files:
+  - Reflectance_spectra_of_nine_boreal_Sphagnum_moss_species_raw_V3.csv
+  alive: true
+  notes: Release 3. 10.17632/wm5fcxdmzd.3
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/wm5fcxdmzd/files/25e1ddc9-fc7e-440a-b0c0-d51c71f7ef68/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Reflectance spectra of nine boreal Sphagnum moss species
+  expected_files:
+  - Reflectance_spectra_of_nine_boreal_Sphagnum_moss_species_smoothed_V3.csv
+  alive: true
+  notes: Release 3. 10.17632/wm5fcxdmzd.3
+publications:
+- doi: 10.1002/ece3.10197
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

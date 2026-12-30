@@ -1,0 +1,123 @@
+schema_version: '2.0'
+id: wood_density
+name: Amazonian wood surfaces and log properties
+description: Radial and transverse wood spectra by taxon and log, with wet-basis moisture and basic density
+  where keys match.
+domain: Fuels
+keywords:
+- Fuels
+- NIR
+citation: Michael Douglas Roque Lima; Paulo Trugilho; Lina Bufalino; Ananias Dias Júnior; Fernanda Ramalho;
+  Thiago Protásio; Paulo Hein (2021). Near-infrared spectroscopy efficiency in classifying Amazonian wood
+  wastes for bioenergy generation. Version 1. https://doi.org/10.17632/ftmr7ryjrk.1
+sources:
+- source_id: X
+  name: sphere
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3598.689
+  axis_max: 12493.199
+  signal_type: auto
+  n_observations: 1724
+  n_variables: 2307
+variables:
+- name: sequence
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: surface
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: route
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: log
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_species
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_wet
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: basic_density
+  role: target
+  type: numeric
+  unit: g/cm3
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Michael Douglas Roque Lima; Paulo Trugilho; Lina Bufalino; Ananias Dias Júnior; Fernanda
+    Ramalho; Thiago Protásio; Paulo Hein
+  reference_method: Radial and transverse wood spectra by taxon and log, with wet-basis moisture and basic
+    density where keys match.
+  raw_sha256:
+  - e24afa70ef128a80131cf29b2c398fa0932dbc70248948ff9d68657ea95937ce
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Repeated sides and scans by log. Some log labels have no matching reference. The species workbook
+    repeats the same data. The charcoal series reuses wood density records.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Michael Douglas Roque Lima; Paulo Trugilho; Lina Bufalino; Ananias Dias Júnior; Fernanda
+    Ramalho; Thiago Protásio; Paulo Hein
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Michael Douglas Roque Lima;
+    Paulo Trugilho; Lina Bufalino; Ananias Dias Júnior; Fernanda Ramalho; Thiago Protásio; Paulo Hein
+    (2021). Near-infrared spectroscopy efficiency in classifying Amazonian wood wastes for bioenergy generation.
+    Version 1. https://doi.org/10.17632/ftmr7ryjrk.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ftmr7ryjrk/files/fcdd5429-357d-49f6-8faf-0b580218fd9e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Near-infrared spectroscopy efficiency in classifying Amazonian wood wastes for bioenergy generation
+  expected_files:
+  - Dataset.xlsx
+  alive: true
+  notes: Release 1. 10.17632/ftmr7ryjrk.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

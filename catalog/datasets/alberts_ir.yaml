@@ -1,0 +1,93 @@
+schema_version: '2.0'
+id: alberts_ir
+name: Alberts molecular IR profiles
+description: Experimental infrared transmittance with original reference names, formulae and SMILES.
+domain: Chemistry
+keywords:
+- Chemistry
+- MIR
+citation: 'Alberts, Marvin; Hartrampf, Nina; Laino, Teodoro (2025). Data for: Automated Structure Elucidation
+  at Human-Level Accuracy via Multitask Multimodal Language Model. Version v1. https://doi.org/10.5281/zenodo.15496312'
+sources:
+- source_id: X
+  name: grid_1
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: transmittance%
+  n_observations: 16
+  n_variables: 3601
+variables:
+- name: member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: compound
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: smiles
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: formula
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Alberts, Marvin; Hartrampf, Nina; Laino, Teodoro
+  reference_method: Experimental infrared transmittance with original reference names, formulae and SMILES.
+  raw_sha256:
+  - ebccb11240cc1d7e8a5d0a9e001a000080045ac04cecb7a65db1ae444ffe7574
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - One profile per reference compound. Source chemical annotations are reproduced as provided.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Alberts, Marvin; Hartrampf, Nina; Laino, Teodoro
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Alberts, Marvin; Hartrampf,
+    Nina; Laino, Teodoro (2025). Data for: Automated Structure Elucidation at Human-Level Accuracy via
+    Multitask Multimodal Language Model. Version v1. https://doi.org/10.5281/zenodo.15496312'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/15496312/files/Experimental%20Data.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Automated Structure Elucidation at Human-Level Accuracy via Multitask Multimodal Language
+    Model'
+  expected_files:
+  - Experimental Data.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.15496312
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

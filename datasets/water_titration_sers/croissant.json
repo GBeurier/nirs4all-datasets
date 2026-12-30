@@ -1,0 +1,423 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Duong, Ngoc Mai; Noclain, Ang\u00e9lina; Reichel, Victoria E.; Di Meglio, Jean-Marc; Hersen, Pascal; Charron, Ga\u00eblle (2022). Datasets of titrations of mineral water hardness monitored using SERS. Version Pre-manuscript submission. https://doi.org/10.5281/zenodo.6980619",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Baseline-corrected Raman measurements at 638 and 785 nm tracking mineral water titrations.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "sers_638",
+      "sha256": "69122a8d05d26c4cf18b7b0b5bdb93106b9f90a21fcce3d6914c115d83888a58"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "sers_785",
+      "sha256": "03119bea4e13fce9ad7d89ca62832c22f20289c36412ec3d350fc26d54512788"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "33eed9cfd8daf3f4127b4442fdac1be39bb35c945420f5775a27aedb7ee80c37"
+    }
+  ],
+  "keywords": [
+    "Water",
+    "Raman"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "water_titration_sers",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'sers_638' (432 observations x 1010 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'sers_785' (432 observations x 1746 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/water",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'water' (role target, type categorical).",
+          "name": "water",
+          "source": {
+            "extract": {
+              "column": "water"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spectrum' (role metadata, type categorical).",
+          "name": "spectrum",
+          "source": {
+            "extract": {
+              "column": "spectrum"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/step_no",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'step_no' (role metadata, type numeric).",
+          "name": "step_no",
+          "source": {
+            "extract": {
+              "column": "step_no"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/series",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'series' (role metadata, type categorical).",
+          "name": "series",
+          "source": {
+            "extract": {
+              "column": "series"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/experiment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'experiment' (role metadata, type categorical).",
+          "name": "experiment",
+          "source": {
+            "extract": {
+              "column": "experiment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/meas_sample",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'meas_sample' (role metadata, type categorical).",
+          "name": "meas_sample",
+          "source": {
+            "extract": {
+              "column": "meas_sample"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EDTA",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'EDTA' (role target, type numeric, unit \u00b5mol/L).",
+          "name": "EDTA",
+          "source": {
+            "extract": {
+              "column": "EDTA"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EBT",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'EBT' (role metadata, type numeric).",
+          "name": "EBT",
+          "source": {
+            "extract": {
+              "column": "EBT"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/metal",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'metal' (role target, type numeric, unit \u00b5mol/L).",
+          "name": "metal",
+          "source": {
+            "extract": {
+              "column": "metal"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nanoparticles",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'nanoparticles' (role metadata, type categorical).",
+          "name": "nanoparticles",
+          "source": {
+            "extract": {
+              "column": "nanoparticles"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/laser",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'laser' (role metadata, type numeric).",
+          "name": "laser",
+          "source": {
+            "extract": {
+              "column": "laser"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/power_setting",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'power_setting' (role metadata, type categorical).",
+          "name": "power_setting",
+          "source": {
+            "extract": {
+              "column": "power_setting"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/integration_s",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'integration_s' (role metadata, type numeric).",
+          "name": "integration_s",
+          "source": {
+            "extract": {
+              "column": "integration_s"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/averaged",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'averaged' (role metadata, type numeric).",
+          "name": "averaged",
+          "source": {
+            "extract": {
+              "column": "averaged"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/6980619/files/MD150%20to%20155_Master_df_638_corrected_mod_v02.csv?download=1",
+    "https://zenodo.org/records/6980619/files/MD150%20to%20155_Master_df_785_corrected_mod_v02.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

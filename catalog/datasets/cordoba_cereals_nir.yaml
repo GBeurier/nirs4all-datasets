@@ -1,0 +1,229 @@
+schema_version: '2.0'
+id: cordoba_cereals_nir
+name: Córdoba whole and ground cereal spectra
+description: Release 2. Six cereal tables with member-specific instrument, preparation, moisture and protein
+  methods. Raw reference codes are retained with zero placeholders masked in numeric assays.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: sensAIfood (IG19145) (2025). 4) sensAIfood cereal NIR data (wheat, maze, barley) and reference
+  protein and moisture (University of Cordoba set). Version v2. https://doi.org/10.5281/zenodo.16759587.
+  Data contribution by Dolores Pérez Marín.
+sources:
+- source_id: X1
+  name: Barely_sensAIfood_UnivCordoba_v2.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem5000
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1100.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 178
+  n_variables: 700
+- source_id: X2
+  name: BarleyGround_sensAIfood_UnivCordoba.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem6500
+  modality: NIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 7
+  n_variables: 1050
+- source_id: X3
+  name: Maize_sensAIfood_UnivCordoba_v2.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem5000
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1100.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 141
+  n_variables: 700
+- source_id: X4
+  name: Wheat_sensAIfood_UnivCordoba_v2.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem5000
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1100.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 149
+  n_variables: 700
+- source_id: X5
+  name: Wheat2_sensAIfood_UnivCordoba.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem6500
+  modality: NIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 2
+  n_variables: 1050
+- source_id: X6
+  name: WheatGround_sensAIfood_UnivCordoba_v2.csv
+  vendor: FOSS
+  instrument_name: Foss NIRSystem6500
+  modality: NIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 12
+  n_variables: 1050
+variables:
+- name: ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Spectrometer
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Cereal
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Variety
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Country
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: preparation
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_unit
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture_method
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: protein_raw
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein_unit
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein_method
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protein
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: moisture_basis
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: sensAIfood (IG19145)
+  reference_method: Release 2. Six cereal tables with member-specific instrument, preparation, moisture
+    and protein methods. Raw reference codes are retained with zero placeholders masked in numeric assays.
+  raw_sha256:
+  - c8a09b704a8903af0f73822310d153ea8138e0ac70cdf5eef538bc930bd570fd
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Check the individual basis fields before comparing percentages. Cross-table physical equivalence is
+    unresolved.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: sensAIfood (IG19145)
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. sensAIfood (IG19145) (2025).
+    4) sensAIfood cereal NIR data (wheat, maze, barley) and reference protein and moisture (University
+    of Cordoba set). Version v2. https://doi.org/10.5281/zenodo.16759587. Data contribution by Dolores
+    Pérez Marín.
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/16759587/files/sensAIfood_UnivCordoba_v2.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 4) sensAIfood cereal NIR data (wheat, maze, barley) and reference protein and moisture (University
+    of Cordoba set)
+  expected_files:
+  - sensAIfood_UnivCordoba_v2.zip
+  alive: true
+  notes: Release v2. 10.5281/zenodo.16759587
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

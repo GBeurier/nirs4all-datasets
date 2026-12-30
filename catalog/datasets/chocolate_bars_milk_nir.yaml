@@ -1,0 +1,129 @@
+schema_version: '2.0'
+id: chocolate_bars_milk_nir
+name: Chocolate bars and milk labels
+description: Three native NIR signals per measurement with the original milk indicator and cocoa codes.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Brais Galdo (2021). Chocolate NIR. Version 2. https://doi.org/10.17632/xr4cct5fc7.2
+sources:
+- source_id: X1
+  name: Intensity
+  vendor: Texas Instruments
+  instrument_name: DLPNIRNANOEVM rev. G
+  modality: NIR
+  axis_unit: nm
+  axis_min: 901.2617174344422
+  axis_max: 1700.8995620012736
+  signal_type: auto
+  n_observations: 505
+  n_variables: 228
+- source_id: X2
+  name: Absorbance
+  vendor: Texas Instruments
+  instrument_name: DLPNIRNANOEVM rev. G
+  modality: NIR
+  axis_unit: nm
+  axis_min: 901.2617174344422
+  axis_max: 1700.8995620012736
+  signal_type: absorbance
+  n_observations: 505
+  n_variables: 228
+- source_id: X3
+  name: Reflectance
+  vendor: Texas Instruments
+  instrument_name: DLPNIRNANOEVM rev. G
+  modality: NIR
+  axis_unit: nm
+  axis_min: 901.2617174344422
+  axis_max: 1700.8995620012736
+  signal_type: reflectance
+  n_observations: 505
+  n_variables: 228
+variables:
+- name: hour
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Leche
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: Cacao
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: product_key
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: repetition
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: protocol_temperature
+  role: metadata
+  type: numeric
+  unit: °C
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Brais Galdo
+  reference_method: Binary milk indicator Leche from the declared output and per-measurement labels. Each
+    product name stem has one code. No reference assay is specified.
+  raw_sha256:
+  - d6922e8a1e3c31aa09fe6c9ff72297638121a437ba81fc33e43b960a4b8d74a3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The 505 measurements have 33 distinct name stems, exceeding the 29 bars reported. No physical bar
+    ID is inferred. Cacao is a code, not a measured percentage. Reflectance includes nonpositive values.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Brais Galdo
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Brais Galdo (2021). Chocolate
+    NIR. Version 2. https://doi.org/10.17632/xr4cct5fc7.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/xr4cct5fc7/files/64cd2c08-1b24-41d7-b1a5-51bf6f412134/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Chocolate NIR
+  expected_files:
+  - chocolate.json
+  alive: true
+  notes: Release 2. 10.17632/xr4cct5fc7.2
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

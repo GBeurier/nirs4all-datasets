@@ -1,0 +1,82 @@
+schema_version: '2.0'
+id: paraguay_ftir
+name: Paraguayan commercial analgesics
+description: FTIR profiles labeled by declared active ingredient.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- MIR
+citation: Herrera, Edher Zacarias; Mello Román, Julio César (2026). Fourier Transform Infrared Spectroscopy
+  Dataset of Commercial Pharmaceutical Samples Containing Aspirin, Ibuprofen, and Paracetamol in Paraguay.
+  Version v1. https://doi.org/10.5281/zenodo.20517832
+sources:
+- source_id: X
+  name: ftir
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.157
+  axis_max: 4000.123
+  signal_type: auto
+  n_observations: 150
+  n_variables: 7468
+variables:
+- name: ingredient
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Herrera, Edher Zacarias; Mello Román, Julio César
+  reference_method: FTIR profiles labeled by declared active ingredient.
+  raw_sha256:
+  - f45dac833f25259628d34f6e58db2f59fab89d679641ba55f53b8276d1ce795c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Column-level identity only. No independent assay or product batch code.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Herrera, Edher Zacarias; Mello Román, Julio César
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Herrera, Edher Zacarias;
+    Mello Román, Julio César (2026). Fourier Transform Infrared Spectroscopy Dataset of Commercial Pharmaceutical
+    Samples Containing Aspirin, Ibuprofen, and Paracetamol in Paraguay. Version v1. https://doi.org/10.5281/zenodo.20517832
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20517832/files/analgesics.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Fourier Transform Infrared Spectroscopy Dataset of Commercial Pharmaceutical Samples Containing
+    Aspirin, Ibuprofen, and Paracetamol in Paraguay
+  expected_files:
+  - analgesics.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.20517832
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

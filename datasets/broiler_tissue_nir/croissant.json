@@ -1,0 +1,346 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Shahidul Islam; Asif Ahmmed; Md. Abul Hashem (2026). Handheld near-infrared spectra of fresh-chilled and frozen\u2013thawed broiler breast, thigh, drumstick and liver with scan time stamps and sample metadata. Version 1. https://doi.org/10.17632/7hv3yzbdwy.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Preprocessed mean NIR spectra from 775 Cobb 500 broiler portions. Storage state is the documented class. Tissue, portion and bird identity remain available; bird_id combines set and position_in_set.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Published sample means",
+      "sha256": "7ea3a59bfaae46ab754c7c1eac62453b91729921efff1e43e015af7cb9309110"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "70bd3d25fd3e726cbb862bd7ce576261c08caa48806bb51287bce67f4bb8c836"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "broiler_tissue_nir",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Published sample means' (775 observations x 382 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sample",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sample' (role metadata, type categorical).",
+          "name": "sample",
+          "source": {
+            "extract": {
+              "column": "sample"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tissue",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tissue' (role metadata, type categorical).",
+          "name": "tissue",
+          "source": {
+            "extract": {
+              "column": "tissue"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/state",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'state' (role target, type categorical).",
+          "name": "state",
+          "source": {
+            "extract": {
+              "column": "state"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/set",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'set' (role metadata, type categorical).",
+          "name": "set",
+          "source": {
+            "extract": {
+              "column": "set"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/position_in_set",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'position_in_set' (role metadata, type categorical).",
+          "name": "position_in_set",
+          "source": {
+            "extract": {
+              "column": "position_in_set"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scanning_day",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'scanning_day' (role metadata, type categorical).",
+          "name": "scanning_day",
+          "source": {
+            "extract": {
+              "column": "scanning_day"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scan_time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'scan_time' (role metadata, type categorical).",
+          "name": "scan_time",
+          "source": {
+            "extract": {
+              "column": "scan_time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/acquisition_order",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'acquisition_order' (role metadata, type categorical).",
+          "name": "acquisition_order",
+          "source": {
+            "extract": {
+              "column": "acquisition_order"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/file",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'file' (role metadata, type categorical).",
+          "name": "file",
+          "source": {
+            "extract": {
+              "column": "file"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/first_file_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'first_file_row' (role metadata, type categorical).",
+          "name": "first_file_row",
+          "source": {
+            "extract": {
+              "column": "first_file_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/last_file_row",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'last_file_row' (role metadata, type categorical).",
+          "name": "last_file_row",
+          "source": {
+            "extract": {
+              "column": "last_file_row"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/count",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'count' (role metadata, type categorical).",
+          "name": "count",
+          "source": {
+            "extract": {
+              "column": "count"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/bird_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'bird_id' (role metadata, type categorical).",
+          "name": "bird_id",
+          "source": {
+            "extract": {
+              "column": "bird_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/7hv3yzbdwy/files/54f15995-e9a5-4d73-ac5a-df7b824998d1/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

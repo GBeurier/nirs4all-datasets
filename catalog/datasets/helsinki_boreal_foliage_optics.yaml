@@ -1,0 +1,292 @@
+schema_version: '2.0'
+id: helsinki_boreal_foliage_optics
+name: Helsinki-area reflectance and transmittance of leaf and needle samples
+description: Adaxial and abaxial measurements, with separately supplied original and Savitzky–Golay-filtered
+  views. The provider declares the shared sample order in its README.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Aarne Hovi; Miina Rautiainen (2022). Leaf and needle spectra for 25 boreal tree species. Version
+  1. https://doi.org/10.17632/nvgjcn5nsx.1
+sources:
+- source_id: X1
+  name: reflectance_A
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X2
+  name: reflectance_A-filtered
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X3
+  name: reflectance_B
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X4
+  name: reflectance_B-filtered
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: reflectance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X5
+  name: transmittance_A
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: transmittance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X6
+  name: transmittance_A-filtered
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: transmittance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X7
+  name: transmittance_B
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: transmittance
+  n_observations: 708
+  n_variables: 2151
+- source_id: X8
+  name: transmittance_B-filtered
+  vendor: ASD
+  instrument_name: FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  axis_resolution: 1.0
+  signal_type: transmittance
+  n_observations: 708
+  n_variables: 2151
+variables:
+- name: date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: species
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: tree_nr
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: canopy_position
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: age_cohort
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: sample_nr
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: foliage_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: tree_species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Aarne Hovi; Miina Rautiainen
+  reference_method: Recorded foliage cohort from sample_list.csv, c0 for current-year foliage and c1 for
+    one-year-old needles. Species code in sample_list.csv, combining the documented Picea glauca variety
+    PICGLAA with PICGLA at species rank.
+  raw_sha256:
+  - a2a8f04ce64881a36e14ba307d3460c902478e598525a91ca4536660fb1b26c4
+  - 24632edead1f984fb8aabe97ca401471bf2cdfdc080dcac352533a3bd9ba862d
+  - 7397d26d9b7755eb33504c69d880efb634d5ef2973e7f2cd43cabc68358f2361
+  - 061588776af1cf49f6f6cfe17046a2fe0fe821081a3a8227412411113c412a96
+  - 35a583c1495bc57132a37f59e6942461bb545f707e32817c3c48782f839c91c3
+  - e87fe14012574d34abd30d7ef135fcc939057b24a8077d2b6b6acf8e302caf74
+  - dacebbf14535cc783d3fff73e33f4c9085fb4e1a46e5d61bd7cd482df87cf8c6
+  - 45667ed3a38d8bd61aa6444ca497643d3b942c9e7547b21ff22ec9b58fe5c69d
+  - 44fa71c8eafa9a7365d00cf8608b89ed56eac30a7cc1c92f65aeb6ca0a3ce99e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The 132 unmeasured B-side spectra remain masked. The filtered files also mask noisy wavelength ranges.
+    Several foliage samples belong to the same tree. Tree and repeated campaign context remains source-local.
+    Keep source codes and label-related fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Aarne Hovi; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Aarne Hovi; Miina Rautiainen
+    (2022). Leaf and needle spectra for 25 boreal tree species. Version 1. https://doi.org/10.17632/nvgjcn5nsx.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/1d6e2a58-c9b4-425a-8219-cee084371f91/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - reflectance_A.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/205a9e71-c1f7-4ff0-9e23-b121cdb4c287/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - reflectance_B.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/63d8b080-170b-48bf-881b-07f29a2e2889/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - reflectance_B-filtered.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/7a95d8d8-103c-4fc7-ab91-72d3b79bb32c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - transmittance_B.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/b8296b2b-8c32-4038-9b1a-e065f8fd2af7/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - reflectance_A-filtered.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/bed29603-c0a2-4642-9ad2-5f98c5c44a22/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - transmittance_B-filtered.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/e1834f05-e5ba-4ddb-ad4f-44ff8af30c95/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - sample_list.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/f56c138c-2ae6-4e07-82d2-498e72289285/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - transmittance_A-filtered.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/nvgjcn5nsx/files/fee08805-bfaf-483a-b924-b18d7656d1b6/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf and needle spectra for 25 boreal tree species
+  expected_files:
+  - transmittance_A.csv
+  alive: true
+  notes: Release 1. 10.17632/nvgjcn5nsx.1
+publications:
+- doi: 10.14214/sf.7753
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

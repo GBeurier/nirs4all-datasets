@@ -1,0 +1,331 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Pierre PICOUET, GRAPPE (\u00c9cole Sup\u00e9rieure des Agricultures, INRAE), data.gouv.fr. Updated 2023-04-28. https://www.data.gouv.fr/datasets/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Ocean Insight QEPro, 785 nm laser, Raman shift in reciprocal centimetres. Fractions are nominal preparation percentages. Exposure, power, date and scan codes are preserved.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Raman",
+      "sha256": "f6d280d5968c9d9b6ee1628a5fee7657c789ddf548d85e755a4824a76c94872e"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "e7160a7f4fec887715095acb4400486e954676ab919cd7d763c44b484005dbc4"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "Raman"
+  ],
+  "license": "etalab-2.0",
+  "name": "grappe_raman_oils",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Raman' (605 observations x 710 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'date' (role metadata, type categorical).",
+          "name": "date",
+          "source": {
+            "extract": {
+              "column": "date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/obs_day",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'obs_day' (role metadata, type categorical).",
+          "name": "obs_day",
+          "source": {
+            "extract": {
+              "column": "obs_day"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/replicate",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'replicate' (role metadata, type categorical).",
+          "name": "replicate",
+          "source": {
+            "extract": {
+              "column": "replicate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/evoo_raw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'evoo_raw' (role metadata, type categorical).",
+          "name": "evoo_raw",
+          "source": {
+            "extract": {
+              "column": "evoo_raw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sunflower_raw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sunflower_raw' (role metadata, type categorical).",
+          "name": "sunflower_raw",
+          "source": {
+            "extract": {
+              "column": "sunflower_raw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/integration_ms",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'integration_ms' (role metadata, type categorical).",
+          "name": "integration_ms",
+          "source": {
+            "extract": {
+              "column": "integration_ms"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scans",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'scans' (role metadata, type categorical).",
+          "name": "scans",
+          "source": {
+            "extract": {
+              "column": "scans"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/power_mw",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'power_mw' (role metadata, type categorical).",
+          "name": "power_mw",
+          "source": {
+            "extract": {
+              "column": "power_mw"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/series_type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'series_type' (role metadata, type categorical).",
+          "name": "series_type",
+          "source": {
+            "extract": {
+              "column": "series_type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/evoo",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'evoo' (role target, type numeric, unit %).",
+          "name": "evoo",
+          "source": {
+            "extract": {
+              "column": "evoo"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mixture_group",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'mixture_group' (role metadata, type categorical).",
+          "name": "mixture_group",
+          "source": {
+            "extract": {
+              "column": "mixture_group"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/reading",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'reading' (role metadata, type categorical).",
+          "name": "reading",
+          "source": {
+            "extract": {
+              "column": "reading"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://static.data.gouv.fr/resources/spectres-raman-de-melanges-dhuiles-dolive-et-de-tournesol-raman-spectra-of-olive-and-sunflower-oil-mixtures/20230428-094746/raman-oils-raw.csv"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

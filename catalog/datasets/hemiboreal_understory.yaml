@@ -1,0 +1,190 @@
+schema_version: '2.0'
+id: hemiboreal_understory
+name: Understory reflectance in Estonia and Czechia
+description: Release 2. Fifteen positions in each of 31 stands. Stand characteristics joined by stand
+  number.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Petri R. Forsström; Aarne Hovi; Jussi Juola; Miina Rautiainen (2024). Dataset of tree canopy
+  structure, understory reflectance spectra and fractional cover in hemiboreal and temperate forest areas
+  in Estonia and the Czech Republic. Version 2. https://doi.org/10.17632/9dx32rszp8.2
+sources:
+- source_id: X
+  name: Understory
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 465
+  n_variables: 2151
+variables:
+- name: Stand nr
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Position
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Study site
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Basal area [m² ha⁻¹]
+  role: target
+  type: numeric
+  unit: m² ha⁻¹
+  semantic_role: measured_trait
+  derived_from: []
+- name: Tree height [m]
+  role: target
+  type: numeric
+  unit: m
+  semantic_role: measured_trait
+  derived_from: []
+- name: DIFN
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: PAIe
+  role: target
+  type: numeric
+  unit: m² m⁻²
+  semantic_role: measured_trait
+  derived_from: []
+- name: '%-Pine'
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: '%-Spruce'
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: '%-Broadleaf'
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Vascular plant
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Non-vascular plant
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Intact plant litter
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Decomposed plant litter
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: Lichen
+  role: target
+  type: numeric
+  unit: '1'
+  semantic_role: measured_trait
+  derived_from: []
+- name: position_key
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Petri R. Forsström; Aarne Hovi; Jussi Juola; Miina Rautiainen
+  reference_method: Percentage of stand basal area contributed by broadleaved trees. Percentage of stand
+    basal area contributed by pine. Percentage of stand basal area contributed by spruce. Stand-level
+    stem basal area measured at 1.3 m per hectare of ground area. Stand-level diffuse non-interceptance
+    from hemispherical photographs, a light availability fraction. Stand-level fractional cover of decomposed
+    organic litter. Stand-level fractional cover of intact dead plant material. Stand-level fractional
+    cover of lichens on the forest floor. Stand-level fractional cover of nonvascular plants including
+    mosses. Stand-level effective plant area index from hemispherical photographs, including woody components.
+    Inventory estimate of stand tree height. The median population depends on the inventory protocol documented
+    in Readme. Stand-level fractional cover of vascular plants on the forest floor.
+  raw_sha256:
+  - ec4b2b1bfbc923af447c19634da1aa0e21b69e27b76f09d09f6a2c145af93ab5
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Fractional cover is measured per stand. Position and stand numbers are local to this release. Keep
+    source codes and label-related fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Petri R. Forsström; Aarne Hovi; Jussi Juola; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Petri R. Forsström; Aarne
+    Hovi; Jussi Juola; Miina Rautiainen (2024). Dataset of tree canopy structure, understory reflectance
+    spectra and fractional cover in hemiboreal and temperate forest areas in Estonia and the Czech Republic.
+    Version 2. https://doi.org/10.17632/9dx32rszp8.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/9dx32rszp8/files/850326c0-c4b6-4b8e-876e-75bb4dcb59ab/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset of tree canopy structure, understory reflectance spectra and fractional cover in hemiboreal
+    and temperate forest areas in Estonia and the Czech Republic
+  expected_files:
+  - DatasetOfTreeCanopyStructureUnderstoryReflectanceSpectraAndFractionalCoverInHemiborealAndTemperateForestAreasInEstoniaAndCzechRepublic_V2.xlsx
+  alive: true
+  notes: Release 2. 10.17632/9dx32rszp8.2
+publications:
+- doi: 10.1016/j.agrformet.2023.109481
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

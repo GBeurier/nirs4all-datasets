@@ -1,0 +1,830 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Lorenzo Serva; Severino Segato; Paolo Berzaghi; Giulio Cozzi (2026). Dataset including 99 spectra collected using four NIR instruments, together with butter quality parameters, for the evaluation of NIR performance. Version record 1890, file 1, metadata revision 2. https://doi.org/10.25430/researchdata.cab.unipd.it.00001890",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "One panel of 99 butters, matched on workbook ID across four devices. All 32 measurements survive. The n-6 to n-3 ratio has an ambiguous percent label and remains metadata. Fat by ether extraction, moisture by drying and fatty acids by GC-FID.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "DS2500",
+      "sha256": "08a0fa099a54829a85d965cf448cd6a05be697d8390d6f7614e5fbda04b9b453"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Aurora",
+      "sha256": "befd717ba1f7f70b1a480e59575f72b6fe4e327ec61ac67bae8b967dbc35611b"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ISC",
+      "sha256": "13033a6671a6fdce44b96b5ede6cf23e282dddafea668be1583e1fbc75fe7c37"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "JDSU",
+      "sha256": "995fa32d3a95e9df7a32b7a1beb8bb9336d7fc8b48f50c3b58f5ada19a0273e6"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "0f942481becfb918003a0dd5dd9d88fedc0a79a84cac7d84c8ef39dd0259a562"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "padua_butter_nir",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'DS2500' (99 observations x 250 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Aurora' (99 observations x 250 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ISC' (99 observations x 250 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'JDSU' (99 observations x 250 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ID' (role metadata, type categorical).",
+          "name": "ID",
+          "source": {
+            "extract": {
+              "column": "ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/moisture",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'moisture' (role target, type numeric, unit %).",
+          "name": "moisture",
+          "source": {
+            "extract": {
+              "column": "moisture"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fat",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fat' (role target, type numeric, unit %).",
+          "name": "fat",
+          "source": {
+            "extract": {
+              "column": "fat"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c4_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c4_0' (role target, type numeric, unit %).",
+          "name": "c4_0",
+          "source": {
+            "extract": {
+              "column": "c4_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c6_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c6_0' (role target, type numeric, unit %).",
+          "name": "c6_0",
+          "source": {
+            "extract": {
+              "column": "c6_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c8_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c8_0' (role target, type numeric, unit %).",
+          "name": "c8_0",
+          "source": {
+            "extract": {
+              "column": "c8_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c10_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c10_0' (role target, type numeric, unit %).",
+          "name": "c10_0",
+          "source": {
+            "extract": {
+              "column": "c10_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c12_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c12_0' (role target, type numeric, unit %).",
+          "name": "c12_0",
+          "source": {
+            "extract": {
+              "column": "c12_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c14_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c14_0' (role target, type numeric, unit %).",
+          "name": "c14_0",
+          "source": {
+            "extract": {
+              "column": "c14_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c14_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c14_1' (role target, type numeric, unit %).",
+          "name": "c14_1",
+          "source": {
+            "extract": {
+              "column": "c14_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c15_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c15_0' (role target, type numeric, unit %).",
+          "name": "c15_0",
+          "source": {
+            "extract": {
+              "column": "c15_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c16_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c16_0' (role target, type numeric, unit %).",
+          "name": "c16_0",
+          "source": {
+            "extract": {
+              "column": "c16_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c16_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c16_1' (role target, type numeric, unit %).",
+          "name": "c16_1",
+          "source": {
+            "extract": {
+              "column": "c16_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c17_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c17_0' (role target, type numeric, unit %).",
+          "name": "c17_0",
+          "source": {
+            "extract": {
+              "column": "c17_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c17_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c17_1' (role target, type numeric, unit %).",
+          "name": "c17_1",
+          "source": {
+            "extract": {
+              "column": "c17_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_0' (role target, type numeric, unit %).",
+          "name": "c18_0",
+          "source": {
+            "extract": {
+              "column": "c18_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_1' (role target, type numeric, unit %).",
+          "name": "c18_1",
+          "source": {
+            "extract": {
+              "column": "c18_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_1_t11",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_1_t11' (role target, type numeric, unit %).",
+          "name": "c18_1_t11",
+          "source": {
+            "extract": {
+              "column": "c18_1_t11"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_2_n6",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_2_n6' (role target, type numeric, unit %).",
+          "name": "c18_2_n6",
+          "source": {
+            "extract": {
+              "column": "c18_2_n6"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_2_c9_t11",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_2_c9_t11' (role target, type numeric, unit %).",
+          "name": "c18_2_c9_t11",
+          "source": {
+            "extract": {
+              "column": "c18_2_c9_t11"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_3_n6",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_3_n6' (role target, type numeric, unit %).",
+          "name": "c18_3_n6",
+          "source": {
+            "extract": {
+              "column": "c18_3_n6"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c18_3_n3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c18_3_n3' (role target, type numeric, unit %).",
+          "name": "c18_3_n3",
+          "source": {
+            "extract": {
+              "column": "c18_3_n3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c20_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c20_0' (role target, type numeric, unit %).",
+          "name": "c20_0",
+          "source": {
+            "extract": {
+              "column": "c20_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/c20_4_n6",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'c20_4_n6' (role target, type numeric, unit %).",
+          "name": "c20_4_n6",
+          "source": {
+            "extract": {
+              "column": "c20_4_n6"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sfa",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sfa' (role target, type numeric, unit %).",
+          "name": "sfa",
+          "source": {
+            "extract": {
+              "column": "sfa"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mufa",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mufa' (role target, type numeric, unit %).",
+          "name": "mufa",
+          "source": {
+            "extract": {
+              "column": "mufa"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pufa",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pufa' (role target, type numeric, unit %).",
+          "name": "pufa",
+          "source": {
+            "extract": {
+              "column": "pufa"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pufa_n6",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pufa_n6' (role target, type numeric, unit %).",
+          "name": "pufa_n6",
+          "source": {
+            "extract": {
+              "column": "pufa_n6"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pufa_n3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pufa_n3' (role target, type numeric, unit %).",
+          "name": "pufa_n3",
+          "source": {
+            "extract": {
+              "column": "pufa_n3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scfa",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'scfa' (role target, type numeric, unit %).",
+          "name": "scfa",
+          "source": {
+            "extract": {
+              "column": "scfa"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/cla",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'cla' (role target, type numeric, unit %).",
+          "name": "cla",
+          "source": {
+            "extract": {
+              "column": "cla"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/n6",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'n6' (role target, type numeric, unit %).",
+          "name": "n6",
+          "source": {
+            "extract": {
+              "column": "n6"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ratio_n6_n3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ratio_n6_n3' (role metadata, type numeric).",
+          "name": "ratio_n6_n3",
+          "source": {
+            "extract": {
+              "column": "ratio_n6_n3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.3390/s26196110",
+    "https://researchdata.cab.unipd.it/1890/1/Butter%20database.xlsx"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,391 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "M\u00e9sz\u00e1ros, J\u00e1nos; Zs\u00f3fia, Kov\u00e1cs; L\u00e1szl\u00f3, P\u00e9ter; Vass-Meyndt, Szilvia; Ko\u00f3s, S\u00e1ndor; Pirk\u00f3, B\u00e9la; Sz\u0171cs-V\u00e1s\u00e1rhelyi, N\u00f3ra; Bakacsi, Zs\u00f3fia; Laborczi, Annam\u00e1ria; Balog, Kitti; P\u00e1sztor, L\u00e1szl\u00f3 (2024). Vis-NIR Soil Spectral Library of the Hungarian Soil Degradation Observation System. Version v2. https://doi.org/10.5281/zenodo.13955229",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Laboratory soil assays and visible to shortwave infrared reflectance.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "visnir",
+      "sha256": "a6e2eafb5fe5697571c5637f5b07cb52954eb82aa0bb91d1dbd653734e7a0084"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "93c34decb5edc6871734f8c7f6c40ea5762fd034ed659bae43ec5a6d067c249a"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "hsdos",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'visnir' (5490 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SAMPLE_TDR_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'SAMPLE_TDR_ID' (role metadata, type categorical).",
+          "name": "SAMPLE_TDR_ID",
+          "source": {
+            "extract": {
+              "column": "SAMPLE_TDR_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SAMPLING_DATE",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'SAMPLING_DATE' (role metadata, type categorical).",
+          "name": "SAMPLING_DATE",
+          "source": {
+            "extract": {
+              "column": "SAMPLING_DATE"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/NORTHING_EOV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'NORTHING_EOV' (role metadata, type numeric).",
+          "name": "NORTHING_EOV",
+          "source": {
+            "extract": {
+              "column": "NORTHING_EOV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EASTING_EOV",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'EASTING_EOV' (role metadata, type numeric).",
+          "name": "EASTING_EOV",
+          "source": {
+            "extract": {
+              "column": "EASTING_EOV"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LON_WGS84",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LON_WGS84' (role metadata, type numeric).",
+          "name": "LON_WGS84",
+          "source": {
+            "extract": {
+              "column": "LON_WGS84"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LAT_WGS84",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LAT_WGS84' (role metadata, type numeric).",
+          "name": "LAT_WGS84",
+          "source": {
+            "extract": {
+              "column": "LAT_WGS84"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pH_KCl",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pH_KCl' (role target, type numeric).",
+          "name": "pH_KCl",
+          "source": {
+            "extract": {
+              "column": "pH_KCl"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PLI",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PLI' (role target, type numeric).",
+          "name": "PLI",
+          "source": {
+            "extract": {
+              "column": "PLI"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/SOM",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'SOM' (role target, type numeric, unit %).",
+          "name": "SOM",
+          "source": {
+            "extract": {
+              "column": "SOM"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/CaCO3",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'CaCO3' (role target, type numeric, unit %).",
+          "name": "CaCO3",
+          "source": {
+            "extract": {
+              "column": "CaCO3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TSC",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TSC' (role target, type numeric, unit %).",
+          "name": "TSC",
+          "source": {
+            "extract": {
+              "column": "TSC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TN",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TN' (role target, type numeric, unit mg/kg).",
+          "name": "TN",
+          "source": {
+            "extract": {
+              "column": "TN"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/P2O5_AL",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'P2O5_AL' (role target, type numeric, unit mg/kg).",
+          "name": "P2O5_AL",
+          "source": {
+            "extract": {
+              "column": "P2O5_AL"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/K2O_AL",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'K2O_AL' (role target, type numeric, unit mg/kg).",
+          "name": "K2O_AL",
+          "source": {
+            "extract": {
+              "column": "K2O_AL"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/PROFILE_LEVEL",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'PROFILE_LEVEL' (role metadata, type numeric).",
+          "name": "PROFILE_LEVEL",
+          "source": {
+            "extract": {
+              "column": "PROFILE_LEVEL"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/profile_key",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'profile_key' (role metadata, type categorical).",
+          "name": "profile_key",
+          "source": {
+            "extract": {
+              "column": "profile_key"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/13955229/files/HSDOS_SSL_ver1.1.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

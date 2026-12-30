@@ -5,12 +5,12 @@ automatically from the catalog + health probe; **validation** is the human revie
 `catalog/validation.yaml` (hand-edited, never overwritten by `bootstrap`)._
 
 ## Summary
-- **244 datasets** — 146 private, 98 public
-- **Processing:** 1 described, 243 qualified (qualified = metrics computed)
-- **Origin:** 10 unreachable, 10 unverified, 224 verified
-- **Validation (human):** 244 pending
-- **Distribution:** 98 public tier, 146 no personal DOI
-- **Retrieval:** 2 blocked_parser, 1 documented_only, 7 manual_only, 49 missing_delegate, 184 raw_reproducible, 1 token_required
+- **477 datasets** — 146 private, 331 public
+- **Processing:** 1 described, 476 qualified (qualified = metrics computed)
+- **Origin:** 10 unreachable, 243 unverified, 224 verified
+- **Validation (human):** 477 pending
+- **Distribution:** 331 public tier, 146 no personal DOI
+- **Retrieval:** 2 blocked_parser, 1 documented_only, 7 manual_only, 49 missing_delegate, 417 raw_reproducible, 1 token_required
 
 ## Legend
 - **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed)
@@ -23,14 +23,80 @@ automatically from the catalog + health probe; **validation** is the human revie
 ## Datasets
 | id | tier | state | mat. | origin | validation | distribution | retrieval | samples |
 |----|------|-------|:----:|:------:|------------|--------------|-----------|--------:|
+| `acetylated_pine_decay` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
+| `adenine_interlab` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1744 |
+| `aerosol_deposition` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
+| `afm_polymers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `al_substituted_iron_oxides` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `alberts_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16 |
+| `algal_filters` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `amazon_charcoal` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 69 |
+| `apple_bolzano` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 12 |
+| `apple_pesticide_spikes_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `apple_ssc_mpa` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `aqueous_hcl_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `astragalus_raman_uv` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `atr_pairs` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `auravle_binary_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `austrian_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2131 |
+| `badong_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 139 |
+| `baltic_bark_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `bath_hollow_core_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `bath_shifted_excitation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `bath_violet_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `beef_protein_patties` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 240 |
+| `beijing_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `beta_glucan_extracts_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `betalactam_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 17 |
+| `beverage_stains` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 580 |
+| `biochar_residues` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 3 |
+| `black_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
+| `blend_transfer` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `blueberry_taste_linksquare` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 150 |
+| `boglosa` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `boreal_lichens` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 83 |
+| `boreal_sphagnum_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
+| `bosentan_mill` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `brejui_technosols` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 120 |
+| `broiler_tissue_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 775 |
+| `bssl_v002` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16084 |
+| `camel_meat_adulteration_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 749 |
 | `canopy_treatment_2009_2016_to_cedar_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
+| `carp_collagen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `cartilage_spectroscopy_scientificdata_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 869 |
+| `cellulose_lacquer` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `cgl_nir_grain_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 231 |
+| `charcoal_furnace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 66 |
+| `cheese_sticks_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `chembl_ir_raman_multiblock` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
+| `chicken_myopathy_hsi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `chickpea_salt_channels` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `chilli_sudan_iv_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `chiloe_marine_debris_tir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 76 |
+| `chitin_laccase_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `chitosan_peg` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 15 |
+| `chocolate_bars_milk_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `cinnamon_adulteration` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1950 |
+| `cinzas_isotopes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 144 |
 | `cirad_madagascar_organic_resources_asd_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1000 |
+| `coal_multiangle` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
+| `cocoa_scenes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
+| `coffee_defects_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `coffee_husk` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `coffee_parchment_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 36 |
+| `coffee_silverskin_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `cordoba_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `corn_eigenvector_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 80 |
+| `cotton_immersion` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
+| `cotton_redye` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
+| `craw_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `dairy_carbohydrates_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `dalecarlia` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `daly_fuels` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 236 |
 | `data_in_brief_rice_amylose_transflection_nir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 313 |
+| `diesel_cleaner_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `diesel_fuels_nir_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 784 |
+| `droplet_maps` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `dryad_avocado_felix_handheld_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1139 |
 | `dryad_avocado_oo_benchtop_snv_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 199 |
 | `dryad_beech_leaf_second_derivative_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -52,6 +118,9 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `dryad_tree_leaf_girdling_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2722 |
 | `dryad_tree_tissue_nsc_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 180 |
 | `dryad_walnut_moisture_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 136 |
+| `dtpa_soil_metals` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `dyespy_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `easylift_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `ecosis_2008_university_of_wisconsin_biotron_fresh_leaf_spectra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 87 |
 | `ecosis_2014_cedar_creek_esr_grassland_biodiversity_experiment_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 831 |
 | `ecosis_2018_cedar_creek_pressed_leaves_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 332 |
@@ -167,17 +236,78 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ecostress_vegetation_vswir_2151points_210rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 210 |
 | `ecostress_vegetation_vswir_2151points_343rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 325 |
 | `ecostress_water_all_965points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
+| `eeocm_pellets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
+| `enoki_powder_absorbance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `essential_antibiotic_powders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `european_maize_mycotoxins` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 259 |
+| `evoo_ageing_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 30 |
+| `excipient_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 75 |
+| `exciton_phonon_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `fairdata_bovine_knee_ligament_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 50 |
+| `fertigation_dso` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 26 |
 | `figshare_uva_illicit_drugs_avg_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 599 |
+| `finland_branch_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `finland_broadleaf_views` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `flanagan_api_compounds_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 32 |
+| `forest_floor` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 135 |
+| `formula_retail_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `fortified_milk_tablets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `ganoderma_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `garlic_raman_pls` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
+| `german_urban_hymap` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `github_grapevine_chloride_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 556 |
 | `github_streptanthus_leaf_reflectance_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 51 |
+| `glehnia_counterfeits` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 148 |
+| `glucose_sequences` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
+| `grainit_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `granada_olive_blends_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `grape_trays_specim` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `grapevine_leaftraits_multisensor_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `token_required` | 2079 |
+| `graphene_bias` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `grappe_raman_oils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `grazing_invertebrates` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `guo_food_oils_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `hair_brand_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `hair_burial` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
 | `harvard_dataverse_forage_quality_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
 | `harvard_dataverse_malaria_anopheles_gambiae_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `manual_only` | — |
+| `helicity_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `helsinki_boreal_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 708 |
+| `hemiboreal_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 465 |
+| `hesperidin_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
+| `high_order_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `household_fuel_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `hsdos` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5490 |
 | `huelva_citrus_leaf_nitrogen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 684 |
+| `huila_dry_coffee_mir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
+| `hydrous_glass` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
+| `hyytiala_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 540 |
+| `ice_ir_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 23 |
+| `icos_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `igneous_rock_reff` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `ilmenite_vials` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `ingv_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 8 |
+| `irradiated_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `italian_poplar_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `kiruna` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `kraft_pulp` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `kristianopel` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `lake_sediment_loi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 536 |
+| `laminar_chlorophyll` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `latvia_atr_honey` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `leaf_sample_category_fresh_dry_ecosis` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 74 |
+| `led_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 15 |
+| `lightning_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 43 |
+| `lignin_char` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `liquid_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `lunar_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
+| `lunar_nwa12279` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `maaninka_raw_milk_mems_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 295 |
+| `mango_dmc_f750` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `marine_flights` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 3 |
+| `martian_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 56 |
+| `martin_regolith` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `medicinal_edible_herbs_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `mendeley_agricultural_soil_fertility_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 40 |
 | `mendeley_animal_feed_quality_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 25 |
 | `mendeley_black_pmma_transmissivity_uvvisnir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2 |
@@ -194,6 +324,23 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `mendeley_intact_mango_ta_vitc_raw_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 58 |
 | `mendeley_specialty_coffee_green_roasted_ftnir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 64 |
 | `mendeley_tobacco_leaf_chemical_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 347 |
+| `metabeau_single_berry` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 153 |
+| `metformin_variogram` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
+| `methane_ice_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `methanol_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 51 |
+| `microfibres_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `milk_greenfeed` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 155 |
+| `milk_impurities_photodiodes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `milk_water_levels_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `minced_chicken_quality_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 156 |
+| `mineral_vtir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `mineral_water` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
+| `mineral_zenith` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
+| `mlnir_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 208 |
+| `montesinho` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 313 |
+| `mos2_gold_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `nanhu_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 457 |
+| `naturally_aged_oils_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `nirpy_abs_plastic_frc_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
 | `nirpy_avocado_whittaker_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 100 |
 | `nirpy_black_foam_entropy_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
@@ -206,6 +353,8 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `nirpy_peach_brix_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 50 |
 | `nirpy_plums_brix_firmness_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
 | `nirpy_plums_outlier_pca_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
+| `npk_preparations` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 200 |
+| `oasis_soil_vnir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `ohpl_beer_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
 | `ohpl_soil_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
 | `ohpl_wheat_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
@@ -222,15 +371,49 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ossl_lucas_woodwell_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 589 |
 | `ossl_neospectra_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2106 |
 | `ossl_schiedung_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 259 |
+| `oxide_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `oxygen_ice_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
+| `padua_butter_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 99 |
+| `pani_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `papaya_snapscan_patch_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 102 |
+| `paprika_specim_fx10_fx17` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `paraguay_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `peatland_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 446 |
+| `peg_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `pelagic_sargassum_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 37 |
 | `perten_cereals_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 450 |
+| `pga_batches` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
 | `pharmaceutical_tablets_nir_shootout_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 655 |
+| `phbv_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `pigment_qcl` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
+| `pill_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `pla_lignin` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
+| `plant_milk_austria_croatia_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 153 |
+| `plastic_fractions` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 48 |
+| `plastic_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 229 |
 | `plastic_polymer_name_grouped_flopp_e_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 195 |
 | `plastic_polymer_name_grouped_flopp_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 186 |
+| `plastic_trace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 515 |
 | `pnnl_quant_ir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
+| `polymer_pellets_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `potato_manitoba` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 60 |
+| `powder_blend` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `pressed_soil_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `probefield` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 214 |
+| `profile_imaging_swir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 200 |
+| `protein_titration` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `pvdf_phases_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `rap_binders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 14 |
+| `rdc_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `recherche_data_gouv_fresh_dried_manure_nir_jigo8r` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 332 |
 | `recherche_data_gouv_grapevine_leaf_wvapol` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2427 |
 | `recherche_data_gouv_oilseed_rape_tissue_ftnir_6vyuqn` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 2427 |
 | `recherche_data_gouv_raw_manure_nir_e1ji8u` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 490 |
+| `red_clover_broomrape_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `rex_pet_products` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `river_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 381 |
+| `rocha_ceot_2019` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `rocha_ceot_2021` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `rod_raman_native_axis_1925points_13194863` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 17 |
 | `rod_raman_native_axis_2023points` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 48 |
 | `rod_raman_native_axis_2478points_f5432ef0` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 11 |
@@ -243,7 +426,33 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `rod_raman_native_axis_977points_4244c525` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 31 |
 | `rruff_ir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 347 |
 | `rruff_raman` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 12 |
+| `salt_spirit_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `sameer_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `semiconductor_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
+| `sftci_apple_tile` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
+| `shallot_water_stress` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 144 |
+| `shrimp_freshness_hsi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `silicate_grains` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
+| `sispec_snow` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 47 |
+| `skim_milk_temperature_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
+| `sludge_material_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `snow_field` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `soil_elevation_2024_lake_fire_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
+| `soil_fep_film` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `soil_oxidation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
+| `spanish_wheat_canopy` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
+| `specialty_roast_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `spectrofood_apple_cube_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `spuikom` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
+| `stein_chloride_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `straw_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
+| `subang_coconut_milk_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `sugar_scans` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 245 |
+| `sugarcane_instruments` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 60 |
+| `textile_composition_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `textile_ma` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5 |
+| `three_site_tree_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `tilden_leaf_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `timeseries_boeuf_classe_adulteration_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 60 |
 | `timeseries_cafe_instantane_espece_cafe_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 56 |
 | `timeseries_huile_olive_extra_vierge_origine_geographique_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 60 |
@@ -253,6 +462,11 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `timeseries_spiritueux_whisky_bouteille_taux_ethanol_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1004 |
 | `timeseries_viande_espece_viande_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 120 |
 | `timeseries_vin_cepage_type_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 111 |
+| `toffolo_sediments_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `tomato_taste_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 648 |
+| `tree_scattering` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
+| `tuebingen_apple_leaves` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `turmeric_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 350 |
 | `ucph_bread_staling_enzyme_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 324 |
 | `ucph_granules_ambient_moisture_api_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 216 |
 | `ucph_granules_moisture_controlled_api_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 216 |
@@ -260,10 +474,29 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ucph_soil_som_ergosterol_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 108 |
 | `ucph_tablet_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 310 |
 | `ucph_wheat_kernel_nit` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 523 |
+| `urban_pe` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `uric_coadsorption` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
+| `vasa_salts_1` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 12 |
+| `vasa_salts_2` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
+| `venus_golden_bagged_apples_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `viikki_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 54 |
+| `vine_irrigation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 154 |
+| `volcanic_glass_mir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5 |
+| `waste_wood_italy` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 384 |
+| `water_ions_nominal_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 70 |
+| `water_titration_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 432 |
+| `weathered_particles` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 173 |
+| `weathered_wpc` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `wheat_don_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 408 |
+| `wheat_salinity` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `wiley_blueberry_phenomics_nir_manual` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `wood_density` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 72 |
+| `wood_weathering` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `zenodo_lyonia_petal_transmission_uvvisnir_wave3` | public | described | — | — | ⏳ pending | public tier | `documented_only` | — |
 | `zenodo_milk_composition_transmittance_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1224 |
 | `zenodo_neospectra_soil_nir_ccby` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 7790 |
 | `zenodo_tomato_leaf_stress_visnir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 216 |
 | `zenodo_twinspectra_rdf_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 768 |
 | `zenodo_western_highveld_soil_nir_mir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 803 |
+| `zhu_fruit_multiband` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `zlatia_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 134 |

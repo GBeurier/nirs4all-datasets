@@ -1,0 +1,273 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Lorenzo Luciani; Antonio Nocera; Michela Raimondi; Agnese Sbrollini; Micaela Morettini; Rossana Galassi (2026). A Dataset of Raman Spectra with Quantitative Labels of Nitrate, Nitrite and Sulphate for Application of Artificial Intelligence to Water Quality Sensing. Version 3. https://doi.org/10.17632/cxf3zxsc3k.3",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Raman measurements of 70 laboratory preparations with nitrate, nitrite and sulphate nominal in mg/L. Concentration triplets identify a prepared solution per the depositor and replicate numbers identify measurements. The instrument uses a 532 nm laser and five-second integration with ten accumulations.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Raman spectra of aqueous ion mixtures",
+      "sha256": "2a8b11eede8027b5ffdeccf1ba77097ae74beea4a82fc82c1940a65fbb2f3349"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "87ebb35e425a5887dd9d858ef35518d6e84a4cda9a7a18f876303dc9b3f16ac3"
+    }
+  ],
+  "keywords": [
+    "Water",
+    "Raman"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "water_ions_nominal_raman",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Raman spectra of aqueous ion mixtures' (694 observations x 1019 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Spectra ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Spectra ID' (role metadata, type categorical).",
+          "name": "Spectra ID",
+          "source": {
+            "extract": {
+              "column": "Spectra ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nitrate",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'nitrate' (role target, type numeric, unit mg/L).",
+          "name": "nitrate",
+          "source": {
+            "extract": {
+              "column": "nitrate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nitrite",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'nitrite' (role target, type numeric, unit mg/L).",
+          "name": "nitrite",
+          "source": {
+            "extract": {
+              "column": "nitrite"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sulphate",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sulphate' (role target, type numeric, unit mg/L).",
+          "name": "sulphate",
+          "source": {
+            "extract": {
+              "column": "sulphate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Counterions",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Counterions' (role metadata, type categorical).",
+          "name": "Counterions",
+          "source": {
+            "extract": {
+              "column": "Counterions"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Mixture type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Mixture type' (role metadata, type categorical).",
+          "name": "Mixture type",
+          "source": {
+            "extract": {
+              "column": "Mixture type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Concentration ratio",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Concentration ratio' (role metadata, type categorical).",
+          "name": "Concentration ratio",
+          "source": {
+            "extract": {
+              "column": "Concentration ratio"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Replicate number",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Replicate number' (role metadata, type categorical).",
+          "name": "Replicate number",
+          "source": {
+            "extract": {
+              "column": "Replicate number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/258909bf-8d63-405e-9631-b672b2a0a6b7/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/bb009b8d-0487-4cd7-9531-6f5da4025410/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/cxf3zxsc3k/files/c9ab7163-89c2-4d53-b658-ba4d2d65de6a/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

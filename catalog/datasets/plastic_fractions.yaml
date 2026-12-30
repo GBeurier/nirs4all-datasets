@@ -1,0 +1,142 @@
+schema_version: '2.0'
+id: plastic_fractions
+name: Plastic particle reflectance library
+description: Reflectance spectra by polymer, colour and particle fraction.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- VSWIR
+citation: Wesołowska, Agnieszka; Piekarczyk, Jan (2026). VIS–NIR–SWIR microplastics spectral library.
+  Version 1.0. https://doi.org/10.5281/zenodo.20180898
+sources:
+- source_id: X1
+  name: pvc
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 360
+  n_variables: 2151
+- source_id: X2
+  name: library
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 1362
+  n_variables: 2151
+- source_id: X3
+  name: hdpe
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 60
+  n_variables: 2151
+variables:
+- name: plastic_type
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: color
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: fraction
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: measurement_id
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Wesołowska, Agnieszka; Piekarczyk, Jan
+  reference_method: Reflectance spectra by polymer, colour and particle fraction.
+  raw_sha256:
+  - 9107936d6053d7f47c74979af7b0fca0e70df10fb637df60a9b132d022fc6d0f
+  - 2c14ebdfd5846fc0c08c76bdfd39d65053533527f5e47f174f6955e8b6dad48a
+  - debff928d64688dab6c7a33bd6756b23822a1ceb71fd74839c94f2c147bfde06
+  - 553d46559426f0ec0ec6b8b26b2f4c4ab99025480fdada1c47e0da82de1374bd
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Measurement identifiers are local. Group repeated spectra of a material and fraction together.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Wesołowska, Agnieszka; Piekarczyk, Jan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Wesołowska, Agnieszka;
+    Piekarczyk, Jan (2026). VIS–NIR–SWIR microplastics spectral library. Version 1.0. https://doi.org/10.5281/zenodo.20180898
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20180898/files/PVC_colour.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: VIS–NIR–SWIR microplastics spectral library
+  expected_files:
+  - PVC_colour.csv
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.20180898
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20180898/files/clean_reference_library.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: VIS–NIR–SWIR microplastics spectral library
+  expected_files:
+  - clean_reference_library.csv
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.20180898
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20180898/files/clean_reference_single_files.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: VIS–NIR–SWIR microplastics spectral library
+  expected_files:
+  - clean_reference_single_files.zip
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.20180898
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20180898/files/hdpe_black.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: VIS–NIR–SWIR microplastics spectral library
+  expected_files:
+  - hdpe_black.csv
+  alive: true
+  notes: Release 1.0. 10.5281/zenodo.20180898
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

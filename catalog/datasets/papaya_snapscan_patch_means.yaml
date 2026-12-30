@@ -1,0 +1,104 @@
+schema_version: '2.0'
+id: papaya_snapscan_patch_means
+name: Papaya hyperspectral patch means from the 32 pixel collection
+description: Label_6Class from the example CSV, joined by the exact ENVI pair name and checked against
+  the sample code.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- hyperspectral
+citation: Cinmayii Garillos-Manliguez (2025). Garillos-Manliguez_Hyperspectral Images of Papaya Dataset
+  32p. Version 1. https://doi.org/10.17632/tsbzfk5wzt.1
+sources:
+- source_id: X
+  name: Patch means
+  instrument_name: Imec SNAPSCAN
+  modality: hyperspectral
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 150.0
+  signal_type: auto
+  n_observations: 4608
+  n_variables: 150
+variables:
+- name: fruit_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: maturity_code
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: parent_header
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Cinmayii Garillos-Manliguez
+  reference_method: Label_6Class from the example CSV, joined by the exact ENVI pair name and checked
+    against the sample code.
+  raw_sha256:
+  - a1128553d8c0318abc2769a4ab0034c39cee93bb39f154d47e1330ddce65df26
+  - d9ec5762c90a0b589bfc5a82b6152acf9dc3c4e42920374aa89f3ad763657ef3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Each profile averages all 1024 pixels of a BIP patch. Only 1080 patches carry a documented source
+    label. Repeated numeric codes may span several maturity stages.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Cinmayii Garillos-Manliguez
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Cinmayii Garillos-Manliguez
+    (2025). Garillos-Manliguez_Hyperspectral Images of Papaya Dataset 32p. Version 1. https://doi.org/10.17632/tsbzfk5wzt.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/tsbzfk5wzt/files/ba4b76a6-5323-4a19-bcb9-1af07b2c85b8/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Garillos-Manliguez_Hyperspectral Images of Papaya Dataset 32p
+  expected_files:
+  - hsi32_dataset_example files directory.csv
+  alive: true
+  notes: Release 1. 10.17632/tsbzfk5wzt.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/tsbzfk5wzt/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Garillos-Manliguez_Hyperspectral Images of Papaya Dataset 32p
+  expected_files:
+  - tsbzfk5wzt-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/tsbzfk5wzt.1
+publications:
+- doi: 10.3390/s21041288
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

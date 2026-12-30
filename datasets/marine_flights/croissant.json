@@ -1,0 +1,326 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Marco Balsi; Monica Moroni; Soufyane Bouchelaghem (2025). SWIR hyperspectral data cubes for plastics detection in the environment. Version 1. https://doi.org/10.17632/25hfz5c8dt.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Campaign averages of image intensities over single-polymer masks in three aerial SWIR cubes.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "flight_Apr22",
+      "sha256": "481118de7aaa73c8b38eb32119597f30a5e80b35ca714397034c4a71ab411f4b"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "flight_7Feb24",
+      "sha256": "2b68aaa267ef3d5e33f3c2cef6b3cbb74a60955b96fe256b668b44b25ad3db70"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "flight_21Feb24",
+      "sha256": "8727e0d5c61942dec1ab182da0d440b0a0ebfbbeef8c6da86502e3a410ab4fcd"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "7f4f712457f8abc7c5eecccb24f378dabe0153f9546451045c547bb13e9107d2"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "marine_flights",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'flight_Apr22' (5 observations x 77 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'flight_7Feb24' (5 observations x 77 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'flight_21Feb24' (5 observations x 77 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/polymer",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'polymer' (role target, type categorical).",
+          "name": "polymer",
+          "source": {
+            "extract": {
+              "column": "polymer"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mask_pixels",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mask_pixels' (role metadata, type numeric).",
+          "name": "mask_pixels",
+          "source": {
+            "extract": {
+              "column": "mask_pixels"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/overlap_removed",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'overlap_removed' (role metadata, type numeric).",
+          "name": "overlap_removed",
+          "source": {
+            "extract": {
+              "column": "overlap_removed"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.3390/rs13081557",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/039cf8c8-a945-4045-a4a5-a877fe2125dc/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/1848a7fa-de19-4d65-9e95-a15805eda72e/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/46e60282-1a54-47dd-bfdc-9b8d574cc761/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/5f2ce0a4-d2bf-4053-96a3-7134790ab56c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/7e714fd9-c676-4c2b-9552-0a3984f9268c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/8b96b33e-c330-44da-84a3-33dfc59be96d/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/92dba8cc-abe1-4da8-9fe1-f2ffe9d4c30c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/25hfz5c8dt/files/e80b199b-ef5d-42b4-8a46-9611513cc57f/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

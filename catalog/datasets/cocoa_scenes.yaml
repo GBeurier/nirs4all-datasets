@@ -1,0 +1,195 @@
+schema_version: '2.0'
+id: cocoa_scenes
+name: CoCoaSpec cocoa bean scenes
+description: Scene-level means over central annotation windows in native spectral cubes of closed and
+  open cocoa beans.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- VSWIR
+citation: 'Kebin Contreras; Mohamad Jouni; Mauro Dalla Mura; Jorge Bacca (2025). CoCoaSpec: A multimodal
+  hyperspectral dataset of cocoa beans with physicochemical annotation. Version a6bf0d72c34e29dd726bd5284cb657ded0cbcb18.
+  https://doi.org/10.57967/hf/6961'
+sources:
+- source_id: X1
+  name: specim_iq_closed
+  vendor: Specim
+  instrument_name: IQ
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: auto
+  n_observations: 19
+  n_variables: 204
+- source_id: X2
+  name: specim_iq_open
+  vendor: Specim
+  instrument_name: IQ
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: auto
+  n_observations: 19
+  n_variables: 204
+- source_id: X3
+  name: toucan_closed
+  vendor: Silios
+  instrument_name: Toucan
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 431.0
+  axis_max: 877.0
+  signal_type: auto
+  n_observations: 19
+  n_variables: 10
+- source_id: X4
+  name: toucan_open
+  vendor: Silios
+  instrument_name: Toucan
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 431.0
+  axis_max: 877.0
+  signal_type: auto
+  n_observations: 19
+  n_variables: 10
+- source_id: X5
+  name: ultris_sr5_closed
+  vendor: Cubert GmbH
+  instrument_name: Ultris SR5
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 450.0
+  axis_max: 850.0
+  signal_type: auto
+  n_observations: 19
+  n_variables: 51
+- source_id: X6
+  name: ultris_sr5_open
+  vendor: Cubert GmbH
+  instrument_name: Ultris SR5
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 450.0
+  axis_max: 850.0
+  signal_type: auto
+  n_observations: 19
+  n_variables: 51
+variables:
+- name: state
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: annotation_member
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: annotation_sha256
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: box_count
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: pixel_visits
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: label_0_count
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: label_1_count
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: label_2_count
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: cadmium
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: polyphenols
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: fermentation
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Kebin Contreras; Mohamad Jouni; Mauro Dalla Mura; Jorge Bacca
+  reference_method: Scene-level means over central annotation windows in native spectral cubes of closed
+    and open cocoa beans.
+  raw_sha256:
+  - 18bbd8c4021efdb13f2192a21fe62d2c43b7a48c49f14b9b636b5d190fadff0e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Different sets of boxes across views. Scene references repeat and are not individual bean labels.
+    Keep repeated scene groups together. No additional dark or flat correction.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Kebin Contreras; Mohamad Jouni; Mauro Dalla Mura; Jorge Bacca
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Kebin Contreras; Mohamad
+    Jouni; Mauro Dalla Mura; Jorge Bacca (2025). CoCoaSpec: A multimodal hyperspectral dataset of cocoa
+    beans with physicochemical annotation. Version a6bf0d72c34e29dd726bd5284cb657ded0cbcb18. https://doi.org/10.57967/hf/6961'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://huggingface.co/datasets/ecos-nord-ginp-uis/CoCoaSpec/resolve/a6bf0d72c34e29dd726bd5284cb657ded0cbcb18/dataset.zip
+  access: open
+  license: CC-BY-4.0
+  title: 'CoCoaSpec: A multimodal hyperspectral dataset of cocoa beans with physicochemical annotation'
+  expected_files:
+  - dataset.zip
+  alive: true
+  notes: Release a6bf0d72c34e29dd726bd5284cb657ded0cbcb18. 10.57967/hf/6961
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

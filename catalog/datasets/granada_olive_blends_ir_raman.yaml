@@ -1,0 +1,147 @@
+schema_version: '2.0'
+id: granada_olive_blends_ir_raman
+name: Transesterified vegetable oil blends by ATR and Raman
+description: Classification and quantification exports of the same vegetable oil study. The blend design
+  gives nominal olive oil mass fractions.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Jiménez-Carvelo, Ana M. (2017). Chemometric classification and quantification of olive oil in
+  blends with any edible vegetable oils using FTIR-ATR and Raman spectroscopy. Version v1. https://doi.org/10.5281/zenodo.14651816
+sources:
+- source_id: X1
+  name: FTIR Classification
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 550.095154
+  axis_max: 4000.12204
+  signal_type: auto
+  n_observations: 438
+  n_variables: 7157
+- source_id: X2
+  name: FTIR Quantification
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iS5
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 550.095154
+  axis_max: 4000.12204
+  signal_type: auto
+  n_observations: 81
+  n_variables: 7157
+- source_id: X3
+  name: Raman Classification
+  vendor: Ocean Optics
+  instrument_name: IDRAMAN Reader
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 200.0
+  axis_max: 3200.0
+  signal_type: auto
+  n_observations: 144
+  n_variables: 3001
+- source_id: X4
+  name: Raman Quantification
+  vendor: Ocean Optics
+  instrument_name: IDRAMAN Reader
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 200.0
+  axis_max: 3200.0
+  signal_type: auto
+  n_observations: 30
+  n_variables: 3001
+variables:
+- name: native_label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: file_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: study
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: design_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: olive_fraction
+  role: target
+  type: numeric
+  unit: g/100 g
+  semantic_role: measured_trait
+  derived_from: []
+- name: repeat_suffix
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Jiménez-Carvelo, Ana M.
+  reference_method: Nominal mass fraction in prepared blends. Validation design index EVA1EVA (two digits
+    in FTIR plus scan, three digits in Raman) links to Table 2b. Calibration levels OLI0, 2, 4, 6, 8 follow
+    Table 2a.
+  raw_sha256:
+  - 56ceeeed05e92c1a0f750fa1938f91f7e2f12aa79c0a1dc087913ee159b6c779
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Opaque or duplicated titles cannot identify a bottle. Blend levels are reconstructed from the design,
+    not chemical assays. OLI9 has no assigned concentration. No cross-technique join of pure oil rows.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Jiménez-Carvelo, Ana M.
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Jiménez-Carvelo, Ana M.
+    (2017). Chemometric classification and quantification of olive oil in blends with any edible vegetable
+    oils using FTIR-ATR and Raman spectroscopy. Version v1. https://doi.org/10.5281/zenodo.14651816
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/14651816/files/Data_set_FTIR_Raman.rar?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Chemometric classification and quantification of olive oil in blends with any edible vegetable
+    oils using FTIR-ATR and Raman spectroscopy
+  expected_files:
+  - Data_set_FTIR_Raman.rar
+  alive: true
+  notes: Release v1. 10.5281/zenodo.14651816
+publications:
+- doi: 10.1016/j.lwt.2017.07.050
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

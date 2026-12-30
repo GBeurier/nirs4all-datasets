@@ -1,0 +1,86 @@
+schema_version: '2.0'
+id: medicinal_edible_herbs_nir
+name: Medicinal and edible herbs, 48 classes
+description: Row-aligned class vectors paired to the identically prefixed spectra matrices.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Hao Zhang (2025). Medicine-Food Homologous Herbs. Version 1. https://doi.org/10.17632/f8r7cpgyjn.1
+sources:
+- source_id: X
+  name: Plant spectra
+  modality: NIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 240.0
+  signal_type: auto
+  n_observations: 144
+  n_variables: 240
+variables:
+- name: class_code
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: native_group
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Original train, validation and test MAT names retained as metadata.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Hao Zhang
+  reference_method: Row-aligned class vectors paired to the identically prefixed spectra matrices.
+  raw_sha256:
+  - face9d365591de601c61c2f84f1fb5441d49e1534dcdabfc68cb4d427699b79c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Three source tables each contain all 48 classes. A class code does not establish a specimen identity.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Hao Zhang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Hao Zhang (2025). Medicine-Food
+    Homologous Herbs. Version 1. https://doi.org/10.17632/f8r7cpgyjn.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/f8r7cpgyjn/files/22847dd3-39e1-4eb7-a535-24bd147aa2e1/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Medicine-Food Homologous Herbs
+  expected_files:
+  - MFH_NIR_48.mat
+  alive: true
+  notes: Release 1. 10.17632/f8r7cpgyjn.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

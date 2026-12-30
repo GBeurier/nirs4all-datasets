@@ -1,0 +1,208 @@
+schema_version: '2.0'
+id: bssl_v002
+name: Brazilian Soil Spectral Library v002
+description: Brazilian topsoil reflectance with a paired mid-infrared subset.
+domain: Soil science
+keywords:
+- Soil science
+- VSWIR
+citation: 'Demattê, José A. M.; Novais, Jean Jesus; Rosin, Nicolas Augusto; Rosas, Jorge T. F.; Poppiel,
+  Raul Roberto; Dotto, André Carnieletto; Paiva, Ariane F. S. (2023). The Brazilian Soil Spectral Library
+  (VIS-NIR-SWIR-MIR) Database: Open Access. Version V.002. https://doi.org/10.5281/zenodo.8361419'
+sources:
+- source_id: X1
+  name: visnir
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 16084
+  n_variables: 2151
+- source_id: X2
+  name: mir
+  vendor: Bruker Optics
+  instrument_name: ALPHA
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 600.0
+  axis_max: 4000.0
+  signal_type: reflectance
+  n_observations: 1783
+  n_variables: 681
+variables:
+- name: ID_Unique
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Owner_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Vis_NIR_SWIR_availability
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: MIR_availability
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Sampling
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Depth_cm
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Lat
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Long
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Region
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Municipality
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: State
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Vegetation
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Bioma
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Geology
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Sand_gkg
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: Clay_gkg
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: SOM_gkg
+  role: target
+  type: numeric
+  unit: g/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: pH_H2O
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Ca_mmolkg
+  role: target
+  type: numeric
+  unit: mmol/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: Mg_mmolkg
+  role: target
+  type: numeric
+  unit: mmol/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: Na_mmolkg
+  role: target
+  type: numeric
+  unit: mmol/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: CEC_Ph7_mmolkg
+  role: target
+  type: numeric
+  unit: mmol/kg
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Demattê, José A. M.; Novais, Jean Jesus; Rosin, Nicolas Augusto; Rosas, Jorge T. F.; Poppiel,
+    Raul Roberto; Dotto, André Carnieletto; Paiva, Ariane F. S.
+  reference_method: Brazilian topsoil reflectance with a paired mid-infrared subset.
+  raw_sha256:
+  - bbdb92f3d34d2ed8a7a8755e358d0a67651ef6dbe29b26d014f9ffad1557e629
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Keep the MIR subset and the contributor codes. Geographic metadata and assays are incomplete.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Demattê, José A. M.; Novais, Jean Jesus; Rosin, Nicolas Augusto; Rosas, Jorge T. F.;
+    Poppiel, Raul Roberto; Dotto, André Carnieletto; Paiva, Ariane F. S.
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Demattê, José A. M.; Novais,
+    Jean Jesus; Rosin, Nicolas Augusto; Rosas, Jorge T. F.; Poppiel, Raul Roberto; Dotto, André Carnieletto;
+    Paiva, Ariane F. S. (2023). The Brazilian Soil Spectral Library (VIS-NIR-SWIR-MIR) Database: Open
+    Access. Version V.002. https://doi.org/10.5281/zenodo.8361419'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/8361419/files/BSSL_DB_V002.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'The Brazilian Soil Spectral Library (VIS-NIR-SWIR-MIR) Database: Open Access'
+  expected_files:
+  - BSSL_DB_V002.xlsx
+  alive: true
+  notes: Release V.002. 10.5281/zenodo.8361419
+publications:
+- doi: 10.1016/j.geoderma.2019.05.043
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

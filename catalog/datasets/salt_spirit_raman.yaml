@@ -1,0 +1,115 @@
+schema_version: '2.0'
+id: salt_spirit_raman
+name: Table salts and aged Chinese spirits by Raman spectroscopy
+description: Two separate tables from one release. For spirits, codes 0 and 1 mean 5 and 26 years. The
+  salt dictionary describes C1 as Chinese well salt and C2 as Australian sea salt. Its mapping to the
+  numeric export codes 0 and 1 is unresolved.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- Raman
+citation: Yinsheng Zhang (2023). Raman spectra datasets and source code for classifiablity analysis research.
+  Version 1. https://doi.org/10.17632/bcypsfmcw8.1
+sources:
+- source_id: X1
+  name: Salt
+  instrument_name: Thermo Fisher DXR2xi
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 49.901
+  axis_max: 3399.648
+  signal_type: auto
+  n_observations: 120
+  n_variables: 1738
+- source_id: X2
+  name: Spirit
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 251.0
+  axis_max: 2339.0
+  signal_type: auto
+  n_observations: 121
+  n_variables: 2089
+variables:
+- name: Label
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: material
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: salt_class
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: spirit_vintage
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yinsheng Zhang
+  reference_method: Native binary salt label. No country or salt type is assigned to 0 or 1. Vintage label
+    decoded according to vintage_7344_Y5Y26 desc.txt, 0 for 5-year and 1 for 26-year liquor.
+  raw_sha256:
+  - 1ce4e93e74d5b17842ddc76c4301d8713e5dcb396c1b751702442b529fad795b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Labels are specific to their table. The salt description gives a DXR2xi and 532 nm laser. The spirit
+    export contains 2,089 channels to 2339 instead of the described 2,088 to 2338. Salt export limits
+    also differ from the protocol. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yinsheng Zhang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yinsheng Zhang (2023).
+    Raman spectra datasets and source code for classifiablity analysis research. Version 1. https://doi.org/10.17632/bcypsfmcw8.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/bcypsfmcw8/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Raman spectra datasets and source code for classifiablity analysis research
+  expected_files:
+  - bcypsfmcw8-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/bcypsfmcw8.1
+publications:
+- doi: 10.1016/j.focha.2023.100342
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

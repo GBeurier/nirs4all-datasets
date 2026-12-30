@@ -1,0 +1,287 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Tom\u00e1s Acu\u00f1a-Ruz; Cristian Mattar B (2020). Thermal infrared spectral database of marine litter debris in Archipelago of Chilo\u00e9, Chile. Version 10.1594/PANGAEA.919536. https://doi.org/10.1594/PANGAEA.919536",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "HyLogger-3 thermal infrared reflectance. The collection includes sand and debris such as buoys, ropes, nets and Styrofoam. Each row retains the source event, coordinates, sample code, beach and any inside or outside suffix.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Thermal infrared",
+      "sha256": "e26b5fb6d81e8687f949139b6082ec7195765d0c738ba2b41e8809763fd18c6e"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "5f843cc2e6d6c9d44b95dce753521b076d26f5c26fdec5e2a461546b4c542b5d"
+    }
+  ],
+  "keywords": [
+    "Water",
+    "TIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "chiloe_marine_debris_tir",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Thermal infrared' (76 observations x 341 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Event 2",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Event 2' (role metadata, type categorical).",
+          "name": "Event 2",
+          "source": {
+            "extract": {
+              "column": "Event 2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Event",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Event' (role metadata, type categorical).",
+          "name": "Event",
+          "source": {
+            "extract": {
+              "column": "Event"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Latitude",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Latitude' (role metadata, type numeric, unit degrees).",
+          "name": "Latitude",
+          "source": {
+            "extract": {
+              "column": "Latitude"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Longitude",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Longitude' (role metadata, type numeric, unit degrees).",
+          "name": "Longitude",
+          "source": {
+            "extract": {
+              "column": "Longitude"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sample ID' (role metadata, type categorical).",
+          "name": "Sample ID",
+          "source": {
+            "extract": {
+              "column": "Sample ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/beach",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'beach' (role metadata, type categorical).",
+          "name": "beach",
+          "source": {
+            "extract": {
+              "column": "beach"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/surface",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'surface' (role metadata, type categorical).",
+          "name": "surface",
+          "source": {
+            "extract": {
+              "column": "surface"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/event_prefix",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'event_prefix' (role metadata, type categorical).",
+          "name": "event_prefix",
+          "source": {
+            "extract": {
+              "column": "event_prefix"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/material_origin",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'material_origin' (role target, type categorical).",
+          "name": "material_origin",
+          "source": {
+            "extract": {
+              "column": "material_origin"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.rse.2018.08.008",
+    "https://doi.pangaea.de/10.1594/PANGAEA.919536?format=textfile"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

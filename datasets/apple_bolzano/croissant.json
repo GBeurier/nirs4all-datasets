@@ -1,0 +1,497 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Cameron Cullinan; Nicola Giuliani; Katrin Janik; massimo tagliavini (2026). Dataset accompanying \"Optical Reflectance and Thermal Radiation Responses to Combined Drought and Heat Stress in Apple\". Version 1. https://doi.org/10.17632/jw3jc4x4mv.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Leaf reflectance, logged leaf temperature and date-matched midday stem pressure.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "leaf",
+      "sha256": "5f1837f596b86d29ba97d38ff6320e0093123c564d1b6b42ee1c5185eac9cbb7"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "4109a3a632922bf35fc7853d64800b590477fe453d6a4c8c40869ddc17e72ebc"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "apple_bolzano",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'leaf' (1200 observations x 2151 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Date' (role metadata, type categorical).",
+          "name": "Date",
+          "source": {
+            "extract": {
+              "column": "Date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/scan",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'scan' (role metadata, type numeric).",
+          "name": "scan",
+          "source": {
+            "extract": {
+              "column": "scan"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sed_time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sed_time' (role metadata, type categorical).",
+          "name": "sed_time",
+          "source": {
+            "extract": {
+              "column": "sed_time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/file",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'file' (role metadata, type categorical).",
+          "name": "file",
+          "source": {
+            "extract": {
+              "column": "file"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/foreoptic",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'foreoptic' (role metadata, type categorical).",
+          "name": "foreoptic",
+          "source": {
+            "extract": {
+              "column": "foreoptic"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/instrument",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'instrument' (role metadata, type categorical).",
+          "name": "instrument",
+          "source": {
+            "extract": {
+              "column": "instrument"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/integration",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'integration' (role metadata, type categorical).",
+          "name": "integration",
+          "source": {
+            "extract": {
+              "column": "integration"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/averages",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'averages' (role metadata, type categorical).",
+          "name": "averages",
+          "source": {
+            "extract": {
+              "column": "averages"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Time",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Time' (role metadata, type categorical).",
+          "name": "Time",
+          "source": {
+            "extract": {
+              "column": "Time"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Chamber",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Chamber' (role metadata, type numeric).",
+          "name": "Chamber",
+          "source": {
+            "extract": {
+              "column": "Chamber"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TreeID",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TreeID' (role metadata, type numeric).",
+          "name": "TreeID",
+          "source": {
+            "extract": {
+              "column": "TreeID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Treatment' (role metadata, type categorical).",
+          "name": "Treatment",
+          "source": {
+            "extract": {
+              "column": "Treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/LeafID",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'LeafID' (role metadata, type numeric).",
+          "name": "LeafID",
+          "source": {
+            "extract": {
+              "column": "LeafID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Temp",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Temp' (role target, type numeric, unit \u00b0C).",
+          "name": "Temp",
+          "source": {
+            "extract": {
+              "column": "Temp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Error",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Error' (role metadata, type categorical).",
+          "name": "Error",
+          "source": {
+            "extract": {
+              "column": "Error"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sampling",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'sampling' (role metadata, type numeric).",
+          "name": "sampling",
+          "source": {
+            "extract": {
+              "column": "sampling"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hour",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hour' (role metadata, type numeric).",
+          "name": "hour",
+          "source": {
+            "extract": {
+              "column": "hour"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/minute",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'minute' (role metadata, type numeric).",
+          "name": "minute",
+          "source": {
+            "extract": {
+              "column": "minute"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/hour_shifted",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'hour_shifted' (role metadata, type numeric).",
+          "name": "hour_shifted",
+          "source": {
+            "extract": {
+              "column": "hour_shifted"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/minute_shifted",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'minute_shifted' (role metadata, type numeric).",
+          "name": "minute_shifted",
+          "source": {
+            "extract": {
+              "column": "minute_shifted"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/timing",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'timing' (role metadata, type categorical).",
+          "name": "timing",
+          "source": {
+            "extract": {
+              "column": "timing"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/pressure",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'pressure' (role target, type numeric).",
+          "name": "pressure",
+          "source": {
+            "extract": {
+              "column": "pressure"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/offset_minutes",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'offset_minutes' (role metadata, type numeric).",
+          "name": "offset_minutes",
+          "source": {
+            "extract": {
+              "column": "offset_minutes"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/jw3jc4x4mv/files/2b9ec0ba-2718-44a4-bcec-9ea5d79cf9d6/file_downloaded",
+    "https://data.mendeley.com/public-api/zip/jw3jc4x4mv/download/1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,95 @@
+schema_version: '2.0'
+id: chickpea_salt_channels
+name: Chickpea leaf channels under salt stress
+description: Nine discrete exported channels per reading, with source treatment category.
+domain: Agriculture
+keywords:
+- Agriculture
+- UV-Vis
+citation: Saurav Bharadwaj; Sushmita Mena (2026). Visible–NIR Reflectance Dataset of Sodic (Na⁺ Salinity)
+  Stress in Chickpea Plants. Version 1. https://doi.org/10.17632/hyp9msjt6h.1
+sources:
+- source_id: X
+  name: Channels
+  vendor: ams OSRAM
+  instrument_name: ams OSRAM AS7341
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 415.0
+  axis_max: 910.0
+  signal_type: auto
+  n_observations: 200
+  n_variables: 9
+variables:
+- name: Category
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: record
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: nacl_treatment
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Saurav Bharadwaj; Sushmita Mena
+  reference_method: Chickpea leaf treatment category in Data.xlsx, with one control pot and one pot per
+    nominal NaCl spray level.
+  raw_sha256:
+  - 4fd8f750f535ae746f8c3ca197f2e2f308496569358b1ca3f0bd3839335b9c74
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - These channels are not a continuous spectrum. No physical plant key or calibrated reflectance scale
+    is assumed. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Saurav Bharadwaj; Sushmita Mena
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Saurav Bharadwaj; Sushmita
+    Mena (2026). Visible–NIR Reflectance Dataset of Sodic (Na⁺ Salinity) Stress in Chickpea Plants. Version
+    1. https://doi.org/10.17632/hyp9msjt6h.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/hyp9msjt6h/files/538aaea4-b29b-4fd5-916f-3cae1a1a56ad/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Visible–NIR Reflectance Dataset of Sodic (Na⁺ Salinity) Stress in Chickpea Plants
+  expected_files:
+  - Data.xlsx
+  alive: true
+  notes: Release 1. 10.17632/hyp9msjt6h.1
+publications:
+- doi: 10.1007/s40009-026-02467-2
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

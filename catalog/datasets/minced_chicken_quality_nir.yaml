@@ -1,0 +1,138 @@
+schema_version: '2.0'
+id: minced_chicken_quality_nir
+name: Quality of minced chicken breast fillets
+description: Reference columns on the same row as the minced fillet spectrum. Four quality labels use
+  the legend at the foot of the table.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Barbon Junior, Sylvio; Costa Barbon, Ana Paula Ayub da; Mantovani, Rafael Gomes; Barbin, Douglas
+  Fernandes (2026). Near-infrared spectral data and physicochemical attributes for chicken meat quality
+  classification. Version 1.0.0. https://doi.org/10.5281/zenodo.22772884
+sources:
+- source_id: X
+  name: Minced fillets
+  instrument_name: FOSS XDS
+  modality: NIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2498.0
+  signal_type: auto
+  n_observations: 158
+  n_variables: 1050
+variables:
+- name: ph
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: lightness
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: quality
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: redness
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: yellowness
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: ratio
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: whc
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: texture
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: chroma
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: hue
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: fillet_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Barbon Junior, Sylvio; Costa Barbon, Ana Paula Ayub da; Mantovani, Rafael Gomes; Barbin,
+    Douglas Fernandes
+  reference_method: Reference columns on the same row as the minced fillet spectrum. Four quality labels
+    use the legend at the foot of the table.
+  raw_sha256:
+  - be292a4fcc9eb9607ecdf542b3925feffd0f29e1d475bb64c821d0e720e3296a
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The codes 48 and 87 recur. Quality is a source classification potentially derived from measured attributes.
+    Avoid treating the class and colour summaries as independent assays.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Barbon Junior, Sylvio; Costa Barbon, Ana Paula Ayub da; Mantovani, Rafael Gomes; Barbin,
+    Douglas Fernandes
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Barbon Junior, Sylvio;
+    Costa Barbon, Ana Paula Ayub da; Mantovani, Rafael Gomes; Barbin, Douglas Fernandes (2026). Near-infrared
+    spectral data and physicochemical attributes for chicken meat quality classification. Version 1.0.0.
+    https://doi.org/10.5281/zenodo.22772884
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/22772884/files/Dados%20spectra%20frango.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Near-infrared spectral data and physicochemical attributes for chicken meat quality classification
+  expected_files:
+  - Dados spectra frango.xlsx
+  alive: true
+  notes: Release 1.0.0. 10.5281/zenodo.22772884
+publications:
+- doi: 10.1155/2018/8949741
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

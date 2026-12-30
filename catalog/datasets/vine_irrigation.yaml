@@ -1,0 +1,102 @@
+schema_version: '2.0'
+id: vine_irrigation
+name: Grapevine irrigation and gas exchange
+description: Specim IQ spectra, transpiration and stomatal conductance for three cultivars.
+domain: Agriculture
+keywords:
+- Agriculture
+- hyperspectral
+citation: Maxime Ryckewaert (2022). Dataset containing visible and near-infrared spectra and physiological
+  variables of grapevine plants (Vitis vinifiera L.). Version 1. https://doi.org/10.17632/x4w9s4p7x8.1
+sources:
+- source_id: X
+  name: leaf
+  vendor: Specim
+  instrument_name: Specim IQ
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.58
+  signal_type: auto
+  n_observations: 154
+  n_variables: 204
+variables:
+- name: Cepage
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Treatment
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: E
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: gs
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: sheet_row
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Maxime Ryckewaert
+  reference_method: Specim IQ spectra, transpiration and stomatal conductance for three cultivars.
+  raw_sha256:
+  - 48fd64adf821f54eefb291d4100c0975a42ecd8ed4e532f5b062d6cb4bc3d30a
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The last 74 wavelength columns are empty. No vine identifier or measurement time was supplied.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Maxime Ryckewaert
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Maxime Ryckewaert (2022).
+    Dataset containing visible and near-infrared spectra and physiological variables of grapevine plants
+    (Vitis vinifiera L.). Version 1. https://doi.org/10.17632/x4w9s4p7x8.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/x4w9s4p7x8/files/a5b880a5-039d-4a52-856d-3f315e821146/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Dataset containing visible and near-infrared spectra and physiological variables of grapevine
+    plants (Vitis vinifiera L.)
+  expected_files:
+  - DATASET_ST.xlsx
+  alive: true
+  notes: Release 1. 10.17632/x4w9s4p7x8.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

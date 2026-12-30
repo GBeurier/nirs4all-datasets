@@ -1,0 +1,302 @@
+schema_version: '2.0'
+id: mos2_gold_raman
+name: Raman references and SERS series on gold decorated molybdenum disulfide
+description: Raman references and SERS series on gold decorated molybdenum disulfide. Native measured
+  series, with the original sampling retained.
+domain: Chemistry
+keywords:
+- Chemistry
+- Raman
+citation: Zablon, Faith; Pathiraja, Gayani; Aravamudhan, Shyam; Dellinger, Kristen (2026). Datasets for
+  the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au on MoS2 nanosheets for
+  SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'. Version v1. https://doi.org/10.5281/zenodo.18658130
+sources:
+- source_id: X1
+  name: Raman_MoS2_MoS2@Au
+  vendor: WiTec
+  instrument_name: WiTec Alpha300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 200.501
+  axis_max: 800.602
+  signal_type: auto
+  n_observations: 2
+  n_variables: 219
+- source_id: X2
+  name: Synthetic indistinguishable labels
+  vendor: WiTec
+  instrument_name: WiTec Alpha300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 700.087
+  axis_max: 1899.32
+  signal_type: auto
+  n_observations: 10
+  n_variables: 775
+- source_id: X3
+  name: Cellular miR-210-3p_Cy3
+  vendor: WiTec
+  instrument_name: WiTec Alpha300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 701.259
+  axis_max: 1898.62
+  signal_type: auto
+  n_observations: 8
+  n_variables: 772
+- source_id: X4
+  name: Cellular miR-9-3p_Cy5.5
+  vendor: WiTec
+  instrument_name: WiTec Alpha300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 700.087
+  axis_max: 1899.32
+  signal_type: auto
+  n_observations: 7
+  n_variables: 775
+- source_id: X5
+  name: MoS2@Au_Cy3_Cy5.5 controls
+  vendor: WiTec
+  instrument_name: WiTec Alpha300R
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 701.228
+  axis_max: 1802.26
+  signal_type: auto
+  n_observations: 2
+  n_variables: 438
+variables:
+- name: series_name
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: native_condition
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: synthetic_nominal_nmolar
+  role: target
+  type: numeric
+  unit: nM
+  semantic_role: experimental_context
+  derived_from: []
+- name: cellular_mir210_nominal_nmolar
+  role: target
+  type: numeric
+  unit: nM
+  semantic_role: experimental_context
+  derived_from: []
+- name: cellular_mir9_nominal_nmolar
+  role: target
+  type: numeric
+  unit: nM
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Zablon, Faith; Pathiraja, Gayani; Aravamudhan, Shyam; Dellinger, Kristen
+  reference_method: Read the nominal nM headers of the cellular miR-210-3p Cy3 sheet only, including the
+    additional 1800 nM column in the workbook. Read the nominal nM headers of the cellular miR-9-3p Cy5.5
+    sheet only, consistent with the Figure 8 caption and the dilution table. Use the common nM column
+    headers of the two identical synthetic tables once, without assigning a probe. Leave blanks and controls
+    missing.
+  raw_sha256:
+  - 10a3ebf82b9302c471e9510f49d75c468ed5e24a22f10e471b7988791a9c9ebb
+  - bd5a5b80101b9d8265da29b6dd77b8df9bdbed188caf1671f9ec1e3f828689e0
+  - d2a15d379e5f0c91bf5f8299a5032b5a16e0116278eb3d21707726620aad2f23
+  - ba6f099860320fcab288c58b79feec98644e67a8648945c70ed6a29a5d3f8aaf
+  - 8c907caca707dc0cd8b2ac8461a38f63bafc80557ce87d34caa61a9635db6042
+  - d591ad76da72ae01c10e7632b493af98c98593fc781840e3a698ae599d1da4c9
+  - c59c7a0f48c1f20df52dae67ec1ca1f755f4167de0717066a8318e0ccfe035ce
+  - cd0a6e77f17f3d970b55c98a0b98e914937615b845b415842e2e5445789c0fd3
+  - bd271a593b6214203f0283036bc7390311ed588c614538b503d74495c82274b6
+  - 78af2a94a6f2723544b3251ee9dc3550ff1a6213792e2d37584f42ce6db8a17f
+  - e62b73f69edd1ec19e4583b77a54b1346a5f9dfc0422b9b2874bdd43236344d7
+  - b6e680740a95f0d684f46f3434ec5ba5dee635b9f57e6fc67e86413a40ab2790
+  - 269dc625233e1ab3649c65140cf9b4694fae8680e4e8810c3d5dd1dc87d35f84
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Figures 5a and 6a duplicate the same table under different probes. Retained once without probe attribution.
+    Nominal labels are not individual PCR results. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Zablon, Faith; Pathiraja, Gayani; Aravamudhan, Shyam; Dellinger, Kristen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Published figure-level or aggregate series. No individual subject identifiers
+    are retained.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Zablon, Faith; Pathiraja,
+    Gayani; Aravamudhan, Shyam; Dellinger, Kristen (2026). Datasets for the Raman spectra, UV-Vis, XPS,
+    and PCR for 'In-situ growth of heterogeneous Au on MoS2 nanosheets for SERS detection of breast cancer-derived
+    miR-210-3p and miR-9-3p'. Version v1. https://doi.org/10.5281/zenodo.18658130
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%202a_Raman_MoS2_MoS2%40Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - file_9c5f8eeb10254c70a4d529d6.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%202b_UV-Vis%20MoS2_MoS2%40Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - file_005ca4295ee92504f01be405.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%204a_XPS%20Mo3d%20after%20Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 4a_XPS Mo3d after Au.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%204b_XPS%20Sp2%20after%20Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 4b_XPS Sp2 after Au.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%204c_XPS%20Au4f%20with%20MoS2.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 4c_XPS Au4f with MoS2.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%206a_SUPP%20S4b_Raman_Synthetic%20miR-9-3p_Cy5.5.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 6a_SUPP S4b_Raman_Synthetic miR-9-3p_Cy5.5.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%207a_SUPP%20S4d_Raman_Cellular%20miR-210-3p_Cy3.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 7a_SUPP S4d_Raman_Cellular miR-210-3p_Cy3.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig%208a_SUPP%20S4c_Raman_Cellular%20miR-9-3p_Cy5.5.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig 8a_SUPP S4c_Raman_Cellular miR-9-3p_Cy5.5.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/Fig5a_SUPP%20S4a_Raman_Synthetic%20miR-210-3p_Cy3.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - Fig5a_SUPP S4a_Raman_Synthetic miR-210-3p_Cy3.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/SUPP%20S1a_XPS_Mo3d%20before%20Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - SUPP S1a_XPS_Mo3d before Au.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/SUPP%20S1b_XPS_S2s%20before%20Au.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - SUPP S1b_XPS_S2s before Au.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/SUPP%20S2_Raman_MoS2%40Au_Cy3_Cy5.5%20controls.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - SUPP S2_Raman_MoS2@Au_Cy3_Cy5.5 controls.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/18658130/files/SUPP%20S3_PCR%20data_cell%20derived%20miRNA.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets for the Raman spectra, UV-Vis, XPS, and PCR for 'In-situ growth of heterogeneous Au
+    on MoS2 nanosheets for SERS detection of breast cancer-derived miR-210-3p and miR-9-3p'
+  expected_files:
+  - SUPP S3_PCR data_cell derived miRNA.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.18658130
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

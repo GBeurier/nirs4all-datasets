@@ -1,0 +1,121 @@
+schema_version: '2.0'
+id: blueberry_taste_linksquare
+name: Spanish blueberry taste and LinkSquare pixel spectra
+description: Fruit-level taste categories from three device and operator pairs. Each of the 150 device
+  and fruit codes has three faces with three readings per face. The 400 channels are numbered pixels.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Denise Vonck; Duncan Ramsamoedj; Rachel Knol; Simona Cristescu; Geert van Kollenburg (2020).
+  NIR spectra of blueberries with categorized taste characters ranging from sweet to sour. Version 1.
+  https://doi.org/10.17632/p62mgjwkjn.1
+sources:
+- source_id: X
+  name: LinkSquare pixels
+  vendor: STRATIO
+  instrument_name: LinkSquare
+  modality: NIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 400.0
+  signal_type: auto
+  n_observations: 1350
+  n_variables: 400
+variables:
+- name: Sample_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Measuring_side
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Taste_character
+  role: metadata
+  type: categorical
+  semantic_role: derived
+  equivalent_to: taste
+  derived_from: []
+- name: Device_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Replicate_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: face
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: taste
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Denise Vonck; Duncan Ramsamoedj; Rachel Knol; Simona Cristescu; Geert van Kollenburg
+  reference_method: Source sensory classes on individual fruit. Codes 1 through 4 denote sweet, neutral,
+    lightly sour and sour.
+  raw_sha256:
+  - 4c620ccc2de70ae0583c1ad2f3451a4205040b109c6a75f3bb59bc512cc47c4c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Sample numbers restart on each instrument. The operator is confounded with the device. Group all readings
+    by the composite fruit code. Taste_character is the native code of the target. No pixel-to-wavelength
+    calibration is available.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Denise Vonck; Duncan Ramsamoedj; Rachel Knol; Simona Cristescu; Geert van Kollenburg
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Denise Vonck; Duncan Ramsamoedj;
+    Rachel Knol; Simona Cristescu; Geert van Kollenburg (2020). NIR spectra of blueberries with categorized
+    taste characters ranging from sweet to sour. Version 1. https://doi.org/10.17632/p62mgjwkjn.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/p62mgjwkjn/files/d2446225-3591-40b6-a645-6b5767e7835e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: NIR spectra of blueberries with categorized taste characters ranging from sweet to sour
+  expected_files:
+  - Data-Vonck et al 2020 Blueberry NIR.csv
+  alive: true
+  notes: Release 1. 10.17632/p62mgjwkjn.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

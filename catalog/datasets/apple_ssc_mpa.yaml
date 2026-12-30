@@ -1,0 +1,117 @@
+schema_version: '2.0'
+id: apple_ssc_mpa
+name: Apple spectra and refractometric soluble solids
+description: One indexed 381-row matrix and 240 absorbance profiles keyed to two SSC readings for each
+  of 120 apple codes. OPUS, MAT and CSV profiles agree for the latter series.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: 婉旭 赵 (2026). NIR spectral dataset and soluble solids content of apples. Version 1. https://doi.org/10.17632/bbhnwymkx7.1
+sources:
+- source_id: X1
+  name: Apple 2 absorbance
+  vendor: Bruker
+  instrument_name: MPA
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.84267578125
+  axis_max: 11998.5637451172
+  signal_type: absorbance
+  n_observations: 240
+  n_variables: 8296
+- source_id: X2
+  name: Apple 1 matrix
+  modality: NIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 1037.0
+  signal_type: auto
+  n_observations: 381
+  n_variables: 1037
+variables:
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: acquired
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ssc
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: matrix_row
+  role: metadata
+  type: numeric
+  semantic_role: acquisition_index
+  derived_from: []
+- name: unkeyed_ssc
+  role: metadata
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: 婉旭 赵
+  reference_method: Refractometry per source description. Apple 2 values are keyed by fruit code and n0/n1
+    in the two-row workbook and checked against the separate label vector. The source does not name a
+    unit.
+  raw_sha256:
+  - 5ddf3ebf2161124e919b70dedb4f9c8820b91ed4d693f34ed3a283f4f8085497
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The first series has no fruit keys or explicit axis. Its SSC vector stays in metadata. No unit was
+    declared for SSC. The two reading codes do not establish measurement geometry.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: 婉旭 赵
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. 婉旭 赵 (2026). NIR spectral
+    dataset and soluble solids content of apples. Version 1. https://doi.org/10.17632/bbhnwymkx7.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/bbhnwymkx7/download/1
+  access: open
+  license: CC-BY-4.0
+  title: NIR spectral dataset and soluble solids content of apples
+  expected_files:
+  - bbhnwymkx7-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/bbhnwymkx7.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

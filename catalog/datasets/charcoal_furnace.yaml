@@ -1,0 +1,119 @@
+schema_version: '2.0'
+id: charcoal_furnace
+name: Charcoal FTIR and controlled furnace temperatures
+description: Transmission FTIR of experimentally charred plant material from southeastern Australia. Each
+  spectrum carries its taxon and peak furnace setting.
+domain: Fuels
+keywords:
+- Fuels
+- MIR
+citation: Michael-Shawn Fletcher; Anthony Romano; Harriet Magee (2026). Reference library of Fourier-transform
+  infrared (FTIR) spectra of modern charcoal produced at known pyrolysis temperatures from southeastern
+  Australian plant taxa. Version 10.1594/PANGAEA.995740. https://doi.org/10.1594/PANGAEA.995740
+sources:
+- source_id: X1
+  name: first
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iN10 MX
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 951.0
+  axis_max: 3499.0
+  signal_type: absorbance
+  n_observations: 3180
+  n_variables: 2549
+- source_id: X2
+  name: second
+  vendor: Thermo Scientific
+  instrument_name: Nicolet iN10 MX
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 958.0
+  axis_max: 3495.0
+  signal_type: absorbance
+  n_observations: 3180
+  n_variables: 95
+variables:
+- name: event
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: temperature_c
+  role: target
+  type: numeric
+  unit: °C
+  semantic_role: experimental_context
+  derived_from: []
+- name: taxon
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Michael-Shawn Fletcher; Anthony Romano; Harriet Magee
+  reference_method: Transmission FTIR of experimentally charred plant material from southeastern Australia.
+    Each spectrum carries its taxon and peak furnace setting.
+  raw_sha256:
+  - 32c0cfd79d217766760b1836851fcc604af5f2bb27061c152d629e194abfe193
+  - e6eedabfe426624402d18a3b614cfa52dbcd529c811833ea5f6cfc2febb84a48
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Rounded wavenumbers repeat. The two blocks store the first and second occurrence of each channel label
+    for the same spectra. Physical batches are unknown.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Michael-Shawn Fletcher; Anthony Romano; Harriet Magee
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Michael-Shawn Fletcher;
+    Anthony Romano; Harriet Magee (2026). Reference library of Fourier-transform infrared (FTIR) spectra
+    of modern charcoal produced at known pyrolysis temperatures from southeastern Australian plant taxa.
+    Version 10.1594/PANGAEA.995740. https://doi.org/10.1594/PANGAEA.995740
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://doi.pangaea.de/10.1594/PANGAEA.995740?format=textfile
+  access: open
+  license: CC-BY-4.0
+  title: Reference library of Fourier-transform infrared (FTIR) spectra of modern charcoal produced at
+    known pyrolysis temperatures from southeastern Australian plant taxa
+  expected_files:
+  - PANGAEA.995740.tsv
+  alive: true
+  notes: Release 10.1594/PANGAEA.995740. 10.1594/PANGAEA.995740
+- kind: url
+  mode: raw
+  locator: https://download.pangaea.de/dataset/995740/files/Purghagoolah_FTIR_reference_spectra.txt
+  access: open
+  license: CC-BY-4.0
+  title: Reference library of Fourier-transform infrared (FTIR) spectra of modern charcoal produced at
+    known pyrolysis temperatures from southeastern Australian plant taxa
+  expected_files:
+  - Purghagoolah_FTIR_reference_spectra.txt
+  alive: true
+  notes: Release 10.1594/PANGAEA.995740. 10.1594/PANGAEA.995740
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

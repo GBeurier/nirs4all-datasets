@@ -1,0 +1,303 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Frizzarin, Maria; Manzocchi, Elisa; Reiche, Anna-Maria; Schlegel, Patrick; Lazzari, Giovanni; Tretola, Marco; Schori, Fredy; Dohme-Meier, Frigga; Kasper, Claudia (2026). Dataset relative to the publication \"Biological validation of milk mid-infrared predicted dry matter intake, nitrogen use efficiency, and methane production across lactation in dairy cows\". Version v1. https://doi.org/10.5281/zenodo.22282977",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Milk MIR with methane averaged within a centered eleven-day window.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "mir",
+      "sha256": "92b608c2465bd3c597d0ff60902b832c7302d1574c25cd71bb73d11bcfae2150"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "50b2da1ddb60bf8b447377db0fe8928c90691f840e8f54edef926d4e28bdacd8"
+    }
+  ],
+  "keywords": [
+    "Agriculture",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "milk_greenfeed",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'mir' (864 observations x 1059 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the index axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/animal",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'animal' (role metadata, type categorical).",
+          "name": "animal",
+          "source": {
+            "extract": {
+              "column": "animal"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'date' (role metadata, type categorical).",
+          "name": "date",
+          "source": {
+            "extract": {
+              "column": "date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/n_visits",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'n_visits' (role metadata, type numeric).",
+          "name": "n_visits",
+          "source": {
+            "extract": {
+              "column": "n_visits"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/n_ch4",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'n_ch4' (role metadata, type numeric).",
+          "name": "n_ch4",
+          "source": {
+            "extract": {
+              "column": "n_ch4"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/n_experiments",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'n_experiments' (role metadata, type numeric).",
+          "name": "n_experiments",
+          "source": {
+            "extract": {
+              "column": "n_experiments"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/experiment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'experiment' (role metadata, type categorical).",
+          "name": "experiment",
+          "source": {
+            "extract": {
+              "column": "experiment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/parity",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'parity' (role metadata, type numeric).",
+          "name": "parity",
+          "source": {
+            "extract": {
+              "column": "parity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/calving",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'calving' (role metadata, type categorical).",
+          "name": "calving",
+          "source": {
+            "extract": {
+              "column": "calving"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/days_since_calving",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'days_since_calving' (role metadata, type numeric).",
+          "name": "days_since_calving",
+          "source": {
+            "extract": {
+              "column": "days_since_calving"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ch4_window_mean",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ch4_window_mean' (role target, type numeric, unit g/day).",
+          "name": "ch4_window_mean",
+          "source": {
+            "extract": {
+              "column": "ch4_window_mean"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.3168/jds.2026-29014",
+    "https://zenodo.org/records/22282977/files/CH4_share.xlsx?download=1",
+    "https://zenodo.org/records/22282977/files/spectra_share.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,94 @@
+schema_version: '2.0'
+id: grape_trays_specim
+name: Grape tray spectra and must sugar
+description: Specim IQ image means for 274 trays. One mean per tray of 100 berries and a destructive must
+  measurement by HI-96816 refractometry in g/L.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- hyperspectral
+citation: Maxime Ryckewaert; Carole Feilhes (2022). Spectral dataset of grape berries from hyperspectral
+  imaging for maturity monitoring. Version 2. https://doi.org/10.17632/gjwx64sgkp.2
+sources:
+- source_id: X
+  name: Tray means
+  vendor: Specim
+  instrument_name: Specim IQ
+  modality: hyperspectral
+  axis_unit: nm
+  axis_min: 397.32
+  axis_max: 1003.5
+  signal_type: reflectance
+  n_observations: 274
+  n_variables: 204
+variables:
+- name: tray_index
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cultivar
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sugar
+  role: target
+  type: numeric
+  unit: g/L
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Maxime Ryckewaert; Carole Feilhes
+  reference_method: Specim IQ image means for 274 trays. One mean per tray of 100 berries and a destructive
+    must measurement by HI-96816 refractometry in g/L.
+  raw_sha256:
+  - c62d1fef419dc08140d2b4e756df58e1ebd91e64b64ac847ba656da270060f99
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The export index identifies a tray mean within this edition. Individual berries and pixels are unavailable.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Maxime Ryckewaert; Carole Feilhes
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Maxime Ryckewaert; Carole
+    Feilhes (2022). Spectral dataset of grape berries from hyperspectral imaging for maturity monitoring.
+    Version 2. https://doi.org/10.17632/gjwx64sgkp.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/gjwx64sgkp/files/3fccaa71-f173-43f2-98b9-6d6694710b4d/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral dataset of grape berries from hyperspectral imaging for maturity monitoring
+  expected_files:
+  - DATASET.csv
+  alive: true
+  notes: Release 2. 10.17632/gjwx64sgkp.2
+publications:
+- doi: 10.1016/j.chemolab.2021.104485
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

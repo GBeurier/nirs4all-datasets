@@ -1,0 +1,346 @@
+schema_version: '2.0'
+id: naturally_aged_oils_ir_raman
+name: Naturally aged edible oils by IR and Raman
+description: Three campaigns on overlapping subsets of 100 oil bottles, including transmission, ATR and
+  Raman spectra. Titrated peroxide values are available for collections 1 and 2.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: 'William Gilbraith; Chance Carter; Kristl Adams; Isio Sota-Uba; Barry Lavine; Josh Ottaway;
+  Karl Booksh (2024). Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide
+  Value Prediction of Naturally Aged Edible Oils. Version 2. https://doi.org/10.17632/ctgg7k4m5g.2'
+sources:
+- source_id: X1
+  name: NIR8mm1A
+  vendor: Bruker
+  instrument_name: Vertex 70
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3899.454834
+  axis_max: 14999.01581
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 11512
+- source_id: X2
+  name: NIR24mm1A
+  vendor: Bruker
+  instrument_name: Vertex 70
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3799.172118
+  axis_max: 14999.01581
+  signal_type: absorbance
+  n_observations: 298
+  n_variables: 11616
+- source_id: X3
+  name: MIR1A
+  vendor: Bruker
+  instrument_name: Vertex 70
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 699.0832582
+  axis_max: 3998.756237
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 3423
+- source_id: X4
+  name: Raman1A
+  vendor: Kaiser Optical Systems
+  instrument_name: Holospec f/1.8i
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -18.087
+  axis_max: 1974.17
+  signal_type: auto
+  n_observations: 99
+  n_variables: 1340
+- source_id: X5
+  name: NIR2mm1B
+  vendor: Bruker
+  instrument_name: Vertex 70
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3799.155914
+  axis_max: 14997.98758
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 11615
+- source_id: X6
+  name: NIR24mm1B
+  vendor: Bruker
+  instrument_name: Vertex 70
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3799.155914
+  axis_max: 14997.98758
+  signal_type: absorbance
+  n_observations: 100
+  n_variables: 11615
+- source_id: X7
+  name: Raman2
+  vendor: Ocean Optics
+  instrument_name: QE65000
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 17.983
+  axis_max: 2087.858
+  signal_type: auto
+  n_observations: 215
+  n_variables: 1044
+- source_id: X8
+  name: ATRPure3
+  vendor: Thermo Fisher Scientific
+  instrument_name: Nicolet iS50
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 402.0853
+  axis_max: 3738.333
+  signal_type: absorbance
+  n_observations: 356
+  n_variables: 6921
+- source_id: X9
+  name: ATRAdulteration3
+  vendor: Thermo Fisher Scientific
+  instrument_name: Nicolet iS50
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 402.0853
+  axis_max: 3738.333
+  signal_type: absorbance
+  n_observations: 120
+  n_variables: 6921
+variables:
+- name: Class
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: PeroxideValue
+  role: target
+  type: numeric
+  unit: mEq O2/kg
+  semantic_role: measured_trait
+  derived_from: []
+- name: file_row
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: collection
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: collection_year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: path_mm
+  role: metadata
+  type: numeric
+  unit: mm
+  semantic_role: experimental_context
+  derived_from: []
+- name: replicate_order
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: class_name_key
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: EVOO
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Almond
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Canola
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: Corn
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: William Gilbraith; Chance Carter; Kristl Adams; Isio Sota-Uba; Barry Lavine; Josh Ottaway;
+    Karl Booksh
+  reference_method: PeroxideValue in the same source row. AOCS CD-8B-90 titration with thiosulfate, LLNL
+    for set 1 and University of Delaware for set 2. One missing reference in set 1B on both paths. No
+    reference transfer to ATR.
+  raw_sha256:
+  - d017548f780eb860b0dbe217114b9eb4bebfc21943c5b7898ed642e1468f0965
+  - 90e5d1474b0fd41bb6540ef376c526343672a4b3196a530b0937a362a50f5b47
+  - 2772f4158e8f7f1c5bdfbbf639cf6b2240587ac17e0ed88be725ec01fd418fb6
+  - d98758f4cde5c4d98b4e6a1cd71b545e34d42126849850c1a84cdd74b2468b47
+  - 8fbd92e030605a48fd84f194bd48dbdba9fcf006b2368a6d278159930459e5b9
+  - 6f6946ccf45a0ae31c106231895a6480c439eff4bf6b0ec1ae919600f923cc6a
+  - 26224e0da7576a4143929a7f060800f123cf4dca35c5b5158424c29b9cb62f2c
+  - 3fa249fbf3a34c2a06a4c8b389512fd8c560694ee95f2f4b641f2c523f7d02fa
+  - 317abeb42aaa563177af19d42a7ce316f6c94963bcbf15a4bfcb8fc845655769
+  - 84c287c1fe84013c93096db4d09158745add916e902163ef996946eb274a7707
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - No shared bottle key. Class codes in collections 1 and 2 skip 4 and may exceed OilClassKey. No code
+    shift is applied. Three all-NaN spectral rows are excluded. Mixture labels in collection 3 do not
+    measure peroxide.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: William Gilbraith; Chance Carter; Kristl Adams; Isio Sota-Uba; Barry Lavine; Josh Ottaway;
+    Karl Booksh
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. William Gilbraith; Chance
+    Carter; Kristl Adams; Isio Sota-Uba; Barry Lavine; Josh Ottaway; Karl Booksh (2024). Data for: Raman
+    and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction of Naturally Aged
+    Edible Oils. Version 2. https://doi.org/10.17632/ctgg7k4m5g.2'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/385ff762-d9dd-4d7b-84d7-01c665cbbfb3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - ATRAdulteration3.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/3c449dd2-8699-44db-b6c5-d3c940e181a3/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - NIR24mm1A.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/499662a7-467b-4394-b700-6ed647fbd3df/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - Raman2.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/6a7dc111-968a-4fdd-9ce4-c2fff34666b5/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - NIR8mm1A.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/abf49aee-c5d7-4a55-aec4-b59eea61affb/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - Raman1A.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/bbafc12e-4a05-467f-a497-6f8fe90c12a1/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - NIR24mm1B.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/c29ad0ef-6124-4f95-ab7e-3725894aaa0c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - ATRPure3.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/c9eb515e-4a4e-4882-9b33-88e1d1c7fbf7/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - MIR1A.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/dfcd5aa4-9043-4cab-859f-d0bacfc76c97/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - OilClassKey.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ctgg7k4m5g/files/e58fca6d-fe52-46b5-980f-0eaa748dc86b/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Raman and Infrared Spectroscopic Analysis: Classification and Peroxide Value Prediction
+    of Naturally Aged Edible Oils'
+  expected_files:
+  - NIR2mm1B.csv
+  alive: true
+  notes: Release 2. 10.17632/ctgg7k4m5g.2
+publications:
+- doi: 10.1177/27551857251340426
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

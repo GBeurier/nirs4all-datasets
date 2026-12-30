@@ -1,0 +1,178 @@
+schema_version: '2.0'
+id: npk_preparations
+name: Nitrogen and potassium across soil preparations
+description: Paired diffuse Vis-NIR and ATR-MIR exports for six preparation conditions of sandy and clayey
+  soils.
+domain: Soil science
+keywords:
+- Soil science
+- VSWIR
+citation: 'Lucas Rios do Amaral; Marcos Antonio Neris Coutinho; Fernando de Oliveira Alari; Márcia Miguel
+  Castro Ferreira (2018). Data for: Influence of soil sample preparation on the quantification of NPK
+  content through spectroscopy. Version 1. https://doi.org/10.17632/ny6ks93bnp.1'
+sources:
+- source_id: X1
+  name: vis_nir
+  vendor: ASD
+  instrument_name: FieldSpec 4 Std-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 450.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 1200
+  n_variables: 2051
+- source_id: X2
+  name: atr
+  vendor: Agilent Technologies
+  instrument_name: Cary 630 FTIR
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.7866658
+  axis_max: 4000.410162
+  signal_type: absorbance
+  n_observations: 1200
+  n_variables: 1932
+variables:
+- name: id
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: N_reported
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: P_reported
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: potassium
+  role: target
+  type: numeric
+  unit: mmolc/dm3
+  semantic_role: measured_trait
+  derived_from: []
+- name: texture
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: drying_c
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sieve_mm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: sheet
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: P_available
+  role: target
+  type: numeric
+  unit: mg/dm3
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Lucas Rios do Amaral; Marcos Antonio Neris Coutinho; Fernando de Oliveira Alari; Márcia
+    Miguel Castro Ferreira
+  reference_method: Paired diffuse Vis-NIR and ATR-MIR exports for six preparation conditions of sandy
+    and clayey soils.
+  raw_sha256:
+  - 227af8c26e43d142d1898056779d0c55b9b2b8f058c7e948f351f52d81e539c5
+  - 29aa94cf4205b38db89a3f7010caac9fa2e1f4d137506fb3379075a0c3334f1d
+  - a90a3b4d446ed767755d31a9a8588ddab7af63fbf4728864af9ba4e92ae5173c
+  - 3331a3a14c295852956e23b057d7b1f2093a0a2a6270b31ebc14c315dc7e52b6
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Sandy 45 C, 2 and 0.25 mm Vis-NIR curves are identical. Five conflicting P values are masked. Reported
+    N units are suspect and N is metadata.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Lucas Rios do Amaral; Marcos Antonio Neris Coutinho; Fernando de Oliveira Alari; Márcia
+    Miguel Castro Ferreira
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Lucas Rios do Amaral;
+    Marcos Antonio Neris Coutinho; Fernando de Oliveira Alari; Márcia Miguel Castro Ferreira (2018). Data
+    for: Influence of soil sample preparation on the quantification of NPK content through spectroscopy.
+    Version 1. https://doi.org/10.17632/ny6ks93bnp.1'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/51ea57ee-4ae3-49c7-8cbc-5aa705d96574/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Influence of soil sample preparation on the quantification of NPK content through
+    spectroscopy'
+  expected_files:
+  - Vis-NIR_Sandy.xlsx
+  alive: true
+  notes: Release 1. 10.17632/ny6ks93bnp.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/6dbc69f3-51cd-4822-a41d-238754e33cde/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Influence of soil sample preparation on the quantification of NPK content through
+    spectroscopy'
+  expected_files:
+  - Vis-NIR_Clayey.xlsx
+  alive: true
+  notes: Release 1. 10.17632/ny6ks93bnp.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/90169604-5812-4d82-8389-3f92ef571d0c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Influence of soil sample preparation on the quantification of NPK content through
+    spectroscopy'
+  expected_files:
+  - MIR_ATR_Sandy.xlsx
+  alive: true
+  notes: Release 1. 10.17632/ny6ks93bnp.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/ny6ks93bnp/files/a1e71a9c-ed80-424f-a400-c6fe9d62f9d9/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: 'Data for: Influence of soil sample preparation on the quantification of NPK content through
+    spectroscopy'
+  expected_files:
+  - MIR_ATR_Clayey.xlsx
+  alive: true
+  notes: Release 1. 10.17632/ny6ks93bnp.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

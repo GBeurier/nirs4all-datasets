@@ -1,0 +1,154 @@
+schema_version: '2.0'
+id: phbv_atr
+name: PHBV fermentation and substrate screening
+description: ATR-FTIR rows and offline concentrations from four experimental series.
+domain: Chemistry
+keywords:
+- Chemistry
+- MIR
+citation: Kok, Rudolph Louis; Neumann, Anna-Sophie; Kienle, Achim; Duvigneau, Stefanie (2026). ATR-FTIR
+  Spectroscopic and Analytical Reference Dataset for Multi-Component Fed-Batch PHBV Fermentations. Version
+  v1. https://doi.org/10.5281/zenodo.23724434
+sources:
+- source_id: X1
+  name: da
+  instrument_name: ReactIR 15
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.579277704385
+  axis_max: 4000.41011448107
+  signal_type: absorbance
+  n_observations: 55
+  n_variables: 1798
+- source_id: X2
+  name: db
+  instrument_name: ReactIR 15
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.579277704385
+  axis_max: 4000.41011448107
+  signal_type: absorbance
+  n_observations: 72
+  n_variables: 1798
+- source_id: X3
+  name: dc
+  instrument_name: ReactIR 15
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.579277704385
+  axis_max: 4000.41011448107
+  signal_type: absorbance
+  n_observations: 19
+  n_variables: 1798
+- source_id: X4
+  name: dd
+  instrument_name: ReactIR 15
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.579277704385
+  axis_max: 4000.41011448107
+  signal_type: absorbance
+  n_observations: 72
+  n_variables: 1798
+variables:
+- name: fructose
+  role: target
+  type: numeric
+  unit: g/L
+  semantic_role: measured_trait
+  derived_from: []
+- name: propionic_acid
+  role: target
+  type: numeric
+  unit: g/L
+  semantic_role: measured_trait
+  derived_from: []
+- name: nh4cl
+  role: target
+  type: numeric
+  unit: g/L
+  semantic_role: measured_trait
+  derived_from: []
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: u_fructose
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: u_propionic_acid
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: u_nh4cl
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Kok, Rudolph Louis; Neumann, Anna-Sophie; Kienle, Achim; Duvigneau, Stefanie
+  reference_method: ATR-FTIR rows and offline concentrations from four experimental series.
+  raw_sha256:
+  - be0cd0e2b2a7b4c49ac4662e0fd2fd5630581bc92131cddaca897fdc503fe49a
+  - a115502d85d28d9cb5ac59a7571a3de0043f397a84305e5131d4bd045f283e00
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The experimental workbook contains no timestamp column. Do not infer independence from row count.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Kok, Rudolph Louis; Neumann, Anna-Sophie; Kienle, Achim; Duvigneau, Stefanie
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Kok, Rudolph Louis; Neumann,
+    Anna-Sophie; Kienle, Achim; Duvigneau, Stefanie (2026). ATR-FTIR Spectroscopic and Analytical Reference
+    Dataset for Multi-Component Fed-Batch PHBV Fermentations. Version v1. https://doi.org/10.5281/zenodo.23724434
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/23724434/files/Chemometric_Grid_Search_120_Pipelines_Performance_Matrix.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: ATR-FTIR Spectroscopic and Analytical Reference Dataset for Multi-Component Fed-Batch PHBV Fermentations
+  expected_files:
+  - Chemometric_Grid_Search_120_Pipelines_Performance_Matrix.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.23724434
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/23724434/files/PHBV_Fermentation_ATR-FTIR_and_HPLC_Dataset.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: ATR-FTIR Spectroscopic and Analytical Reference Dataset for Multi-Component Fed-Batch PHBV Fermentations
+  expected_files:
+  - PHBV_Fermentation_ATR-FTIR_and_HPLC_Dataset.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.23724434
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,212 @@
+schema_version: '2.0'
+id: soil_fep_film
+name: Direct and FEP-covered soil scans
+description: Handheld mid-infrared scans paired by soil depth code with laboratory results and two film
+  controls.
+domain: Soil science
+keywords:
+- Soil science
+- MIR
+citation: Erika Liguori (2026). FEP / MIR soil spectroscopy - chemometric analysis. Version v1. https://doi.org/10.5281/zenodo.20692826
+sources:
+- source_id: X1
+  name: direct
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.4205
+  axis_max: 3999.434
+  signal_type: auto
+  n_observations: 130
+  n_variables: 1798
+- source_id: X2
+  name: indirect
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.4205
+  axis_max: 3999.434
+  signal_type: auto
+  n_observations: 130
+  n_variables: 1798
+- source_id: X3
+  name: film
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 650.4205
+  axis_max: 3999.434
+  signal_type: auto
+  n_observations: 2
+  n_variables: 1798
+variables:
+- name: DOC
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: acidity
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Al
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Ca
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: H
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Mg
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: K
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: Na
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: LOI
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: pH_CaCl2
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: pH_water
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: total_carbon
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: total_nitrogen
+  role: target
+  type: numeric
+  semantic_role: measured_trait
+  derived_from: []
+- name: client
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: site
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: horizon
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Erika Liguori
+  reference_method: Handheld mid-infrared scans paired by soil depth code with laboratory results and
+    two film controls.
+  raw_sha256:
+  - c4f5503f8582c3482509f6ac5c0aeefb321670ee12ead187aabd58339e1be0ca
+  - 6b0b609f03a8dd32d6ddb2f686233376d0b9887359996b116bea45c76df9d4c3
+  - 83ffb57d98ef6eb301448df6cdef71f9c9e7e23c53192b02a27fb335982e6286
+  - 79b62995738332fe73e334265430e369a2310bf95293293523c38e40742232c8
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Five readings per mode and depth, with separate film controls. No paired scan number across modes.
+    Units of soil assays not specified.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Erika Liguori
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Erika Liguori (2026). FEP
+    / MIR soil spectroscopy - chemometric analysis. Version v1. https://doi.org/10.5281/zenodo.20692826
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20692826/files/Direct%20original%20scans.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: FEP / MIR soil spectroscopy - chemometric analysis
+  expected_files:
+  - Direct original scans.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.20692826
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20692826/files/FEP_scan.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: FEP / MIR soil spectroscopy - chemometric analysis
+  expected_files:
+  - FEP_scan.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.20692826
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20692826/files/Indirect%20original%20scans.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: FEP / MIR soil spectroscopy - chemometric analysis
+  expected_files:
+  - Indirect original scans.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.20692826
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/20692826/files/Reference%20lab%20results.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: FEP / MIR soil spectroscopy - chemometric analysis
+  expected_files:
+  - Reference lab results.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.20692826
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

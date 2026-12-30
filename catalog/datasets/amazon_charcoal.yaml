@@ -1,0 +1,133 @@
+schema_version: '2.0'
+id: amazon_charcoal
+name: Amazonian wood waste charcoal
+description: Near-infrared scans of charcoal from 12 wood origins linked to quality measurements on short
+  logs.
+domain: Fuels
+keywords:
+- Fuels
+- NIR
+citation: Michael Douglas Roque Lima; Fernanda Ramalho; Edgar Silveira; Lina Bufalino; Jonas Massuque;
+  Thiago Protásio; Paulo Fernando Trugilho; Paulo Hein (2025). Spectral Modeling to Identify and Classify
+  Charcoal Produced from Amazonian Wood Wastes. Version 2. https://doi.org/10.17632/x6w46276z7.2
+sources:
+- source_id: X
+  name: charcoal
+  vendor: Bruker
+  instrument_name: MPA
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3598.689
+  axis_max: 12493.199
+  signal_type: auto
+  n_observations: 690
+  n_variables: 2307
+variables:
+- name: species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: short_log
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: piece
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: moisture
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: volatiles
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: ash
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: fixed_carbon
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: apparent_density
+  role: target
+  type: numeric
+  unit: g/cm3
+  semantic_role: measured_trait
+  derived_from: []
+- name: wood_density
+  role: target
+  type: numeric
+  unit: g/cm3
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Michael Douglas Roque Lima; Fernanda Ramalho; Edgar Silveira; Lina Bufalino; Jonas Massuque;
+    Thiago Protásio; Paulo Fernando Trugilho; Paulo Hein
+  reference_method: Near-infrared scans of charcoal from 12 wood origins linked to quality measurements
+    on short logs.
+  raw_sha256:
+  - 24d795d007777db1513ba10a45b938409b67175d908e241ca63c1adb4e2bd5c8
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Each log has ten charcoal observations. Wood density is unavailable for eight logs under strict taxon
+    matching. Fixed carbon is derived.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Michael Douglas Roque Lima; Fernanda Ramalho; Edgar Silveira; Lina Bufalino; Jonas Massuque;
+    Thiago Protásio; Paulo Fernando Trugilho; Paulo Hein
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Michael Douglas Roque Lima;
+    Fernanda Ramalho; Edgar Silveira; Lina Bufalino; Jonas Massuque; Thiago Protásio; Paulo Fernando Trugilho;
+    Paulo Hein (2025). Spectral Modeling to Identify and Classify Charcoal Produced from Amazonian Wood
+    Wastes. Version 2. https://doi.org/10.17632/x6w46276z7.2
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/x6w46276z7/files/956e2c30-d6a6-4ff2-98fe-13a4c01fdc32/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Spectral Modeling to Identify and Classify Charcoal Produced from Amazonian Wood Wastes
+  expected_files:
+  - Dataset.xlsx
+  alive: true
+  notes: Release 2. 10.17632/x6w46276z7.2
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

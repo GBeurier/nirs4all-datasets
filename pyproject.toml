@@ -74,8 +74,9 @@ nirs4all = [
 ]
 # Read vendor instrument files + assemble a dataset from an OPEN origin's RAW bytes, delegated to the
 # ecosystem readers (never re-implemented here): nirs4all-io owns assembly, nirs4all-formats the
-# vendor decoders. Needed only by the (opt-in) "reproduce from origin" acquisition path.
+# vendor decoders. Used by vendor-file recipes and the opt-in reproduction path.
 io = [
+    "h5py>=3.8",  # SISpec NetCDF tables
     "nirs4all-io>=0.8,<0.9",
     "nirs4all-formats>=0.6,<0.7",
 ]

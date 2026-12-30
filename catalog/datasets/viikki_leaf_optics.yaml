@@ -1,0 +1,168 @@
+schema_version: '2.0'
+id: viikki_leaf_optics
+name: Leaf reflectance and transmittance in Viikki
+description: Four published tables for both leaf surfaces of alder buckthorn, common hazel and European
+  fly honeysuckle.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Audrey Mercier; Susanna Karlqvist; Aarne Hovi; Miina Rautiainen (2023). Leaf spectra of alder
+  buckthorn, common hazel and European fly honeysuckle. Version 1. https://doi.org/10.17632/3bkrwhk4p3.1
+sources:
+- source_id: X1
+  name: spectra_R_adaxial
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 54
+  n_variables: 2151
+- source_id: X2
+  name: spectra_T_adaxial
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: transmittance
+  n_observations: 54
+  n_variables: 2151
+- source_id: X3
+  name: spectra_T_abaxial
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: transmittance
+  n_observations: 54
+  n_variables: 2151
+- source_id: X4
+  name: spectra_R_abaxial
+  vendor: ASD
+  instrument_name: ASD FieldSpec 4 Standard-Res
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 54
+  n_variables: 2151
+variables:
+- name: leaf
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: bush_ID
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Audrey Mercier; Susanna Karlqvist; Aarne Hovi; Miina Rautiainen
+  reference_method: Bush species recorded per sample_ID in description.csv, decoded from README Table
+    1.
+  raw_sha256:
+  - 388806d2df84c044e85d6b6918c1aab1952e73e469ddce9fe70a3cb3da023aaa
+  - 7cc8727a3504bb0c1377956ba49bbe28fd9efbf514c933eb3e97b65239d5de75
+  - c51e97ea4b7bfea4f02b01032ba8d3524624586fae736c2dfc10ab493733ceac
+  - f672ffd155e340b4423117aec293e99a948b087cb89ba87be89d0ce212fe2558
+  - 5979e022f22be836d0ffdef9bddfd9712e2de5d158d23a47dd574981a9caf32c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Match by leaf code. The same leaves contribute multiple optical views. Keep source codes and label-related
+    fields out of predictors.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Audrey Mercier; Susanna Karlqvist; Aarne Hovi; Miina Rautiainen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Audrey Mercier; Susanna
+    Karlqvist; Aarne Hovi; Miina Rautiainen (2023). Leaf spectra of alder buckthorn, common hazel and
+    European fly honeysuckle. Version 1. https://doi.org/10.17632/3bkrwhk4p3.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3bkrwhk4p3/files/2dc13cd6-16b8-48dc-81c3-490976f54492/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf spectra of alder buckthorn, common hazel and European fly honeysuckle
+  expected_files:
+  - spectra_R_adaxial.csv
+  alive: true
+  notes: Release 1. 10.17632/3bkrwhk4p3.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3bkrwhk4p3/files/c06c95ba-708d-4f16-afa0-e9c40f10e06c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf spectra of alder buckthorn, common hazel and European fly honeysuckle
+  expected_files:
+  - spectra_T_adaxial.csv
+  alive: true
+  notes: Release 1. 10.17632/3bkrwhk4p3.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3bkrwhk4p3/files/c67617ff-8438-41e4-bb6e-4f8f88b8024f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf spectra of alder buckthorn, common hazel and European fly honeysuckle
+  expected_files:
+  - spectra_T_abaxial.csv
+  alive: true
+  notes: Release 1. 10.17632/3bkrwhk4p3.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3bkrwhk4p3/files/c891fbd7-47b7-4c90-ada8-2d6085272348/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf spectra of alder buckthorn, common hazel and European fly honeysuckle
+  expected_files:
+  - spectra_R_abaxial.csv
+  alive: true
+  notes: Release 1. 10.17632/3bkrwhk4p3.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/3bkrwhk4p3/files/58fffef7-7a44-4f9a-91e8-85f016354638/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Leaf spectra of alder buckthorn, common hazel and European fly honeysuckle
+  expected_files:
+  - description.csv
+  alive: true
+  notes: Release 1. 10.17632/3bkrwhk4p3.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

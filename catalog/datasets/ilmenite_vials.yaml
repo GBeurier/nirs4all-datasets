@@ -1,0 +1,103 @@
+schema_version: '2.0'
+id: ilmenite_vials
+name: Ilmenite and geikielite Raman standards
+description: Raman spectra linked by vial key to nominal ilmenite proportions.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- Raman
+citation: Breitenfeld, Laura B.; Dyar, M. Darby; Tokle, Leif; Robertson, Kevin (2023). Raman Spectroscopy
+  of the Ilmentite – Geikielite Solid Solution. Version v1. https://doi.org/10.5281/zenodo.10210991
+sources:
+- source_id: X
+  name: raman
+  vendor: Bruker
+  instrument_name: BRAVO
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 300.0
+  axis_max: 1500.0
+  signal_type: auto
+  n_observations: 9
+  n_variables: 601
+variables:
+- name: vial
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: ilmenite_pct
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+- name: geikielite_pct
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Breitenfeld, Laura B.; Dyar, M. Darby; Tokle, Leif; Robertson, Kevin
+  reference_method: Raman spectra linked by vial key to nominal ilmenite proportions.
+  raw_sha256:
+  - 00acc33444eff1348b1127265823d8864f6a6426076b6cce0f178d98847239ea
+  - 7384e510b5f5d3a8c58c46ad4b47a0f63eee026ce82933c4d0644b93a67f4e0b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Nine records only. The complementary percentage and vial labels disclose composition.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Breitenfeld, Laura B.; Dyar, M. Darby; Tokle, Leif; Robertson, Kevin
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Breitenfeld, Laura B.;
+    Dyar, M. Darby; Tokle, Leif; Robertson, Kevin (2023). Raman Spectroscopy of the Ilmentite – Geikielite
+    Solid Solution. Version v1. https://doi.org/10.5281/zenodo.10210991
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10210991/files/231101_ilmenite_metadata.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Raman Spectroscopy of the Ilmentite – Geikielite Solid Solution
+  expected_files:
+  - 231101_ilmenite_metadata.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10210991
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10210991/files/231101_ilmenite_spectra.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Raman Spectroscopy of the Ilmentite – Geikielite Solid Solution
+  expected_files:
+  - 231101_ilmenite_spectra.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10210991
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

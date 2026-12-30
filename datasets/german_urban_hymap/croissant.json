@@ -1,0 +1,243 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Heiden, Uta; Heldens, Wieke; Jilge, Marianne; Ji, Chaonan (2024). German image spectral library of urban surface materials. Version v1.0.0. https://doi.org/10.5281/zenodo.12192460",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "HyMap pixels acquired over Dresden (1999, 2000, 2003), Potsdam (1999) and Munich (2007). The three native classifications are linked to each spectrum through its header and the material dictionary. The 113 original coordinates are in micrometres (0.455 to 2.449), with a reported FWHM of 0.015 micrometre.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "HyMap",
+      "sha256": "74ecacf2c6c36397cafc1d310e6cb28173a073ca4eae66ec4e8969ac7f8790a9"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "cfe9489dada84ecc1ebd7e1fe921a5a52505618de90e96a301953a392d4593f1"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "hyperspectral"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "german_urban_hymap",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'HyMap' (5102 observations x 113 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/lc_old",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'lc_old' (role metadata, type categorical).",
+          "name": "lc_old",
+          "source": {
+            "extract": {
+              "column": "lc_old"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/description",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'description' (role metadata, type categorical).",
+          "name": "description",
+          "source": {
+            "extract": {
+              "column": "description"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/GENLIB_LCH_BuC_MG",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'GENLIB_LCH_BuC_MG' (role target, type categorical).",
+          "name": "GENLIB_LCH_BuC_MG",
+          "source": {
+            "extract": {
+              "column": "GENLIB_LCH_BuC_MG"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/GENLIB_LCH_BuC_AMT",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'GENLIB_LCH_BuC_AMT' (role target, type categorical).",
+          "name": "GENLIB_LCH_BuC_AMT",
+          "source": {
+            "extract": {
+              "column": "GENLIB_LCH_BuC_AMT"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/EAGLE_LCC",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'EAGLE_LCC' (role target, type categorical).",
+          "name": "EAGLE_LCC",
+          "source": {
+            "extract": {
+              "column": "EAGLE_LCC"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/native_axis_unit",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'native_axis_unit' (role metadata, type categorical).",
+          "name": "native_axis_unit",
+          "source": {
+            "extract": {
+              "column": "native_axis_unit"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/12192460/files/DLR.hdr?download=1",
+    "https://zenodo.org/records/12192460/files/DLR.sli?download=1",
+    "https://zenodo.org/records/12192460/files/lut.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

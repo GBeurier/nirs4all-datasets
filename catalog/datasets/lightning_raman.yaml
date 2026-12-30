@@ -1,0 +1,149 @@
+schema_version: '2.0'
+id: lightning_raman
+name: Raman spectra of lightning-induced mineral glass
+description: Raw Raman intensities from five mineral precursors at two peak discharge currents. Repeated
+  collection points share a particle identifier.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- Raman
+citation: Taylor Woods; Kim Genareau; Chanyeop Park (2023). A Raman Spectroscopic Study of Lightning-Induced
+  Glass Produced from Five Mineral Phases Dataset. Version v1. https://doi.org/10.5281/zenodo.8048524
+sources:
+- source_id: X1
+  name: grid_1
+  vendor: Horiba Jobin-Yvon
+  instrument_name: LabRAM HR800
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.06
+  axis_max: 1499.59
+  signal_type: auto
+  n_observations: 21
+  n_variables: 2960
+- source_id: X2
+  name: grid_2
+  vendor: Horiba Jobin-Yvon
+  instrument_name: LabRAM HR800
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.186
+  axis_max: 1499.76
+  signal_type: auto
+  n_observations: 8
+  n_variables: 2966
+- source_id: X3
+  name: grid_3
+  vendor: Horiba Jobin-Yvon
+  instrument_name: LabRAM HR800
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.164
+  axis_max: 1499.74
+  signal_type: auto
+  n_observations: 13
+  n_variables: 2966
+- source_id: X4
+  name: grid_4
+  vendor: Horiba Jobin-Yvon
+  instrument_name: LabRAM HR800
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.032
+  axis_max: 1499.69
+  signal_type: auto
+  n_observations: 38
+  n_variables: 2951
+- source_id: X5
+  name: grid_5
+  vendor: Horiba Jobin-Yvon
+  instrument_name: LabRAM HR800
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.23
+  axis_max: 1496.1
+  signal_type: auto
+  n_observations: 4
+  n_variables: 2966
+variables:
+- name: mineral
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: current_ka
+  role: target
+  type: numeric
+  unit: kA
+  semantic_role: experimental_context
+  derived_from: []
+- name: particle
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spot
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: mineral_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Taylor Woods; Kim Genareau; Chanyeop Park
+  reference_method: Raw Raman intensities from five mineral precursors at two peak discharge currents.
+    Repeated collection points share a particle identifier.
+  raw_sha256:
+  - 1356ba7e697ea15b95d980581630ca90bedbdfb110fa94cff5eef0d6e64e786f
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The recorded axes vary with mineral and current. Particles may share a preparation batch. The workbook
+    contains fewer particle keys than the nominal design.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Taylor Woods; Kim Genareau; Chanyeop Park
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Taylor Woods; Kim Genareau;
+    Chanyeop Park (2023). A Raman Spectroscopic Study of Lightning-Induced Glass Produced from Five Mineral
+    Phases Dataset. Version v1. https://doi.org/10.5281/zenodo.8048524
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/8048524/files/Woods%20et%20al_Raman%20Dataset.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A Raman Spectroscopic Study of Lightning-Induced Glass Produced from Five Mineral Phases Dataset
+  expected_files:
+  - Woods et al_Raman Dataset.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.8048524
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

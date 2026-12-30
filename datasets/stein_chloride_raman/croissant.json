@@ -1,0 +1,425 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Stein, Philipp; Koethe, Thomas; van Loosdrecht, Paul (2023). Raman Spectra of K2ReCl6 and K2SnCl6, published in PRB 107, 214301 (2023). Version v2. https://doi.org/10.5281/zenodo.8082325",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Energy grids and room-temperature wavenumber grids are separate. The Energy scale is retained numerically in meV with an unspecified catalog unit because meV is not supported. Two reported sums accompany ten individual readings.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "energy_1",
+      "sha256": "b75ed91f42ab77e1a21ba597cec60ceb906405071273d9cd7130088d60237166"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "energy_2",
+      "sha256": "23ad2b8d14f6daf716dc674948ebd9afaabd1859e0706a601f5954dec336f855"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "reported_sum",
+      "sha256": "5a63c15453a597620addb5a8d6e3891e72eb39f30a20ef4b61eec3c1c3eb30ce"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "wavenumber",
+      "sha256": "7c58ffc11c493128fcf31bd85d21557620d6504ace5bd93e6e38799615de5b68"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "cbf58bfb80bfed47269aba50b7007567d5b4beb81268915b642d475e44cd8c3a"
+    }
+  ],
+  "keywords": [
+    "Chemistry",
+    "Raman"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "stein_chloride_raman",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'energy_1' (46 observations x 1024 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'energy_2' (2 observations x 614 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the none axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'reported_sum' (2 observations x 1024 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'wavenumber' (10 observations x 1024 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/compound",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'compound' (role target, type categorical).",
+          "name": "compound",
+          "source": {
+            "extract": {
+              "column": "compound"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/temperature_k",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'temperature_k' (role target, type numeric, unit K).",
+          "name": "temperature_k",
+          "source": {
+            "extract": {
+              "column": "temperature_k"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/polarisation",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'polarisation' (role target, type categorical).",
+          "name": "polarisation",
+          "source": {
+            "extract": {
+              "column": "polarisation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/8082325/files/Crossed.dat?download=1",
+    "https://zenodo.org/records/8082325/files/K2SnCl6.txt?download=1",
+    "https://zenodo.org/records/8082325/files/Parallel.dat?download=1",
+    "https://zenodo.org/records/8082325/files/RT_crossed_5min.txt?download=1",
+    "https://zenodo.org/records/8082325/files/RT_par_5min.txt?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X100K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X105K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X110K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X115K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X120K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X130K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X150K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X175K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X200K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X20K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X30K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X40K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X50K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X5K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X60K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X70K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X75K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X80K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X85K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X90K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/T2g_X95K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P100K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P105K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P110K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P115K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P120K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P130K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P150K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P175K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P200K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P20K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P30K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P40K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P50K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P5K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P60K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P70K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P75K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P80K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P85K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P90K_fit.dat?download=1",
+    "https://zenodo.org/records/8082325/files/phon_P95K_fit.dat?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

@@ -1,0 +1,98 @@
+schema_version: '2.0'
+id: silicate_grains
+name: Silicate grain size Raman spectra
+description: Raman spectra linked by pkey to six mineral specimens and ten sieve fractions.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- Raman
+citation: 'Breitenfeld, L. B.; Dyar, M. D.; Sklute, E. C.; Legett, C. (2024). Breitenfeld et al. (2024)
+  Dataset: Effect of Particle Size on Raman Signal Strength of Silicate Minerals. Version v1. https://doi.org/10.5281/zenodo.11246682'
+sources:
+- source_id: X
+  name: grains
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 300.0
+  axis_max: 3200.0
+  signal_type: auto
+  n_observations: 60
+  n_variables: 1451
+variables:
+- name: mineral
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: size_fraction
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Breitenfeld, L. B.; Dyar, M. D.; Sklute, E. C.; Legett, C.
+  reference_method: Raman spectra linked by pkey to six mineral specimens and ten sieve fractions.
+  raw_sha256:
+  - aec37bce18a49cdd0f307644af08c345d06c92c384af5c0781191f8c7ecbdcb2
+  - afd8ca9279fe190c477d2637974edfae37496c2d7e820a1b0349b3b3c9fa23f3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Extra diopside values without a spectral coordinate are excluded. Group all size fractions by mineral
+    specimen.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Breitenfeld, L. B.; Dyar, M. D.; Sklute, E. C.; Legett, C.
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Breitenfeld, L. B.; Dyar,
+    M. D.; Sklute, E. C.; Legett, C. (2024). Breitenfeld et al. (2024) Dataset: Effect of Particle Size
+    on Raman Signal Strength of Silicate Minerals. Version v1. https://doi.org/10.5281/zenodo.11246682'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/11246682/files/metadata_raman_grainsize.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Breitenfeld et al. (2024) Dataset: Effect of Particle Size on Raman Signal Strength of Silicate
+    Minerals'
+  expected_files:
+  - metadata_raman_grainsize.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.11246682
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/11246682/files/spectra_raman_grainsize.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Breitenfeld et al. (2024) Dataset: Effect of Particle Size on Raman Signal Strength of Silicate
+    Minerals'
+  expected_files:
+  - spectra_raman_grainsize.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.11246682
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,380 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Jussi Juola; Miina Rautiainen; Aarne Hovi (2025). A dataset of branch reflectance spectra for seven boreal and temperate tree species. Version 2. https://doi.org/10.17632/kvnx6vt8x9.2",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Integrating sphere and contact probe measurements with separate source, tree, segment and measurement codes.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "integrating_sphere_spectral_measurements",
+      "sha256": "f9378febd53f0759c5a8753c32c917f076ab0126ef784e7154110da1dcb3ccdb"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "contact_probe_spectral_measurements",
+      "sha256": "970b3fc0782ab63bed3b2a13a18412355edbb619b03983057dcc1730985d4900"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "3afbcecfcfe1831a7bc52d496104e49c474743fc9d9720080fbb2ccb7bd5a27d"
+    }
+  ],
+  "keywords": [
+    "Plant ecology & vegetation",
+    "VSWIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "finland_branch_optics",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'integrating_sphere_spectral_measurements' (210 observations x 2150 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'contact_probe_spectral_measurements' (840 observations x 2150 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tree_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tree_ID' (role metadata, type categorical).",
+          "name": "tree_ID",
+          "source": {
+            "extract": {
+              "column": "tree_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tree_species",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'tree_species' (role target, type categorical).",
+          "name": "tree_species",
+          "source": {
+            "extract": {
+              "column": "tree_species"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/segment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'segment' (role metadata, type categorical).",
+          "name": "segment",
+          "source": {
+            "extract": {
+              "column": "segment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/measurement_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'measurement_ID' (role metadata, type categorical).",
+          "name": "measurement_ID",
+          "source": {
+            "extract": {
+              "column": "measurement_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/measurement_key",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'measurement_key' (role metadata, type categorical).",
+          "name": "measurement_key",
+          "source": {
+            "extract": {
+              "column": "measurement_key"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/dbh",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'dbh' (role target, type numeric, unit cm).",
+          "name": "dbh",
+          "source": {
+            "extract": {
+              "column": "dbh"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/tree_height",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'tree_height' (role target, type numeric, unit m).",
+          "name": "tree_height",
+          "source": {
+            "extract": {
+              "column": "tree_height"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/branch_height",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'branch_height' (role target, type numeric, unit m).",
+          "name": "branch_height",
+          "source": {
+            "extract": {
+              "column": "branch_height"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/crown_base_height",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'crown_base_height' (role target, type numeric, unit m).",
+          "name": "crown_base_height",
+          "source": {
+            "extract": {
+              "column": "crown_base_height"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/branch_total_length",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'branch_total_length' (role target, type numeric, unit m).",
+          "name": "branch_total_length",
+          "source": {
+            "extract": {
+              "column": "branch_total_length"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/branch_length_to_0_5cm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'branch_length_to_0_5cm' (role target, type numeric, unit m).",
+          "name": "branch_length_to_0_5cm",
+          "source": {
+            "extract": {
+              "column": "branch_length_to_0_5cm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.dib.2025.112255",
+    "https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/01dbe87d-348e-470b-afd6-d67f7a747922/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/0c2dc7df-45aa-4dea-aba7-db300629dfd8/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/kvnx6vt8x9/files/59a5be9b-ad8c-44bf-9efd-61643e93fdb8/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

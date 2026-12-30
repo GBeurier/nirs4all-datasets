@@ -1,0 +1,163 @@
+schema_version: '2.0'
+id: essential_antibiotic_powders
+name: Mean experimental spectra of antibiotic powders
+description: Five experimental workbooks with ATR-FTIR and Raman measurements at 488, 532, 633 and 1064
+  nm. The two 633 nm grids remain distinct.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- MIR
+citation: Aaron Mclean; Sophie Crouch; Magdalena Giergiel; Callum Gassner; Ava Rossetti; Ekaterina Izgorodina;
+  Kamila Kochan (2026). Raman and Infrared spectra of WHO essential antibiotics. Version 1. https://doi.org/10.17632/n5wc25bg4f.1
+sources:
+- source_id: X1
+  name: ATR-FTIR 1000
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 799.3494141
+  axis_max: 3998.801953
+  signal_type: absorbance
+  n_observations: 14
+  n_variables: 1000
+- source_id: X2
+  name: Raman 488 nm 1198
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 97.72586999999976
+  axis_max: 3999.82617
+  signal_type: auto
+  n_observations: 2
+  n_variables: 1198
+- source_id: X3
+  name: Raman 532 nm 1000
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -261.363250732422
+  axis_max: 3599.81982421875
+  signal_type: auto
+  n_observations: 9
+  n_variables: 1000
+- source_id: X4
+  name: Raman 633 nm 988
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 95.41255999999976
+  axis_max: 4000.22144
+  signal_type: auto
+  n_observations: 7
+  n_variables: 988
+- source_id: X5
+  name: Raman 633 nm 2960
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.91495000000032
+  axis_max: 4001.3208
+  signal_type: auto
+  n_observations: 4
+  n_variables: 2960
+- source_id: X6
+  name: Raman 1064 nm 2201
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.0
+  axis_max: 2300.0
+  signal_type: auto
+  n_observations: 13
+  n_variables: 2201
+variables:
+- name: molecule_label
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: mode_label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: laser_nm
+  role: metadata
+  type: numeric
+  unit: nm
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: antibiotic_reference
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Aaron Mclean; Sophie Crouch; Magdalena Giergiel; Callum Gassner; Ava Rossetti; Ekaterina
+    Izgorodina; Kamila Kochan
+  reference_method: Use only workbook molecule headers matching the complete fourteen-name experimental
+    ATR reference panel exactly. Preserve unmatched spelling and salt variants as metadata.
+  raw_sha256:
+  - aae041e64118bc302cf317875ff331b4af69e2e1e4d3923e2168ae03aa93b149
+  - 051974d3b7d37e268954b391e9ec89fc9611d87be35c80052ffef3c7df80faaa
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Molecule spellings are native. Means do not establish powder-batch or replicate identities. Simulated
+    spectra are excluded. Keep source codes and label-related fields out of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Aaron Mclean; Sophie Crouch; Magdalena Giergiel; Callum Gassner; Ava Rossetti; Ekaterina
+    Izgorodina; Kamila Kochan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Aaron Mclean; Sophie Crouch;
+    Magdalena Giergiel; Callum Gassner; Ava Rossetti; Ekaterina Izgorodina; Kamila Kochan (2026). Raman
+    and Infrared spectra of WHO essential antibiotics. Version 1. https://doi.org/10.17632/n5wc25bg4f.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/n5wc25bg4f/files/073dc2c0-1d79-4058-a803-266b83fe018a/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raman and Infrared spectra of WHO essential antibiotics
+  expected_files:
+  - 4-molecule_IR_Raman_Nalidixic_acid .xlsx
+  alive: true
+  notes: Release 1. 10.17632/n5wc25bg4f.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/n5wc25bg4f/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Raman and Infrared spectra of WHO essential antibiotics
+  expected_files:
+  - n5wc25bg4f-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/n5wc25bg4f.1
+publications:
+- doi: 10.1016/j.saa.2026.128024
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,125 @@
+schema_version: '2.0'
+id: household_fuel_ftir
+name: Household fuel emission FTIR means
+description: Mean FTIR profiles of combustion emissions by fuel and combustion phase.
+domain: Fuels
+keywords:
+- Fuels
+- MIR
+citation: Li, Emily Y.; Yazdani, Amir; Dillner, Ann M.; Shen, Guofeng; Champion, Wyatt M.; Jetter, James
+  J.; Preston, William T.; Russell, Lynn M.; Hays, Michael D.; Takahama, Satoshi (2024). Data for Quantifying
+  functional group compositions of household fuel-burning emissions. Version v1. https://doi.org/10.5281/zenodo.10970006
+sources:
+- source_id: X
+  name: means
+  vendor: Bruker
+  instrument_name: Vertex 80
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 419.7701532
+  axis_max: 3999.387455
+  signal_type: auto
+  n_observations: 9
+  n_variables: 11138
+variables:
+- name: fuel
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: phase
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Li, Emily Y.; Yazdani, Amir; Dillner, Ann M.; Shen, Guofeng; Champion, Wyatt M.; Jetter,
+    James J.; Preston, William T.; Russell, Lynn M.; Hays, Michael D.; Takahama, Satoshi
+  reference_method: Mean FTIR profiles of combustion emissions by fuel and combustion phase.
+  raw_sha256:
+  - 826f09115f0db08b66492468dde554b22f35e5af446d7f512fedbcebc5fbd7e9
+  - 4ebb4e31c3c81396ab5da2586c89cd9b45e7baf6d1813130b2d9a09a9db225e9
+  - b26eebf82bcb4e7d24b4b9a4adec1d34a11200ca440628e8f4b35183613a1672
+  - 02858cc8511b6428cd04637f9d0152fd42f2b8e3e3ce4e8dcc8a5c9fe179aef7
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Nine mean profiles, not individual filters. Functional-group abundances are spectral products, not
+    independent assays.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Li, Emily Y.; Yazdani, Amir; Dillner, Ann M.; Shen, Guofeng; Champion, Wyatt M.; Jetter,
+    James J.; Preston, William T.; Russell, Lynn M.; Hays, Michael D.; Takahama, Satoshi
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Li, Emily Y.; Yazdani,
+    Amir; Dillner, Ann M.; Shen, Guofeng; Champion, Wyatt M.; Jetter, James J.; Preston, William T.; Russell,
+    Lynn M.; Hays, Michael D.; Takahama, Satoshi (2024). Data for Quantifying functional group compositions
+    of household fuel-burning emissions. Version v1. https://doi.org/10.5281/zenodo.10970006
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10970006/files/Emission.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for Quantifying functional group compositions of household fuel-burning emissions
+  expected_files:
+  - Emission.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10970006
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10970006/files/FTIR_Functional_Group_Abundances.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for Quantifying functional group compositions of household fuel-burning emissions
+  expected_files:
+  - FTIR_Functional_Group_Abundances.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10970006
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10970006/files/FTIR_OMOC.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for Quantifying functional group compositions of household fuel-burning emissions
+  expected_files:
+  - FTIR_OMOC.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10970006
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/10970006/files/Mean_Spectra.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Data for Quantifying functional group compositions of household fuel-burning emissions
+  expected_files:
+  - Mean_Spectra.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.10970006
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,759 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Schiedung, Marcus; Margenot, Andrew; Dultz, Stefan; Rowley, Mike C. (2026). Dataset and R Script to Schiedung et al. (2026, Geoderma): Advancing Soil Organic Matter and Mineral Characterization by Mid-Infrared Spectroscopy using Spectral Subtraction. Version v1. https://doi.org/10.5281/zenodo.21097351",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Six initial soils and their treatments on resampled and replicate grids, with mineral and spiking references.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "bulk",
+      "sha256": "9c36ef8e2ee942cb3bd908ba3c6878954f0ef36e0556918ad0fad7a081d13bdd"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "treated",
+      "sha256": "61d431739edc8bce1a38adc2dcc8dc86149c58cd35cc6ecb640ba2910e610203"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "reference_minerals",
+      "sha256": "745054318ee7a8214fe58d17f6676c14a740d0a6cc76e0b4f340947972338ba5"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "spiking",
+      "sha256": "6bc51527e5bced4615b28f49c9add9498e5af4d46b35167b1946a5f02958ceb9"
+    },
+    {
+      "@id": "file/X5.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "replicates",
+      "sha256": "7a3fc557a29198c097ea9a16e854cf10ab4cbd687e73bba2a8be6f0656dfd4b2"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "09520a1b1b3d8abd292a056deb155961d41e256e950e879a1b731ed4d4cf8215"
+    }
+  ],
+  "keywords": [
+    "Soil science",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "soil_oxidation",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'bulk' (6 observations x 1773 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'treated' (78 observations x 1773 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'reference_minerals' (18 observations x 1773 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'spiking' (7 observations x 1773 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "X5",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'replicates' (167 observations x 1841 wavelengths).",
+      "field": [
+        {
+          "@id": "X5/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X5/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "name": "X5"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Soil",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Soil' (role metadata, type categorical).",
+          "name": "Soil",
+          "source": {
+            "extract": {
+              "column": "Soil"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample_unique",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sample_unique' (role metadata, type categorical).",
+          "name": "Sample_unique",
+          "source": {
+            "extract": {
+              "column": "Sample_unique"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TOC_bulk_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TOC_bulk_pc' (role target, type numeric, unit %).",
+          "name": "TOC_bulk_pc",
+          "source": {
+            "extract": {
+              "column": "TOC_bulk_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TIC_bulk_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TIC_bulk_pc' (role target, type numeric, unit %).",
+          "name": "TIC_bulk_pc",
+          "source": {
+            "extract": {
+              "column": "TIC_bulk_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Sample_nr",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Sample_nr' (role metadata, type categorical).",
+          "name": "Sample_nr",
+          "source": {
+            "extract": {
+              "column": "Sample_nr"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/rep",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'rep' (role metadata, type categorical).",
+          "name": "rep",
+          "source": {
+            "extract": {
+              "column": "rep"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Treatment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'Treatment' (role metadata, type categorical).",
+          "name": "Treatment",
+          "source": {
+            "extract": {
+              "column": "Treatment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Thermal_temp_degree",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Thermal_temp_degree' (role metadata, type numeric).",
+          "name": "Thermal_temp_degree",
+          "source": {
+            "extract": {
+              "column": "Thermal_temp_degree"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Thermal_duration_min",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Thermal_duration_min' (role metadata, type numeric).",
+          "name": "Thermal_duration_min",
+          "source": {
+            "extract": {
+              "column": "Thermal_duration_min"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/chemical_oxidant",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'chemical_oxidant' (role metadata, type categorical).",
+          "name": "chemical_oxidant",
+          "source": {
+            "extract": {
+              "column": "chemical_oxidant"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/chemical_comment",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'chemical_comment' (role metadata, type categorical).",
+          "name": "chemical_comment",
+          "source": {
+            "extract": {
+              "column": "chemical_comment"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/thermal_sample_g",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'thermal_sample_g' (role metadata, type numeric).",
+          "name": "thermal_sample_g",
+          "source": {
+            "extract": {
+              "column": "thermal_sample_g"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/thermal_sample_ash_g",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'thermal_sample_ash_g' (role metadata, type numeric).",
+          "name": "thermal_sample_ash_g",
+          "source": {
+            "extract": {
+              "column": "thermal_sample_ash_g"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/thermal_LOI_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'thermal_LOI_pc' (role target, type numeric, unit %).",
+          "name": "thermal_LOI_pc",
+          "source": {
+            "extract": {
+              "column": "thermal_LOI_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TC_IRMS_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TC_IRMS_pc' (role target, type numeric, unit %).",
+          "name": "TC_IRMS_pc",
+          "source": {
+            "extract": {
+              "column": "TC_IRMS_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TIC_IRMS",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TIC_IRMS' (role target, type numeric, unit %).",
+          "name": "TIC_IRMS",
+          "source": {
+            "extract": {
+              "column": "TIC_IRMS"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TOC_IRMS_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TOC_IRMS_pc' (role target, type numeric, unit %).",
+          "name": "TOC_IRMS_pc",
+          "source": {
+            "extract": {
+              "column": "TOC_IRMS_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/TOC_residue_pc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'TOC_residue_pc' (role metadata, type numeric).",
+          "name": "TOC_residue_pc",
+          "source": {
+            "extract": {
+              "column": "TOC_residue_pc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ID' (role metadata, type categorical).",
+          "name": "ID",
+          "source": {
+            "extract": {
+              "column": "ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/material_ID",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'material_ID' (role metadata, type categorical).",
+          "name": "material_ID",
+          "source": {
+            "extract": {
+              "column": "material_ID"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mineral",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'mineral' (role metadata, type categorical).",
+          "name": "mineral",
+          "source": {
+            "extract": {
+              "column": "mineral"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/unique_name",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'unique_name' (role metadata, type categorical).",
+          "name": "unique_name",
+          "source": {
+            "extract": {
+              "column": "unique_name"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/type",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'type' (role metadata, type categorical).",
+          "name": "type",
+          "source": {
+            "extract": {
+              "column": "type"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/Replicate",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'Replicate' (role metadata, type numeric).",
+          "name": "Replicate",
+          "source": {
+            "extract": {
+              "column": "Replicate"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.geoderma.2026.117936",
+    "https://zenodo.org/records/21097351/files/R_code_spectral_subtraction.zip?download=1",
+    "https://zenodo.org/records/21097351/files/dat_soil_OM_removal.csv?download=1",
+    "https://zenodo.org/records/21097351/files/spectra.zip?download=1",
+    "https://zenodo.org/records/21097351/files/var_name_dat_soil_OM_removal.csv?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

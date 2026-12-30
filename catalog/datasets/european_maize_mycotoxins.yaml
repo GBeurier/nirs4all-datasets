@@ -1,0 +1,103 @@
+schema_version: '2.0'
+id: european_maize_mycotoxins
+name: Ground maize and mycotoxins in Europe
+description: Version 1 includes 259 mean spectra of ground European maize with the original sample codes,
+  and LC-MS/MS concentrations for deoxynivalenol (DON) and zearalenone (ZON) in µg/kg.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Zabotto Evangelista, Mariane; Nadeak, Dedy Leonardo; Krska, Rudolf; Aldrigue, José Tadeu; Dematte,
+  Jose; Dias Melo, Borges Marfrann; Freitag, Stephan; Livio Panhoza Tse, Marcos (2025). Raw Near-Infrared
+  spectral data of maize samples contaminated with mycotoxins. Version v1. https://doi.org/10.5281/zenodo.17380740
+sources:
+- source_id: X
+  name: Ground maize
+  vendor: InnoSpectra
+  instrument_name: NIR-M-R3 (custom prototype)
+  modality: NIR
+  axis_unit: nm
+  axis_min: 901.8
+  axis_max: 1700.7
+  signal_type: log(1/R)
+  n_observations: 259
+  n_variables: 228
+variables:
+- name: sample
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: DON
+  role: target
+  type: numeric
+  unit: µg/kg
+  semantic_role: measured_trait
+  derived_from: []
+  decimal_separator: .
+- name: ZON
+  role: target
+  type: numeric
+  unit: µg/kg
+  semantic_role: measured_trait
+  derived_from: []
+  decimal_separator: .
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Zabotto Evangelista, Mariane; Nadeak, Dedy Leonardo; Krska, Rudolf; Aldrigue, José Tadeu;
+    Dematte, Jose; Dias Melo, Borges Marfrann; Freitag, Stephan; Livio Panhoza Tse, Marcos
+  reference_method: Liquid chromatography–tandem mass spectrometry (LC-MS/MS) at the Agrana Research and
+    Innovation Center in Tulln, according to Varga et al. (reference 25 in bioRxiv 10.1101/2025.10.23.684207).
+  raw_sha256:
+  - a3a8c291abb7b93b9bd114187646a3a440363386c07a15d95a60f3e1b16e313f
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The CSV headers omit analytical units. The companion preprint supplies the concentration scale; its
+    spectral envelopes and plotted concentrations match the CSV. The preprint Table 2 reports inconsistent
+    class totals, so the released values are kept continuous and unmodified. Mass basis and the meaning
+    of recorded zeros are unspecified.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Zabotto Evangelista, Mariane; Nadeak, Dedy Leonardo; Krska, Rudolf; Aldrigue, José Tadeu;
+    Dematte, Jose; Dias Melo, Borges Marfrann; Freitag, Stephan; Livio Panhoza Tse, Marcos
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Zabotto Evangelista, Mariane;
+    Nadeak, Dedy Leonardo; Krska, Rudolf; Aldrigue, José Tadeu; Dematte, Jose; Dias Melo, Borges Marfrann;
+    Freitag, Stephan; Livio Panhoza Tse, Marcos (2025). Raw Near-Infrared spectral data of maize samples
+    contaminated with mycotoxins. Version v1. https://doi.org/10.5281/zenodo.17380740
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17380740/files/data.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Raw Near-Infrared spectral data of maize samples contaminated with mycotoxins
+  expected_files:
+  - data.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17380740
+publications:
+- doi: 10.1101/2025.10.23.684207
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

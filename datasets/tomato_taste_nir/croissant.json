@@ -1,0 +1,272 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Iba\u00f1ez, Gin\u00e9s; Cebolla-Cornejo, Jaime; Mart\u00ed, Raul; Rosell\u00f3, Salvador; Valc\u00e1rcel, Mercedes (2019). Non-destructive determination of taste-related compounds in tomato using NIR spectra. Version v1. https://doi.org/10.5281/zenodo.10633732",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Reference columns B to G from each varietal sheet, in their original units. The general model sheets are redundant.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Tomato",
+      "sha256": "436b580cda353e357076210b4b22f0d1d20c8518ab37145cac42b35d39cb797d"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "ad8a182a01ccd652693ae921fdd32a5ec0ab8278f6ac83c22fdcc6a1f7111278"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-SA-4.0",
+  "name": "tomato_taste_nir",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Tomato' (650 observations x 174 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/native_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'native_number' (role metadata, type categorical).",
+          "name": "native_number",
+          "source": {
+            "extract": {
+              "column": "native_number"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ssc",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ssc' (role target, type numeric, unit \u00b0Brix).",
+          "name": "ssc",
+          "source": {
+            "extract": {
+              "column": "ssc"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/malic",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'malic' (role target, type numeric, unit g/kg).",
+          "name": "malic",
+          "source": {
+            "extract": {
+              "column": "malic"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/citric",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'citric' (role target, type numeric, unit g/kg).",
+          "name": "citric",
+          "source": {
+            "extract": {
+              "column": "citric"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/glutamic",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'glutamic' (role target, type numeric, unit g/kg).",
+          "name": "glutamic",
+          "source": {
+            "extract": {
+              "column": "glutamic"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/fructose",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'fructose' (role target, type numeric, unit g/kg).",
+          "name": "fructose",
+          "source": {
+            "extract": {
+              "column": "fructose"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/glucose",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'glucose' (role target, type numeric, unit g/kg).",
+          "name": "glucose",
+          "source": {
+            "extract": {
+              "column": "glucose"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/source_sheet",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'source_sheet' (role metadata, type categorical).",
+          "name": "source_sheet",
+          "source": {
+            "extract": {
+              "column": "source_sheet"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://doi.org/10.1016/j.jfoodeng.2019.07.004",
+    "https://zenodo.org/records/10633732/files/Data%20Journal%20of%20Food%20Engineering%202019_Non-destructive%20determination%20of%20taste-related%20compounds%20in%20tomato%20using%20NIR.xlsx?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

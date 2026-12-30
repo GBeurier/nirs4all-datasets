@@ -1,0 +1,127 @@
+schema_version: '2.0'
+id: powder_blend
+name: In-line acetaminophen powder blending
+description: Twelve blending trials with timestamps and process configurations.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- NIR
+citation: Ahmed Ramadan; Nicolas Abatzoglou; Ryan Gosselin (2025). In-Line Pharmaceutical Powder Blending
+  Dataset for Calibration Transfer Algorithm Development and Validation. Version 1. https://doi.org/10.17632/8379rk6rph.1
+sources:
+- source_id: X
+  name: nir
+  vendor: VIAVI Solutions
+  instrument_name: MicroNIR PAT
+  modality: NIR
+  axis_unit: nm
+  axis_min: 908.1
+  axis_max: 1676.2
+  signal_type: reflectance
+  n_observations: 341
+  n_variables: 125
+variables:
+- name: trial
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: minutes
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: nominal_pct
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+- name: label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: configuration
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: serial
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: temperature
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: timestamp
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: speed_rpm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: batch_kg
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Ahmed Ramadan; Nicolas Abatzoglou; Ryan Gosselin
+  reference_method: Twelve blending trials with timestamps and process configurations.
+  raw_sha256:
+  - 2236f23c2023350342d1533d0c4ac12e4b01e4ccd7d50c8cdff5a9a0e8c11fea
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Concentrations are design levels. No per-spectrum HPLC values are supplied.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Ahmed Ramadan; Nicolas Abatzoglou; Ryan Gosselin
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Ahmed Ramadan; Nicolas
+    Abatzoglou; Ryan Gosselin (2025). In-Line Pharmaceutical Powder Blending Dataset for Calibration Transfer
+    Algorithm Development and Validation. Version 1. https://doi.org/10.17632/8379rk6rph.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/8379rk6rph/files/c5746105-edb7-4a83-9fba-22454854dce4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: In-Line Pharmaceutical Powder Blending Dataset for Calibration Transfer Algorithm Development
+    and Validation
+  expected_files:
+  - Blending dataset.xlsx
+  alive: true
+  notes: Release 1. 10.17632/8379rk6rph.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

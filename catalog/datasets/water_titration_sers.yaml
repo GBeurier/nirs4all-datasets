@@ -1,0 +1,170 @@
+schema_version: '2.0'
+id: water_titration_sers
+name: Mineral water SERS titrations
+description: Baseline-corrected Raman measurements at 638 and 785 nm tracking mineral water titrations.
+domain: Water
+keywords:
+- Water
+- Raman
+citation: Duong, Ngoc Mai; Noclain, Angélina; Reichel, Victoria E.; Di Meglio, Jean-Marc; Hersen, Pascal;
+  Charron, Gaëlle (2022). Datasets of titrations of mineral water hardness monitored using SERS. Version
+  Pre-manuscript submission. https://doi.org/10.5281/zenodo.6980619
+sources:
+- source_id: X1
+  name: sers_638
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 164.32
+  axis_max: 3267.65
+  signal_type: auto
+  n_observations: 432
+  n_variables: 1010
+- source_id: X2
+  name: sers_785
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 296.86
+  axis_max: 3200.76
+  signal_type: auto
+  n_observations: 432
+  n_variables: 1746
+variables:
+- name: water
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectrum
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: step_no
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: experiment
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: meas_sample
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: EDTA
+  role: target
+  type: numeric
+  unit: µmol/L
+  semantic_role: experimental_context
+  derived_from: []
+- name: EBT
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: metal
+  role: target
+  type: numeric
+  unit: µmol/L
+  semantic_role: experimental_context
+  derived_from: []
+- name: nanoparticles
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: laser
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: power_setting
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: integration_s
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: averaged
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Duong, Ngoc Mai; Noclain, Angélina; Reichel, Victoria E.; Di Meglio, Jean-Marc; Hersen,
+    Pascal; Charron, Gaëlle
+  reference_method: Baseline-corrected Raman measurements at 638 and 785 nm tracking mineral water titrations.
+  raw_sha256:
+  - 631445b98264b362b2c3b8dc294903b214b4a9db4aa258105943ba01b261a12d
+  - ee324f3d46724f339a0cfd59555ec33bd0c2176e32ca529120336fb4a621c30c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Calcium plus magnesium is a preparation-level reference. EDTA is a titration condition. Blanks have
+    no metals. No inferred endpoint.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Duong, Ngoc Mai; Noclain, Angélina; Reichel, Victoria E.; Di Meglio, Jean-Marc; Hersen,
+    Pascal; Charron, Gaëlle
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Duong, Ngoc Mai; Noclain,
+    Angélina; Reichel, Victoria E.; Di Meglio, Jean-Marc; Hersen, Pascal; Charron, Gaëlle (2022). Datasets
+    of titrations of mineral water hardness monitored using SERS. Version Pre-manuscript submission. https://doi.org/10.5281/zenodo.6980619
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/6980619/files/MD150%20to%20155_Master_df_638_corrected_mod_v02.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets of titrations of mineral water hardness monitored using SERS
+  expected_files:
+  - MD150 to 155_Master_df_638_corrected_mod_v02.csv
+  alive: true
+  notes: Release Pre-manuscript submission. 10.5281/zenodo.6980619
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/6980619/files/MD150%20to%20155_Master_df_785_corrected_mod_v02.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Datasets of titrations of mineral water hardness monitored using SERS
+  expected_files:
+  - MD150 to 155_Master_df_785_corrected_mod_v02.csv
+  alive: true
+  notes: Release Pre-manuscript submission. 10.5281/zenodo.6980619
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

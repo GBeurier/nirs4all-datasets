@@ -1,0 +1,272 @@
+schema_version: '2.0'
+id: plastic_trace
+name: Microplastic micro-FTIR validation spectra
+description: Input spectra by file and native grid with PET labels where explicitly stated.
+domain: Polymers & manufactured materials
+keywords:
+- Polymers & manufactured materials
+- MIR
+citation: Bettencourt da Silva, Ricardo; Fernandes, Rafaela (2025). Inter-equipment reliable identification
+  of microplastics by micro-FTIR using low computational resources. Version v1. https://doi.org/10.5281/zenodo.17791782
+sources:
+- source_id: X1
+  name: macro_3401
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 600.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 9
+  n_variables: 3401
+- source_id: X2
+  name: macro_869
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 651.8492
+  axis_max: 3999.809
+  signal_type: auto
+  n_observations: 27
+  n_variables: 869
+- source_id: X3
+  name: macro_432
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 678.8489
+  axis_max: 4003.666
+  signal_type: auto
+  n_observations: 51
+  n_variables: 432
+- source_id: X4
+  name: macro_1529
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 549.63476
+  axis_max: 3496.44849
+  signal_type: auto
+  n_observations: 30
+  n_variables: 1529
+- source_id: X5
+  name: validation2_3401
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 600.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 104
+  n_variables: 3401
+- source_id: X6
+  name: validation2_3501
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 500.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 4
+  n_variables: 3501
+- source_id: X7
+  name: validation2_432
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 678.8489
+  axis_max: 4003.666
+  signal_type: auto
+  n_observations: 12
+  n_variables: 432
+- source_id: X8
+  name: validation2_869
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 651.8492
+  axis_max: 3999.809
+  signal_type: auto
+  n_observations: 8
+  n_variables: 869
+- source_id: X9
+  name: validation2_1529
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 549.63476
+  axis_max: 3496.44849
+  signal_type: auto
+  n_observations: 72
+  n_variables: 1529
+- source_id: X10
+  name: validation3_1529
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 549.63476
+  axis_max: 3496.44849
+  signal_type: auto
+  n_observations: 5
+  n_variables: 1529
+- source_id: X11
+  name: validation1_3401
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 600.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 198
+  n_variables: 3401
+- source_id: X12
+  name: validation1_3501
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 500.0
+  axis_max: 4000.0
+  signal_type: auto
+  n_observations: 2
+  n_variables: 3501
+variables:
+- name: input_label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: laboratory_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: pet_class
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: series
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: pair_number
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Bettencourt da Silva, Ricardo; Fernandes, Rafaela
+  reference_method: Input spectra by file and native grid with PET labels where explicitly stated.
+  raw_sha256:
+  - 47dfbce909c3270c0b5f5c6fc3937a3c316cdca922aa1d281339fa4174b77bc4
+  - 3ece852fa1c7d1d5eb19f1a517441545c1f3ecc0ddc4e133a5dbdb11dafaf908
+  - af25bd836b777077cbd14c9a6abafc37972bb5c284dba13f358bca3b69f014d3
+  - 8a193bf53ca6fac7057490bcb466ddcb26fec4cdc80877cd69dc6c950be72b09
+  - 7fa1b7cadd0f04b3b409b09fdc13c0997a598cb09fe34f5c701839db0ab446a3
+  - 8115804a60b1146c325ec01e8fc98384000cb77597acf72c7ff6eb9470cb3d1b
+  - 1ef5f67130e3b9caddba1d256a62b68841b89d44bbcf2179d6c21b758de4e9cc
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Do not infer polymer from automatic identification or pair particles by number alone. Transmission
+    scales vary. Some validation profiles recur in the macro set.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Bettencourt da Silva, Ricardo; Fernandes, Rafaela
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Bettencourt da Silva, Ricardo;
+    Fernandes, Rafaela (2025). Inter-equipment reliable identification of microplastics by micro-FTIR
+    using low computational resources. Version v1. https://doi.org/10.5281/zenodo.17791782
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2001_spectra%20used%20in%20macro.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 01_spectra used in macro.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2002_spectra%20used%20for%20validation%20ii.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 02_spectra used for validation ii.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2002_spectra%20used%20for%20validation%20iii.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 02_spectra used for validation iii.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2002_spectra%20used%20for%20validation.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 02_spectra used for validation.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2003_Match_Determination.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 03_Match_Determination.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/Supplementary%20Material%2004_Match%20Performance.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - Supplementary Material 04_Match Performance.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17791782/files/autoID_PET4FTIR.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Inter-equipment reliable identification of microplastics by micro-FTIR using low computational
+    resources
+  expected_files:
+  - autoID_PET4FTIR.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17791782
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

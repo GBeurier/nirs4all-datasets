@@ -1,0 +1,115 @@
+schema_version: '2.0'
+id: beijing_leaf_optics
+name: Beijing directional leaf reflectance and transmittance
+description: Two directional optical exports from the PROSPECT-DP deposit. The first column holds wavelengths
+  and each remaining column is one exported curve. Simulation code excluded.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: Liu, Liangyun; Du, Shanshan (2024). A novel ChlF-free leaf spectra dataset and the PROSPECT-DP
+  model code. Version V1.0. https://doi.org/10.5281/zenodo.12564322
+sources:
+- source_id: X1
+  name: reflectance
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2400.0
+  signal_type: reflectance
+  n_observations: 853
+  n_variables: 2001
+- source_id: X2
+  name: transmittance
+  vendor: ASD
+  instrument_name: FieldSpec 3
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 400.0
+  axis_max: 2400.0
+  signal_type: transmittance
+  n_observations: 853
+  n_variables: 2001
+variables:
+- name: worksheet_column
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Liu, Liangyun; Du, Shanshan
+  reference_method: Two directional optical exports from the PROSPECT-DP deposit. The first column holds
+    wavelengths and each remaining column is one exported curve. Simulation code excluded.
+  raw_sha256:
+  - ba33bc3c0b7598a418a80d060cb556d478d7076d6e1e3918b0c7ad54c333a47d
+  - ecb0ad1780649dfdaf61a144bae2393c8947d42644f7951c27c883a8a94ac704
+  - 302e7dcba042c0730ea42d17a25428192ea1da886fbc8636ca893c523908b533
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The notice reports 849 leaves from 95 species, yet each workbook has 853 distinct numeric curves without
+    IDs. Do not count columns across views as independent or match them by order.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Liu, Liangyun; Du, Shanshan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Liu, Liangyun; Du, Shanshan
+    (2024). A novel ChlF-free leaf spectra dataset and the PROSPECT-DP model code. Version V1.0. https://doi.org/10.5281/zenodo.12564322
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12564322/files/PROSPECT-DP_Matlab.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A novel ChlF-free leaf spectra dataset and the PROSPECT-DP model code
+  expected_files:
+  - PROSPECT-DP_Matlab.zip
+  alive: true
+  notes: Release V1.0. 10.5281/zenodo.12564322
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12564322/files/Reflectance.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A novel ChlF-free leaf spectra dataset and the PROSPECT-DP model code
+  expected_files:
+  - Reflectance.xlsx
+  alive: true
+  notes: Release V1.0. 10.5281/zenodo.12564322
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/12564322/files/Transmittance.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: A novel ChlF-free leaf spectra dataset and the PROSPECT-DP model code
+  expected_files:
+  - Transmittance.xlsx
+  alive: true
+  notes: Release V1.0. 10.5281/zenodo.12564322
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

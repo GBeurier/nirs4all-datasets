@@ -1,0 +1,109 @@
+schema_version: '2.0'
+id: pga_batches
+name: Gamma polyglutamic acid solutions
+description: Two original batches at five dilution levels.
+domain: Chemistry
+keywords:
+- Chemistry
+- NIR
+citation: Yunxin Wang; Ailing Tan; Yong Zhao (2022). NIR datasets from two batches of γ-PGA were used
+  to validate the model transfer method. Version 1. https://doi.org/10.17632/zcyr4syjn5.1
+sources:
+- source_id: X1
+  name: targetdata
+  vendor: Bruker
+  instrument_name: MPA
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.85722
+  axis_max: 12493.28594
+  signal_type: auto
+  n_observations: 150
+  n_variables: 2203
+- source_id: X2
+  name: sourcedata
+  vendor: Bruker
+  instrument_name: MPA
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3999.85722
+  axis_max: 12493.28594
+  signal_type: auto
+  n_observations: 150
+  n_variables: 2203
+variables:
+- name: batch
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: nominal_pga
+  role: target
+  type: numeric
+  unit: g/L
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Yunxin Wang; Ailing Tan; Yong Zhao
+  reference_method: Two original batches at five dilution levels.
+  raw_sha256:
+  - 308ecafcb411acdb8d30b4fff1c7a36418a3cd7ea237ff5b14e9a16ca581b7d7
+  - 047206653fc9da4229d234426af6a2f3e605868cd66a6c772ba7765f73402c24
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Retain the source and target separation. Measurements within levels need not be independent.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Yunxin Wang; Ailing Tan; Yong Zhao
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Yunxin Wang; Ailing Tan;
+    Yong Zhao (2022). NIR datasets from two batches of γ-PGA were used to validate the model transfer
+    method. Version 1. https://doi.org/10.17632/zcyr4syjn5.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/zcyr4syjn5/files/339f632b-3c42-4760-9fb7-ec33c06c2055/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: NIR datasets from two batches of γ-PGA were used to validate the model transfer method.
+  expected_files:
+  - targetdata.mat
+  alive: true
+  notes: Release 1. 10.17632/zcyr4syjn5.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/zcyr4syjn5/files/41dd9d06-3e4b-46c7-96ca-78adc646f8e4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: NIR datasets from two batches of γ-PGA were used to validate the model transfer method.
+  expected_files:
+  - sourcedata.mat
+  alive: true
+  notes: Release 1. 10.17632/zcyr4syjn5.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

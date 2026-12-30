@@ -1,0 +1,248 @@
+schema_version: '2.0'
+id: mango_dmc_f750
+name: Mango dry matter with two overlapping F750 exports
+description: Release 6. The 12,011 v3 spectra (device 15006) form a verified subset of 85,401 v4 spectra
+  from 31 device codes. Both views retain their native labels. Dry matter by oven drying. Group by reference_no
+  and identify repeated spectra by spectra_no.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Nicholas Anderson; Kerry Walsh; Phul Subedi; Jeremy Walsh (2026). Mango DMC and NIR spectra.
+  Version 6. https://doi.org/10.17632/46htwnp833.6
+sources:
+- source_id: X1
+  name: MangoDMC_NIR_Data_v3
+  vendor: Felix Instruments
+  instrument_name: Felix Instruments F750 15006
+  modality: NIR
+  axis_unit: nm
+  axis_min: 285.0
+  axis_max: 1200.0
+  signal_type: absorbance
+  n_observations: 12011
+  n_variables: 306
+- source_id: X2
+  name: MangoDMC_NIR_Data_v4
+  vendor: Felix Instruments
+  instrument_name: Felix Instruments F750
+  modality: NIR
+  axis_unit: nm
+  axis_min: 285.0
+  axis_max: 1200.0
+  signal_type: absorbance
+  n_observations: 85401
+  n_variables: 306
+variables:
+- name: legacy_Set
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Season
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Region
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Type
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Cultivar
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Pop
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_Temp
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: legacy_DM
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: dry_matter
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: measured_trait
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_no
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: instrument
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: spectra_no
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: partition_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: outlier_flag_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: subsequent_flag_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: train_partition_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: sample_order_1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: partition_ext
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: origin
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: population
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: season
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: region
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cultivar
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: physio_stage
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: temp
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: Source Set and v4 partition columns, retained by export.
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Nicholas Anderson; Kerry Walsh; Phul Subedi; Jeremy Walsh
+  reference_method: Release 6. The 12,011 v3 spectra (device 15006) form a verified subset of 85,401 v4
+    spectra from 31 device codes. Both views retain their native labels. Dry matter by oven drying. Group
+    by reference_no and identify repeated spectra by spectra_no.
+  raw_sha256:
+  - 1e0e450417ed96b47b3808556706afa84a2e6441a76e380a8b64b18d85fddee1
+  - 367c377255c350f322387236ed121629807055baa3f02aeaf5a76fe9ada518b6
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Never concatenate the views as independent observations. Export 285–1200 nm at 3 nm versus 309–1149
+    nm in the v3 protocol. Two missing spectral cells retained. Reference codes can span inconsistent
+    dates or cultivars.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Nicholas Anderson; Kerry Walsh; Phul Subedi; Jeremy Walsh
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Nicholas Anderson; Kerry
+    Walsh; Phul Subedi; Jeremy Walsh (2026). Mango DMC and NIR spectra. Version 6. https://doi.org/10.17632/46htwnp833.6
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/46htwnp833/files/10975117-717b-4504-a372-7845b4c42237/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Mango DMC and NIR spectra
+  expected_files:
+  - MangoDMC_NIR_Data_v3.csv
+  alive: true
+  notes: Release 6. 10.17632/46htwnp833.6
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/46htwnp833/files/747b2613-4d0a-4628-8aaf-8fc5547d286e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Mango DMC and NIR spectra
+  expected_files:
+  - MangoDMC_NIR_Data_v4.csv
+  alive: true
+  notes: Release 6. 10.17632/46htwnp833.6
+publications:
+- doi: 10.1016/j.saa.2024.124003
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

@@ -1,0 +1,119 @@
+schema_version: '2.0'
+id: beta_glucan_extracts_atr
+name: ATR-FTIR of cereal and mushroom glucan extracts
+description: Dry extracts with three acquisitions per named material. Native absorbance values, extract
+  labels and scan codes are preserved.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Alexandra Kremmyda; William Mac Naughtan; Dimitris Arapoglou; Christos Eliopoulos; Maria Metafa;
+  Stephen E. Harding; Cleanthes Israilides (2021). Fourier Transform Infra-Red databases of β-D-Glucan
+  extracts from Mushrooms and Cereals. Version 1. https://doi.org/10.17632/4fp4rnds5f.1
+sources:
+- source_id: X
+  name: Glucan extracts
+  vendor: Bruker
+  instrument_name: Tensor 27
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 549.71649
+  axis_max: 3998.46415
+  signal_type: absorbance
+  n_observations: 51
+  n_variables: 3577
+variables:
+- name: native_label
+  role: metadata
+  type: identifier
+  semantic_role: provenance
+  derived_from: []
+- name: extract_label
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: scan
+  role: metadata
+  type: categorical
+  semantic_role: acquisition_index
+  derived_from: []
+- name: suffix
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: extract_group
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: material
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: extraction
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Alexandra Kremmyda; William Mac Naughtan; Dimitris Arapoglou; Christos Eliopoulos; Maria
+    Metafa; Stephen E. Harding; Cleanthes Israilides
+  reference_method: Material class from the native extract labels and the data paper. Keep triplicates
+    grouped. Confounded with extraction protocol.
+  raw_sha256:
+  - 2f4e9cd19b70a93849a22d4063dd7b1f43c1f40eacf57c5a0eb259d25f6ef07b
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The final digit in each scan name is an uninterpreted suffix. No concentration or purity targets.
+    One Amanita spelling variant is grouped for triplicate checks only. Keep source codes and label-related
+    fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Alexandra Kremmyda; William Mac Naughtan; Dimitris Arapoglou; Christos Eliopoulos; Maria
+    Metafa; Stephen E. Harding; Cleanthes Israilides
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Alexandra Kremmyda; William
+    Mac Naughtan; Dimitris Arapoglou; Christos Eliopoulos; Maria Metafa; Stephen E. Harding; Cleanthes
+    Israilides (2021). Fourier Transform Infra-Red databases of β-D-Glucan extracts from Mushrooms and
+    Cereals. Version 1. https://doi.org/10.17632/4fp4rnds5f.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-api/zip/4fp4rnds5f/download/1
+  access: open
+  license: CC-BY-4.0
+  title: Fourier Transform Infra-Red databases of β-D-Glucan extracts from Mushrooms and Cereals
+  expected_files:
+  - 4fp4rnds5f-v1.zip
+  alive: true
+  notes: Release 1. 10.17632/4fp4rnds5f.1
+publications:
+- doi: 10.1016/j.dib.2021.107765
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

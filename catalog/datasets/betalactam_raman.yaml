@@ -1,0 +1,143 @@
+schema_version: '2.0'
+id: betalactam_raman
+name: Beta-lactams and nanoparticle colloids
+description: Powder Raman exports, individual SERS acquisitions and UV-visible colloid scans from Fotonanobio.
+domain: Pharmaceutical & forensic
+keywords:
+- Pharmaceutical & forensic
+- Raman
+citation: Vinicius Anjos; Rafael de Goes (2024). Betalactamics Raman/SERS. Version 1. https://doi.org/10.17632/7r3b7svjny.1
+sources:
+- source_id: X1
+  name: powder_01
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 100.0
+  axis_max: 2300.0
+  signal_type: auto
+  n_observations: 12
+  n_variables: 1101
+- source_id: X2
+  name: powder_02
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -130.827
+  axis_max: 3789.53
+  signal_type: auto
+  n_observations: 4
+  n_variables: 1024
+- source_id: X3
+  name: powder_03
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -59.8201
+  axis_max: 2755.27
+  signal_type: auto
+  n_observations: 4
+  n_variables: 1024
+- source_id: X4
+  name: powder_04
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -130.829
+  axis_max: 3789.53
+  signal_type: auto
+  n_observations: 2
+  n_variables: 1024
+- source_id: X5
+  name: sers_01
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -227.97
+  axis_max: 3729.16
+  signal_type: auto
+  n_observations: 4
+  n_variables: 1024
+- source_id: X6
+  name: sers_02
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: -13.795538
+  axis_max: 2754.8215
+  signal_type: auto
+  n_observations: 17678
+  n_variables: 1024
+- source_id: X7
+  name: uv_01
+  modality: UV-Vis
+  axis_unit: nm
+  axis_min: 187.46
+  axis_max: 1035.93
+  signal_type: auto
+  n_observations: 6
+  n_variables: 2048
+variables:
+- name: drug
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: laser_nm
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+  derived_from: []
+- name: colloid
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Vinicius Anjos; Rafael de Goes
+  reference_method: Powder Raman exports, individual SERS acquisitions and UV-visible colloid scans from
+    Fotonanobio.
+  raw_sha256:
+  - 6a768658437566e57fbfc3b94a8e69cf8aa4b0f0108aa2754c2df0b61e528c13
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Map positions and parallel intensity exports are dependent. No dose is inferred from filenames. One
+    powder grid has missing coordinates.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Vinicius Anjos; Rafael de Goes
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Vinicius Anjos; Rafael
+    de Goes (2024). Betalactamics Raman/SERS. Version 1. https://doi.org/10.17632/7r3b7svjny.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/7r3b7svjny/files/34ac8bfe-027f-4a78-af3c-957d8be2b96f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Betalactamics Raman/SERS
+  expected_files:
+  - dados_index_VAnjos.zip
+  alive: true
+  notes: Release 1. 10.17632/7r3b7svjny.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

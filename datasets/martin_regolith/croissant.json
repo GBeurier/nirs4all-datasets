@@ -1,0 +1,430 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Martin, Audrey; Emery, Joshua; Loeffler, Mark; Donaldson Hanna, Kerri (2024). Mid-Infrared Reflectance and Emissivity Spectra of High Porosity Regoliths. Version v1. https://doi.org/10.5281/zenodo.13308246",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Separate ambient and simulated-asteroid emissivity, plus two wavelength grids. Only the wavelength coordinate is converted from micrometres to nanometres. The uncertainty column remains in each source file.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "ambient",
+      "sha256": "b74e74b0e9f722f5ca3aa8d3ca3b9ecbb1dc8339152dec3f5bd458454aac3c9b"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "wavelength_1",
+      "sha256": "dc567002e5df290a15f21229236759e02dd907299e6438837579419a50190ae9"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "wavelength_2",
+      "sha256": "b5cb1bc6423d2ee155d63ef71c2ace6cb818c4117b318bb7bb0b16e5318aac27"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "asteroid",
+      "sha256": "cb609071a73f27b0c1f98dbe199215a82c7f01ad9e7f1c33edf53dba0402b793"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "e0b93b48f55f4ecfb106c4b84cf475717f1a08c95cf7c8b8db779610365c571a"
+    }
+  ],
+  "keywords": [
+    "Geology & planetary materials",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "martin_regolith",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'ambient' (13 observations x 971 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'wavelength_1' (9 observations x 2906 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'wavelength_2' (4 observations x 7460 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'asteroid' (11 observations x 971 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/material",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'material' (role target, type categorical).",
+          "name": "material",
+          "source": {
+            "extract": {
+              "column": "material"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/sieve_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'sieve_um' (role target, type categorical).",
+          "name": "sieve_um",
+          "source": {
+            "extract": {
+              "column": "sieve_um"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/porosity",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'porosity' (role target, type numeric, unit %).",
+          "name": "porosity",
+          "source": {
+            "extract": {
+              "column": "porosity"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/preparation",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'preparation' (role metadata, type categorical).",
+          "name": "preparation",
+          "source": {
+            "extract": {
+              "column": "preparation"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://zenodo.org/records/13308246/files/OLV_0_20_0_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_0_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_0_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_10_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_10_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_10_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_50_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_50_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_50_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_90_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_0_20_90_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_0_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_0_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_0_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_10_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_10_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_10_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_30_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_30_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_30_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_50_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_50_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_50_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_90_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/OLV_45_63_90_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_0_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_0_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_0_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_30_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_30_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_30_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_50_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_50_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_50_sae.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_70_a.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_70_r.txt?download=1",
+    "https://zenodo.org/records/13308246/files/PYX_45_63_70_sae.txt?download=1"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

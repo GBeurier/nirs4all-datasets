@@ -1,0 +1,189 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Vesna Teofilovic (2021). ATR FTIR microbeads. Version 1. https://doi.org/10.17632/g4xktbg9s3.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Nine instrument files with two native header conventions. The MIRacle10 accessory uses diamond and ZnSe. Numeric values are percent transmittance.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "Infrared",
+      "sha256": "59fca5665438ecd94e7b1d818b5d64340f2f2f7ce169b77293657bfe46abc452"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "72ebb73a7318f4abc43200ee9e01420fe78ffe42c744a9684edc1996375408bc"
+    }
+  ],
+  "keywords": [
+    "Polymers & manufactured materials",
+    "MIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "polymer_pellets_atr",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'Infrared' (9 observations x 1868 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/specimen_file",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'specimen_file' (role metadata, type categorical).",
+          "name": "specimen_file",
+          "source": {
+            "extract": {
+              "column": "specimen_file"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/polymer_label",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'polymer_label' (role target, type categorical).",
+          "name": "polymer_label",
+          "source": {
+            "extract": {
+              "column": "polymer_label"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/0cbba6ae-ba4d-4a1c-b4b3-773c5697ebda/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/1abefa9f-f0cc-4f9c-b4c5-7664b4318c8f/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/2acefd19-514f-453b-9a3d-4aff72ce8046/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/405a4604-4973-477d-94ff-63931fc37577/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/54929a81-6771-4a3a-901b-31fe9942cc14/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/6def80ab-db93-4a48-b3cf-8f1917d64d3c/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/7b12f005-3864-4ff8-a34b-e94a1fd31710/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/a86bf139-933d-4012-8648-ee783e6a2e27/file_downloaded",
+    "https://data.mendeley.com/public-files/datasets/g4xktbg9s3/files/d935328f-d303-4665-8e07-9a57d7d1d96b/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

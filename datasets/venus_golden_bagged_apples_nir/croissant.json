@@ -1,0 +1,679 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "yunlei ren (2026). Near-infrared spectra, SSC and colour measurements of paper-bagged Venus Golden apples with reproducible maturity classification code. Version 1. https://doi.org/10.17632/psg85kd2md.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Apparent absorbance in three conditions per apple, empty paper controls, paired refractometer readings and instrumental CIE color.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X1.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "through_bag_equator",
+      "sha256": "444abe981b688adad06ffe97558a8cab2589e28b9be754ec407bbbb33d321b27"
+    },
+    {
+      "@id": "file/X2.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "through_bag_bottom",
+      "sha256": "0209dfbb2ed983b52d442477aee4149d8596b6dabbcf3ef63ed2cc9206ce3a8f"
+    },
+    {
+      "@id": "file/X3.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "after_removal_equator",
+      "sha256": "b5f1f58d4b8250c3bc4b3118ef6fc45fb2e0c8f09e63b7c50cc1e3ba66aa2e0b"
+    },
+    {
+      "@id": "file/X4.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "empty_bag_spectra",
+      "sha256": "9e52e647ab47703a55ceb4c73149adf10c1b573e01c28686e2321957bfa9df70"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "924bc7263f4a32858186fc8defd05e832d1857411f471ab341c5ed909f820d4f"
+    }
+  ],
+  "keywords": [
+    "Food & beverages",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "venus_golden_bagged_apples_nir",
+  "recordSet": [
+    {
+      "@id": "X1",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'through_bag_equator' (130 observations x 1557 wavelengths).",
+      "field": [
+        {
+          "@id": "X1/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X1/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "name": "X1"
+    },
+    {
+      "@id": "X2",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'through_bag_bottom' (130 observations x 1557 wavelengths).",
+      "field": [
+        {
+          "@id": "X2/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X2/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "name": "X2"
+    },
+    {
+      "@id": "X3",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'after_removal_equator' (130 observations x 1557 wavelengths).",
+      "field": [
+        {
+          "@id": "X3/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X3/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "name": "X3"
+    },
+    {
+      "@id": "X4",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'empty_bag_spectra' (3 observations x 1557 wavelengths).",
+      "field": [
+        {
+          "@id": "X4/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X4/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "name": "X4"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ssc_reading_1_brix",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ssc_reading_1_brix' (role target, type numeric, unit \u00b0Brix).",
+          "name": "ssc_reading_1_brix",
+          "source": {
+            "extract": {
+              "column": "ssc_reading_1_brix"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ssc_reading_2_brix",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ssc_reading_2_brix' (role target, type numeric, unit \u00b0Brix).",
+          "name": "ssc_reading_2_brix",
+          "source": {
+            "extract": {
+              "column": "ssc_reading_2_brix"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ssc_mean_brix",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'ssc_mean_brix' (role metadata, type numeric, unit \u00b0Brix).",
+          "name": "ssc_mean_brix",
+          "source": {
+            "extract": {
+              "column": "ssc_mean_brix"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mature_class",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'mature_class' (role metadata, type categorical).",
+          "name": "mature_class",
+          "source": {
+            "extract": {
+              "column": "mature_class"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/equator_L_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'equator_L_star' (role target, type numeric, unit 1).",
+          "name": "equator_L_star",
+          "source": {
+            "extract": {
+              "column": "equator_L_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/equator_a_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'equator_a_star' (role target, type numeric, unit 1).",
+          "name": "equator_a_star",
+          "source": {
+            "extract": {
+              "column": "equator_a_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/equator_b_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'equator_b_star' (role target, type numeric, unit 1).",
+          "name": "equator_b_star",
+          "source": {
+            "extract": {
+              "column": "equator_b_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/bottom_L_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'bottom_L_star' (role target, type numeric, unit 1).",
+          "name": "bottom_L_star",
+          "source": {
+            "extract": {
+              "column": "bottom_L_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/bottom_a_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'bottom_a_star' (role target, type numeric, unit 1).",
+          "name": "bottom_a_star",
+          "source": {
+            "extract": {
+              "column": "bottom_a_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/bottom_b_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'bottom_b_star' (role target, type numeric, unit 1).",
+          "name": "bottom_b_star",
+          "source": {
+            "extract": {
+              "column": "bottom_b_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mean_L_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mean_L_star' (role metadata, type numeric, unit 1).",
+          "name": "mean_L_star",
+          "source": {
+            "extract": {
+              "column": "mean_L_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mean_a_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mean_a_star' (role metadata, type numeric, unit 1).",
+          "name": "mean_a_star",
+          "source": {
+            "extract": {
+              "column": "mean_a_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/mean_b_star",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'mean_b_star' (role metadata, type numeric, unit 1).",
+          "name": "mean_b_star",
+          "source": {
+            "extract": {
+              "column": "mean_b_star"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_fold_0",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_fold_0' (role metadata, type categorical).",
+          "name": "original_fold_0",
+          "source": {
+            "extract": {
+              "column": "original_fold_0"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_fold_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_fold_1' (role metadata, type categorical).",
+          "name": "original_fold_1",
+          "source": {
+            "extract": {
+              "column": "original_fold_1"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_fold_2",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_fold_2' (role metadata, type categorical).",
+          "name": "original_fold_2",
+          "source": {
+            "extract": {
+              "column": "original_fold_2"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_fold_3",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_fold_3' (role metadata, type categorical).",
+          "name": "original_fold_3",
+          "source": {
+            "extract": {
+              "column": "original_fold_3"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/original_fold_4",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'original_fold_4' (role metadata, type categorical).",
+          "name": "original_fold_4",
+          "source": {
+            "extract": {
+              "column": "original_fold_4"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/condition",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'condition' (role metadata, type categorical).",
+          "name": "condition",
+          "source": {
+            "extract": {
+              "column": "condition"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectra_date_start",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spectra_date_start' (role metadata, type categorical).",
+          "name": "spectra_date_start",
+          "source": {
+            "extract": {
+              "column": "spectra_date_start"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/spectra_date_end",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'spectra_date_end' (role metadata, type categorical).",
+          "name": "spectra_date_end",
+          "source": {
+            "extract": {
+              "column": "spectra_date_end"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/ssc_date",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'ssc_date' (role metadata, type categorical).",
+          "name": "ssc_date",
+          "source": {
+            "extract": {
+              "column": "ssc_date"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/bag_condition",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'bag_condition' (role metadata, type categorical).",
+          "name": "bag_condition",
+          "source": {
+            "extract": {
+              "column": "bag_condition"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/psg85kd2md/files/d25967e8-f592-4de6-ab3e-913a808337b5/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}

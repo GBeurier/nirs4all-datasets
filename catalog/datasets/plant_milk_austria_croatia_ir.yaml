@@ -1,0 +1,168 @@
+schema_version: '2.0'
+id: plant_milk_austria_croatia_ir
+name: Plant-based drinks from Austria and Croatia
+description: Triplicate MIR and NIR absorbance of supermarket plant drinks with product types from the
+  sample workbook.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Schlierenzauer, Lukas; Babić, Marija Magdalena; Freitag, Stephan (2026). Mid- and Near-Infrared
+  Spectra of Plant-Based Milk Alternatives Collected in Austria and Croatia. Version v1. https://doi.org/10.5281/zenodo.19551365
+sources:
+- source_id: X1
+  name: MIR
+  vendor: Bruker
+  instrument_name: Invenio X
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 401.168
+  axis_max: 3996.283
+  signal_type: absorbance
+  n_observations: 459
+  n_variables: 1865
+- source_id: X2
+  name: NIR
+  vendor: Bruker
+  instrument_name: MPA
+  modality: NIR
+  axis_unit: cm-1
+  axis_min: 3598.806
+  axis_max: 12497.46
+  signal_type: absorbance
+  n_observations: 345
+  n_variables: 4615
+variables:
+- name: native_label
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: product_type
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: country
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: product
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: expiry_date
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: batch_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: energy
+  role: metadata
+  type: numeric
+  unit: kcal/100 mL
+  semantic_role: experimental_context
+  derived_from: []
+- name: campaign_year
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: replicate_order
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Schlierenzauer, Lukas; Babić, Marija Magdalena; Freitag, Stephan
+  reference_method: Plant-based drink type from Meta.xlsx, worksheet thawed, Typ grouped by Sample_ID.
+    Classification categories follow the article. Energy is label information only.
+  raw_sha256:
+  - 8451b191fbabe35486fe1e1915ed4a22bc6955504fe6dba81c509f1fc460fc84
+  - aba2fa0177db5fd499255db2f6e0afc554d3333e26068663f91112c2e45fd5e7
+  - e0dba4a30c7d21926acae25cbefc3fccfe47d6d038912b1c1c115cde002208de
+  - 314753c586f7c9c14247e136187e9b1fe55f4f29d5efffe59a83f7cf4f42b11e
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Collection country and campaign year are confounded. NIR covers Austria only. The mixed sample AO_000
+    has no exported spectrum. Replicate order is specific to each modality.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Schlierenzauer, Lukas; Babić, Marija Magdalena; Freitag, Stephan
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Schlierenzauer, Lukas;
+    Babić, Marija Magdalena; Freitag, Stephan (2026). Mid- and Near-Infrared Spectra of Plant-Based Milk
+    Alternatives Collected in Austria and Croatia. Version v1. https://doi.org/10.5281/zenodo.19551365
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19551365/files/MIR_spectra.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Mid- and Near-Infrared Spectra of Plant-Based Milk Alternatives Collected in Austria and Croatia
+  expected_files:
+  - MIR_spectra.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19551365
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19551365/files/Meta.xlsx?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Mid- and Near-Infrared Spectra of Plant-Based Milk Alternatives Collected in Austria and Croatia
+  expected_files:
+  - Meta.xlsx
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19551365
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19551365/files/NIR_spectra.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Mid- and Near-Infrared Spectra of Plant-Based Milk Alternatives Collected in Austria and Croatia
+  expected_files:
+  - NIR_spectra.csv
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19551365
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/19551365/files/R%20scripts.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Mid- and Near-Infrared Spectra of Plant-Based Milk Alternatives Collected in Austria and Croatia
+  expected_files:
+  - R scripts.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.19551365
+publications:
+- doi: 10.1007/s00216-026-06737-2
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

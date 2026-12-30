@@ -1,0 +1,304 @@
+schema_version: '2.0'
+id: maaninka_raw_milk_mems_nir
+name: Maaninka raw cow milk by MEMS NIR
+description: Paired Spectral Engines MEMS exports from 295 cow milkings at the Luke research farm in Finland.
+  Three transmission modules and one reflectance module, 20 scans per sample and module.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Uusitalo, Sanna; Diaz-Olivares, Jose; Sumen, Juha; Hietala, Eero; Adriaens, Ines; Saeys, Wouter;
+  Utriainen, Mikko; Frondelius, Lilli; Pastell, Matti; Aernouts, Ben (2021). Evaluation of MEMS NIR spectrometers
+  for on-farm analysis of raw milk composition. Version v1. https://doi.org/10.5281/zenodo.5525748
+sources:
+- source_id: X1
+  name: Multi SE14 txt
+  vendor: Spectral Engines
+  instrument_name: NIRONE 1.4
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1100.0
+  axis_max: 1350.0
+  signal_type: transmittance
+  n_observations: 5900
+  n_variables: 126
+- source_id: X2
+  name: Multi SE14 sbm
+  vendor: Spectral Engines
+  instrument_name: NIRONE 1.4
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1100.0
+  axis_max: 1350.0
+  signal_type: auto
+  n_observations: 5900
+  n_variables: 126
+- source_id: X3
+  name: Multi_new SE20 txt
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.0
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1550.0
+  axis_max: 1950.0
+  signal_type: transmittance
+  n_observations: 5900
+  n_variables: 201
+- source_id: X4
+  name: Multi_new SE20 sbm
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.0
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1550.0
+  axis_max: 1950.0
+  signal_type: auto
+  n_observations: 5900
+  n_variables: 201
+- source_id: X5
+  name: Multi SE25 txt
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.5
+  modality: NIR
+  axis_unit: nm
+  axis_min: 2000.0
+  axis_max: 2450.0
+  signal_type: transmittance
+  n_observations: 5900
+  n_variables: 226
+- source_id: X6
+  name: Multi SE25 sbm
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.5
+  modality: NIR
+  axis_unit: nm
+  axis_min: 2000.0
+  axis_max: 2450.0
+  signal_type: auto
+  n_observations: 5900
+  n_variables: 226
+- source_id: X7
+  name: Reflection SE20 txt
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.0
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1550.0
+  axis_max: 1950.0
+  signal_type: reflectance
+  n_observations: 5900
+  n_variables: 201
+- source_id: X8
+  name: Reflection SE20 sbm
+  vendor: Spectral Engines
+  instrument_name: NIRONE 2.0
+  modality: NIR
+  axis_unit: nm
+  axis_min: 1550.0
+  axis_max: 1950.0
+  signal_type: auto
+  n_observations: 5900
+  n_variables: 201
+variables:
+- name: session
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: cow
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: fat
+  role: target
+  type: numeric
+  unit: '% w/w'
+  semantic_role: measured_trait
+  derived_from: []
+- name: crude_protein
+  role: target
+  type: numeric
+  unit: '% w/w'
+  semantic_role: measured_trait
+  derived_from: []
+- name: lactose
+  role: target
+  type: numeric
+  unit: '% w/w'
+  semantic_role: measured_trait
+  derived_from: []
+- name: total_solids
+  role: metadata
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+- name: urea
+  role: metadata
+  type: numeric
+  unit: mg/100 mL
+  semantic_role: experimental_context
+  derived_from: []
+- name: cell_count
+  role: metadata
+  type: numeric
+  unit: 1000/mL
+  semantic_role: experimental_context
+  derived_from: []
+- name: measurement_number
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: incubation_start
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: measurement_start
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: lamp_temp
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reference_time
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: replicate_order
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Uusitalo, Sanna; Diaz-Olivares, Jose; Sumen, Juha; Hietala, Eero; Adriaens, Ines; Saeys,
+    Wouter; Utriainen, Mikko; Frondelius, Lilli; Pastell, Matti; Aernouts, Ben
+  reference_method: Valio, Seinäjoki laboratory, ISO 9622. Match cow number, milking date and session
+    across the laboratory workbook, measurement notes and spectral archive. One laboratory measurement
+    per cow-milking sample.
+  raw_sha256:
+  - 8c89b010d7387db332666ff9a1fae18d0249c30ca941df1e1561635d9ecb0a66
+  - 201f6cf3b049153fac6594faf52f113fd59b3f5a3b90cac0e56057bd4d305c93
+  - f32eea6a33a1911087f6c33c80522752ba20e1ca3df9408006989453508c5eea
+  - c3067afa178003894011f616a3ebc68c9f4918b9eb5b23524aef4db724bcbaba
+  - ff3366ac09cd6d8748701bb40d60522d22312c30790dd6d45f7061907767d9b0
+  - acf7fb14c9315af6b185c4e7e863cc41738fb9d4bea66863d0e0ec148ad36c17
+  - 5af5ef9bfe8010214a6deb1f4705a3c4d6a147fcdcca3bd95d09dbea4ff7cfe7
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Partial release. Three unmatched samples are excluded. TXT and SBM represent the same scans. SBM intensity
+    units are unknown. The published sample count differs from the verified support.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Uusitalo, Sanna; Diaz-Olivares, Jose; Sumen, Juha; Hietala, Eero; Adriaens, Ines; Saeys,
+    Wouter; Utriainen, Mikko; Frondelius, Lilli; Pastell, Matti; Aernouts, Ben
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Uusitalo, Sanna; Diaz-Olivares,
+    Jose; Sumen, Juha; Hietala, Eero; Adriaens, Ines; Saeys, Wouter; Utriainen, Mikko; Frondelius, Lilli;
+    Pastell, Matti; Aernouts, Ben (2021). Evaluation of MEMS NIR spectrometers for on-farm analysis of
+    raw milk composition. Version v1. https://doi.org/10.5281/zenodo.5525748
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Measurement%20notes.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Measurement notes.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_16092019_2.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_16092019_2.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_17092019_1.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_17092019_1.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_17092019_2.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_17092019_2.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_18092019_1.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_18092019_1.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_18092019_2.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_18092019_2.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/5525748/files/Spectra_19092019_1.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Evaluation of MEMS NIR spectrometers for on-farm analysis of raw milk composition
+  expected_files:
+  - Spectra_19092019_1.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.5525748
+publications:
+- doi: 10.3390/foods10112686
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

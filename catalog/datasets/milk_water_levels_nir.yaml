@@ -1,0 +1,184 @@
+schema_version: '2.0'
+id: milk_water_levels_nir
+name: Milk water study, untreated near infrared series
+description: Milk water study, untreated near infrared series. Original measurement support and native
+  keys.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Qing Liang (2025). "Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy
+  Combined with Chemometrics"Supplementary documents. Version 1. https://doi.org/10.17632/fdsz3z2c7x.1
+sources:
+- source_id: X
+  name: Unprocessed
+  vendor: Beijing Weichuang Yingtu Technology
+  instrument_name: NIRmagic3500
+  modality: NIR
+  axis_unit: index
+  axis_min: 1.0
+  axis_max: 901.0
+  signal_type: absorbance
+  n_observations: 160
+  n_variables: 901
+variables:
+- name: reported_level
+  role: target
+  type: numeric
+  unit: '%'
+  semantic_role: experimental_context
+  derived_from: []
+- name: discriminant_code
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: adulteration_status
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Qing Liang
+  reference_method: The study documents 20 original controls at 86.9% and 140 preparations with added
+    water. Exact agreement on all 158 common profiles with the binary table. Two controls have no binary
+    file match. Total water mass percentage in NONE.xlsx, column 902. The baseline is the mean of three
+    direct drying measurements. Other levels are nominal preparations, not added-water percentages. Liang
+    et al. (2025), sample preparation.
+  raw_sha256:
+  - 6b247808cb40f059ea173eaeb5fa9acd6c3701a7e9c3586f38f246564eef9bba
+  - 3ef3eb697f7e4c31438d57b14ed10ca1bce0af90a30d741d1f05614e833d7747
+  - 261158ee018d3b68e3a23366c0b41e1afb2d0f25f5c26c7fcb507aee570bee6a
+  - 7d5435cddad7f17c38b16030f1571d510919c822af013429c9c93fdd0e08fc22
+  - 782d637849e7aa4321538a0438b4ffc54febb4561db7962603c5452eb8a4d46f
+  - 50965fa655d08a78ff1b5fbfba8fc92555ec0344e40c28ab42e29156dfef3e4c
+  - 92b2558472898e801d58bd4825042d8d125b6863f97eb3935f6d8102221c4366
+  - 979649f97551364abcd74af6ac7affec2de0a455e3b956a4c1845f199dc488e5
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - The binary workbook has no exact match for rows 19 and 20. Both are controls according to the preparation
+    protocol. Preserve channel indices for the headerless matrix. Keep source codes and label-related
+    fields out of predictors.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Qing Liang
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Qing Liang (2025). "Detection
+    of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with Chemometrics"Supplementary
+    documents. Version 1. https://doi.org/10.17632/fdsz3z2c7x.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/09295371-9e54-4c1e-9101-2ac566fad499/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - SGFD.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/5e7449ea-fc4c-46d4-8c1b-8ab044f0ede9/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - MSC.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/6ae7bb3e-9cf2-4abf-810a-8bdb3c5bbc4f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - SNV.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/b2d55bcc-682b-4972-9325-4f43a3cbb3d9/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - Qualitative Discriminant.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/c402611a-1ae4-4ecd-a403-b3aad32c649c/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - SGCS.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/dbd52f6d-6a03-4c03-a982-8a9c4f479484/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - NONE.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/eb5a05d5-58c8-4265-98dc-2424dc3c1b76/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - VN.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/fdsz3z2c7x/files/edcf6356-ef0d-4fe1-a44c-f8c605e47d46/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: '"Detection of Water Adulteration Levels in Milk Using Near-Infrared Spectroscopy Combined with
+    Chemometrics"Supplementary documents'
+  expected_files:
+  - MMN.xlsx
+  alive: true
+  notes: Release 1. 10.17632/fdsz3z2c7x.1
+publications:
+- doi: 10.3168/jds.2025-26631
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

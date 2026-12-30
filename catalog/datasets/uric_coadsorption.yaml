@@ -1,0 +1,111 @@
+schema_version: '2.0'
+id: uric_coadsorption
+name: Uric acid co-adsorption SERS kinetics
+description: Baseline-subtracted Raman curves with original figure, reagent and time identifiers.
+domain: Chemistry
+keywords:
+- Chemistry
+- Raman
+citation: Zheng, Yuanhao; Shan, Bohan; Wang, Zhenghe; Xie, Xin; Dong, Xuecheng; Song, Lu; Luo, Wei; Wang,
+  Weipeng; Zhang, Zhengjun (2025). Raman Spectra Dataset for [Co-adsorption Kinetics Enabled Rapid Quantitative
+  Detection of Uric Acid Using Surface-enhanced Raman Scattering]. Version v1. https://doi.org/10.5281/zenodo.17403606
+sources:
+- source_id: X1
+  name: baseline_01
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 200.496608560215
+  axis_max: 1997.50514624765
+  signal_type: auto
+  n_observations: 236
+  n_variables: 914
+- source_id: X2
+  name: baseline_02
+  modality: Raman
+  axis_unit: cm-1
+  axis_min: 200.2
+  axis_max: 1997.03
+  signal_type: auto
+  n_observations: 850
+  n_variables: 916
+variables:
+- name: figure
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reagent_code
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: duration_min
+  role: target
+  type: numeric
+  unit: min
+  semantic_role: experimental_context
+  derived_from: []
+- name: nominal_uM
+  role: target
+  type: numeric
+  unit: µM
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: true
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Zheng, Yuanhao; Shan, Bohan; Wang, Zhenghe; Xie, Xin; Dong, Xuecheng; Song, Lu; Luo, Wei;
+    Wang, Weipeng; Zhang, Zhengjun
+  reference_method: Baseline-subtracted Raman curves with original figure, reagent and time identifiers.
+  raw_sha256:
+  - a458541c726554c0415210b698146aa80ca27ebbffe7ddbd3a9a1aded26b47d1
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Only explicitly unit-labelled concentrations are retained. The target is a nominal level with unspecified
+    species in the figure 3 path. Baseline removal is irreversible.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Zheng, Yuanhao; Shan, Bohan; Wang, Zhenghe; Xie, Xin; Dong, Xuecheng; Song, Lu; Luo,
+    Wei; Wang, Weipeng; Zhang, Zhengjun
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Zheng, Yuanhao; Shan, Bohan;
+    Wang, Zhenghe; Xie, Xin; Dong, Xuecheng; Song, Lu; Luo, Wei; Wang, Weipeng; Zhang, Zhengjun (2025).
+    Raman Spectra Dataset for [Co-adsorption Kinetics Enabled Rapid Quantitative Detection of Uric Acid
+    Using Surface-enhanced Raman Scattering]. Version v1. https://doi.org/10.5281/zenodo.17403606
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/17403606/files/dataset.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Raman Spectra Dataset for [Co-adsorption Kinetics Enabled Rapid Quantitative Detection of Uric
+    Acid Using Surface-enhanced Raman Scattering]
+  expected_files:
+  - dataset.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.17403606
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

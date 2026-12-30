@@ -1,0 +1,139 @@
+schema_version: '2.0'
+id: coffee_defects_atr
+name: Green and roasted coffee defects by ATR-FTIR
+description: Raw worksheet from release 5 with process, defect, stage, within-category and coffee lot
+  codes. Spectral headers in reciprocal centimetres.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- MIR
+citation: Gentil Andres Collazos-Escobar; Karen Tatiana Salas-Calderón; Yeison Barrios Rodriguez; Andrés
+  F. Bahamón-Monje; Nelson Gutierrez Guzman (2026). Mid-infrared spectral dataset and machine learning
+  tools for defect detection in green and roasted coffee. Version 5. https://doi.org/10.17632/dtd2fggpyp.5
+sources:
+- source_id: X
+  name: Raw
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 648.556784
+  axis_max: 3999.433499
+  signal_type: auto
+  n_observations: 100
+  n_variables: 900
+variables:
+- name: V1
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Process
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Defect status
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Processing stage
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Defect category
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: Within category ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Coffee Lot ID
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: reading
+  role: metadata
+  type: categorical
+  semantic_role: provenance
+  derived_from: []
+- name: defect_category
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: defect_status
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: processing_stage
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Gentil Andres Collazos-Escobar; Karen Tatiana Salas-Calderón; Yeison Barrios Rodriguez;
+    Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman
+  reference_method: Raw sheet Defect category, covering five defect types and defect-free controls. Binary
+    Defect status from Raw, checked against Defect category. Green or roasted processing stage explicitly
+    recorded on each row of Raw.
+  raw_sha256:
+  - 2447aa0095b4c56df752f5d31c6fd932fb2ad431f42138f5c8c1ca006a81b6b5
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Fifty lots measured green and roasted. Each reading is already an average of three acquisitions. Derived
+    files and aggregate characterization are excluded. Keep source codes and label-related fields out
+    of predictors.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Gentil Andres Collazos-Escobar; Karen Tatiana Salas-Calderón; Yeison Barrios Rodriguez;
+    Andrés F. Bahamón-Monje; Nelson Gutierrez Guzman
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Gentil Andres Collazos-Escobar;
+    Karen Tatiana Salas-Calderón; Yeison Barrios Rodriguez; Andrés F. Bahamón-Monje; Nelson Gutierrez
+    Guzman (2026). Mid-infrared spectral dataset and machine learning tools for defect detection in green
+    and roasted coffee. Version 5. https://doi.org/10.17632/dtd2fggpyp.5
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/dtd2fggpyp/files/25624bd0-4dd0-4d7f-9876-dd0bfb40de79/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Mid-infrared spectral dataset and machine learning tools for defect detection in green and roasted
+    coffee
+  expected_files:
+  - Dataset_Raw.xlsx
+  alive: true
+  notes: Release 5. 10.17632/dtd2fggpyp.5
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

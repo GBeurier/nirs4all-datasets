@@ -1,0 +1,314 @@
+schema_version: '2.0'
+id: lunar_nwa12279
+name: Lunar meteorite NWA 12279 Raman and rock profiles
+description: Six V-NIR rock profiles and 93 Raman points across three phases. Olivine point keys match
+  S10 and both reported peaks. Ten EPMA oxides retain explicit below-detection masks.
+domain: Geology & planetary materials
+keywords:
+- Geology & planetary materials
+- VSWIR
+citation: Hong-Yi Chen (2025). Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy
+  for NWA 12279 Lunar Meteorite. Version 1. https://doi.org/10.17632/y8mhm65jfm.1
+sources:
+- source_id: X1
+  name: profile
+  modality: VSWIR
+  axis_unit: none
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: auto
+  n_observations: 6
+  n_variables: 2151
+- source_id: X2
+  name: spinel_1
+  modality: Raman
+  axis_unit: none
+  axis_min: 101.083
+  axis_max: 1500.43
+  signal_type: auto
+  n_observations: 2
+  n_variables: 1236
+- source_id: X3
+  name: spinel_2
+  modality: Raman
+  axis_unit: none
+  axis_min: 100.244
+  axis_max: 2000.62
+  signal_type: auto
+  n_observations: 1
+  n_variables: 1739
+- source_id: X4
+  name: spinel_3
+  modality: Raman
+  axis_unit: none
+  axis_min: 100.25
+  axis_max: 1201.39
+  signal_type: auto
+  n_observations: 28
+  n_variables: 953
+- source_id: X5
+  name: olivine
+  modality: Raman
+  axis_unit: none
+  axis_min: 100.25
+  axis_max: 1201.39
+  signal_type: auto
+  n_observations: 32
+  n_variables: 953
+- source_id: X6
+  name: pyroxene
+  modality: Raman
+  axis_unit: none
+  axis_min: 100.25
+  axis_max: 1201.39
+  signal_type: auto
+  n_observations: 30
+  n_variables: 953
+variables:
+- name: phase
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: sio2
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: tio2
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: al2o3
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: cr2o3
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: feo
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: mno
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: mgo
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: cao
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: na2o
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: k2o
+  role: target
+  type: numeric
+  unit: wt.%
+  semantic_role: measured_trait
+  derived_from: []
+- name: below_detection
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Hong-Yi Chen
+  reference_method: Six V-NIR rock profiles and 93 Raman points across three phases. Olivine point keys
+    match S10 and both reported peaks. Ten EPMA oxides retain explicit below-detection masks.
+  raw_sha256:
+  - 28879636439cc801e490f86b783001fce17f9a816220c5c587390547e72cea2c
+  - 54eb4fb1995babfa9d2a88815d220c261873e576c46a7fc0b638b36c3bc87b69
+  - 11ff0caf77bdb5d4e2f76d953088213fc37d77631435a09ff20791968f54b89d
+  - a2c5d3ec577c4a791e821291832fd6f6d1af901f2a73ba01bbcb3481f29134dd
+  - 73a15a260404ea82e1c11be70ca1412bd6473d9f6c62e0384a0116101ab341a2
+  - 293af5b56f72e15db57dbec916cf8ee42d880304300e30e58f51194ea951705c
+  - 64ba52419dc9442a4a939e7871e00e6fa4725a0e608b59833ced2c670548d190
+  - d4a5e7b2ccf63a137e6e6a72cf44a8e8ff91d7c3b221cb07548b1571ae0cca36
+  - 9a6bd9a3d7f901ea546c6a25a2571b9b16f2867210915bb1d2a862467e266a1d
+  - 7a293a0548ed382703ebafe3dc696a148bd386e4c0a45b02ab64b183001eacb9
+  - 598e1246e91f52b8f673ff0801fdeca72fc1fd3cb12c8766abf624b40416c471
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - A single meteorite. Do not transfer assays across phases, unmatched points or V-NIR rock profiles.
+    No substitution for below-detection values.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Hong-Yi Chen
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Hong-Yi Chen (2025). Raw
+    Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar Meteorite.
+    Version 1. https://doi.org/10.17632/y8mhm65jfm.1
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/0b44022f-d2df-4a89-9968-c2e944024af4/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S7 Original Raman spectral data of olivines in NWA 12279.xlsx
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/32981f92-9f11-49b7-9019-2f8ceeaa894b/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S10 EPMA compositions and corresponding Raman shift values of olivines in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/54954306-28be-49f2-ab36-f2711d0aedcf/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S5 Original V-NIR Spectroscopic data in NWA 12279.xlsx
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/60a59475-8ae9-4598-a198-0b28bec6bb73/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S3 EPMA compositions of pyroxenes in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/6693b6fe-d989-497e-aace-9000034f4a5f/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S6 Original Raman spectral data of spinels in NWA 12279.xlsx
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/9024298a-e397-4689-aa7b-aa615638e5b2/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S2 EPMA compositions of olivines in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/a85cdcbd-f63e-4d03-81d3-26aae17e3e82/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S1 EPMA compositions of spinels in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/b682cf07-b324-4289-96db-b026eadaa5f5/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S4 EPMA compositions of plagioclases in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/c05287ba-c5ae-48d6-bce6-9622b9e4a40e/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S11 EPMA compositions and corresponding Raman shift values of pyroxenes in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/ceb7f285-780d-4836-8cd6-d2d14c394049/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S8 Original Raman spectral data of pyroxenes in NWA 12279.xlsx
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+- kind: url
+  mode: raw
+  locator: https://data.mendeley.com/public-files/datasets/y8mhm65jfm/files/e8259c0b-05ad-489a-8bd6-7ed9fd4786d6/file_downloaded
+  access: open
+  license: CC-BY-4.0
+  title: Raw Analytical Dataset of V-NIR Spectroscopy, EPMA, and Raman Spectroscopy for NWA 12279 Lunar
+    Meteorite
+  expected_files:
+  - Table S9 EPMA compositions and corresponding Raman shift values of spinels in NWA 12279.xls
+  alive: true
+  notes: Release 1. 10.17632/y8mhm65jfm.1
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

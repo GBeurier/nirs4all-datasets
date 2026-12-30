@@ -1,0 +1,89 @@
+schema_version: '2.0'
+id: rdc_ftir
+name: RDC irradiation and Rh-Cl dimer FTIR
+description: Baseline-corrected absorbance profiles of RDC before and after irradiation and of the dimer.
+domain: Chemistry
+keywords:
+- Chemistry
+- MIR
+citation: Oh, Kwang-Im; Park, Kwanghee; Cho, Minhaeng; Kwak, Kyungwon (2026). Tracking a Reverse Bonati–Wilkinson
+  Ligand Substitution In Situ via Fast-Scanning Dual-Timescale 2D IR Spectroscopy. Version v1. https://doi.org/10.5281/zenodo.22055841
+sources:
+- source_id: X1
+  name: rdc
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 400.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 2
+  n_variables: 7201
+- source_id: X2
+  name: dimer
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 500.0
+  axis_max: 4000.0
+  signal_type: absorbance
+  n_observations: 1
+  n_variables: 7001
+variables:
+- name: condition
+  role: target
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Oh, Kwang-Im; Park, Kwanghee; Cho, Minhaeng; Kwak, Kyungwon
+  reference_method: Baseline-corrected absorbance profiles of RDC before and after irradiation and of
+    the dimer.
+  raw_sha256:
+  - 68e062c24baa898f249937531fa86ef86da1a2fae047490ea1898b4cbfef40b3
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - These profiles cannot be joined to reaction kinetics or computed harmonic frequencies.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Oh, Kwang-Im; Park, Kwanghee; Cho, Minhaeng; Kwak, Kyungwon
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Oh, Kwang-Im; Park, Kwanghee;
+    Cho, Minhaeng; Kwak, Kyungwon (2026). Tracking a Reverse Bonati–Wilkinson Ligand Substitution In Situ
+    via Fast-Scanning Dual-Timescale 2D IR Spectroscopy. Version v1. https://doi.org/10.5281/zenodo.22055841
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/22055841/files/fastscan_2DIR_RDC_dimer_data.zip?download=1
+  access: open
+  license: CC-BY-4.0
+  title: Tracking a Reverse Bonati–Wilkinson Ligand Substitution In Situ via Fast-Scanning Dual-Timescale
+    2D IR Spectroscopy
+  expected_files:
+  - fastscan_2DIR_RDC_dimer_data.zip
+  alive: true
+  notes: Release v1. 10.5281/zenodo.22055841
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

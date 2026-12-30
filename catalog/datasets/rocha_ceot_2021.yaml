@@ -1,0 +1,107 @@
+schema_version: '2.0'
+id: rocha_ceot_2021
+name: Rocha pear spectra and soluble solids from CEOT (2021)
+description: Task 15. Published measurement codes and original train and test files with soluble solids
+  in degrees Brix. The derived task 21 is not counted again.
+domain: Food & beverages
+keywords:
+- Food & beverages
+- NIR
+citation: Rui Guerra, Dário Passos and CEOT–University of Algarve, CEOT pear spectroscopy datasets, distributed
+  through NIRBENCH-DL v0.1, CC BY 4.0. © 2026 Dário Passos. See https://doi.org/10.1016/j.postharvbio.2021.111562.
+  Provided as-is without warranties.
+sources:
+- source_id: X
+  name: Rocha
+  modality: NIR
+  axis_unit: nm
+  axis_min: 500.458
+  axis_max: 1102.362
+  signal_type: auto
+  n_observations: 4008
+  n_variables: 874
+variables:
+- name: measurement
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: brix
+  role: target
+  type: numeric
+  unit: °Brix
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits:
+- name: original
+  kind: train_test
+  documented_origin: CEOT task 15 file names
+  applied: false
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Rui Guerra, Dário Passos and CEOT–University of Algarve
+  reference_method: Task 15. Published measurement codes and original train and test files with soluble
+    solids in degrees Brix. The derived task 21 is not counted again.
+  raw_sha256:
+  - e54c4aabda2bf35d15488237b0bb4cb9bcb4b3dbe5686e8827e754eb317fcda9
+  - 8eafe66069ed909fcf2d764eac733e328f17b8343d6983748dda6b08fb81353c
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Duplicate spectra cross native partitions. Physical fruit identity and signal representation remain
+    unresolved.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Rui Guerra, Dário Passos and CEOT–University of Algarve
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+  consent_ethics_status: Non-human sample measurements. No participant records in the selected tables.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: Attribute the original providers and identify the conversion. Rui Guerra, Dário Passos
+    and CEOT–University of Algarve, CEOT pear spectroscopy datasets, distributed through NIRBENCH-DL v0.1,
+    CC BY 4.0. © 2026 Dário Passos. See https://doi.org/10.1016/j.postharvbio.2021.111562. Provided as-is
+    without warranties.
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://raw.githubusercontent.com/DeepLightLab/NIRBENCH_DL_v0.1/5228f229ac3b284f227b12b0c15884291ef9b2b2/datasets/15-CEOT_pear_2021_brix/data_test.csv
+  access: open
+  license: CC-BY-4.0
+  title: CEOT pear spectroscopy datasets, 15-CEOT_pear_2021_brix
+  expected_files:
+  - data_test.csv
+  alive: true
+  notes: Release 5228f229ac3b284f227b12b0c15884291ef9b2b2. https://github.com/DeepLightLab/NIRBENCH_DL_v0.1
+- kind: url
+  mode: raw
+  locator: https://raw.githubusercontent.com/DeepLightLab/NIRBENCH_DL_v0.1/5228f229ac3b284f227b12b0c15884291ef9b2b2/datasets/15-CEOT_pear_2021_brix/data_train.csv
+  access: open
+  license: CC-BY-4.0
+  title: CEOT pear spectroscopy datasets, 15-CEOT_pear_2021_brix
+  expected_files:
+  - data_train.csv
+  alive: true
+  notes: Release 5228f229ac3b284f227b12b0c15884291ef9b2b2. https://github.com/DeepLightLab/NIRBENCH_DL_v0.1
+publications:
+- doi: 10.1016/j.postharvbio.2021.111562
+  authors: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

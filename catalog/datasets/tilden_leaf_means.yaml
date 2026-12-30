@@ -1,0 +1,117 @@
+schema_version: '2.0'
+id: tilden_leaf_means
+name: Tilden garden regional foliage means
+description: Corrected and continuum-removed leaf spectra of California plants in a common garden.
+domain: Plant ecology & vegetation
+keywords:
+- Plant ecology & vegetation
+- VSWIR
+citation: 'Griffith, Daniel M (2023). Dataset: Variation in leaf reflectance spectra across the California
+  flora partitioned by evolutionary history, geographic origin, and deep time. Version 1. https://doi.org/10.5281/zenodo.7537164'
+sources:
+- source_id: X1
+  name: continuum
+  vendor: ASD
+  instrument_name: FieldSpec 4 / FieldSpec Pro
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 380.0
+  axis_max: 2450.0
+  signal_type: auto
+  n_observations: 631
+  n_variables: 2071
+- source_id: X2
+  name: corrected
+  vendor: ASD
+  instrument_name: FieldSpec 4 / FieldSpec Pro
+  modality: VSWIR
+  axis_unit: nm
+  axis_min: 350.0
+  axis_max: 2500.0
+  signal_type: reflectance
+  n_observations: 631
+  n_variables: 2151
+variables:
+- name: CFP_Region
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+- name: OTU
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+  derived_from: []
+- name: Species
+  role: target
+  type: categorical
+  semantic_role: measured_trait
+  derived_from: []
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: observation
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: Griffith, Daniel M
+  reference_method: Corrected and continuum-removed leaf spectra of California plants in a common garden.
+  raw_sha256:
+  - 1bef4c3e4484c0fcfdaed1b3c44ac508548912c5acd44d1222489ec9efd56a5c
+  - e528db85457eabe68dbe9b46785a968b558356ebd7a44c9ea425480abfc1feb1
+  ingest_reader: nirs4all_datasets.public_pull.measured
+  ingest_reader_version: 1.0.0
+  warnings:
+  - Floristic regions describe taxon provenance, not measurement sites. Means are aggregated at region
+    by taxon level.
+  - The signal is left as exported. The schema does not encode a verified optical transformation for these
+    numbers.
+  - Observation-level alignment. Do not equate distinct rows with independent physical samples.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Griffith, Daniel M
+  redistribution_rights: Under CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/legalcode
+  consent_ethics_status: Original deposit terms apply. No new participant linkage or identification. Retain
+    the source observation grain.
+  anonymization_status: Native specimen or observation codes retained.
+  permitted_use: 'Attribute the original providers and identify the conversion. Griffith, Daniel M (2023).
+    Dataset: Variation in leaf reflectance spectra across the California flora partitioned by evolutionary
+    history, geographic origin, and deep time. Version 1. https://doi.org/10.5281/zenodo.7537164'
+  access_policy: Open at the original provider. No raw files distributed here.
+origin_sources:
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/7537164/files/Griffith-etal-2022-Tilden-ASD-spectra-corrected-means-continuum-removal.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset: Variation in leaf reflectance spectra across the California flora partitioned by evolutionary
+    history, geographic origin, and deep time'
+  expected_files:
+  - Griffith-etal-2022-Tilden-ASD-spectra-corrected-means-continuum-removal.csv
+  alive: true
+  notes: Release 1. 10.5281/zenodo.7537164
+- kind: url
+  mode: raw
+  locator: https://zenodo.org/records/7537164/files/Griffith-etal-2022-Tilden-ASD-spectra-corrected-means.csv?download=1
+  access: open
+  license: CC-BY-4.0
+  title: 'Dataset: Variation in leaf reflectance spectra across the California flora partitioned by evolutionary
+    history, geographic origin, and deep time'
+  expected_files:
+  - Griffith-etal-2022-Tilden-ASD-spectra-corrected-means.csv
+  alive: true
+  notes: Release 1. 10.5281/zenodo.7537164
+publications: []
+dataverse:
+  instance: https://entrepot.recherche.data.gouv.fr
+retrieval:
+  schema_version: '1.0'
+  status: documented_only
+  canonical_hosted: false
+  routes: []
+  blockers: []
+reproducibility: {}

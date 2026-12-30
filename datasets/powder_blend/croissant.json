@@ -1,0 +1,301 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Ahmed Ramadan; Nicolas Abatzoglou; Ryan Gosselin (2025). In-Line Pharmaceutical Powder Blending Dataset for Calibration Transfer Algorithm Development and Validation. Version 1. https://doi.org/10.17632/8379rk6rph.1",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": [],
+  "description": "Twelve blending trials with timestamps and process configurations.\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "distribution": [
+    {
+      "@id": "file/X.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "nir",
+      "sha256": "2cdcd4b30ce7413075f0a9142bc4d1b807e55dbb44b510ab1502b23f2c220f9b"
+    },
+    {
+      "@id": "file/variables.parquet",
+      "@type": "cr:FileObject",
+      "encodingFormat": "application/vnd.apache.parquet",
+      "name": "variables",
+      "sha256": "e76041a14fddef2c1593a12aee71bf9a8dc62f381cff045cd3db54bd7f441f85"
+    }
+  ],
+  "keywords": [
+    "Pharmaceutical & forensic",
+    "NIR"
+  ],
+  "license": "CC-BY-4.0",
+  "name": "powder_blend",
+  "recordSet": [
+    {
+      "@id": "X",
+      "@type": "cr:RecordSet",
+      "description": "Spectra from source 'nir' (341 observations x 125 wavelengths).",
+      "field": [
+        {
+          "@id": "X/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Unique acquisition identity within this spectral source.",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        },
+        {
+          "@id": "X/spectrum",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Spectral intensities across the nm axis.",
+          "name": "spectrum",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "name": "X"
+    },
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "field": [
+        {
+          "@id": "variables/sample_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Sample identity (join key).",
+          "name": "sample_id",
+          "source": {
+            "extract": {
+              "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/trial",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'trial' (role metadata, type categorical).",
+          "name": "trial",
+          "source": {
+            "extract": {
+              "column": "trial"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/minutes",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'minutes' (role metadata, type categorical).",
+          "name": "minutes",
+          "source": {
+            "extract": {
+              "column": "minutes"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/nominal_pct",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'nominal_pct' (role target, type numeric, unit %).",
+          "name": "nominal_pct",
+          "source": {
+            "extract": {
+              "column": "nominal_pct"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/label",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'label' (role metadata, type categorical).",
+          "name": "label",
+          "source": {
+            "extract": {
+              "column": "label"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/configuration",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'configuration' (role metadata, type categorical).",
+          "name": "configuration",
+          "source": {
+            "extract": {
+              "column": "configuration"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/serial",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'serial' (role metadata, type categorical).",
+          "name": "serial",
+          "source": {
+            "extract": {
+              "column": "serial"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/temperature",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'temperature' (role metadata, type categorical).",
+          "name": "temperature",
+          "source": {
+            "extract": {
+              "column": "temperature"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/timestamp",
+          "@type": "cr:Field",
+          "dataType": "sc:Integer",
+          "description": "Variable 'timestamp' (role metadata, type categorical).",
+          "name": "timestamp",
+          "source": {
+            "extract": {
+              "column": "timestamp"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/speed_rpm",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'speed_rpm' (role metadata, type numeric).",
+          "name": "speed_rpm",
+          "source": {
+            "extract": {
+              "column": "speed_rpm"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/batch_kg",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'batch_kg' (role metadata, type numeric).",
+          "name": "batch_kg",
+          "source": {
+            "extract": {
+              "column": "batch_kg"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "name": "variables"
+    }
+  ],
+  "sameAs": [
+    "https://data.mendeley.com/public-files/datasets/8379rk6rph/files/c5746105-edb7-4a83-9fba-22454854dce4/file_downloaded"
+  ],
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "version": "1.0.0"
+}
