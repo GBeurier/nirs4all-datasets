@@ -76,3 +76,12 @@ pub use retrieve::{
 };
 #[cfg(feature = "net")]
 pub use verify::{verify_cached, VerifyEntry, VerifyResult};
+
+#[cfg(all(feature = "browser", feature = "net"))]
+pub mod table;
+
+#[cfg(feature = "browser")]
+mod workbook;
+
+#[cfg(all(feature = "browser", feature = "net"))]
+pub mod originals;

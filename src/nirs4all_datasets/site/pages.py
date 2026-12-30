@@ -581,6 +581,9 @@ def _pca_score_panel(source: dict[str, Any]) -> str:
     scope = f"Source {source_name}: {num(len(points))} plotted observations."
     if total is not None and total >= len(points):
         scope = f"Source {source_name}: {num(len(points))} of {num(total)} source observations are plotted."
+    native = projection.get("producer") == "nirs4all-preflight" and projection.get("metric_id") == "structure.pca_scores"
+    if native:
+        scope = f"Source {source_name} · {num(len(points))} of {num(projection['n_aggregated_samples'])} aggregated development samples, centered by Preflight."
     ev = projection.get("explained_variance_ratio") or []
     valid_ev = len(ev) >= 2 and all(_isnum(v) and 0 <= v <= 1 for v in ev[:2]) and sum(ev[:2]) <= 1 + 1e-9
     variance = "Explained variance is unavailable for this projection, so its coverage of spectral variation cannot be assessed."
@@ -591,18 +594,23 @@ def _pca_score_panel(source: dict[str, Any]) -> str:
             f"{covered * 100:.1f}% together; {(1 - covered) * 100:.1f}% remains outside this view."
         )
     svg = _zoom(charts.pca_score_scatter({"points": points, "explained_variance_ratio": ev[:2] if valid_ev else []}, title=f"{source_name} PCA score plot", width=520), cls="pca-score-chart", max_w=520)
+    omitted = "Original IDs, component loadings, preprocessing details and the observation selection method"
+    if native:
+        scope += " Points are evenly spaced in report order."
+        omitted = "Original IDs and component loadings"
     rows = [[str(i + 1), num(p["x"], nd=5), num(p["y"], nd=5)] for i, p in enumerate(points)]
     values = (
         '<details class="chart-values"><summary>View plotted PCA coordinates</summary>'
         '<p>Point numbers identify rows in this displayed coordinate list, not original observation or sample IDs. '
-        'Non-integer coordinates use up to five significant digits. Original IDs, component loadings, preprocessing details and the observation selection method are not supplied with this plot.</p>'
+        f'Non-integer coordinates use up to five significant digits. {omitted} are not supplied with this plot.</p>'
         + C.data_table("Plotted observation positions (not original sample IDs)", ["Point", "PC1 score", "PC2 score"], rows)
         + '</details>'
     )
+    unit = "Each dot represents an aggregated development sample. " if native else "Each dot is one observation; repeated measurements need not be distinct samples. "
     reading = (
         "Principal component analysis (PCA) summarizes spectral differences without using targets. "
         "The horizontal PC1 axis captures the largest variation; vertical PC2 captures the next largest direction of variation. "
-        "Each dot is one observation; repeated measurements need not be distinct samples. "
+        f"{unit}"
         "Scores are projection coordinates, not wavelengths or target values. Nearby dots have similar projections; "
         "separate groups or isolated dots are leads to inspect in the original spectra and acquisition metadata. "
         "Overlapping dots can differ in omitted dimensions. The dots have no class or batch labels, so this view cannot identify groups, "

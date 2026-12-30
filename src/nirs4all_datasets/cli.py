@@ -132,6 +132,8 @@ def import_standardized_cmd(
 def qualify(
     dataset_id: str,
     root: Path = typer.Option(Path("."), help="Registry root."),
+    native: bool = typer.Option(False, "--native", help="Use native IO, Preflight and Methods for intrinsic source assessment."),
+    synthetic: bool = typer.Option(False, "--synthetic", help="Label a synthetic native assessment explicitly."),
     anonymize: bool = typer.Option(False, "--anonymize", help="Also write card.anon.json (masked names, normalized Y) for the anonymized tier."),
 ) -> None:
     """(Re)build a dataset's identity card (card.json + card.md + croissant.json) from its canonical data."""
@@ -139,7 +141,7 @@ def qualify(
 
     descriptor = _descriptor(root, dataset_id)
     dataset_dir = root / "datasets" / dataset_id
-    card = run_qualify(dataset_dir, descriptor)
+    card = run_qualify(dataset_dir, descriptor, native=native, synthetic=synthetic)
     typer.echo(f"card: datasets/{dataset_id}/card.json (+ card.md, croissant.json)")
     if anonymize:
         from nirs4all_datasets.qualify.anonymize import anonymize_card

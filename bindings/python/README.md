@@ -1,30 +1,81 @@
 <!-- SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later -->
-# nirs4all-datasets-core (Python)
+# Native Python access to public tables
 
-The native (Rust) dataset-**acquisition** core of
-[`nirs4all-datasets`](https://github.com/GBeurier/nirs4all-datasets), exposed to
-Python via pyo3. It turns a dataset id into verified, cached canonical Parquet — and
-nothing else. The scientific *analysis* layer (cards, qualify, site, health) lives in
-pure Python in the `nirs4all-datasets` package.
+The `nirs4all-datasets` wheel includes the Rust extension `nirs4all_datasets._n4ds`.
+Use `nirs4all_datasets.native` for the public origin recipes shared with the
+browser. The main package also provides [other acquisition routes](../../README.md).
+
+See [native public datasets](../../docs/NATIVE.md) for original-file verification,
+the multi-instrument Butter example and exact operation coverage.
+
+## Inspect support offline
 
 ```python
-import json, nirs4all_datasets_core as core
+from nirs4all_datasets import native
 
-index = json.load(open("catalog/index.json"))     # the distributable descriptor+download contract
-resolved = core.resolve(index, "corn_eigenvector_nir")
-print(resolved["descriptor"]["sources"])          # neutral metadata; no provider Python needed
-status = core.fetch(resolved, {"token": "…"})       # download + SHA-256 verify + cache
-print(status["dir"])                                # <cache>/<id> (has canonical/dataset.json)
-core.verify_cached(resolved, status["dir"])          # offline re-check
+dataset_id = "canopy_treatment_2009_2016_to_cedar_ecosis"
+catalog = native.catalog()
+entry = next(item for item in catalog["datasets"] if item["id"] == dataset_id)
+for source in entry["sources"]:
+    print(source["id"], source["status"], source.get("reason", ""))
+    for resource in source["resources"]:
+        print(resource["name"], resource["url"])
 ```
 
-* `resolve(index, id) -> dict` — the version-pinned contract (tier, Dataverse pin,
-  per-file SHA-256, origins, retrieval, and the tier-sanitized descriptor).
-* `fetch(resolved, opts={cache_dir?, token?, instance?, timeout_secs?}) -> dict` —
-  downloads from the personal Dataverse (Access API by `file_id`, redirect-safe so the
-  `X-Dataverse-key` never reaches signed storage) or an OPEN Zenodo / figshare /
-  Dataverse origin; streams with an incremental SHA-256 + atomic write.
-* `verify_cached(resolved, dir) -> dict` — offline integrity re-check.
+A public catalog entry can have an unsupported recipe. Check the source status
+before choosing a recipe. Each export prepares one source. For workbooks
+with several sources, choose one explicitly with `source_id`. Unsupported
+sources and unknown categories raise an error before writing any prepared data.
 
-Build from source needs a Rust toolchain (`maturin develop`); released wheels are
-prebuilt per platform.
+## Use a table
+
+```python
+# Use the cache or download the original from the author's URL.
+table = native.get(dataset_id, cache_dir="./cache", max_total_bytes=100_000_000)
+print(table.csv, table.io_spec, table.provenance)
+
+# Alternatively use an existing original file and write a lasting copy offline.
+saved = native.export_csv(
+    dataset_id,
+    "canopy-export",
+    path="./originals/e244_multispec_raw_data.csv",
+    source_id="X",
+)
+```
+
+`path` accepts the exact published filename or its containing directory.
+It disables network access. The download limit applies to transfers. Local
+and cached files can be larger. Preparation reads the original into memory.
+
+`get` uses temporary output until the Python process exits unless you pass
+`output_dir`. Both calls require an explicit destination to be a new directory
+under an existing parent. Keep the three output files together when moving them.
+
+* The CSV contains spectral columns, mapped targets, identifiers and metadata.
+* `io.json` declares column roles, units and identity with a relative CSV path.
+  `table.to_io_spec()` returns a fresh dictionary using an absolute path.
+* `provenance.json` records the recipe profile and version, identity policy,
+  acquisition route, original and prepared CSV hashes, and target mappings.
+  `verified` indicates that the original matches a pinned SHA-256. For
+  `observed-unpinned`, the digest identifies the received bytes and the
+  recipe supplies no expected checksum for independent verification.
+
+With the `[io]` extra, load either the object or the portable declaration.
+
+```python
+import nirs4all_io
+
+assembled = nirs4all_io.load(table, target="assembled")
+restored = nirs4all_io.load(saved.io_spec, target="assembled")
+```
+
+The `[nirs4all]` extra accepts `table` as the dataset in
+`nirs4all.run(recipe, table)` through the same `to_io_spec()` adapter.
+Select a recipe appropriate to the target and observation identities. The
+example records observation identity only.
+
+## Development
+
+From the repository root, build the embedded extension with `maturin develop`
+and run `python -m pytest tests/test_native_table.py`. The tests use synthetic
+rows and a local origin cache. IO and SDK checks require their respective extras.

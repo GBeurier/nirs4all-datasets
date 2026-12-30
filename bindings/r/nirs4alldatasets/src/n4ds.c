@@ -17,7 +17,7 @@ static const char *opt_cstr(SEXP s) {
     SEXP e = STRING_ELT(s, 0);
     if (e == NA_STRING)
         return NULL;
-    return CHAR(e);
+    return Rf_translateCharUTF8(e);
 }
 
 static const char *req_cstr(SEXP s, const char *what) {
@@ -27,7 +27,7 @@ static const char *req_cstr(SEXP s, const char *what) {
     return p;
 }
 
-// The three data calls share the (ctx, const char*, const char*, char**) shape.
+// The data calls share the (ctx, const char*, const char*, char**) shape.
 typedef enum n4ds_status_t (*json_fn)(struct n4ds_context_t *, const char *, const char *, char **);
 
 static SEXP call_json(json_fn fn, SEXP arg1, SEXP arg2, const char *n1, const char *n2) {
@@ -45,7 +45,7 @@ static SEXP call_json(json_fn fn, SEXP arg1, SEXP arg2, const char *n1, const ch
         n4ds_context_destroy(ctx);
         Rf_error("n4ds error: %s", buf);
     }
-    SEXP res = PROTECT(Rf_mkString(out ? out : ""));
+    SEXP res = PROTECT(Rf_ScalarString(Rf_mkCharCE(out ? out : "", CE_UTF8)));
     n4ds_string_free(out);
     n4ds_context_destroy(ctx);
     UNPROTECT(1);
@@ -72,6 +72,18 @@ SEXP r_n4ds_verify_cached(SEXP resolved_json, SEXP dir) {
     return call_json(n4ds_verify_cached, resolved_json, dir, "resolved_json", "dir");
 }
 
+SEXP r_n4ds_table_catalog(SEXP opts_json, SEXP unused) {
+    return call_json(n4ds_table_catalog, opts_json, unused, "opts_json", "unused");
+}
+
+SEXP r_n4ds_get_table(SEXP dataset_id, SEXP opts_json) {
+    return call_json(n4ds_get_table, dataset_id, opts_json, "dataset_id", "opts_json");
+}
+
+SEXP r_n4ds_originals(SEXP dataset_id, SEXP opts_json) {
+    return call_json(n4ds_originals, dataset_id, opts_json, "dataset_id", "opts_json");
+}
+
 SEXP r_n4ds_abi_version(void) {
     char *v = n4ds_abi_version();
     SEXP res = PROTECT(Rf_mkString(v ? v : ""));
@@ -86,6 +98,9 @@ static const R_CallMethodDef call_methods[] = {
     {"r_n4ds_retrieve_raw", (DL_FUNC)&r_n4ds_retrieve_raw, 2},
     {"r_n4ds_prepare_raw", (DL_FUNC)&r_n4ds_prepare_raw, 2},
     {"r_n4ds_verify_cached", (DL_FUNC)&r_n4ds_verify_cached, 2},
+    {"r_n4ds_table_catalog", (DL_FUNC)&r_n4ds_table_catalog, 2},
+    {"r_n4ds_get_table", (DL_FUNC)&r_n4ds_get_table, 2},
+    {"r_n4ds_originals", (DL_FUNC)&r_n4ds_originals, 2},
     {"r_n4ds_abi_version", (DL_FUNC)&r_n4ds_abi_version, 0},
     {NULL, NULL, 0}};
 

@@ -7,6 +7,10 @@ surface is stable in shape but may still change before `1.0`.
 
 ## [0.6.0] - 2026-12-30
 
+- Add the [native public catalog](docs/NATIVE.md), raw inventories, local verification and source-specific CSV/IO exports. The additive C ABI 0.4.0 exposes catalog, originals and table calls.
+- Decode Butter workbooks with Formats and align instrument and reference sheets in IO. Share the preparation code across native and browser hosts.
+- Add native CLI routes to Preflight and Core. Allow the catalog host to select shared intrinsic assessments and plot centered development scores.
+
 - Support explicit local preparation, raw file selection, IO and nirs4all outputs, and versioned standard exports in Python. Preserve authorization on private service reads, including cache hits.
 - Add an instrument signal export through the embedded Formats readers and private snapshot comparisons that distinguish ZIP repacking from changed measurements.
 - Share streaming transfers, conditional resume and bounded retries across raw and canonical Rust downloads. Expose download warnings and transfer budgets through the Python client.

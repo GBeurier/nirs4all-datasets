@@ -27,6 +27,11 @@ passes `{name, bytes: Uint8Array}` inputs to `prepareBrowserDataset(planJson, fi
 Pass its `files`, `record_sets` and unchanged `spec` to IO's `assembleDataset`.
 No network, filesystem, inference, numerical method or upload is executed here.
 
+`getTable(id, sourceId, bytes)` combines resolution and preparation for a single
+original. The `public-reference-workbook-v1` profile decodes the pinned Butter
+workbook and joins the selected instrument to the reference sheet by ID.
+See [native public datasets](../../docs/NATIVE.md) for examples and scope.
+
 The initial `public-single-table-v1` profile uses the existing owner recipes and
 IO's table reader. It preserves axis aliases, target maps, sample/observation
 identity, missing cells and original metadata. Other recipes, joins, filters,
@@ -43,14 +48,13 @@ The index and existing `resolve()` results are not rewritten. Declared numeric
 targets with unsupported nonnumeric/censored content are refused, never
 silently recast as categories.
 
-Origin hashes are not supplied by these existing recipes. The actual downloaded
-SHA-256 is retained as `observed-unpinned`; historical canonical checksums are
-never reused as origin pins. `canonical_identity_claimed` remains false. This
-fresh original-source profile does not claim equality to historical canonical
-file bytes. Original `resolve()` and SHA-256 contracts remain unchanged.
+The workbook profile checks the expected SHA-256 before decoding. Unpinned
+single-table recipes retain the actual digest as `observed-unpinned`. Canonical
+checksums apply only to the historical canonical files. The original-source
+profile records `canonical_identity_claimed` as false.
 
-Regenerate/check only the public metadata projection with
-`python3 scripts/generate_browser_origin_metadata.py [--check]` from the root.
+Check the public metadata projection in the installed project environment with
+`python scripts/generate_browser_origin_metadata.py --check` from the root.
 After building, `python3 scripts/stage_wasm_package.py bindings/wasm/pkg-web`
 stages the exact locked Rust license closure. The release workflow does the same
 for `pkg-node` before packing; generated legal files are part of the distribution.

@@ -18,6 +18,8 @@ use crate::download::{is_web_page, Download};
 use crate::error::{Error, Result};
 use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
+mod mendeley;
+
 use crate::origins::{ckan, dataverse, figshare, zenodo};
 
 const DEFAULT_MAX_TOTAL_BYTES: u64 = 1_000_000_000;
@@ -179,7 +181,9 @@ pub fn retrieve_raw(
     let mut all_ok = true;
     let mut all_verified = true;
 
-    let resources = if route.resources.is_empty() {
+    let resources = if route.provider == "mendeley" {
+        mendeley::resolve(route, http)?
+    } else if route.resources.is_empty() {
         match resources_from_route(route, http) {
             Ok(resources) => resources,
             Err(err) => {

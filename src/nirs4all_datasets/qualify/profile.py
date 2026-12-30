@@ -31,7 +31,7 @@ from nirs4all_datasets.canonical import resolve_config
 from nirs4all_datasets.curation import card_curation
 from nirs4all_datasets.manifest import metadata_hash, processing_hash, read_manifest, sha256_bytes, sha256_file
 from nirs4all_datasets.qualify import anonymize, croissant, datasheet, metrics, registry
-from nirs4all_datasets.schema import DatasetDescriptor, Variable, VariableRole, VarType
+from nirs4all_datasets.schema import DatasetDescriptor, Tier, Variable, VariableRole, VarType
 
 SCHEMA_VERSION = "2.0"
 _OBS_KEY = "observation_id"
@@ -650,6 +650,14 @@ def build_card(
         "warnings": warnings,
     }
     if assessment_mode == "shared":
+        if descriptor.tier == Tier.PUBLIC and selector.get("context_id", "").startswith("intrinsic/io-train/v1/"):
+            from nirs4all_datasets.qualify.native import score_plot
+
+            by_id = {section["source_id"]: section for section in source_sections}
+            for assessment in intrinsic:
+                plot = score_plot(assessment)
+                if plot is not None:
+                    by_id[assessment["source_id"]]["spectral"]["score_plot"] = plot
         card["assessments"] = card_assessments(intrinsic, view_id=assessment_view)
         card["assessment_selection"] = {"selector": selector, "view_id": assessment_view}
         card["assessment_mode"] = "shared"
@@ -666,7 +674,7 @@ def write_card(card: dict[str, Any], path: str | Path) -> None:
     os.replace(tmp, path)
 
 
-def qualify(dataset_dir: str | Path, descriptor: DatasetDescriptor, *, compute_assets: bool = True, compute_pca: bool = True) -> dict[str, Any]:
+def qualify(dataset_dir: str | Path, descriptor: DatasetDescriptor, *, compute_assets: bool = True, compute_pca: bool = True, native: bool = False, synthetic: bool = False) -> dict[str, Any]:
     """Build, render assets for, and write ``<dataset_dir>/card.json``; return the card.
 
     The single qualify-stage entry point: it (re)derives the card from the canonical bytes (so a
@@ -681,7 +689,15 @@ def qualify(dataset_dir: str | Path, descriptor: DatasetDescriptor, *, compute_a
     dataset cannot leak through any tracked or served artifact. Returns the written (public) card.
     """
     dataset_dir = Path(dataset_dir)
-    full_card = build_card(dataset_dir, descriptor, compute_assets=compute_assets, compute_pca=compute_pca)
+    if native:
+        from nirs4all_datasets.qualify.native import assess_sources
+
+        selector = assess_sources(dataset_dir, descriptor, synthetic=synthetic)
+        full_card = build_card(dataset_dir, descriptor, compute_assets=False, compute_pca=False, assessment_mode="shared", assessment_selector=selector)
+    else:
+        if synthetic:
+            raise ValueError("synthetic origin labeling requires native assessment")
+        full_card = build_card(dataset_dir, descriptor, compute_assets=compute_assets, compute_pca=compute_pca)
     card = anonymize.public_card(full_card, descriptor.tier)
     pub_descriptor = anonymize.public_descriptor(descriptor)
     write_card(card, dataset_dir / "card.json")

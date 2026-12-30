@@ -331,8 +331,8 @@ IO_REPO="$RESOLVED_REPO"
 #    artefacts), build.rs (the capi's cbindgen header-gen — dropped below), and
 #    dotfiles. This captures Cargo.toml + src/ plus the capi's include/ (the
 #    committed header) and abi/ (the ld version script, unused once build.rs is
-#    gone). The datasets core pulls in NO include_str! data dirs. These plain dirs
-#    ship in the tarball as-is.
+#    gone). The embedded public catalog lives in the core's src/ directory.
+#    These plain dirs ship in the tarball as-is.
 rm -rf "$VENDORED" "$VENDOR_ARCHIVE" "$RUST/vendor" "$RUST/patched-readers" "$RUST/.cargo" "$RUST/Cargo.lock"
 mkdir -p "$VENDORED"
 
@@ -616,7 +616,7 @@ readme = "README.md"
 [workspace.dependencies]
 nirs4all-datasets-core = { path = "vendored/nirs4all-datasets-core", version = "${WS_VERSION}" }
 nirs4all-formats-core = { path = "vendored/nirs4all-formats-core", version = "${FORMATS_REQUIREMENT}" }
-nirs4all-formats = { path = "vendored/nirs4all-formats", version = "${FORMATS_REQUIREMENT}" }
+nirs4all-formats = { path = "vendored/nirs4all-formats", version = "${FORMATS_REQUIREMENT}", default-features = false }
 nirs4all-io-core = { path = "vendored/nirs4all-io-core", version = "${IO_REQUIREMENT}" }
 nirs4all-io = { path = "vendored/nirs4all-io", version = "${IO_REQUIREMENT}" }
 serde = { version = "1.0", features = ["derive"] }

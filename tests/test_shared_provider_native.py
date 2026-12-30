@@ -89,3 +89,43 @@ def test_real_preflight_count_and_mask_are_served_without_legacy_substitution(tm
     assert canonical_content_hash(out) == digest
     assert hashlib.sha256(binary.read_bytes()).hexdigest() == binary_hash
     (tmp_path / "native-integration-receipt.json").write_text(json.dumps({"status": "PASS", "producer_executable": str(binary), "producer_sha256": binary_hash, "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(), "canonical_content_hash": digest, "expected_missing_cells": 3, "expected_n_cells": 24, "raw_nan_cells": 2, "finite_masked_cells": 1, "engine_version": assessment["engine_version"], "protocol_version": assessment["protocol_version"], "native_report_lossless": True, "legacy_card_unchanged": True, "canonical_content_unchanged": True, "legacy_kernels_forbidden": True, "commands": receipts}, indent=2))
+
+
+@pytest.mark.skipif(not all(os.environ.get(key) for key in ("NIRS4ALL_DATASETS_CLI", "NIRS4ALL_PREFLIGHT_CLI", "N4M_LIBRARY_PATH")), reason="requires installed Datasets, Preflight and Methods")
+def test_native_card_excludes_held_out_rows_and_keeps_source_identity(canonical_dataset, monkeypatch):
+    from nirs4all_datasets.qualify import metrics
+    from nirs4all_datasets.qualify.profile import qualify
+
+    ids = [f"o{i}" for i in range(10)]
+    samples = {obs: f"s{i}" for i, obs in enumerate(ids)}
+    out, descriptor = canonical_dataset("native_card", blocks=("X1", "X2"), block_obs={"X1": ids, "X2": ids[::-1]},
+                                        sample_of=samples, split={obs: "train" if i < 7 else "test" for i, obs in enumerate(ids)})
+    original = canonical_content_hash(out)
+    monkeypatch.setattr(metrics, "_basic_pca", lambda *_a, **_kw: pytest.fail("unexpected legacy PCA"))
+    card = qualify(out, descriptor, native=True, synthetic=True)
+    assert card["qualification_provenance"]["assessment_mode"] == "shared"
+    assert {a["source_id"] for a in card["assessments"]} == {"X1", "X2"}
+    for report in read_assessments(out, descriptor.id):
+        assert report["report"]["data_origin"] == "synthetic"
+        metric = next(m for m in report["metrics"] if m["metric_id"] == "integrity.missing_cells")
+        assert metric["native_metric"]["denominators"]["n_cells"] == 14
+    assert canonical_content_hash(out) == original
+
+
+def test_display_pca_is_bound_to_source_protocol_and_population() -> None:
+    from nirs4all_datasets.qualify.native import score_plot
+    from nirs4all_datasets.site.pages import _pca_score_panel
+
+    metric = {"metric_id": "structure.pca_scores", "protocol_version": "0.1.0", "source_id": "X1", "target_id": None, "population_id": "development_real",
+              "view_id": "canonical:centered", "status": "computed", "denominators": {"n_aggregated_samples": 3},
+              "value": {"scores": [[-1.0, 0.1, 0.2], [0.1, -0.5, 0], [0.9, 0.4, -0.2]], "sample_ids": ["private1", "private2", "private3"]}}
+    assessment = {"source_id": "X1", "scope": "intrinsic", "engine_version": "0.3.0", "population_id": "development_real", "producer": "nirs4all-preflight", "report": {"metrics": [metric]}}
+    plot = score_plot(assessment)
+    assert plot is not None and plot["points"][0] == {"x": -1.0, "y": 0.1}
+    html = _pca_score_panel({"source_id": "X1", "n_observations": 7, "spectral": {"score_plot": plot}})
+    assert "3 of 3 aggregated development samples" in html
+    assert "private1" not in json.dumps(plot) and "private1" not in html
+    for change in ({"source_id": "X2"}, {"population_id": "heldout"}, {"scope": "task"}):
+        assert score_plot({**assessment, **change}) is None
+    metric["protocol_version"] = "0.2.0"
+    assert score_plot(assessment) is None

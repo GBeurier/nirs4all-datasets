@@ -145,4 +145,34 @@ enum n4ds_status_t n4ds_verify_cached(struct n4ds_context_t *ctx,
                                       const char *dir,
                                       char **out);
 
+// Retrieve a supported public table or read a local original, then write its
+// prepared CSV, relative IO spec and provenance. Options: source_id, output_dir,
+// optional path and retrieval options. Returns a JSON object with the paths.
+//
+// # Safety
+// All pointers must be valid for the call; out must be writable.
+enum n4ds_status_t n4ds_get_table(struct n4ds_context_t *ctx,
+                                  const char *dataset_id,
+                                  const char *opts_json,
+                                  char **out);
+
+// Retrieve declared public originals or verify a named local inventory without preparation.
+//
+// # Safety
+// All pointers must be valid for the call. The output must be writable.
+enum n4ds_status_t n4ds_originals(struct n4ds_context_t *ctx,
+                                  const char *dataset_id,
+                                  const char *opts_json,
+                                  char **out);
+
+// Return the embedded public origin catalog with per-source capabilities.
+// Both reserved arguments must be empty strings.
+//
+// # Safety
+// All pointers must be valid for the call; out must be writable.
+enum n4ds_status_t n4ds_table_catalog(struct n4ds_context_t *ctx,
+                                      const char *options,
+                                      const char *reserved,
+                                      char **out);
+
 #endif  /* NIRS4ALL_DATASETS_H */

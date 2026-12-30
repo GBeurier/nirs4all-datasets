@@ -25,8 +25,6 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features
-      - name: Check embedded public origin metadata
-        run: python3 scripts/generate_browser_origin_metadata.py --check
       - name: Build core (no default features)
         run: cargo build -p nirs4all-datasets-core --no-default-features
 
@@ -96,13 +94,15 @@ jobs:
       - name: Install maturin
         run: uv tool install maturin
       - name: Install (editable, with the native acquisition extension)
-        # The root pyproject is a maturin project: `uv pip install -e .[dev]`
+        # The root pyproject is a maturin project: `uv pip install --no-sources -e .[dev,io]`
         # builds the embedded `nirs4all_datasets._n4ds` Rust extension and the
         # pure-Python analysis layer together. The nirs4all card-metric bridge is
         # a separate optional extra (unpublished editable nirs4all), skipped here.
         run: |
           uv venv --clear
-          uv pip install -e ".[dev]"
+          uv pip install --no-sources -e ".[dev,io]"
+      - name: Check embedded public origin metadata
+        run: uv run --no-sync python scripts/generate_browser_origin_metadata.py --check
       - name: Ruff
         run: uv run --no-sync ruff check .
       - name: Mypy

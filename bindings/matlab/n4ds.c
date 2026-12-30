@@ -5,6 +5,8 @@
  *   n4ds('fetch',         resolved_json[, opts_json]) -> char (fetch status)
  *   n4ds('retrieve_raw',  request_json[, opts_json]) -> char (raw retrieval status)
  *   n4ds('prepare_raw',   request_json[, opts_json]) -> char (raw preparation status)
+ *   n4ds('table_catalog')                           -> char (public origin metadata)
+ *   n4ds('get_table',     dataset_id, opts_json)    -> char (CSV, IO spec and provenance paths)
  *   n4ds('verify_cached', resolved_json, dir)        -> char (verify report)
  *   n4ds('abi_version')                              -> char
  *
@@ -19,10 +21,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *opt_arg(int nrhs, const mxArray *prhs[], int idx) {
+static char *opt_arg(int nrhs, const mxArray *prhs[], int idx) {
     if (idx >= nrhs || mxIsEmpty(prhs[idx]) || !mxIsChar(prhs[idx]))
         return NULL;
-    return mxArrayToString(prhs[idx]); /* leaks per call; the MEX process is short-lived */
+    return mxArrayToString(prhs[idx]);
 }
 
 static void raise_ctx(struct n4ds_context_t *ctx) {
@@ -51,16 +53,29 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("n4ds:ctx", "failed to create context");
 
     if (strcmp(cmd, "abi_version") == 0) {
+        mxFree(cmd);
         n4ds_context_destroy(ctx);
         plhs[0] = owned_to_mx(n4ds_abi_version());
         return;
     }
 
-    const char *a1 = opt_arg(nrhs, prhs, 1);
-    const char *a2 = opt_arg(nrhs, prhs, 2);
+    char *a1 = opt_arg(nrhs, prhs, 1);
+    char *a2 = opt_arg(nrhs, prhs, 2);
     char *out = NULL;
     enum n4ds_status_t st;
-    if (strcmp(cmd, "resolve") == 0) {
+    if (strcmp(cmd, "table_catalog") == 0) {
+        if (nrhs != 1) {
+            n4ds_context_destroy(ctx);
+            mexErrMsgIdAndTxt("n4ds:arg", "table_catalog takes no arguments");
+        }
+        st = n4ds_table_catalog(ctx, "", "", &out);
+    } else if (strcmp(cmd, "get_table") == 0 || strcmp(cmd, "originals") == 0) {
+        if (nrhs != 3 || a1 == NULL || a2 == NULL) {
+            n4ds_context_destroy(ctx);
+            mexErrMsgIdAndTxt("n4ds:arg", "Expected (dataset_id, opts_json)");
+        }
+        st = (strcmp(cmd, "originals") == 0 ? n4ds_originals : n4ds_get_table)(ctx, a1, a2, &out);
+    } else if (strcmp(cmd, "resolve") == 0) {
         if (a1 == NULL || a2 == NULL) {
             n4ds_context_destroy(ctx);
             mexErrMsgIdAndTxt("n4ds:arg", "resolve requires (index_json, dataset_id)");
@@ -95,6 +110,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("n4ds:cmd", "unknown command '%s'", cmd);
         return;
     }
+    mxFree(cmd);
+    if (a1) mxFree(a1);
+    if (a2) mxFree(a2);
     if (st != N4DS_OK)
         raise_ctx(ctx);
     n4ds_context_destroy(ctx);

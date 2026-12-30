@@ -3,6 +3,11 @@
 //! `catalog/index.json` and resolves / fetches / verifies a dataset, printing JSON.
 //! It doubles as the cross-binding parity oracle (every binding must agree with it).
 
+mod analysis;
+use nirs4all_datasets_core::browser::browser_catalog;
+use nirs4all_datasets_core::originals::{originals, OriginalOptions};
+use nirs4all_datasets_core::table::{export_table, TableOptions};
+use nirs4all_datasets_core::RetrieveOptions;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -26,6 +31,68 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// List public records with per-source original preparation capabilities.
+    Catalog,
+    /// Retrieve original files under the public access policy, without preparing them.
+    Originals {
+        id: String,
+        #[arg(long)]
+        path: Option<PathBuf>,
+        #[arg(long)]
+        cache_dir: Option<String>,
+        #[arg(long)]
+        max_total_bytes: Option<u64>,
+        #[arg(long)]
+        timeout_secs: Option<u64>,
+    },
+    /// Acquire or read one original and write CSV, IO specification and provenance.
+    #[command(visible_alias = "export")]
+    Get {
+        id: String,
+        #[arg(long, default_value = "X")]
+        source: String,
+        /// Use this file or directory offline. Never falls back to the network.
+        #[arg(long)]
+        path: Option<PathBuf>,
+        /// A new output directory.
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value="csv", value_parser=["csv"])]
+        format: String,
+        #[arg(long)]
+        cache_dir: Option<String>,
+        #[arg(long)]
+        max_total_bytes: Option<u64>,
+        #[arg(long)]
+        timeout_secs: Option<u64>,
+    },
+    /// Produce a local intrinsic report through nirs4all-io and Preflight.
+    Qualify {
+        #[arg(long)]
+        spec: PathBuf,
+        #[arg(long, default_value = "n4pf")]
+        preflight: PathBuf,
+        #[arg(long)]
+        methods_library: Option<PathBuf>,
+        /// Label a known synthetic fixture explicitly.
+        #[arg(long)]
+        synthetic: bool,
+    },
+    /// Execute a user-selected JSON pipeline via Core on a prepared IO dataset.
+    Run {
+        #[arg(long)]
+        spec: PathBuf,
+        #[arg(long)]
+        recipe: PathBuf,
+        #[arg(long)]
+        run_id: String,
+        #[arg(long, default_value = "nirs4all-core-archive")]
+        core: PathBuf,
+        #[arg(long)]
+        methods_library: Option<PathBuf>,
+        #[arg(long)]
+        random_state: Option<u64>,
+    },
     /// Print a dataset's resolved descriptor+download contract (JSON).
     Resolve {
         /// Path to catalog/index.json.
@@ -86,6 +153,82 @@ fn load_index(path: &PathBuf) -> Result<Index, String> {
 
 fn run() -> Result<String, String> {
     match Cli::parse().command {
+        Command::Catalog => Ok(browser_catalog().to_string()),
+        Command::Originals {
+            id,
+            path,
+            cache_dir,
+            max_total_bytes,
+            timeout_secs,
+        } => {
+            let client = UreqClient::new(timeout_secs.unwrap_or(300));
+            let result = originals(
+                &id,
+                &OriginalOptions {
+                    path,
+                    retrieval: RetrieveOptions {
+                        cache_dir,
+                        max_total_bytes,
+                        timeout_secs,
+                    },
+                },
+                &client,
+            )
+            .map_err(|e| e.to_string())?;
+            let report = serde_json::to_string(&result).map_err(|e| e.to_string())?;
+            if !result.ok {
+                return Err(report);
+            }
+            Ok(report)
+        }
+        Command::Get {
+            id,
+            source,
+            path,
+            out,
+            cache_dir,
+            max_total_bytes,
+            timeout_secs,
+            ..
+        } => {
+            let client = UreqClient::new(timeout_secs.unwrap_or(300));
+            let opts = TableOptions {
+                source_id: source,
+                path,
+                output_dir: out,
+                retrieval: RetrieveOptions {
+                    cache_dir,
+                    max_total_bytes,
+                    timeout_secs,
+                },
+            };
+            export_table(&id, &opts, &client)
+                .map(|v| v.to_string())
+                .map_err(|e| e.to_string())
+        }
+        Command::Qualify {
+            spec,
+            preflight,
+            methods_library,
+            synthetic,
+        } => analysis::qualify(&spec, &preflight, methods_library, synthetic)
+            .map_err(|e| e.to_string()),
+        Command::Run {
+            spec,
+            recipe,
+            run_id,
+            core,
+            methods_library,
+            random_state,
+        } => analysis::run(
+            &spec,
+            &recipe,
+            &run_id,
+            &core,
+            methods_library,
+            random_state,
+        )
+        .map_err(|e| e.to_string()),
         Command::Resolve { index, id } => {
             let index = load_index(&index)?;
             let resolved = resolve(&index, &id).map_err(|e| e.to_string())?;

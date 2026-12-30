@@ -1,5 +1,5 @@
 % SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
-% Smoke test for the MATLAB/Octave binding (offline: resolve / verify / abi).
+% Offline smoke test for the MATLAB/Octave binding.
 % Assumes the `n4ds` mex is on the path (run from bindings/matlab after build.m).
 template = ['{`schema`:`1.0`,`n_datasets`:1,`datasets`:{`demo`:{' ...
   '`tier`:`public`,' ...
@@ -49,5 +49,6 @@ end
 assert(rejected, 'manual route was not rejected by prepare_raw');
 
 assert(~isempty(n4ds('abi_version')), 'empty abi_version');
+smoke_table();
 
 disp('matlab/octave binding smoke OK');

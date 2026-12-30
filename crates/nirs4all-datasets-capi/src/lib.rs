@@ -21,9 +21,9 @@ use nirs4all_datasets_core::retrieve::{RetrieveOptions, RetrieveRequest};
 use nirs4all_datasets_core::{fetch, resolve_json, retrieve_raw, verify_cached, Error, UreqClient};
 
 /// ABI version string. Independent of crate semver; bump on an ABI change.
-pub const N4DS_ABI_VERSION: &str = "0.3.0";
+pub const N4DS_ABI_VERSION: &str = "0.4.0";
 const ABI_MAJOR: u32 = 0;
-const ABI_MINOR: u32 = 3;
+const ABI_MINOR: u32 = 4;
 
 /// Status code returned by every fallible call. `N4DS_OK == 0`.
 #[repr(C)]
@@ -352,5 +352,98 @@ pub unsafe extern "C" fn n4ds_verify_cached(
         let report = verify_cached(&resolved, Path::new(dir))?;
         Ok(serde_json::to_string(&report)?)
     })();
+    finish(ctx, out, result)
+}
+
+/// Retrieve a supported public table or read a local original, then write its
+/// prepared CSV, relative IO spec and provenance. Options: source_id, output_dir,
+/// optional path and retrieval options. Returns a JSON object with the paths.
+///
+/// # Safety
+/// All pointers must be valid for the call; out must be writable.
+#[no_mangle]
+pub unsafe extern "C" fn n4ds_get_table(
+    ctx: *mut n4ds_context_t,
+    dataset_id: *const c_char,
+    opts_json: *const c_char,
+    out: *mut *mut c_char,
+) -> n4ds_status_t {
+    use nirs4all_datasets_core::table::{export_table, TableOptions};
+    catalog_call(ctx, dataset_id, opts_json, out, |id, opts| {
+        let options: TableOptions = serde_json::from_str(opts)?;
+        let client = UreqClient::new(options.retrieval.timeout_secs.unwrap_or(300));
+        Ok(serde_json::to_string(&export_table(
+            id, &options, &client,
+        )?)?)
+    })
+}
+
+/// Retrieve declared public originals or verify a named local inventory without preparation.
+///
+/// # Safety
+/// All pointers must be valid for the call. The output must be writable.
+#[no_mangle]
+pub unsafe extern "C" fn n4ds_originals(
+    ctx: *mut n4ds_context_t,
+    dataset_id: *const c_char,
+    opts_json: *const c_char,
+    out: *mut *mut c_char,
+) -> n4ds_status_t {
+    use nirs4all_datasets_core::originals::{originals, OriginalOptions};
+    catalog_call(ctx, dataset_id, opts_json, out, |id, opts| {
+        let options: OriginalOptions = serde_json::from_str(opts)?;
+        let client = UreqClient::new(options.retrieval.timeout_secs.unwrap_or(300));
+        Ok(serde_json::to_string(&originals(id, &options, &client)?)?)
+    })
+}
+
+unsafe fn catalog_call(
+    ctx: *mut n4ds_context_t,
+    dataset_id: *const c_char,
+    opts_json: *const c_char,
+    out: *mut *mut c_char,
+    call: impl FnOnce(&str, &str) -> Result<String, Error>,
+) -> n4ds_status_t {
+    clear_error(ctx);
+    if out.is_null() {
+        set_error(ctx, "out pointer is null");
+        return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
+    }
+    *out = std::ptr::null_mut();
+    let result = (|| -> Result<String, Error> {
+        let id = cstr(dataset_id)
+            .ok_or_else(|| Error::InvalidArgument("expected UTF-8 dataset_id".into()))?;
+        let opts = cstr(opts_json)
+            .ok_or_else(|| Error::InvalidArgument("expected UTF-8 options".into()))?;
+        call(id, opts)
+    })();
+    finish(ctx, out, result)
+}
+
+/// Return the embedded public origin catalog with per-source capabilities.
+/// Both reserved arguments must be empty strings.
+///
+/// # Safety
+/// All pointers must be valid for the call; out must be writable.
+#[no_mangle]
+pub unsafe extern "C" fn n4ds_table_catalog(
+    ctx: *mut n4ds_context_t,
+    options: *const c_char,
+    reserved: *const c_char,
+    out: *mut *mut c_char,
+) -> n4ds_status_t {
+    clear_error(ctx);
+    if out.is_null() {
+        set_error(ctx, "out pointer is null");
+        return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
+    }
+    *out = std::ptr::null_mut();
+    let result = if cstr(options) == Some("") && cstr(reserved) == Some("") {
+        Ok(nirs4all_datasets_core::browser::browser_catalog().to_string())
+    } else {
+        Err(Error::InvalidArgument(
+            "table_catalog requires empty options".into(),
+        ))
+    };
     finish(ctx, out, result)
 }

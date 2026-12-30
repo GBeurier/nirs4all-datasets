@@ -1,7 +1,74 @@
-# R binding platforms
+# R bindings
 
-The native R package compiles the acquisition core with its normal `net` and
-`prepare` features. HTTPS keeps the native ureq/rustls transport and certificate
+The `nirs4alldatasets` package uses the Rust acquisition library through the C
+ABI. Install `jsonlite` in the R environment first. From the repository root,
+`bash bindings/r/build_and_test.sh` vendors the native dependencies, installs
+the package and runs the offline smoke tests. The R runtime needs no Python.
+
+See [native public datasets](../../docs/NATIVE.md) for original-file verification,
+the multi-instrument Butter example and exact operation coverage.
+
+## Public single-table datasets
+
+Use the embedded catalog offline to check the available source IDs, original
+filenames and supported operations. The catalog also includes public records
+outside the `public-single-table-v1` profile. A source with status `unsupported`
+has a reason. The recipe rejects an unsupported source before acquisition.
+
+```r
+library(nirs4alldatasets)
+id <- "canopy_treatment_2009_2016_to_cedar_ecosis"
+entries <- n4ds_catalog()$datasets
+entry <- entries[[match(id, vapply(entries, `[[`, character(1), "id"))]]
+source <- entry$sources[[1]]
+stopifnot(source$status == "supported")
+source$resources[[1]]$name
+
+# Read a local copy of e244_multispec_raw_data.csv without network access.
+ds <- n4ds_get(id, source_id = source$id, path = "~/Downloads")
+head(ds$data)
+ds$spec$sources[[1]]$columns
+ds$proof$downloads[[1]]$sha256
+
+# The separate nirs4all R package accepts the IO file directly.
+if (requireNamespace("nirs4all", quietly = TRUE)) {
+  cohort <- nirs4all::nirs4all_dataset(ds$io_spec)
+}
+```
+
+`path` accepts a file with the provider's original name or a directory
+containing that file. Omit it to use the native origin cache and download
+missing originals from the provider. The optional `cache_dir`, `timeout_secs`
+and `max_total_bytes` settings control retrieval. The byte limit applies to
+downloads. It does not bound working memory or the space needed for preparation.
+
+```r
+# Export directly from the origin to a new directory without loading an R data frame.
+files <- n4ds_export_csv(id, "canopy-export", max_total_bytes = 1024^3)
+files$csv
+files$io_spec
+files$provenance
+```
+
+The returned paths point to the CSV, `io.json` and `provenance.json`. Keep the
+three files together when moving them. The IO file references its neighboring
+CSV by filename and declares each column's role. `n4ds_get()` uses a temporary
+directory by default. Pass a new `output_dir` for persistent files. Both calls
+refuse to overwrite an existing directory.
+
+In `ds$data`, wavelength labels stay unchanged, empty fields become `NA`, and
+metadata, identifiers and categorical targets stay character vectors. Repeated
+sample identifiers are allowed. Consult `ds$proof$ids$sample_id_available` before
+grouping samples. When identity is unavailable the native recipe uses an
+observation key for each row. `ds$proof$downloads` records observed SHA-256
+hashes of the originals. The `observed-unpinned` label means the recipe has no
+prior checksum for comparison. `ds$proof$csv_sha256` identifies the prepared
+CSV separately. These files carry no claim of canonical identity.
+
+## Platforms
+
+The native R package compiles the acquisition core with `net`, `prepare` and
+`browser` features. HTTPS keeps the native ureq/rustls transport and certificate
 verification. Windows Rtools uses its declared Rust target; R-universe's
 `CARGO_BUILD_TARGET` is authoritative for ARM64 builds.
 The GNU Windows target retains `libgcc`; the LLVM gnullvm target links

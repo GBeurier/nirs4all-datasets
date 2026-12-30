@@ -458,7 +458,7 @@ class NirsDataset:
             raise RuntimeError(f"{self.id!r} is anonymized and has variables; refusing to expose the unmasked canonical variables.parquet through an IO spec. to_nirs4all() masks them.")
         return self._io_spec(source, split, apply_split)
 
-    def _io_spec(self, source: str | None, split: str | None, apply_split: bool) -> dict[str, Any]:
+    def _io_spec(self, source: str | None, split: str | None, apply_split: bool, *, include_variables: bool = True) -> dict[str, Any]:
         source_ids = self._bridge_source_ids(source)
         primary = source_ids[0]
         sources: list[dict[str, Any]] = [self._io_source_spec(primary)]
@@ -467,7 +467,7 @@ class NirsDataset:
             spec["join"] = self._io_feature_join(primary, sid)
             sources.append(spec)
 
-        variables = self._io_variables_spec(primary)
+        variables = self._io_variables_spec(primary) if include_variables else None
         if variables is not None:
             sources.append(variables)
 

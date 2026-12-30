@@ -9,7 +9,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_CLOSURE = "d855849e7c6da2479228404ffbf67d620cc4a8b22e4178e796f86e3d2f22f3f7"
+EXPECTED_CLOSURE = "5d9102b1ce72a2d55d6fd955deb0318fe0e75326c3b2d42568a74f8c2d422b7e"
 
 
 def digest(data: bytes) -> str:
@@ -52,6 +52,12 @@ def main() -> None:
         if item.get("license_file"):
             path = source / item["license_file"]
             texts[f"declared/{path.name}"] = path.read_bytes()
+        if item["name"] == "r-efi":
+            # This crate ships the complete license grants and attributions in AUTHORS.
+            grants = (source / "AUTHORS").read_bytes()
+            if b"AUTHORS-MIT:" not in grants:
+                raise SystemExit("Missing r-efi MIT grant")
+            texts["AUTHORS"] = grants
         if not texts:
             raise SystemExit(f"No actual license text found for {item['name']}@{item['version']}")
         files = {}

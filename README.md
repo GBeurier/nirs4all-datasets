@@ -33,9 +33,10 @@ This repository is split into one native acquisition layer and optional consumer
 4. optional **ecosystem bridges** — the `[nirs4all]` extra for modelling/qualification and the `[io]`
    extra for raw-origin reproduction through `nirs4all-io` / `nirs4all-formats`.
 
-It reuses [`nirs4all`](../nirs4all) only through the optional `[nirs4all]` bridge for qualification and
-`to_nirs4all()`, and [`nirs4all-io`](../nirs4all-io) / [`nirs4all-formats`](../nirs4all-formats) only
-through the optional `[io]` bridge for raw-origin reproduction. **It never re-implements NIRS/IO logic.**
+See [Native public datasets](docs/NATIVE.md) for per-operation coverage, local originals, CSV export,
+IO loading, Preflight qualification and Core pipeline examples in Rust CLI, R, Python, Octave and WASM.
+Formats owns vendor decoding and IO owns materialization. The optional Python catalog host
+can consume native assessments with `n4a-datasets qualify --native`.
 
 > Status: **0.6.x, pre-1.0** — the on-disk and API contracts may still change.
 

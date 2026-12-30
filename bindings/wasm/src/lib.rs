@@ -59,6 +59,24 @@ pub fn prepare_browser(plan_json: &str, files: JsValue) -> Result<JsValue, JsVal
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let prepared = prepare_browser_dataset(&plan, &files)
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    to_js(prepared)
+}
+
+/// Get a prepared CSV and its IO spec from host-supplied original bytes.
+#[wasm_bindgen(js_name = getTable)]
+pub fn get_table(dataset_id: &str, source_id: &str, bytes: &[u8]) -> Result<JsValue, JsValue> {
+    let plan = resolve_browser_plan(dataset_id, source_id)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let file = BrowserFile {
+        name: plan["resources"][0]["name"].as_str().unwrap().to_owned(),
+        bytes: bytes.to_vec(),
+    };
+    let prepared = prepare_browser_dataset(&plan, &[file])
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    to_js(prepared)
+}
+
+fn to_js(prepared: nirs4all_datasets_core::browser::BrowserPrepared) -> Result<JsValue, JsValue> {
     let output = js_sys::Object::new();
     let files = js_sys::Array::new();
     for file in prepared.files {

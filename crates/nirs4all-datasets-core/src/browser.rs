@@ -33,7 +33,7 @@ pub struct BrowserPrepared {
     pub provenance: Value,
 }
 
-fn metadata() -> &'static Value {
+pub(crate) fn metadata() -> &'static Value {
     static VALUE: OnceLock<Value> = OnceLock::new();
     VALUE.get_or_init(|| serde_json::from_str(METADATA).expect("generated public origin metadata"))
 }
@@ -59,10 +59,7 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
                 && route["automated_download_allowed"] == true
         })
     }) {
-        return Some(
-            "The declared retrieval policy does not admit automatic public-origin acquisition"
-                .into(),
-        );
+        return Some(format!("The declared retrieval policy does not admit automatic public-origin acquisition. See {}",origin(entry)));
     }
     let Some(recipe) = recipe else {
         let delegate = routes
@@ -73,18 +70,22 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
             "The declared recipe {delegate} is not implemented by browser profile {PROFILE}"
         ));
     };
-    if descriptor["sources"].as_array().map_or(0, Vec::len) != 1 {
+    let workbook = recipe["reference_sheet"].is_string();
+    if !workbook && descriptor["sources"].as_array().map_or(0, Vec::len) != 1 {
         return Some(format!("{PROFILE} requires one declared spectral source; multimodal recipes retain their native path"));
     }
     if descriptor["splits"]
         .as_array()
-        .is_some_and(|rows| !rows.is_empty())
+        .is_some_and(|rows| rows.iter().any(|r| r["path"].is_string()))
     {
         return Some(format!(
             "{PROFILE} does not yet project the declared native partition metadata"
         ));
     }
     let allowed = [
+        "reference_sheet",
+        "sha256",
+        "size",
         "url",
         "filename",
         "resource_id",
@@ -153,10 +154,56 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
 }
 
 fn resource(recipe: &Value) -> Value {
-    // Existing recipes do not pin origin bytes. Never reuse historical canonical
+    // Only original checksums belong here. Never reuse historical canonical
     // hashes or label the observed hash as an expected origin checksum.
     json!({"id": recipe["resource_id"], "name": recipe["filename"], "url": recipe["url"],
-           "sha256": null, "size_bytes": null})
+           "sha256": recipe["sha256"], "size_bytes": recipe["size"]})
+}
+
+/// A ready-to-use raw retrieval request, independent of preparation support.
+/// Only explicitly open routes can enter the generated inventory.
+pub fn original_request(id: &str) -> Result<Value> {
+    let entry = metadata()["datasets"]
+        .get(id)
+        .ok_or_else(|| Error::UnknownDataset(id.into()))?;
+    let route = &entry["retrieval"]["routes"][0];
+    if route["access"] != "open" || route["automated_download_allowed"] != true {
+        return Err(refuse(format!(
+            "{id}: manual access required at {}",
+            origin(entry)
+        )));
+    }
+    let manifest = &metadata()["original_manifests"][id];
+    let files = manifest["files"].as_array().ok_or_else(|| {
+        refuse(format!(
+            "{id}: no static original manifest, see {}",
+            origin(entry)
+        ))
+    })?;
+    let resources = files.iter().enumerate().map(|(i, file)| {
+        let selector = if file["url"].is_string() {
+            json!({"kind":"direct_url","value":file["url"]})
+        } else {
+            json!({"kind":"api_file_name","value":file["name"]})
+        };
+        json!({"id":format!("original_{}", i+1), "file_name":file["name"], "sha256":file["sha256"],
+            "size":file["size"], "required":true, "selector":selector})
+    }).collect::<Vec<_>>();
+    Ok(
+        json!({"dataset_id":id, "route":{"id":"public-originals-v1", "method":"raw_retrieve",
+        "access":"open", "provider":manifest["provider"], "locator":manifest["locator"], "resources":resources}}),
+    )
+}
+
+fn origin(entry: &Value) -> String {
+    let locator = entry["descriptor"]["origin_sources"][0]["locator"]
+        .as_str()
+        .unwrap_or_default();
+    if locator.starts_with("10.") {
+        format!("https://doi.org/{locator}")
+    } else {
+        locator.into()
+    }
 }
 
 /// Public metadata and explicit per-source applicability, embedded by the owner.
@@ -173,6 +220,8 @@ pub fn browser_catalog() -> Value {
             value
         }).collect::<Vec<_>>();
         json!({"id": id, "name": descriptor["name"], "tier": "public",
+               "origin":origin(entry), "access":entry["retrieval"]["routes"][0]["access"],
+               "original_request":original_request(id).ok(),
                "license": descriptor["governance"]["license"], "description": descriptor["description"], "sources": sources})
     }).collect::<Vec<_>>();
     json!({"schema": "nirs4all.datasets.public-origin-catalog.v1", "datasets": datasets,
@@ -208,6 +257,10 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         descriptor["alignment_level"] = json!("observation");
     }
     let mut proof = provenance(&descriptor);
+    if recipe.unwrap()["reference_sheet"].is_string() {
+        proof["profile"] = json!("public-reference-workbook-v1");
+        proof["documented_splits"] = descriptor["splits"].clone();
+    }
     if recipe.unwrap()["generated_observation_identity"] == true {
         proof["identity_policy"] = json!("owner-recipe-generated-observation");
         proof["catalog_declared_ids"] = entry["descriptor"]["ids"].clone();
@@ -284,11 +337,33 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         &json!({"delimiter": ",", "has_header": true, "na": {"policy": "ignore"}}),
     ))
     .map_err(|error| refuse(error.to_string()))?;
-    let frame = read_table_bytes(&files[0].bytes, &params).map_err(|error| {
-        refuse(format!(
-            "{dataset_id}: IO could not read the original table: {error}"
-        ))
-    })?;
+    let descriptor = &plan["descriptor"];
+    let source = descriptor["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["source_id"] == source_id)
+        .unwrap();
+    let digest = sha256_hex_bytes(&files[0].bytes);
+    let pinned = recipe["sha256"].as_str();
+    if let Some(expected) = pinned {
+        if expected != digest {
+            return Err(Error::ChecksumMismatch {
+                name: filename.into(),
+                expected: expected.into(),
+                actual: digest,
+            });
+        }
+    }
+    let frame = if recipe["reference_sheet"].is_string() {
+        crate::workbook::joined_table(&files[0].bytes, recipe, source, &params)?
+    } else {
+        read_table_bytes(&files[0].bytes, &params).map_err(|error| {
+            refuse(format!(
+                "{dataset_id}: IO could not read the original table: {error}"
+            ))
+        })?
+    };
     for column in &frame.columns {
         if column
             .values
@@ -301,8 +376,7 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             )));
         }
     }
-    let descriptor = &plan["descriptor"];
-    let source = &descriptor["sources"][0];
+
     let axis_min = source["axis_min"].as_f64().unwrap();
     let axis_max = source["axis_max"].as_f64().unwrap();
     let aliases = recipe["axis_columns"].as_object();
@@ -399,6 +473,10 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
     metadata_names.extend(constants.keys().cloned());
     let mut extra = Vec::new();
     for column in &frame.columns {
+        if recipe["reference_sheet"].is_string() {
+            // The mapping already accounts for the complete reference sheet, including original labels.
+            continue;
+        }
         // The native soil recipe already projected these to aliased Y/M.
         // Re-emitting them would leak unmarked copies of targets into metadata.
         if prefix_aliases
@@ -494,6 +572,11 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             }
             values.push(csv_cell(&mapped));
         }
+        let observation = if recipe["reference_sheet"].is_string() {
+            sample.clone()
+        } else {
+            observation
+        };
         values.extend([observation, sample]);
         values.extend(
             metadata_columns
@@ -523,9 +606,19 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         ))
     })?;
     let mut provenance = plan["provenance"].clone();
-    provenance["downloads"] = json!([{"name": filename, "url": recipe["url"], "sha256": sha256_hex_bytes(&files[0].bytes), "size_bytes": files[0].bytes.len(), "expected_sha256": null, "integrity": "observed-unpinned"}]);
+    provenance["downloads"] = json!([{"name": filename, "url": recipe["url"], "sha256": digest, "size_bytes": files[0].bytes.len(), "expected_sha256": pinned, "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}]);
     provenance["n_observations"] = json!(frame.n_rows);
     provenance["target_maps"] = recipe["target_maps"].clone();
+    provenance["csv_sha256"] = json!(sha256_hex_bytes(&bytes));
+    provenance["target_types"] = Value::Object(
+        descriptor["variables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|v| v["role"] == "target")
+            .map(|v| (v["name"].as_str().unwrap().to_string(), v["type"].clone()))
+            .collect(),
+    );
     Ok(BrowserPrepared {
         files: vec![BrowserFile {
             name: prepared_name,
