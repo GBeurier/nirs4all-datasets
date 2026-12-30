@@ -107,6 +107,66 @@ mod ureq_client {
         }
     }
 
+    /// Honor short explicit waits. A longer wait, date or unreadable value is a
+    /// reason to stop, never to send another request before the specified time.
+    fn retry_delay(status: u16, retry_after: Option<&str>, attempt: u32) -> Option<Duration> {
+        if attempt >= 2 || !matches!(status, 408 | 429 | 500 | 502 | 503 | 504) {
+            return None;
+        }
+        let seconds = match retry_after {
+            Some(raw) => raw.trim().parse::<u64>().ok()?,
+            None if status == 429 => 30,
+            None => 1 << attempt,
+        };
+        (seconds <= 60).then_some(Duration::from_secs(seconds))
+    }
+
+    fn send(req: ureq::Request) -> Result<ureq::Response> {
+        use ureq::ErrorKind::{ConnectionFailed, Dns, Io};
+        let mut attempt = 0;
+        loop {
+            let delay = match req.clone().call() {
+                Ok(response) => return Ok(response),
+                Err(ureq::Error::Status(status, response)) => {
+                    let Some(delay) = retry_delay(status, response.header("Retry-After"), attempt)
+                    else {
+                        return Ok(response);
+                    };
+                    delay
+                }
+                Err(ureq::Error::Transport(t)) => {
+                    if attempt >= 2 || !matches!(t.kind(), ConnectionFailed | Dns | Io) {
+                        // Transport::Display may contain a signed URL including its query.
+                        return Err(Error::Http(format!("transport: {}", t.kind())));
+                    }
+                    Duration::from_secs(1 << attempt)
+                }
+            };
+            std::thread::sleep(delay);
+            attempt += 1;
+        }
+    }
+
+    #[cfg(test)]
+    #[test]
+    fn bounded_retries_obey_rate_limits_and_never_replay_access_denials() {
+        assert_eq!(retry_delay(503, None, 1), Some(Duration::from_secs(2)));
+        assert_eq!(retry_delay(503, None, 2), None);
+        assert_eq!(retry_delay(429, None, 0), Some(Duration::from_secs(30)));
+        assert_eq!(
+            retry_delay(429, Some("12"), 0),
+            Some(Duration::from_secs(12))
+        );
+        assert_eq!(retry_delay(429, Some("120"), 0), None);
+        assert_eq!(
+            retry_delay(429, Some("Sun, 06 Nov 2033 08:49:37 GMT"), 0),
+            None
+        );
+        for status in [400, 401, 403, 404, 416] {
+            assert_eq!(retry_delay(status, Some("0"), 0), None);
+        }
+    }
+
     impl HttpClient for UreqClient {
         fn get(
             &self,
@@ -127,13 +187,7 @@ mod ureq_client {
             if let Some(start) = range_start {
                 req = req.set("Range", &format!("bytes={start}-"));
             }
-            // ureq surfaces a non-2xx as Err(Status); fold it back into a response so
-            // the caller (not ureq) decides what a 3xx/4xx means.
-            let resp = match req.call() {
-                Ok(r) => r,
-                Err(ureq::Error::Status(_, r)) => r,
-                Err(ureq::Error::Transport(t)) => return Err(Error::Http(t.to_string())),
-            };
+            let resp = send(req)?;
             let status = resp.status();
             let location = resp.header("Location").map(str::to_string);
             let etag = resp.header("ETag").map(str::to_string);

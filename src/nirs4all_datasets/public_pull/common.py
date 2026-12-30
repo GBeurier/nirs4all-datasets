@@ -5,7 +5,6 @@ import hashlib
 import json
 import re
 import tarfile
-import time
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -28,7 +27,13 @@ def _public_url(url: str) -> str:
 class PullContext:
     """An isolated build directory backed by the native download cache."""
 
-    def __init__(self, dataset_id: str, directory: Path, cache_dir: Path, *, timeout: int = 90, guestbook_response: dict[str, Any] | None = None, max_total_bytes: int = 20_000_000_000) -> None:
+    def __init__(self, dataset_id: str, directory: Path, cache_dir: Path, *, timeout: int = 90, guestbook_response: dict[str, Any] | None = None, max_total_bytes: int = 20_000_000_000, local_path: Path | None = None, reference: Path | None = None) -> None:
+        from nirs4all_datasets.references import read_reference
+
+        self.inventory = read_reference(reference) if reference is not None else None
+        self.local_path = local_path
+        self.reference = reference
+        self._warned = False
         self.dataset_id = dataset_id
         self.directory = directory
         self.leaf = directory / "standardized"
@@ -46,6 +51,8 @@ class PullContext:
         self.downloads: list[dict[str, Any]] = []
 
     def get_json(self, url: str, **params: Any) -> dict[str, Any]:
+        if self.local_path is not None:
+            raise ValueError("A local preparation cannot request remote metadata")
         response = self.session.get(url, params=params or None, timeout=self.timeout)
         response.raise_for_status()
         result: dict[str, Any] = response.json()
@@ -53,11 +60,35 @@ class PullContext:
 
     def download(self, url: str, filename: str | None = None, *, sha256: str | None = None, size: int | None = None, origin_url: str | None = None) -> Path:
         """Fetch an origin resource without concurrent writers sharing a partial file."""
+        if self.local_path is not None:
+            from nirs4all_datasets.references import verify_original
+
+            name = Path(filename or unquote(urlparse(url).path)).name
+            path = self.local_path / name if self.local_path.is_dir() else self.local_path
+            if (not name or name in {".", ".."} or not path.is_file() or path.is_symlink()
+                    or (self.local_path.is_file() and self.downloads and name != self.downloads[0]["name"])):
+                raise FileNotFoundError(f"{self.dataset_id} requires {name!r}. Supply a directory containing all original files.")
+            digest = verify_original(path, self.dataset_id, name, sha256, size, self.reference, inventory=self.inventory)
+            self.downloads.append({"name": name, "size": path.stat().st_size, "sha256": digest, "source": "local"})
+            return path
+        self.warn_volume(self.downloaded_bytes + (size or 0))
         identity = hashlib.sha256((origin_url or url).encode()).hexdigest()
         locks = self.cache_dir / ".resource-locks"
         locks.mkdir(parents=True, exist_ok=True)
         with FileLock(str(locks / (identity + ".lock")), timeout=3600):
             return self._download(url, filename, sha256=sha256, size=size, origin_url=origin_url)
+
+    def verify_inventory(self) -> None:
+        """A partial set of matching files does not establish a matching dataset."""
+        if self.inventory and {item["name"] for item in self.downloads} != set(self.inventory["files"]):
+            raise ValueError(f"{self.dataset_id} does not match the reference file inventory")
+
+    def warn_volume(self, size: int) -> None:
+        if not self._warned and self.local_path is None and size >= 2**30:
+            from nirs4all_datasets.volume import check_volume
+
+            check_volume(size)
+            self._warned = True
 
     def _download(self, url: str, filename: str | None = None, *, sha256: str | None = None, size: int | None = None, origin_url: str | None = None) -> Path:
         """Fetch a public resource through the Rust streaming/atomic downloader."""
@@ -74,15 +105,8 @@ class PullContext:
         if size is not None:
             resource["size"] = size
         request = {"dataset_id": "public_origins", "route": {"id": resource_id, "provider": "url", "method": "raw_retrieve", "access": "open", "locator": url, "resources": [resource]}}
-        for attempt in range(4):
-            result = _acquire.retrieve_raw(request, {"cache_dir": str(self.cache_dir), "timeout_secs": self.timeout, "max_total_bytes": max(0, self.max_total_bytes - self.downloaded_bytes)})
-            statuses = result.get("resources") or []
-            reason = "; ".join(str(s.get("reason") or s.get("status")) for s in statuses)
-            transient = re.search(r"\b(?:429|500|502|503|504)\b|io:|transport|timed out|unexpected eof|ended at|end of file|connection reset|failed to read", reason, re.IGNORECASE)
-            if result.get("ok") or not transient or attempt == 3:
-                break
-            # Let the provider recover; an access denial is never retried as a different identity.
-            time.sleep(30 if "429" in reason else 2 ** attempt)
+        result = _acquire.retrieve_raw(request, {"cache_dir": str(self.cache_dir), "timeout_secs": self.timeout, "max_total_bytes": max(0, self.max_total_bytes - self.downloaded_bytes)})
+        statuses = result.get("resources") or []
         if not result.get("ok") or not statuses or not statuses[0].get("path"):
             reason = "; ".join(str(s.get("reason") or s.get("status")) for s in statuses)
             reason = re.sub(r"https?://[^\s\"'<>]+", lambda match: _public_url(match.group()), reason)
@@ -108,6 +132,8 @@ class PullContext:
         No identity is invented, and supplied profile fields and signed URLs are
         never included in the cache's provenance document.
         """
+        if self.local_path is not None:
+            return self.download(f"{origin}/api/access/datafile/{file_id}", filename)
         requirements = self.get_json(f"{origin}/api/guestbooks/{guestbook_id}")["data"]
         response = self.guestbook_response or {"answers": []}
         missing = [key for key in ("name", "email", "institution", "position") if requirements.get(key + "Required") and not response.get(key)]
@@ -124,8 +150,26 @@ class PullContext:
             raise ValueError(f"{self.dataset_id}: source did not provide a download URL after guestbook submission")
         return self.download(signed_url, filename, origin_url=endpoint + "?format=original")
 
+    def select_files(self, provider: str, locator: str, names: tuple[str, ...] = ()) -> list[Path]:
+        """Resolve the exact provider inventory before starting a multi-file download."""
+        files = self.provider_files(provider, locator)
+        selected = []
+        for name in names or tuple(sorted(item["name"] for item in files)):
+            matches = [item for item in files if item["name"] == name]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one {provider} file {name!r}")
+            selected.append(matches[0])
+        if not selected:
+            raise ValueError(f"No {provider} files found")
+        self.warn_volume(sum(item.get("size") or 0 for item in selected))
+        return [self.download(item["url"], item["name"], sha256=item.get("sha256"), size=item.get("size")) for item in selected]
+
     def provider_files(self, provider: str, locator: str) -> list[dict[str, Any]]:
         """Resolve public repository metadata into original file URLs."""
+        if self.local_path is not None:
+            paths = sorted(self.local_path.iterdir()) if self.local_path.is_dir() else [self.local_path]
+            return [{"name": p.name, "url": "urn:local:" + quote(p.name)}
+                    for p in paths if p.is_file() and not p.is_symlink() and not p.name.startswith(".")]
         if provider == "zenodo":
             match = re.search(r"(?:zenodo[./]|records/)(\d+)", locator)
             if match is None:

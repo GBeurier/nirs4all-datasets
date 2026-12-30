@@ -274,6 +274,13 @@ update_with_sed \
 # into the generated pkg-node/package.json at build time (the "Pin package.json
 # name + version" step reads the Cargo SoT), so there is nothing to sync here.
 
+# Keep the release train aligned without changing the owner dependency pins.
+update_with_sed \
+    "release/train-v1.toml" \
+    "${CARGO_VERSION}" \
+    "^release_version[[:space:]]*=[[:space:]]*\"([0-9A-Za-z.+!-]+)\"" \
+    "s/^(release_version[[:space:]]*=[[:space:]]*\")[0-9A-Za-z.+!-]+(\")/\1${CARGO_VERSION}\2/"
+
 # --- PEP 440 targets -------------------------------------------------------
 
 # Root Python package version: pyproject.toml [project] version. maturin reads

@@ -73,3 +73,27 @@ def test_live_original_rod_and_opus(tmp_path, no_formats_python_import):
     assert len(signal["values"]) == 3069
     assert signal["values"][:3] == pytest.approx([1.0017212629318237, 1.0008552074432373, 0.9998939037322998])
     assert by_bytes["signals"] == record["signals"]
+
+
+def test_export_signals_uses_formats_native_grid(tmp_path, no_formats_python_import):
+    import json
+
+    import nirs4all_datasets as bank
+
+    file = tmp_path / "synthetic.rod"
+    file.write_bytes(b"""data_synthetic
+_chemical_name_mineral Syntheticite
+_chemical_formula_sum 'X2 Y3'
+loop_
+_raman_spectrum.raman_shift
+_raman_spectrum.intensity
+100.0 2.5
+101.0 3.5
+""")
+    folder = bank.export_signals([file], tmp_path / "converted")
+    record = json.loads((folder / "index.json").read_text())["records"][0]
+    assert record["provenance"]["format"] == "raman-open-database"
+    assert record["metadata"]["chemical_name_mineral"] == "Syntheticite"
+    signal = record["signals"]["intensity"]
+    assert signal["axis"]["unit"] == "cm-1"
+    assert (folder / signal["path"]).read_text().splitlines() == ["coordinate,value", "100.0,2.5", "101.0,3.5"]

@@ -31,6 +31,76 @@ terms, and rate limits still apply. HTTP 429 is retried with backoff; if the
 provider continues refusing requests, the exception is reported to the caller.
 Source archives may be large: the ChEMBL resource is approximately 5 GB.
 
+## Choose a representation
+
+The catalog presents profiles and links. The Python library reads a local copy or contacts the recorded origin. A private content service is a separate, explicitly selected source. Access to a profile gives no permission to fetch or redistribute its files.
+
+| Python call | Result |
+| --- | --- |
+| `bank.get(key)` | A prepared spectral dataset, or the original IO cohort for a local multimodal dataset |
+| `bank.get(key, output="raw")` | Tuple of original file paths in the cache, before preparation |
+| `bank.get(key, output="io")` | An IO DatasetPackage for canonical spectra, or the local IO multimodal cohort |
+| `bank.get(key, output="nirs4all")` | A SpectroDataset for canonical spectra, or the local IO multimodal cohort |
+| `bank.get(key, output="standard", out_dir="export")` | A new directory of interoperable files with a versioned index and SHA-256 per file |
+
+Install the `[io]` extra for explicit IO specifications and the `[nirs4all]` extra for SDK use. Some recipes require both. The raw route selects the resources used by the recipe. A record with only an original-file route may provide a subset, an auxiliary table or an archive requiring additional preparation. Inspect the resource list with `bank.retrieve(key, prepare=False)`. A downloaded file alone establishes neither the target definition nor the sample joins.
+
+The standard export keeps a table per spectral source with native observation and sample keys. It records variables and declared splits separately. For IO cohorts, read `samples.csv` for alignment and source presence. Missing labels have blank cells and a separate target mask. Time series retain their time coordinates or step indices. Markers use CSV. Compatible grayscale and RGB images use lossless PNG. Cubes and arrays that would lose information in PNG use NPY with pickle disabled. `index.json` identifies the representation, axes, units, shapes and file hashes under `nirs4all.datasets.standard` version 1. Treat this directory as a local export subject to the source terms.
+
+## Use files obtained from a provider
+
+Run `n4a-datasets access S0002 --open` to visit the provider in your browser. For an origin with a packaged recipe, keep the original filenames in a dedicated directory. One file can also be supplied directly for a single-file recipe. No web request, form submission or automatic download occurs when `path` is set.
+
+```python
+import nirs4all_datasets as bank
+
+key = "huelva_citrus_leaf_nitrogen"
+dataset = bank.get(key, path="downloads/reproducibility_package.zip")
+folder = bank.export_standard(dataset, "citrus-export")
+```
+
+The same origin reader runs for local and downloaded inputs. After a successful import the library registers the verified canonical copy in the chosen cache. A subsequent call without a path first checks the registry root's own canonical dataset, then the registered copy. An explicit path takes precedence over both. A structured record can also accept a matching standardized v2 bundle with `dataset_card.json`, X tables and the associated variables. No source scripts are executed.
+
+For other layouts, give IO an explicit specification. Each source input is a relative file inside the selected directory. Without a local path, inputs must match unique filenames among the selected original resources. The following example describes a file that contains only wavelength columns with comma delimiters. Adapt the roles and identifiers to the actual files.
+
+```python
+spec = {"sources": [{
+    "id": "X", "role": "features", "modality": "spectroscopy",
+    "input": "spectra.csv", "params": {"delimiter": ",", "header_unit": "nm"},
+}]}
+package = bank.get(key, path="authorized-files", io_spec=spec, output="io")
+```
+
+Prefer the instrument originals when present. Recipes use the native nirs4all-formats readers for supported vendor files such as OPUS and SPC. For individual instrument files, `bank.export_signals(["scan.0"], "signals")` writes one coordinate/value CSV per one-dimensional signal. The index preserves per-signal grids, units, record metadata, quality flags and reader provenance. This operation does not assemble a cohort or infer labels.
+
+## Budget and verify downloads
+
+Known volumes of at least 1 GiB emit `LargeDownloadWarning`. Unknown sizes can still be large. Set `max_total_bytes` for a transfer budget. Extraction, intermediate tables, the canonical cache and optional copies require additional disk space. The Rust client streams to temporary files, verifies declared hashes and sizes, and resumes interrupted transfers with a strong ETag or an expected SHA-256. A server that ignores a range causes a full restart. A login page cannot stand in for a binary file. HTTP 401 and 403 do not trigger credential changes.
+
+```bash
+n4a-datasets get S0002 --output raw --max-total-bytes 10000000
+n4a-datasets get S0002 --path downloads/reproducibility_package.zip --output standard --out-dir export
+```
+
+For a private service, use `server_url` with a project credential. The default result is a verified MaterializedDataset. Raw output returns the service record's files, which may themselves be prepared. IO, SDK and standard outputs require the declared IO Dataset payload profile. The IO and SDK routes preserve that Dataset. A denied or missing record stops the request, including with a warm cache. See [project service](PROJECT_SERVICE.md).
+
+## Maintain private references
+
+Use a private filesystem or mounted directory with enough space. Snapshot creation copies files explicitly. The site and ordinary downloads never create a reference automatically. Supply the catalog slug and the selected files, not a general download directory.
+
+```python
+files = bank.get(key, output="raw")
+version = bank.snapshot(key, files, store="/mnt/private/references")
+report = bank.compare_reference("fresh-download", version)
+print(report)
+if report["matches"]:
+    dataset = bank.get(key, path="fresh-download", reference=version)
+```
+
+`bank.fingerprint(files)` computes the same manifest without copying. A v1 reference contains `originals/` and `reference.json`. Its snapshot SHA-256 identifies the exact inventory, including archive bytes. Its content SHA-256 compares sorted paths and file digests, including the uncompressed members of ZIP files. Recompression and member ordering may change the snapshot without changing the content. A pinned ZIP can be replaced during local preparation only when the trusted reference matches the recipe pin and the original and new member inventories agree.
+
+Obtain a fresh authorized copy separately for each check. Reusing the ordinary download cache can hide upstream changes. Compare with `n4a-datasets compare-reference NEW_DIRECTORY SNAPSHOT_DIRECTORY`. The report lists additions, missing files, changes and repacked archives. Changed content exits with code 1. Review the differences and any recipe or content-version changes manually before creating a new version with `n4a-datasets snapshot DATASET_ID DIRECTORY --store STORE`. Earlier versions remain in place. Creating a reference never changes the pins in a released recipe.
+
 ## December study sources
 
 Use [study discovery](STUDIES.md) to check the source page before downloading.
@@ -42,8 +112,7 @@ can greatly exceed the size of the processed dataset.
 ## Optional Harvard guestbook profile
 
 For the malaria database, pass your own answers using `guestbook_response`.
-Without them, the package reports the required fields before submitting a
-guestbook response. It never invents an identity or prompts interactively inside
+Without them, the package gives the guestbook link and the filenames for offline preparation. It never invents an identity or prompts interactively inside
 the Python API. Other datasets do not require this argument.
 
 Create a local JSON file containing the Harvard `guestbookResponse` object:

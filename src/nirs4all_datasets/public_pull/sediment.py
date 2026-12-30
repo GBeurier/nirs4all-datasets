@@ -16,9 +16,13 @@ def supports(dataset_id: str) -> bool:
     return dataset_id == "lake_sediment_loi"
 
 
+def originals(descriptor: DatasetDescriptor, context: PullContext) -> list[Path]:
+    return [context.download(_URL, sha256=_SHA256, size=13763460)]
+
+
 def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     """Retain the reported sample groups and mask both conflicting references."""
-    path = context.download(_URL, sha256=_SHA256, size=13763460)
+    path = originals(descriptor, context)[0]
     data = pd.read_csv(path, sep="\t", encoding="utf-8-sig", dtype={"Sample_ID": str})
     axis = [str(n) for n in range(350, 2501)]
     if list(data.columns) != ["Sample_ID", *axis, "LOI", "Lake"] or len(data) != 537:

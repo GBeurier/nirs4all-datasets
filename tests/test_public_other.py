@@ -129,6 +129,8 @@ def test_malaria_joins_publisher_sample_ids_and_keeps_stage_split(tmp_path, monk
         z.writestr("Spectra training dataset sporozoite infection/214C00002.spc", b"5")
 
     class MalariaContext(Context):
+        local_path = tmp_path
+
         def dataverse_file(self, file_id, filename, *, guestbook_id):
             assert guestbook_id == 293
             return {3326596: archive, 3326589: calibration, 3330651: validation}[file_id]

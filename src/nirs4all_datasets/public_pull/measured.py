@@ -361,13 +361,19 @@ def read_blocks(slug, paths, spec):
     return out
 
 
-def build(descriptor, context: PullContext):
+def originals(descriptor, context: PullContext):
     spec = recipes()[descriptor.id]
     files = spec["files"]
     require([f["sha256"] for f in files] == descriptor.provenance.raw_sha256, "origin version mismatch")
     if spec["reader"] in {"wave5", "priority"} and any(f["size"] > 500_000_000 for f in files):
         context.timeout = max(context.timeout, 1800)
-    paths = [context.download(**f) for f in files]
+    context.warn_volume(sum(f["size"] for f in files))
+    return [context.download(**f) for f in files]
+
+
+def build(descriptor, context: PullContext):
+    spec = recipes()[descriptor.id]
+    paths = originals(descriptor, context)
     return write_leaf(read_blocks(descriptor.id, paths, spec), descriptor, context.leaf)
 
 

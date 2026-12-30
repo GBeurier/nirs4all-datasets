@@ -295,7 +295,7 @@ class ProjectClient:
             raise ProjectClientError("invalid_record")
         return record
 
-    def _materialize(self, record: dict[str, Any], cache_dir: str | Path | None) -> MaterializedDataset:
+    def _materialize(self, record: dict[str, Any], cache_dir: str | Path | None, max_total_bytes: int | None = None) -> MaterializedDataset:
         cache = Path(cache_dir) if cache_dir is not None else Path.home() / ".cache" / "nirs4all-datasets" / "project-private"
         service_key = hashlib.sha256(self.service_base_url.encode("utf-8")).hexdigest()
         project_key = hashlib.sha256(record["project_id"].encode("utf-8")).hexdigest()
@@ -306,6 +306,9 @@ class ProjectClient:
             for file in record["files"]:
                 _verify_file(destination / file["path"], file)
             return MaterializedDataset(destination, record)
+        from nirs4all_datasets.volume import check_volume
+
+        check_volume(sum(file["size"] for file in record["files"]), max_total_bytes)
         staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=parent))
         try:
             for file in record["files"]:
@@ -353,12 +356,12 @@ class ProjectClient:
         except OSError:
             raise ProjectClientError("cache_write_failure") from None
 
-    def get(self, code: str, *, version: str | None = None, record_id: str | None = None, content_sha256: str | None = None, cache_dir: str | Path | None = None) -> MaterializedDataset:
+    def get(self, code: str, *, version: str | None = None, record_id: str | None = None, content_sha256: str | None = None, cache_dir: str | Path | None = None, max_total_bytes: int | None = None) -> MaterializedDataset:
         """Resolve a code explicitly, pin its owner identity, download all files."""
         record = self.resolve(code, version=version, record_id=record_id)
         if content_sha256 is not None and _digest(content_sha256) != record["record_id"]:
             raise ProjectClientError("invalid_record")
         try:
-            return self._materialize(record, cache_dir)
+            return self._materialize(record, cache_dir, max_total_bytes)
         except OSError:
             raise ProjectClientError("cache_write_failure") from None

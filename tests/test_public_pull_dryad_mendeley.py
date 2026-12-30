@@ -5,10 +5,12 @@ from types import SimpleNamespace
 import pandas as pd
 
 from nirs4all_datasets.public_pull import dryad, mendeley
+from nirs4all_datasets.public_pull.common import PullContext
 
 
-class TableContext:
+class TableContext(PullContext):
     def __init__(self, root: Path) -> None:
+        super().__init__("fixture", root, root / "cache")
         self.root = root
         self.sources = None
         self.targets = None
@@ -200,3 +202,26 @@ def test_pmma_original_column_and_provider_agree_on_thickness(tmp_path: Path, mo
     assert data.wavelengths("X").tolist() == [250, 2600]
     assert data.y().columns.tolist() == ["sample_id", "film_thickness_um"]
     assert dict(data.y().values) == {"black_PMMA_50um": 50, "black_PMMA_73um": 73}
+
+
+def test_dryad_raw_and_prepared_routes_select_the_same_archive(tmp_path: Path) -> None:
+    class Selected(Exception):
+        pass
+
+    class Probe(TableContext):
+        def download(self, url: str, filename: str, **kwargs: object) -> Path:
+            raise Selected(url, filename)
+
+    import pytest
+
+    for slug in [*dryad._BEETLE, *dryad._ARCHIVES]:
+        context = Probe(tmp_path)
+        context.dataset_id = slug
+        descriptor = SimpleNamespace(id=slug)
+        with pytest.raises(Selected) as raw:
+            dryad.originals(descriptor, context)
+        with pytest.raises(Selected) as prepared:
+            dryad.build(descriptor, context)
+        assert raw.value.args == prepared.value.args
+        if slug.startswith("dryad_avocado_"):
+            assert raw.value.args == ("https://datadryad.org/api/v2/versions/294315/download", "dryad_avocado.zip")

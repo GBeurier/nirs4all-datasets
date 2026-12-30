@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from nirs4all_datasets.public_pull.common import PullContext
+
 _MALARIA = "harvard_dataverse_malaria_anopheles_gambiae_nir"
 _CHEMBL_LIMIT = 50000
 _ROD = json.loads(Path(__file__).with_name("other_recipes.json").read_text(encoding="utf-8"))
@@ -173,7 +175,7 @@ def _uva(dataset_id: str, context) -> Path:
     files = {item["name"]: item["url"] for item in context.provider_files("figshare", "10.6084/m9.figshare.21252300")}
     url = files["dataset.zip"]
     parts = {}
-    with zipfile.ZipFile(context.download(url, filename="uva_dataset.zip")) as z:
+    with zipfile.ZipFile(context.download(url, filename="dataset.zip")) as z:
         metadata = pd.read_excel(z.open("metadata.xlsx")).rename(columns={"salt form": "salt_form"})
         for key, instrument in _UVA.items():
             blocks, names = [], []
@@ -196,7 +198,7 @@ def _twinspectra(dataset_id: str, context) -> Path:
     """The same soil samples measured by an ASD FieldSpec and a MicroNIR."""
     parts = {}
     url = "https://zenodo.org/records/18471662"
-    for key, filename in (("X_fieldspec", "measurements_2151.csv"), ("X_micronir", "measurements_125.csv")):
+    for key, filename in _TWINS:
         data = pd.read_csv(context.download(f"https://zenodo.org/api/records/18471662/files/{filename}/content", filename=filename))
         raw = data.iloc[:, :4].copy()
         raw["source_file"] = filename
@@ -272,7 +274,7 @@ def _rod(dataset_id: str, context) -> Path:
 def _rice(dataset_id: str, context) -> Path:
     from scipy.io import loadmat
 
-    url = "https://ars.els-cdn.com/content/image/1-s2.0-S2352340917305176-mmc3.zip"
+    url = _RICE
     with zipfile.ZipFile(context.download(url, filename="rice_mmc3.zip")) as z:
         doc = loadmat(io.BytesIO(z.read("mmc3.mat")))
     axis = doc["xaxis"].reshape(-1)
@@ -375,10 +377,9 @@ def _malaria_id(value: str) -> tuple[str, str, int]:
 
 def _malaria(dataset_id: str, context) -> Path:
     """Load both infection stages' publisher spectra after an explicitly supplied guestbook response."""
-    spectra_archive = context.dataverse_file(3326596, "NIRS spectra P falciparum infection.zip", guestbook_id=293)
+    spectra_archive, *tables = _malaria_files(context)
     frames = []
-    for label, split, file_id in (("Calibration dataset", "train", 3326589), ("Validation dataset", "test", 3330651)):
-        path = context.dataverse_file(file_id, f"{label}.dta", guestbook_id=293)
+    for (_label, split, _), path in zip(_MALARIA_TABLES, tables, strict=True):
         table = pd.read_stata(path, convert_categoricals=False)
         table["split_original"] = split
         table["parasite_load"] = table.get("parasite_load", table.get("parasiteload"))
@@ -440,6 +441,47 @@ def _malaria_stage(tables: pd.DataFrame, stage: int, expected_stage: str, spectr
     block = pd.DataFrame([spectral_rows[key] for key in keys], columns=[str(x) for x in axis])
     data["spectrum_file"] = [spectral_names[key] for key in keys]
     return data.drop(columns="join_key"), block, axis
+
+_FIGSHARE = {
+    "flanagan_api_compounds_raman": ("27931131", ("raman_spectra_api_compounds.csv", "API_Product_Information.xlsx")),
+    "figshare_uva_illicit_drugs_avg_nir": ("21252300", ("dataset.zip",)),
+    "cartilage_spectroscopy_scientificdata_nir": ("7803845", ("nirs_and_references_revised.mat",)),
+    "chembl_ir_raman_multiblock": ("28593698", ("Raman-ChEMBL-part1.db",)),
+}
+_MALARIA_TABLES = (("Calibration dataset", "train", 3326589), ("Validation dataset", "test", 3330651))
+_TWINS = (("X_fieldspec", "measurements_2151.csv"), ("X_micronir", "measurements_125.csv"))
+_RICE = "https://ars.els-cdn.com/content/image/1-s2.0-S2352340917305176-mmc3.zip"
+
+
+def originals(descriptor, context: PullContext) -> list[Path]:
+    key = descriptor.id
+    if key == "chembl_ir_raman_multiblock":
+        context.timeout = max(context.timeout, 3600)
+    if key in _FIGSHARE:
+        record, names = _FIGSHARE[key]
+        return context.select_files("figshare", f"10.6084/m9.figshare.{record}", names)
+    if key == _MALARIA:
+        return _malaria_files(context)
+    if key == "data_in_brief_rice_amylose_transflection_nir_matio":
+        return [context.download(_RICE, filename="rice_mmc3.zip")]
+    if key in _ROD:
+        return [context.download(f"https://solsa.crystallography.net/rod/{code}.rod", filename=f"{code}.rod") for code in _ROD[key]["codes"]]
+    if key == "zenodo_tomato_leaf_stress_visnir_matio":
+        return context.select_files("zenodo", "https://zenodo.org/records/12800065", tuple(f"2023_d{day}_Leaf_Spec_Tomato_Stress.mat" for day in (0, 2, 4, 7)))
+    if key == "zenodo_twinspectra_rdf_nir":
+        return [context.download(f"https://zenodo.org/api/records/18471662/files/{filename}/content", filename=filename) for _, filename in _TWINS]
+    record, filename = ("15838136", "sensAIfood_Perten.zip") if key == "perten_cereals_nir" else _ZENODO[key]
+    return [context.download(f"https://zenodo.org/api/records/{record}/files/{filename}/content", filename=filename)]
+
+
+def _malaria_files(context: PullContext) -> list[Path]:
+    if context.local_path is None and not context.guestbook_response:
+        raise ValueError("Complete the provider guestbook at https://doi.org/10.7910/DVN/YD34OX and pass path= to the folder containing "
+                         "NIRS spectra P falciparum infection.zip, Calibration dataset.dta and Validation dataset.dta. "
+                         "For API access, supply guestbook_response with your name and other answers required by https://dataverse.harvard.edu/api/guestbooks/293.")
+    return [context.dataverse_file(3326596, "NIRS spectra P falciparum infection.zip", guestbook_id=293),
+            *(context.dataverse_file(file_id, f"{label}.dta", guestbook_id=293) for label, _, file_id in _MALARIA_TABLES)]
+
 
 def build(descriptor, context) -> Path:
     """Download the declared original source and construct a standardized leaf."""

@@ -14,9 +14,30 @@ _CHICKEN = "mendeley_chicken_meat_authenticity_handheld_nir"
 _FEED = "mendeley_animal_feed_quality_nir"
 
 
+_ORIGINALS: dict[str, tuple[str, tuple[str, ...]]] = {
+    _CHICKEN: ("cp2hdhkys3/6", ("Data-Parastar et al 2020 Food Control v2.csv",)),
+    _FEED: ("r6fjtx943d/1", ("Dataset NIR Spectrum of Animal Feed.xlsx",)),
+    "mendeley_coffee_drying_ftnir_moisture": ("7c6gx7rr6d/1", ("FTNIR_Data.xlsx", "Moisture_values.xlsx")),
+    "mendeley_black_pmma_transmissivity_uvvisnir": ("8wpgzrp33s/1", tuple(f"Transmissivity_{n}µm_UV-Vis-NIR.xlsx" for n in (50, 73))),
+    "mendeley_specialty_coffee_green_roasted_ftnir": ("nz2fr76trm/3", ("RawSpectra_GreenCoffee.xlsx", "RawSpectra_RoastedCoffee.xlsx", "SensoryQuality_RoastedCoffee.xlsx")),
+    "mendeley_human_arm_muscle_vis_swir_reflectance": ("24pg3ywxs5/1", ("Reflectance_spectra.csv", "Table.csv")),
+    "mendeley_tobacco_leaf_chemical_nir_manual": ("9z7dgdtggk/1", ("Raw-nir-spectra-data-B9Y2sV.xlsx", "13-Chemical-Components-data-auTyGX.xlsx")),
+    "mendeley_eliquid_alpha_mid_opus_manual": ("ddrzk7t5nt/1", ()),
+    "mendeley_eliquid_invenio_fir_mid_nir_opus_manual": ("2cwtxdtstn/1", ()),
+    "mendeley_diesel_biodiesel_ftmir_opus": ("d7sx7bf2hk/1", ()),
+}
+
+
 def supports(dataset_id: str) -> bool:
-    """Whether a dataset has an audited source conversion."""
-    return dataset_id in {_CHICKEN, _FEED, *_TABLES, "mendeley_coffee_drying_ftnir_moisture", "mendeley_black_pmma_transmissivity_uvvisnir", "mendeley_specialty_coffee_green_roasted_ftnir", "mendeley_human_arm_muscle_vis_swir_reflectance", "mendeley_eliquid_alpha_mid_opus_manual", "mendeley_eliquid_invenio_fir_mid_nir_opus_manual", "mendeley_tobacco_leaf_chemical_nir_manual", "mendeley_diesel_biodiesel_ftmir_opus"}
+    return dataset_id in _ORIGINALS or dataset_id in _TABLES
+
+
+def originals(descriptor: DatasetDescriptor, context: PullContext) -> list[Path]:
+    if descriptor.id in _TABLES:
+        dataset, filename, _ = _TABLES[descriptor.id]
+        return context.select_files("mendeley", f"https://data.mendeley.com/datasets/{dataset}/1", (filename,))
+    record, names = _ORIGINALS[descriptor.id]
+    return context.select_files("mendeley", f"https://data.mendeley.com/datasets/{record}", names)
 
 
 def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
@@ -24,7 +45,7 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     if descriptor.id == "mendeley_diesel_biodiesel_ftmir_opus":
         return _build_diesel(descriptor, context)
     if descriptor.id == "mendeley_tobacco_leaf_chemical_nir_manual":
-        return _build_tobacco(context)
+        return _build_tobacco(descriptor, context)
     if descriptor.id.startswith("mendeley_eliquid_"):
         return _build_eliquid(descriptor, context)
     if descriptor.id == "mendeley_human_arm_muscle_vis_swir_reflectance":
@@ -41,17 +62,11 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
         return _build_feed(descriptor, context)
     if descriptor.id != _CHICKEN:
         raise ValueError(f"Unsupported Mendeley dataset: {descriptor.id}")
-    locator = "https://data.mendeley.com/datasets/cp2hdhkys3/6"
-    filename = "Data-Parastar et al 2020 Food Control v2.csv"
-    matches = [item for item in context.provider_files("mendeley", locator) if item["name"] == filename]
-    if len(matches) != 1:
-        raise ValueError(f"Expected one Mendeley source file named {filename!r}, found {len(matches)}")
-    item = matches[0]
-    path = context.download(item["url"], filename, sha256=item.get("sha256"), size=item.get("size"))
+    path = originals(descriptor, context)[0]
     data = pd.read_csv(path, sep=";")
     spectral_columns = [col for col in data.columns if col.startswith("X")]
     if len(spectral_columns) != 125:
-        raise ValueError(f"Expected 125 spectral columns in {filename}, found {len(spectral_columns)}")
+        raise ValueError(f"Expected 125 spectral columns in {path.name}, found {len(spectral_columns)}")
     ids = pd.Series([f"{descriptor.id}_{i:05d}" for i in range(1, len(data) + 1)], name="observation_id")
     x = data[spectral_columns].rename(columns=lambda col: col[1:]).copy()
     x.insert(0, "observation_id", ids)
@@ -62,13 +77,7 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_feed(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    locator = "https://data.mendeley.com/datasets/r6fjtx943d/1"
-    filename = "Dataset NIR Spectrum of Animal Feed.xlsx"
-    matches = [item for item in context.provider_files("mendeley", locator) if item["name"] == filename]
-    if len(matches) != 1:
-        raise ValueError(f"Expected one Mendeley source file named {filename!r}, found {len(matches)}")
-    item = matches[0]
-    path = context.download(item["url"], filename, sha256=item.get("sha256"), size=item.get("size"))
+    path = originals(descriptor, context)[0]
     table = pd.read_excel(path, sheet_name="RAW spectrum", header=3)
     table = table[pd.to_numeric(table.iloc[:, 0], errors="coerce").notna()].copy()
     if len(table) != 25 or len(table.columns) != 1562:
@@ -96,11 +105,7 @@ _TABLES = {
 
 def _build_table(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     dataset, filename, sheet = _TABLES[descriptor.id]
-    matches = [f for f in context.provider_files("mendeley", f"https://data.mendeley.com/datasets/{dataset}/1") if f["name"] == filename]
-    if len(matches) != 1:
-        raise ValueError(f"Expected one Mendeley file {filename!r}")
-    item = matches[0]
-    path = context.download(item["url"], filename, sha256=item.get("sha256"), size=item.get("size"))
+    path = originals(descriptor, context)[0]
     table = pd.read_excel(path, sheet_name=sheet, header=6 if dataset == "7734j4fd98" else 0)
     if dataset == "k55b8mvs84":
         a = table.copy()
@@ -145,15 +150,9 @@ def _build_table(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_coffee_drying(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/7c6gx7rr6d/1")
-    def download(name: str) -> Path:
-        matches = [f for f in files if f["name"] == name]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one Mendeley file {name!r}")
-        item = matches[0]
-        return context.download(item["url"], name, sha256=item.get("sha256"), size=item.get("size"))
-    spectra = pd.read_excel(download("FTNIR_Data.xlsx"), sheet_name="FTNIR_data ")
-    moisture = pd.read_excel(download("Moisture_values.xlsx"), sheet_name="Hoja1").set_index("Sample")
+    paths = originals(descriptor, context)
+    spectra = pd.read_excel(paths[0], sheet_name="FTNIR_data ")
+    moisture = pd.read_excel(paths[1], sheet_name="Hoja1").set_index("Sample")
     axis = spectra.iloc[:, 0].astype(str).tolist()
     labels = [str(c) for c in spectra.columns[1:]]
     groups = [label.rsplit("_", 1)[0] for label in labels]
@@ -169,15 +168,9 @@ def _build_coffee_drying(descriptor: DatasetDescriptor, context: PullContext) ->
 
 
 def _build_pmma(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/8wpgzrp33s/1")
     frames = []
-    for thickness in (50, 73):
-        filename = f"Transmissivity_{thickness}µm_UV-Vis-NIR.xlsx"
-        matches = [f for f in files if f["name"] == filename]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one Mendeley file {filename!r}")
-        item = matches[0]
-        path = context.download(item["url"], filename, sha256=item.get("sha256"), size=item.get("size"))
+    for path in originals(descriptor, context):
+        filename = path.name
         frame = pd.read_excel(path)
         if list(frame.columns) != ["Wavelength (µm)", "Transmissivity (%)"]:
             raise ValueError(f"Unexpected source columns in {filename}")
@@ -195,16 +188,10 @@ def _build_pmma(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_specialty_coffee(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/nz2fr76trm/3")
-    def download(name: str) -> Path:
-        matches = [f for f in files if f["name"] == name]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one Mendeley file {name!r}")
-        item = matches[0]
-        return context.download(item["url"], name, sha256=item.get("sha256"), size=item.get("size"))
-    green = pd.read_excel(download("RawSpectra_GreenCoffee.xlsx"), header=None)
-    roasted = pd.read_excel(download("RawSpectra_RoastedCoffee.xlsx"), header=None)
-    sensory = pd.read_excel(download("SensoryQuality_RoastedCoffee.xlsx"))
+    paths = originals(descriptor, context)
+    green = pd.read_excel(paths[0], header=None)
+    roasted = pd.read_excel(paths[1], header=None)
+    sensory = pd.read_excel(paths[2])
     sample = green.iloc[0, 1:].ffill().astype(int).tolist()
     replicate = green.iloc[1, 1:].astype(int).tolist()
     if sample != roasted.iloc[0, 1:].ffill().astype(int).tolist() or replicate != roasted.iloc[1, 1:].astype(int).tolist():
@@ -229,15 +216,9 @@ def _build_specialty_coffee(descriptor: DatasetDescriptor, context: PullContext)
 
 
 def _build_human_arm(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/24pg3ywxs5/1")
-    def download(name: str) -> Path:
-        matches = [f for f in files if f["name"] == name]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one Mendeley file {name!r}")
-        item = matches[0]
-        return context.download(item["url"], name, sha256=item.get("sha256"), size=item.get("size"))
-    source = pd.read_csv(download("Reflectance_spectra.csv"), header=None, low_memory=False)
-    demographics = pd.read_csv(download("Table.csv"), header=None)
+    paths = originals(descriptor, context)
+    source = pd.read_csv(paths[0], header=None, low_memory=False)
+    demographics = pd.read_csv(paths[1], header=None)
     axis = pd.to_numeric(source.iloc[8, 4:], errors="raise")
     table = source.iloc[9:].reset_index(drop=True)
     labels = table.iloc[:, 1].astype(str).str.strip()
@@ -268,9 +249,10 @@ def _build_eliquid(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     from nirs4all_datasets.public_pull import native as nirs4all_formats
 
     alpha = descriptor.id == "mendeley_eliquid_alpha_mid_opus_manual"
-    dataset = "ddrzk7t5nt" if alpha else "2cwtxdtstn"
     prefix = "eliquid_alpha" if alpha else "eliquid_invenio"
-    files = sorted(context.provider_files("mendeley", f"https://data.mendeley.com/datasets/{dataset}/1"), key=lambda f: f["name"])
+    record, _ = _ORIGINALS[descriptor.id]
+    files = sorted(context.provider_files("mendeley", f"https://data.mendeley.com/datasets/{record}"), key=lambda f: f["name"])
+    context.warn_volume(sum(item.get("size") or 0 for item in files))
     if not files:
         raise ValueError("No public OPUS files found")
     axes = None
@@ -297,16 +279,10 @@ def _build_eliquid(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     return context.write_tables({"X": x}, metadata=metadata)
 
 
-def _build_tobacco(context: PullContext) -> Path:
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/9z7dgdtggk/1")
-    def download(name: str) -> Path:
-        matches = [f for f in files if f["name"] == name]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one Mendeley file {name!r}")
-        item = matches[0]
-        return context.download(item["url"], name, sha256=item.get("sha256"), size=item.get("size"))
-    raw = pd.read_excel(download("Raw-nir-spectra-data-B9Y2sV.xlsx"))
-    chemistry = pd.read_excel(download("13-Chemical-Components-data-auTyGX.xlsx"))
+def _build_tobacco(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+    paths = originals(descriptor, context)
+    raw = pd.read_excel(paths[0])
+    chemistry = pd.read_excel(paths[1])
     if not raw.iloc[:, 0].equals(chemistry.iloc[:, 0]):
         raise ValueError("Tobacco spectral and chemical sample IDs do not align")
     ids = [f"tobacco_leaf_{int(n):03d}" for n in raw.iloc[:, 0]]
@@ -322,7 +298,9 @@ def _build_tobacco(context: PullContext) -> Path:
 def _build_diesel(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     from nirs4all_datasets.public_pull import native as nirs4all_formats
 
-    files = context.provider_files("mendeley", "https://data.mendeley.com/datasets/d7sx7bf2hk/1")
+    record, _ = _ORIGINALS[descriptor.id]
+    files = sorted(context.provider_files("mendeley", f"https://data.mendeley.com/datasets/{record}"), key=lambda f: f["name"])
+    context.warn_volume(sum(item.get("size") or 0 for item in files))
     labels = json.loads(Path(__file__).with_name("mendeley_diesel_recipes.json").read_text(encoding="utf-8"))["products"]
     by_lot = {entry["lot_number"]: entry for entry in labels}
     axes = None

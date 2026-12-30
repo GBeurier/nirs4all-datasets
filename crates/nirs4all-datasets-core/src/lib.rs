@@ -43,6 +43,8 @@ pub mod resolve;
 #[cfg(feature = "net")]
 pub mod cache;
 #[cfg(feature = "net")]
+mod download;
+#[cfg(feature = "net")]
 pub mod fetch;
 #[cfg(feature = "net")]
 pub mod origins;

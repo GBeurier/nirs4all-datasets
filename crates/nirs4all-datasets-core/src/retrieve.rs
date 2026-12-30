@@ -8,14 +8,15 @@
 //! before exposing a dataset object.
 
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::cache::{default_cache_dir, part_path, safe_join};
+use crate::cache::{default_cache_dir, safe_join};
+use crate::download::{is_web_page, Download};
 use crate::error::{Error, Result};
-use crate::hash::{sha256_hex_bytes, sha256_hex_file};
+use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
 use crate::origins::{ckan, dataverse, figshare, zenodo};
 
@@ -165,10 +166,8 @@ pub fn retrieve_raw(
         Some(p) => PathBuf::from(p),
         None => default_cache_dir()?,
     };
-    let route_dir = cache_root
-        .join(&request.dataset_id)
-        .join("raw")
-        .join(safe_segment(&route.id));
+    let dataset_dir = safe_join(&cache_root, &request.dataset_id)?;
+    let route_dir = safe_join(&dataset_dir.join("raw"), &safe_segment(&route.id))?;
     fs::create_dir_all(&route_dir)?;
 
     let limit = opts
@@ -284,170 +283,15 @@ fn retrieve_one(
         }
     }
 
-    let tmp = part_path(&dest);
-    let sidecar = sidecar_path(&tmp);
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let url_hash = sha256_hex_bytes(url.as_bytes());
-    let saved = fs::read(&sidecar)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<PartialDownload>(&bytes).ok());
-    let mut offset = fs::metadata(&tmp).map(|m| m.len()).unwrap_or(0);
-    let valid = saved.as_ref().is_some_and(|s| {
-        s.url_hash == url_hash
-            && s.sha256 == expected
-            && s.expected_size == resource.size
-            && (s.etag.is_some() || expected.is_some())
-    });
-    if offset == 0 || !valid {
-        remove_partial(&tmp, &sidecar);
-        offset = 0;
-    }
-    let mut headers = vec![("Accept-Encoding".to_string(), "identity".to_string())];
-    if offset > 0 {
-        if let Some(tag) = saved.as_ref().and_then(|s| s.etag.as_ref()) {
-            headers.push(("If-Range".to_string(), tag.clone()));
-        }
-    }
-    let resp = http.get(&url, &headers, true, (offset > 0).then_some(offset))?;
-    if resp.status != 200 && resp.status != 206 {
-        return Err(Error::Http(format!(
-            "raw retrieval {} failed: HTTP {}",
-            resource.id, resp.status
-        )));
-    }
-    let mut representation_size = resp.content_length;
-    if resp.status == 206 {
-        if offset == 0 {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::Http(
-                "unexpected partial response for a full raw request".into(),
-            ));
-        }
-        let Some((start, end, length)) =
-            resp.content_range.as_deref().and_then(parse_content_range)
-        else {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::Http(
-                "invalid Content-Range in resumed raw response".into(),
-            ));
-        };
-        if start != offset || resp.content_length.is_some_and(|n| n != end - start + 1) {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::Http(
-                "resumed raw response has an incorrect Content-Range".into(),
-            ));
-        }
-        if let Some(previous) = saved.as_ref().and_then(|s| s.etag.as_ref()) {
-            if resp.etag.as_ref() != Some(previous) {
-                remove_partial(&tmp, &sidecar);
-                return Err(Error::Http(
-                    "resumed raw response changed or omitted its ETag".into(),
-                ));
-            }
-        }
-        if saved
-            .as_ref()
-            .and_then(|s| s.representation_size)
-            .is_some_and(|previous| previous != length)
-        {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::Http(
-                "resumed raw response changed its total length".into(),
-            ));
-        }
-        representation_size = Some(length);
-    } else if offset > 0 {
-        // A server may ignore Range or reject If-Range: replace, never append.
-        offset = 0;
-        remove_partial(&tmp, &sidecar);
-    }
-    if let (Some(expected_size), Some(actual_size)) = (resource.size, representation_size) {
-        if expected_size != actual_size {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::Http(format!(
-                "raw resource {} has length {actual_size}, expected {expected_size}",
-                resource.id
-            )));
-        }
-    }
-    let etag = resp
-        .etag
-        .as_deref()
-        .filter(|tag| is_strong_etag(tag))
-        .map(str::to_owned);
-    let can_resume = etag.is_some() || expected.is_some();
-    let partial = PartialDownload {
-        url_hash,
-        etag,
-        sha256: expected.clone(),
+    let (bytes, actual) = Download {
+        url: &url,
+        token: None,
+        name: &file_name,
+        dest: &dest,
+        expected_sha: expected.as_deref(),
         expected_size: resource.size,
-        representation_size,
-    };
-    if can_resume {
-        fs::write(&sidecar, serde_json::to_vec(&partial)?)?;
-    } else {
-        let _ = fs::remove_file(&sidecar);
     }
-    if offset > limit.saturating_sub(*total) {
-        remove_partial(&tmp, &sidecar);
-        return Err(Error::NotFetchable(
-            "raw retrieval exceeds the configured byte limit".into(),
-        ));
-    }
-    *total += offset;
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(offset == 0)
-        .append(offset > 0)
-        .open(&tmp)?;
-    let mut body = resp.body;
-    let downloaded = match copy_limited(&mut body, &mut file, limit, total) {
-        Ok(n) => n,
-        Err(err) => {
-            if !can_resume || matches!(err, Error::NotFetchable(_)) {
-                remove_partial(&tmp, &sidecar);
-            }
-            return Err(err);
-        }
-    };
-    file.sync_all()?;
-    let bytes = offset + downloaded;
-    let promised = resource.size.or(representation_size);
-    if resp
-        .content_length
-        .is_some_and(|length| downloaded != length)
-        || promised.is_some_and(|length| bytes != length)
-    {
-        if !can_resume || promised.is_some_and(|length| bytes >= length) {
-            remove_partial(&tmp, &sidecar);
-        }
-        return Err(Error::Http(format!(
-            "raw resource {} ended at {bytes} bytes; expected {:?}",
-            resource.id, promised
-        )));
-    }
-    let actual = sha256_hex_file(&tmp)?;
-    if let Some(expected) = &expected {
-        if actual != *expected {
-            remove_partial(&tmp, &sidecar);
-            return Err(Error::ChecksumMismatch {
-                name: resource.id.clone(),
-                expected: expected.clone(),
-                actual,
-            });
-        }
-    }
-    if expected.is_none() && is_web_page(&tmp, &file_name)? {
-        remove_partial(&tmp, &sidecar);
-        return Err(Error::NotFetchable(format!(
-            "the origin answered with a web page instead of {file_name}, it may ask to log in"
-        )));
-    }
-    fs::rename(&tmp, &dest)?;
-    let _ = fs::remove_file(&sidecar);
+    .transfer(http, limit, total)?;
 
     let extracted = extract_if_requested(route_dir, resource, &dest)?;
     Ok(ResourceStatus {
@@ -465,85 +309,6 @@ fn retrieve_one(
         extracted,
         reason: None,
     })
-}
-
-/// An origin that asks to log in answers 200 with its login page.
-fn is_web_page(path: &Path, file_name: &str) -> Result<bool> {
-    let name = file_name.to_ascii_lowercase();
-    if [".htm", ".html", ".xhtml"]
-        .iter()
-        .any(|e| name.ends_with(e))
-    {
-        return Ok(false);
-    }
-    let mut start = Vec::new();
-    fs::File::open(path)?.take(512).read_to_end(&mut start)?;
-    let text = String::from_utf8_lossy(&start).to_ascii_lowercase();
-    let text = text.trim_start_matches('\u{feff}').trim_start();
-    Ok(text.starts_with("<!doctype html") || text.starts_with("<html"))
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct PartialDownload {
-    url_hash: String,
-    etag: Option<String>,
-    sha256: Option<String>,
-    expected_size: Option<u64>,
-    representation_size: Option<u64>,
-}
-
-fn sidecar_path(part: &Path) -> PathBuf {
-    let mut name = part.as_os_str().to_os_string();
-    name.push(".json");
-    PathBuf::from(name)
-}
-
-fn remove_partial(part: &Path, sidecar: &Path) {
-    let _ = fs::remove_file(part);
-    let _ = fs::remove_file(sidecar);
-}
-
-fn is_strong_etag(tag: &str) -> bool {
-    tag.starts_with('"') && tag.ends_with('"') && tag.len() >= 2
-}
-
-fn parse_content_range(value: &str) -> Option<(u64, u64, u64)> {
-    let value = value.strip_prefix("bytes ")?;
-    let (range, total) = value.split_once('/')?;
-    let (start, end) = range.split_once('-')?;
-    let start: u64 = start.parse().ok()?;
-    let end: u64 = end.parse().ok()?;
-    let total: u64 = total.parse().ok()?;
-    if start > end || end >= total {
-        return None;
-    }
-    Some((start, end, total))
-}
-
-fn copy_limited<R: io::Read, W: Write>(
-    reader: &mut R,
-    writer: &mut W,
-    limit: u64,
-    total: &mut u64,
-) -> Result<u64> {
-    let mut buf = vec![0_u8; 1 << 20];
-    let mut written = 0_u64;
-    loop {
-        let n = reader.read(&mut buf)?;
-        if n == 0 {
-            break;
-        }
-        *total += n as u64;
-        written += n as u64;
-        if *total > limit {
-            return Err(Error::NotFetchable(format!(
-                "raw retrieval exceeds the configured {:.3} GB limit",
-                limit as f64 / 1_000_000_000.0
-            )));
-        }
-        writer.write_all(&buf[..n])?;
-    }
-    Ok(written)
 }
 
 fn resource_url(
@@ -764,7 +529,7 @@ fn extract_if_requested(
             archive_path.display()
         ))
     })?;
-    let extract_dir = route_dir.join("extracted").join(safe_segment(&resource.id));
+    let extract_dir = safe_join(&route_dir.join("extracted"), &safe_segment(&resource.id))?;
     fs::create_dir_all(&extract_dir)?;
     let wanted: std::collections::BTreeSet<&str> =
         resource.unpack.members.iter().map(String::as_str).collect();
@@ -1312,8 +1077,8 @@ mod tests {
         let opts = options_for_test(&dir);
         let req = request_for_test(Some(6), None);
         let http = InterruptedHttp(std::sync::Mutex::new(0));
-        assert!(!retrieve_raw(&req, &opts, &http).unwrap().ok);
         assert!(retrieve_raw(&req, &opts, &http).unwrap().ok);
+        assert_eq!(*http.0.lock().unwrap(), 2);
         assert_eq!(
             fs::read(dir.path().join("resume_test/raw/official/raw.csv")).unwrap(),
             b"abcdef"

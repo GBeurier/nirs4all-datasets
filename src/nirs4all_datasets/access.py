@@ -97,6 +97,8 @@ def access_guidance(name: str, tier: str, origins: list[dict[str, Any]], routes:
             f"If your project hosts this dataset, use get({name!r}, server_url=..., token_file=...) "
             "or n4a-datasets get with --server-url and NIRS4ALL_PROJECT_TOKEN."
         )
+    if tier != "anonymized":
+        lines.append(f"After obtaining the files, pass path= to get({name!r}) with a supported local bundle or an explicit io_spec and output='io'.")
     return "\n".join(lines) or "No origin source page is recorded."
 
 
@@ -126,6 +128,9 @@ def get(
     concat: bool = True,
     reproduce: bool = False,
     guestbook_response: dict[str, Any] | None = None,
+    path: str | Path | None = None,
+    reference: str | Path | None = None,
+    max_total_bytes: int | None = None,
 ) -> NirsDataset:
     """Resolve a catalog dataset by ``name`` and return it as a :class:`NirsDataset`.
 
@@ -165,6 +170,26 @@ def get(
     name = resolve_study(name, root)
     dataset_dir = root / "datasets" / name
 
+    if path is not None:
+        from nirs4all_datasets.local import import_bundle, register_local
+        from nirs4all_datasets.public_pull import available, pull
+
+        descriptor = _read_descriptor(root, name)
+        original = Path(path).resolve(strict=True)
+        if descriptor.tier is Tier.ANONYMIZED:
+            raise ValueError("Anonymized records have no local source recipe.")
+        if reference is not None and (original / "dataset_card.json").is_file():
+            raise ValueError("References apply to original files only")
+        if (original / "dataset_card.json").is_file():
+            directory = import_bundle(descriptor, original, cache_dir)
+        elif descriptor.tier is Tier.PUBLIC and available(name):
+            directory, descriptor = pull(descriptor, cache_dir=cache_dir, local_path=original, reference=Path(reference) if reference else None)
+        else:
+            raise ValueError(f"{name!r} requires a standardized dataset_card.json bundle or an explicit io_spec with output='io'.")
+        result_dataset = _wrap(directory, descriptor, source=source, split=split, concat=concat)
+        register_local(name, directory, root=root, cache_dir=cache_dir)
+        return result_dataset
+
     # 1. Local-first: a present canonical directory loads with no network and no descriptor lookup.
     if (dataset_dir / "canonical" / "dataset.json").exists():
         local_descriptor = _read_descriptor(root, name)
@@ -200,6 +225,9 @@ def get(
     descriptor = _read_descriptor(root, name)
     external = registered(descriptor, cache_dir)
     if external is not None:
+        marker = external / "origin-pull.json"
+        if marker.is_file():
+            descriptor = DatasetDescriptor(**json.loads(marker.read_text(encoding="utf-8"))["descriptor"])
         return _wrap(external, descriptor, source=source, split=split, concat=concat)
     if descriptor.tier is Tier.PUBLIC:
         from nirs4all_datasets.public_pull import available, pull
@@ -212,7 +240,7 @@ def get(
                 from nirs4all_datasets.schema import Retrieval
 
                 descriptor.retrieval = Retrieval.model_validate(_retrieval(root, descriptor))
-            directory, runtime_descriptor = pull(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response)
+            directory, runtime_descriptor = pull(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, max_total_bytes=max_total_bytes)
             return _wrap(directory, runtime_descriptor, source=source, split=split, concat=concat)
 
     manifest_path = dataset_dir / "manifest.json"
@@ -264,7 +292,9 @@ def get(
         opts["token"] = resolved_token
 
     from nirs4all_datasets import _acquire
+    from nirs4all_datasets.volume import check_volume
 
+    check_volume(sum(file.get("size", 0) for file in contract["files"]), max_total_bytes)
     try:
         result = _acquire.fetch(contract, opts)
     except ValueError:  # the core found nothing auto-fetchable: guide to the origin sources

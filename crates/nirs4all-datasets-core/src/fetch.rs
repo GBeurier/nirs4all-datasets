@@ -5,14 +5,13 @@
 //! replaces — including the token gate and the redirect-safe Dataverse download.
 
 use std::collections::HashMap;
-use std::fs;
-use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::cache::{default_cache_dir, part_path, safe_join};
+use crate::cache::{default_cache_dir, safe_join};
+use crate::download::Download;
 use crate::error::{Error, Result};
-use crate::hash::{sha256_hex_file, HashingWriter};
+use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
 use crate::model::Resolved;
 use crate::origins::{locate, FileLocation};
@@ -82,7 +81,7 @@ pub fn fetch(
         Some(p) => std::path::PathBuf::from(p),
         None => default_cache_dir()?,
     };
-    let dataset_dir = cache_root.join(&resolved.id);
+    let dataset_dir = safe_join(&cache_root, &resolved.id)?;
     let instance = opts
         .instance
         .clone()
@@ -132,7 +131,15 @@ pub fn fetch(
         let loc = locations.get(&f.relpath).ok_or_else(|| {
             Error::NotFetchable(format!("no download location for {}", f.relpath))
         })?;
-        download_verified(http, loc, dest, &f.name, &f.sha256)?;
+        Download {
+            url: &loc.url,
+            token: loc.token.as_deref(),
+            name: &f.name,
+            dest,
+            expected_sha: Some(&f.sha256),
+            expected_size: Some(f.size),
+        }
+        .transfer(http, u64::MAX, &mut 0)?;
         statuses.push(FileStatus {
             name: f.name.clone(),
             relpath: f.relpath.clone(),
@@ -147,85 +154,10 @@ pub fn fetch(
     })
 }
 
-/// GET one file (redirect-safe for the token path), stream it to a temp file while
-/// hashing, verify the SHA-256, then atomically rename into place.
-fn download_verified(
-    http: &dyn HttpClient,
-    loc: &FileLocation,
-    dest: &Path,
-    name: &str,
-    expected_sha: &str,
-) -> Result<()> {
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent)?;
-    }
-
-    // The token-carrying request must NOT follow the redirect to signed storage
-    // (the key would leak); follow the Location manually, without the token.
-    let resp = match &loc.token {
-        Some(tok) => {
-            let r = http.get(
-                &loc.url,
-                &[("X-Dataverse-key".to_string(), tok.clone())],
-                false,
-                None,
-            )?;
-            if r.is_redirect() {
-                let location = r.location.clone().ok_or_else(|| {
-                    Error::Http(format!(
-                        "download {name} redirected without a Location header"
-                    ))
-                })?;
-                http.get(&location, &[], true, None)?
-            } else {
-                r
-            }
-        }
-        None => http.get(&loc.url, &[], true, None)?,
-    };
-    if !resp.is_success() {
-        return Err(Error::Http(format!(
-            "download {name} failed: HTTP {}",
-            resp.status
-        )));
-    }
-
-    // Stream to a sibling `.part`, hashing as we go; remove it on any failure so a
-    // partial/corrupt temp is never left behind.
-    let tmp = part_path(dest);
-    let mut body = resp.body;
-    let mut hw = HashingWriter::new(fs::File::create(&tmp)?);
-    if let Err(e) = std::io::copy(&mut body, &mut hw) {
-        drop(hw);
-        let _ = fs::remove_file(&tmp);
-        return Err(e.into());
-    }
-    let (file, sha, _n) = hw.finish();
-    file.sync_all().ok();
-
-    if sha != expected_sha.to_lowercase() {
-        let _ = fs::remove_file(&tmp);
-        return Err(Error::ChecksumMismatch {
-            name: name.to_string(),
-            expected: expected_sha.to_string(),
-            actual: sha,
-        });
-    }
-    // Replace-portable: drop any existing (e.g. corrupt) destination first so the
-    // rename succeeds on every platform (Windows rename is not replace-by-default).
-    if dest.exists() {
-        let _ = fs::remove_file(dest);
-    }
-    if let Err(e) = fs::rename(&tmp, dest) {
-        let _ = fs::remove_file(&tmp);
-        return Err(e.into());
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cache::part_path;
     use crate::hash::sha256_hex_bytes;
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::model::{FileContract, Origin, Resolved};
@@ -336,6 +268,52 @@ mod tests {
             std::fs::read(dir.path().join("demo/canonical/sources/X.parquet")).unwrap(),
             body
         );
+    }
+
+    #[test]
+    fn protected_resume_uses_fresh_storage_url_without_replaying_key() {
+        let (file, body) = fc("X", "canonical/X", "canonical", b"abcdef", Some(7));
+        let resolved = resolved_with(vec![file], Some("10.70112/PRIV"), "private", vec![]);
+        let dir = tempfile::tempdir().unwrap();
+        let opts = FetchOptions {
+            cache_dir: Some(dir.path().to_string_lossy().into()),
+            token: Some("TKN".into()),
+            ..Default::default()
+        };
+        let http = MockHttp::new(|call| {
+            let resumed = call.range_start.is_some();
+            let storage = if resumed {
+                "https://storage.example/new"
+            } else {
+                "https://storage.example/old"
+            };
+            if call.url.contains("/api/access/datafile/7") {
+                assert_eq!(call.header("X-Dataverse-key"), Some("TKN"));
+                assert!(!call.follow_redirects);
+                return MockResponse::redirect(storage);
+            }
+            assert_eq!(call.url, storage);
+            assert_eq!(call.header("X-Dataverse-key"), None);
+            if resumed {
+                assert_eq!(call.range_start, Some(3));
+                let mut r = MockResponse::ok(b"def".to_vec());
+                r.status = 206;
+                r.content_range = Some("bytes 3-5/6".into());
+                r
+            } else {
+                let mut r = MockResponse::ok(b"abc".to_vec());
+                r.content_length = Some(6);
+                r
+            }
+        });
+        assert!(fetch(&resolved, &opts, &http).is_err());
+        let dest = dir.path().join("demo/canonical/X");
+        assert!(!dest.exists());
+        assert_eq!(std::fs::read(part_path(&dest)).unwrap(), b"abc");
+        fetch(&resolved, &opts, &http).unwrap();
+        assert_eq!(http.call_count(), 4);
+        assert_eq!(std::fs::read(&dest).unwrap(), body);
+        assert!(!part_path(&dest).exists());
     }
 
     #[test]

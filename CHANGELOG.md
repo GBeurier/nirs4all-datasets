@@ -5,6 +5,13 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
+## [0.6.0] - Unreleased
+
+- Support explicit local preparation, raw file selection, IO and nirs4all outputs, and versioned standard exports in Python. Preserve authorization on private service reads, including cache hits.
+- Add an instrument signal export through the embedded Formats readers and private snapshot comparisons that distinguish ZIP repacking from changed measurements.
+- Share streaming transfers, conditional resume and bounded retries across raw and canonical Rust downloads. Expose download warnings and transfer budgets through the Python client.
+- Separate active, private and archived profiles in the catalog preview and show the available preparation routes.
+
 ## [0.5.0] - 2026-12-30
 
 - Cards detect signal types with nirs4all 1.11 and compute the PCA summary with Methods.

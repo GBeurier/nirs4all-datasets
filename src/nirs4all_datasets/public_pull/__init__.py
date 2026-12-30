@@ -39,16 +39,16 @@ def available(dataset_id: str) -> bool:
     return True
 
 
-def pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None, guestbook_response: dict[str, Any] | None = None, timeout_secs: int | None = None, max_total_bytes: int | None = None) -> tuple[Path, DatasetDescriptor]:
+def pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None, guestbook_response: dict[str, Any] | None = None, timeout_secs: int | None = None, max_total_bytes: int | None = None, local_path: Path | None = None, reference: Path | None = None) -> tuple[Path, DatasetDescriptor]:
     """Materialize a public dataset, serializing concurrent writers to its cache."""
     base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "nirs4all-datasets"
     lock_dir = base / "public" / descriptor.id
     lock_dir.mkdir(parents=True, exist_ok=True)
     with FileLock(str(lock_dir / ".build.lock"), timeout=3600):
-        return _pull(descriptor, cache_dir=base, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
+        return _pull(descriptor, cache_dir=base, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes, local_path=local_path, reference=reference)
 
 
-def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None, guestbook_response: dict[str, Any] | None = None, timeout_secs: int | None = None, max_total_bytes: int | None = None) -> tuple[Path, DatasetDescriptor]:
+def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None, guestbook_response: dict[str, Any] | None = None, timeout_secs: int | None = None, max_total_bytes: int | None = None, local_path: Path | None = None, reference: Path | None = None) -> tuple[Path, DatasetDescriptor]:
     """Fetch original public bytes, apply a packaged recipe, and atomically cache canonical data.
 
     This is a fresh conversion of original data. Historical canonical hashes are
@@ -77,8 +77,11 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
     for path in sorted(paths):
         fingerprint.update(path.read_bytes())
     destination = base / "public" / descriptor.id / fingerprint.hexdigest()[:24]
+    # Local files never replace or authenticate a public download.
+    if local_path is not None:
+        destination = destination.parent / "imports" / destination.name
     marker = destination / "origin-pull.json"
-    if marker.exists():
+    if local_path is None and marker.exists():
         try:
             saved = json.loads(marker.read_text(encoding="utf-8"))
             files = saved["files"]
@@ -103,10 +106,11 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".pull-", dir=destination.parent) as work:
         directory = Path(work)
-        context = PullContext(descriptor.id, directory, base, guestbook_response=guestbook_response, timeout=timeout_secs or 90,
+        context = PullContext(descriptor.id, directory, base, local_path=local_path, reference=reference, guestbook_response=guestbook_response, timeout=timeout_secs or 90,
                               max_total_bytes=max_total_bytes if max_total_bytes is not None else 20_000_000_000)
         try:
             leaf = Path(module.build(descriptor, context))
+            context.verify_inventory()
         finally:
             context.session.close()
         if not leaf.is_dir() or not list(leaf.glob("X*.csv")):
@@ -156,13 +160,48 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
                 raise ValueError(f"{descriptor.id}: original-source assembly omitted source {source.source_id!r}")
             source.n_observations, source.n_variables = actual["n_observations"], actual["n_variables"]
             source.axis_min, source.axis_max = actual.get("axis_min"), actual.get("axis_max")
-        files = {p.relative_to(output).as_posix(): sha256_file(p) for p in sorted((output / "canonical").rglob("*")) if p.is_file()}
+        if local_path is not None:
+            from nirs4all_datasets.manifest import build_manifest, write_manifest
+
+            manifest = build_manifest(descriptor, dataset_dir=output, converter_name=result.converter_name, converter_version=result.converter_version,
+                                      converter_config={"recipe": fingerprint.hexdigest()}, row_counts=result.row_counts, conversion_status=result.status,
+                                      conversion_warnings=result.warnings)
+            write_manifest(manifest, output / "manifest.json")
+            files = {file.path: file.sha256 for file in manifest.files}
+        else:
+            files = {p.relative_to(output).as_posix(): sha256_file(p) for p in sorted((output / "canonical").rglob("*")) if p.is_file()}
         info = {"schema": "nirs4all-datasets.public-origin.v1", "descriptor": runtime.model_dump(mode="json"), "downloads": context.downloads, "files": files, "conversion_warnings": result.warnings,
                 "representation": layout.get("representation", "original-source-tables")}
         (output / "origin-pull.json").write_text(json.dumps(info, indent=2, sort_keys=True), encoding="utf-8")
+        if local_path is not None:
+            digest = hashlib.sha256(json.dumps([context.downloads, files], sort_keys=True).encode()).hexdigest()
+            destination = destination / digest
+            destination.parent.mkdir(exist_ok=True)
+            if destination.exists():
+                if any(sha256_file(destination / rel) != sha for rel, sha in files.items()):
+                    raise ValueError("Previously imported canonical files changed")
+                return destination, runtime
         if destination.exists():
             import shutil
 
             shutil.rmtree(destination)
         output.rename(destination)
     return destination, runtime
+
+
+def originals(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None, guestbook_response: dict[str, Any] | None,
+              max_total_bytes: int | None, local_path: Path | None = None, reference: Path | None = None, timeout_secs: int | None = None) -> tuple[Path, ...]:
+    """Acquire the exact original resources named by a recipe without running its readers."""
+    if descriptor.tier is not Tier.PUBLIC:
+        raise ValueError("Only public recipes may download originals")
+    module = _recipe(descriptor.id)
+    base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "nirs4all-datasets"
+    with tempfile.TemporaryDirectory() as work:
+        context = PullContext(descriptor.id, Path(work), base, timeout=timeout_secs or 90, guestbook_response=guestbook_response, local_path=local_path, reference=reference,
+                              max_total_bytes=max_total_bytes if max_total_bytes is not None else 20_000_000_000)
+        try:
+            files = tuple(dict.fromkeys(module.originals(descriptor, context)))
+            context.verify_inventory()
+            return files
+        finally:
+            context.session.close()

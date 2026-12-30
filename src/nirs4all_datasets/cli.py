@@ -350,6 +350,11 @@ def card(dataset_id: str, root: Path = typer.Option(Path("."), help="Registry ro
 @app.command()
 def get(
     dataset_id: str,
+    path: Path | None = typer.Option(None, help="Local originals or standardized bundle. Disables network access."),
+    reference: Path | None = typer.Option(None, help="Private snapshot to verify local originals against."),
+    output: str = typer.Option("dataset", help="dataset, raw or standard."),
+    out_dir: Path | None = typer.Option(None, help="New directory for --output standard."),
+    max_total_bytes: int | None = typer.Option(None, min=0, help="Transfer budget in bytes."),
     root: Path = typer.Option(Path("."), help="Registry root."),
     source: str | None = typer.Option(None, help="Single source id (e.g. X1) instead of all sources."),
     token: str | None = typer.Option(None, help="Dataverse token, or project token with --server-url. Prefer a token file or environment variable."),
@@ -367,18 +372,29 @@ def get(
     from nirs4all_datasets.project_client import ProjectClientError
 
     try:
+        if output not in ("dataset", "raw", "standard"):
+            raise typer.BadParameter("--output must be dataset, raw or standard.")
         if server_url is not None:
             if source is not None or instance is not None or guestbook_response is not None:
                 raise typer.BadParameter("--source, --instance and --guestbook-response apply only to catalog access.")
             if token is not None and token_file is not None:
                 raise typer.BadParameter("Choose either --token or --token-file.")
-            result = get_dataset(dataset_id, server_url=server_url, token=token, token_file=token_file, version=version, record_id=record_id, cache_dir=cache_dir, ca_file=ca_file)
-            typer.echo(f"verified {result.code} record={result.record_id} directory={result.directory}")
-            return
-        if any(value is not None for value in (token_file, version, record_id, ca_file)):
+        elif any(value is not None for value in (token_file, version, record_id, ca_file)):
             raise typer.BadParameter("Project options require --server-url.")
         profile = json.loads(guestbook_response.read_text(encoding="utf-8")) if guestbook_response else None
-        ds = get_dataset(dataset_id, root=root, source=source, token=token, instance=instance, cache_dir=cache_dir, guestbook_response=profile)
+        ds = get_dataset(dataset_id, root=root, source=source, token=token, instance=instance, cache_dir=cache_dir, guestbook_response=profile,
+                         server_url=server_url, token_file=token_file, version=version, record_id=record_id, ca_file=ca_file,
+                         output=output, out_dir=out_dir, path=path, reference=reference, max_total_bytes=max_total_bytes)
+        if output == "raw":
+            for original in ds:
+                typer.echo(str(original))
+            return
+        if output == "standard":
+            typer.echo(str(ds))
+            return
+        if server_url is not None:
+            typer.echo(f"verified {ds.code} record={ds.record_id} directory={ds.directory}")
+            return
     except ProjectClientError as exc:
         hint = " Supply --token-file or NIRS4ALL_PROJECT_TOKEN." if exc.code == "invalid_credential" else ""
         typer.echo(f"Private download failed ({exc.code}).{hint}", err=True)
@@ -392,6 +408,26 @@ def get(
         typer.echo(f"loaded {dataset_id} with {len(ds)} samples and sources {list(ds.sources)}")
         return
     typer.echo(f"loaded {dataset_id}: {len(ds.sources())} source(s) {ds.sources()}, {len(ds.sample_ids())} samples, {len(ds.variables())} variable(s), tier={ds.tier.value}")
+
+
+
+@app.command("snapshot")
+def snapshot_cmd(dataset_id: str, path: Path, store: Path = typer.Option(..., help="Private local or mounted reference store.")) -> None:
+    """Copy original files into a new content-addressed reference directory."""
+    from nirs4all_datasets import snapshot
+
+    typer.echo(str(snapshot(dataset_id, path, store=store)))
+
+
+@app.command("compare-reference")
+def compare_reference_cmd(path: Path, reference: Path) -> None:
+    """Compare local originals with a snapshot. Exit 1 for changed content."""
+    from nirs4all_datasets import compare_reference
+
+    report = compare_reference(path, reference)
+    typer.echo(json.dumps(report, indent=2))
+    if not report["matches"]:
+        raise typer.Exit(1)
 
 
 @app.command("io-spec")

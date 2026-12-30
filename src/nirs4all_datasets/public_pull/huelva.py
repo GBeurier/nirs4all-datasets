@@ -35,9 +35,13 @@ def _check_audit(rows: pd.DataFrame, audit: pd.DataFrame) -> None:
         raise ValueError("Citrus audit disagrees on N_Dumas")
 
 
+def originals(descriptor: DatasetDescriptor, context: PullContext) -> list[Path]:
+    return [context.download(_URL, sha256=_SHA256, size=772714)]
+
+
 def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     """Stage only the two pinned CSV members, preserving sample and capture keys."""
-    archive = context.download(_URL, sha256=_SHA256, size=772714)
+    archive = originals(descriptor, context)[0]
     with ZipFile(archive) as source:
         with source.open(_FOLDER + "citrus_leaf_nitrogen_VNIR_fresh.csv") as data:
             rows = pd.read_csv(data, sep=";", dtype=str, keep_default_na=False)

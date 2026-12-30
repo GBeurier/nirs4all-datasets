@@ -62,6 +62,24 @@ impl<W: Write> HashingWriter<W> {
     }
 }
 
+#[cfg(feature = "net")]
+impl HashingWriter<std::fs::File> {
+    /// Seed the running digest from a previously saved prefix, leaving the
+    /// read/write handle positioned at EOF for the rest of the response.
+    pub(crate) fn resume(mut file: std::fs::File, offset: u64) -> io::Result<Self> {
+        let mut hasher = Sha256::new();
+        let written = io::copy(&mut file, &mut hasher)?;
+        if written != offset {
+            return Err(io::Error::other("partial file changed during resume"));
+        }
+        Ok(Self {
+            inner: file,
+            hasher,
+            written,
+        })
+    }
+}
+
 impl<W: Write> Write for HashingWriter<W> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         let n = self.inner.write(buf)?;

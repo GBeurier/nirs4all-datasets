@@ -18,9 +18,43 @@ _BEETLE = {
 }
 
 
+_ARCHIVES = {
+    "dryad_avocado_felix_handheld_nir_manual": ("294315", "dryad_avocado.zip"),
+    "dryad_avocado_oo_benchtop_snv_nir_manual": ("294315", "dryad_avocado.zip"),
+    "dryad_beech_leaf_second_derivative_nir_manual": ("437733", "dryad_m37pvmdgv.zip"),
+    "dryad_bird_nh_reflectance_manual": ("444775", "dryad_bird.zip"),
+    "dryad_bird_nn_reflectance_manual": ("444775", "dryad_bird.zip"),
+    "dryad_dragon_lizard_reflectance_manual": ("20537", "dryad_dragon_lizard.zip"),
+    "dryad_drosophila_spc_nir_manual": ("22999", "dryad_drosophila.zip"),
+    "dryad_frogs_spectraldata_reflectance_manual": ("345375", "dryad_6t1g1jx4p.zip"),
+    "dryad_gastropods_reflectance_manual": ("209701", "dryad_gastropods.zip"),
+    "dryad_grassland_hyspex_species_manual": ("235566", "dryad_cfxpnvx9w_20230517.zip"),
+    "dryad_guava_leaf_infestation_visnir_manual": ("429117", "dryad_guava.zip"),
+    "dryad_herbarium_resurvey_nirs_manual": ("334916", "dryad_herbarium.zip"),
+    "dryad_rice_leaf_reflectance_manual": ("48743", "dryad_rice.zip"),
+    "dryad_sea_cucumber_representative_nir_manual": ("21634", "dryad_sea_cucumber.zip"),
+    "dryad_tree_leaf_girdling_visnir_manual": ("89384", "dryad_tree_leaf.zip"),
+    "dryad_tree_tissue_nsc_nir_manual": ("25511", "dryad_tree_tissue.zip"),
+    "dryad_walnut_moisture_nir_manual": ("110168", "dryad_walnut.zip"),
+}
+
+
 def supports(dataset_id: str) -> bool:
     """Whether the dataset has an audited source conversion."""
-    return dataset_id in _BEETLE or dataset_id in {"dryad_grassland_hyspex_species_manual", "dryad_beech_leaf_second_derivative_nir_manual", "dryad_frogs_spectraldata_reflectance_manual", "dryad_avocado_oo_benchtop_snv_nir_manual", "dryad_avocado_felix_handheld_nir_manual", "dryad_walnut_moisture_nir_manual", "dryad_guava_leaf_infestation_visnir_manual", "dryad_bird_nh_reflectance_manual", "dryad_bird_nn_reflectance_manual", "dryad_drosophila_spc_nir_manual", "dryad_gastropods_reflectance_manual", "dryad_dragon_lizard_reflectance_manual", "dryad_tree_leaf_girdling_visnir_manual", "dryad_herbarium_resurvey_nirs_manual", "dryad_tree_tissue_nsc_nir_manual", "dryad_rice_leaf_reflectance_manual", "dryad_sea_cucumber_representative_nir_manual"}
+    return dataset_id in _BEETLE or dataset_id in _ARCHIVES
+
+
+def _archive(dataset_id: str, context: PullContext) -> Path:
+    if dataset_id in _BEETLE:
+        version = "331103" if dataset_id == "dryad_scarab_reflectance_firstbatch_manual" else "196843"
+        filename = f"dryad_{version}.zip"
+    else:
+        version, filename = _ARCHIVES[dataset_id]
+    return context.download(f"https://datadryad.org/api/v2/versions/{version}/download", filename)
+
+
+def originals(descriptor: DatasetDescriptor, context: PullContext) -> list[Path]:
+    return [_archive(descriptor.id, context)]
 
 
 def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
@@ -56,9 +90,7 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     if descriptor.id == "dryad_guava_leaf_infestation_visnir_manual":
         return _build_guava(context)
     filename = _BEETLE[descriptor.id]
-    version = "331103" if descriptor.id == "dryad_scarab_reflectance_firstbatch_manual" else "196843"
-    url = f"https://datadryad.org/api/v2/versions/{version}/download"
-    archive = context.download(url, f"dryad_{version}.zip")
+    archive = _archive(descriptor.id, context)
     extracted = context.extract(archive)
     matches = list(extracted.rglob(filename))
     if len(matches) != 1:
@@ -77,7 +109,7 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_grassland(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/235566/download", "dryad_cfxpnvx9w_20230517.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     spectra = pd.read_csv(root / "Hyspex.csv")
     plants = pd.read_csv(root / "Plant_species_data.csv").set_index("Plot_ID")
@@ -99,7 +131,7 @@ def _build_grassland(context: PullContext) -> Path:
 
 
 def _build_beech(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/437733/download", "dryad_m37pvmdgv.zip")
+    archive = _archive(context.dataset_id, context)
     table = pd.read_csv(context.extract(archive) / "Second_derivative_ANF.csv")
     table.columns = [str(c).removeprefix("X") for c in table.columns]
     ids = [f"beech_leaf_{i:04d}" for i in range(1, len(table) + 1)]
@@ -109,7 +141,7 @@ def _build_beech(context: PullContext) -> Path:
 
 
 def _build_frogs(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/345375/download", "dryad_6t1g1jx4p.zip")
+    archive = _archive(context.dataset_id, context)
     table = pd.read_csv(context.extract(archive) / "spectraldata.csv")
     keys = ["species", "NIR", "type", "treatment"]
     matrix = table.pivot(index=keys, columns="wl", values="refl").reset_index()
@@ -123,7 +155,7 @@ def _build_frogs(context: PullContext) -> Path:
 
 
 def _build_avocado(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/294315/download", "dryad_avocado.zip")
+    archive = _archive(descriptor.id, context)
     root = context.extract(archive)
     felix = descriptor.id == "dryad_avocado_felix_handheld_nir_manual"
     table = pd.read_excel(root / ("Felix_2nd_ave.xlsx" if felix else "OO_All199_ave_SNV.xlsx"))
@@ -147,7 +179,7 @@ def _build_avocado(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_walnut(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/110168/download", "dryad_walnut.zip")
+    archive = _archive(context.dataset_id, context)
     workbook = context.extract(archive) / "Measured_value+Raw_spectral_data.xlsx"
     table = pd.read_excel(workbook, sheet_name="Measured value+ spectral data", header=None)
     axis = [str(int(x)) if float(x).is_integer() else str(x) for x in table.iloc[2:, 0]]
@@ -168,7 +200,7 @@ def _build_walnut(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 
 
 def _build_guava(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/429117/download", "dryad_guava.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     nested = context.extract(root / "Dataset-Spectral.zip")
     table = pd.read_csv(nested / "Dataset" / "Data-global.csv", sep=";", decimal=",")
@@ -186,7 +218,7 @@ def _build_guava(context: PullContext) -> Path:
 
 
 def _build_bird(descriptor: DatasetDescriptor, context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/444775/download", "dryad_bird.zip")
+    archive = _archive(context.dataset_id, context)
     workbook = context.extract(archive) / "Final.BirdData.xlsx"
     sheet = "NHReflectance" if descriptor.id == "dryad_bird_nh_reflectance_manual" else "NNReflectance"
     table = pd.read_excel(workbook, sheet_name=sheet)
@@ -203,7 +235,7 @@ def _build_bird(descriptor: DatasetDescriptor, context: PullContext) -> Path:
 def _build_drosophila(context: PullContext) -> Path:
     from nirs4all_datasets.public_pull import native as nirs4all_formats
 
-    archive = context.download("https://datadryad.org/api/v2/versions/22999/download", "dryad_drosophila.zip")
+    archive = _archive(context.dataset_id, context)
     nested = context.extract(context.extract(archive) / "NIRS.zip")
     files = sorted(p for p in nested.rglob("*.spc") if "__MACOSX" not in p.parts)
     if not files:
@@ -237,7 +269,7 @@ def _build_drosophila(context: PullContext) -> Path:
 def _build_gastropods(context: PullContext) -> Path:
     from nirs4all_datasets.public_pull import native as nirs4all_formats
 
-    archive = context.download("https://datadryad.org/api/v2/versions/209701/download", "dryad_gastropods.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(context.extract(archive) / "Spec_RealDat.zip")
     files = sorted(p for p in root.rglob("*.txt") if "__MACOSX" not in p.parts)
     if not files:
@@ -270,7 +302,7 @@ def _build_gastropods(context: PullContext) -> Path:
 
 
 def _build_lizard(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/20537/download", "dryad_dragon_lizard.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     sources = [("Raw beard reflectance values for temperature-independent experiments_Smith et al. 2016.xls", "temperature_independent"), ("Raw Reflectance Values Temperature-Dependent Experiments_Smith et al 2016.xls", "temperature_dependent")]
     axis = None
@@ -300,7 +332,7 @@ def _build_lizard(context: PullContext) -> Path:
 
 
 def _build_tree_leaf(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/89384/download", "dryad_tree_leaf.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     files = sorted(root.glob("Cam??_*_spectra.xlsx"))
     if len(files) != 10:
@@ -331,7 +363,7 @@ def _build_tree_leaf(context: PullContext) -> Path:
 
 
 def _build_herbarium(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/334916/download", "dryad_herbarium.zip")
+    archive = _archive(context.dataset_id, context)
     nested = context.extract(context.extract(archive) / "Kuehn_et_al._Resurvey_-_JEcol_Open_Data.zip")
     files = sorted(p for p in nested.rglob("*.dpt") if "__MACOSX" not in p.parts)
     if not files:
@@ -362,7 +394,7 @@ def _build_herbarium(context: PullContext) -> Path:
 
 
 def _build_tree_tissue(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/25511/download", "dryad_tree_tissue.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     spectra = pd.read_csv(root / "spectra_data.csv", encoding="latin1")
     info = pd.read_csv(root / "info_samples.csv", encoding="latin1")
@@ -405,7 +437,7 @@ def _extract_rar(context: PullContext, path: Path, suffix: str) -> Path:
 def _build_sea_cucumber(context: PullContext) -> Path:
     from nirs4all_datasets.public_pull import native as nirs4all_formats
 
-    archive = context.download("https://datadryad.org/api/v2/versions/21634/download", "dryad_sea_cucumber.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     files = sorted(_extract_rar(context, root / "representative original spectra.rar", ".dpt").rglob("*.dpt"))
     axes = None
@@ -437,7 +469,7 @@ def _build_sea_cucumber(context: PullContext) -> Path:
 
 
 def _build_rice(context: PullContext) -> Path:
-    archive = context.download("https://datadryad.org/api/v2/versions/48743/download", "dryad_rice.zip")
+    archive = _archive(context.dataset_id, context)
     root = context.extract(archive)
     files = sorted(_extract_rar(context, root / "data for publish.rar", "_reflectance_flag leaf.xlsx").rglob("*.xlsx"))
     if not files:

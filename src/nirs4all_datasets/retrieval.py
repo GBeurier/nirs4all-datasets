@@ -58,12 +58,13 @@ def retrieve(
     timeout_secs: int | None = None,
     max_total_bytes: int | None = None,
     prepare: bool = True,
+    raw_only: bool = False,
     guestbook_response: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Retrieve a dataset's available bytes by id and return a structured status.
 
     Resolution order:
-    1. first open ``retrieval.routes[]`` raw route, or the requested ``route_id``;
+    1. packaged recipe when available, optionally originals alone, then the first open ``retrieval.routes[]`` raw route, or the requested ``route_id``;
     2. canonical Dataverse fetch when a DOI is present in the resolved contract;
     3. a clear exception for token-pending/manual/delegate-only datasets.
 
@@ -86,12 +87,17 @@ def retrieve(
     else:
         dataset_id = resolve_study(dataset_id, root)
         resolved = _acquire.resolve(load_index(root), dataset_id)
-    if prepare and resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):
-        from nirs4all_datasets.public_pull import available, pull
+    if resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):
+        from nirs4all_datasets.public_pull import available, originals, pull
         from nirs4all_datasets.schema import DatasetDescriptor
 
         if available(dataset_id):
-            directory, _ = pull(DatasetDescriptor(**resolved["descriptor"]), cache_dir=cache_dir, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
+            descriptor = DatasetDescriptor(**resolved["descriptor"])
+            if not prepare:
+                paths = originals(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
+                return {"dataset_id": dataset_id, "kind": "raw", "ok": True, "verified": False, "retrieval_status": resolved["retrieval"]["status"],
+                        "resources": [{"path": str(path), "bytes": path.stat().st_size} for path in paths]}
+            directory, _ = pull(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
             origin = json.loads((directory / "origin-pull.json").read_text(encoding="utf-8"))
             return {"dataset_id": dataset_id, "kind": "raw", "ok": True, "verified": False, "dir": str(directory), "retrieval_status": "raw_reproducible",
                     "resources": origin["downloads"], "preparation": {"status": "assembled", "engine": "public_origin_recipe", "canonical_dir": str(directory / "canonical"),
@@ -104,6 +110,9 @@ def retrieve(
             raise ValueError(access_guidance(dataset_id, resolved["tier"], resolved.get("origins") or [], [route], publications))
         if route.get("method") == "delegate":
             raise ValueError("This original-source recipe requires preparation. Use get(dataset_id) or retrieve(dataset_id, prepare=True).")
+        from nirs4all_datasets.volume import check_volume
+
+        check_volume(sum(resource.get("size") or 0 for resource in route.get("resources", [])))
         request = {"dataset_id": dataset_id, "route": route}
         result = _acquire.retrieve_raw(
             request,
@@ -114,7 +123,10 @@ def retrieve(
             out["preparation"] = _acquire.prepare_raw(request, _opts(cache_dir=cache_dir, timeout_secs=None))
         return out
 
-    if resolved.get("doi"):
+    if resolved.get("doi") and not raw_only:
+        from nirs4all_datasets.volume import check_volume
+
+        check_volume(sum(file.get("size") or 0 for file in resolved.get("files", [])), max_total_bytes)
         result = _acquire.fetch(
             resolved,
             _opts(cache_dir=cache_dir, timeout_secs=timeout_secs, token=token, instance=instance),

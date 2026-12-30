@@ -307,6 +307,19 @@ def test_declared_io_profile_preserves_actual_owner_dataset(service, tmp_path):
     with mounted_service(app) as (url, _):
         materialized = ProjectClient(url, token=tokens["reader"]).get("private_example", cache_dir=tmp_path / "cache")
         loaded = materialized.load()
+        import nirs4all_datasets as bank
+
+        cfg = {"server_url": url.removesuffix("/api/datasets"), "cache_dir": tmp_path / "other"}
+        with pytest.raises(ValueError, match="max_total_bytes"):
+            bank.get("private_example", token=tokens["reader"], max_total_bytes=1, **cfg)
+        assert bank.get("private_example", token=tokens["reader"], output="io", **cfg).to_dict() == raw
+        files = bank.get("private_example", token=tokens["reader"], output="raw", max_total_bytes=0, **cfg)
+        assert json.loads(files[0].read_text()) == raw
+        exported = bank.get("private_example", token=tokens["reader"], output="standard", out_dir=tmp_path / "export", **cfg)
+        assert "origin_ids" in (exported / "samples.csv").read_text()
+        with pytest.raises(ProjectClientError) as refusal:
+            bank.get("private_example", token=tokens["writer"], output="raw", **cfg)
+        assert refusal.value.status == 403
     assert isinstance(loaded, nio.Dataset)
     assert loaded.to_dict() == raw
     assert loaded.origin_ids == ("origin-1", "origin-2")

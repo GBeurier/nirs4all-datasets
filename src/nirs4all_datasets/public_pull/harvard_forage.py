@@ -17,9 +17,11 @@ def supports(dataset_id: str) -> bool:
     return dataset_id == _ID
 
 
-def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+def originals(descriptor: DatasetDescriptor, context: PullContext) -> list[Path]:
     """Submit the source's optional guestbook and download its original CSV."""
     del descriptor
+    if context.local_path is not None:
+        return [context.download(_ORIGIN, "harvard_forage.zip")]
     guestbook = context.get_json("https://dataverse.harvard.edu/api/guestbooks/306")["data"]
     if any(guestbook.get(k) for k in ("nameRequired", "emailRequired", "institutionRequired", "positionRequired")) or any(q.get("required") for q in guestbook.get("customQuestions", [])):
         raise ValueError("Harvard Dataverse guestbook now requires user information; an anonymous download is unavailable")
@@ -31,6 +33,11 @@ def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
     except Exception:
         raise RuntimeError("Could not download the Harvard Dataverse forage source archive") from None
     context.downloads[-1]["url"] = f"{_ORIGIN}?persistentId={_DOI}"
+    return [archive]
+
+
+def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+    archive, = originals(descriptor, context)
     root = context.extract(archive)
     matches = list(root.rglob("02a. Fulldata.csv"))
     if len(matches) != 1:

@@ -37,7 +37,7 @@ It reuses [`nirs4all`](../nirs4all) only through the optional `[nirs4all]` bridg
 `to_nirs4all()`, and [`nirs4all-io`](../nirs4all-io) / [`nirs4all-formats`](../nirs4all-formats) only
 through the optional `[io]` bridge for raw-origin reproduction. **It never re-implements NIRS/IO logic.**
 
-> Status: **0.5.x, pre-1.0** — the on-disk and API contracts may still change.
+> Status: **0.6.x, pre-1.0** — the on-disk and API contracts may still change.
 
 ## The dataset model
 
@@ -127,7 +127,11 @@ ds.to_nirs4all(apply_split=True)         # the same, with the native train and t
 ```
 
 The catalog includes 773 structured datasets and 245 source records. Across the bank, 330 public-origin recipes support local assembly.
-The malaria database requires your own guestbook responses.
+For the malaria database, provide your own guestbook responses or the files you obtained from Harvard.
+Use `get(id, path=...)` for local preparation, `output="raw"` for original files, or
+`output="standard", out_dir="export"` for versioned CSV, PNG and NPY exports.
+The [delivery guide](docs/PUBLIC_ORIGIN_LOADING.md#choose-a-representation) covers IO, instrument files,
+download budgets and private reference snapshots.
 See [public-origin loading](docs/PUBLIC_ORIGIN_LOADING.md) for provider limits and representations.
 For Huelva citrus leaves use `get("huelva_citrus_leaf_nitrogen")`. Model Dumas nitrogen from
 the fresh spectra and keep orchard groups intact for cross-orchard evaluation. Exclude the

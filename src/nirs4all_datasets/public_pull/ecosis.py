@@ -27,6 +27,17 @@ def supports(dataset_id: str) -> bool:
     return dataset_id in _recipes()
 
 
+def originals(descriptor: DatasetDescriptor, context: Any) -> list[Path]:
+    recipe = _recipes()[descriptor.id]
+    blocks = recipe.get("blocks") or {"X": recipe}
+    files = [item for block in blocks.values() for item in [block, *_joins(block)]]
+    return [context.download(item["url"], item["filename"]) for item in files]
+
+
+def _joins(recipe: dict[str, Any]) -> list[dict[str, Any]]:
+    return cast(list[dict[str, Any]], recipe.get("joins", [recipe["join"]] if "join" in recipe else []))
+
+
 def build(descriptor: DatasetDescriptor, context: Any) -> Path:
     """Download the selected original tables and assemble a standardized leaf.
 
@@ -55,7 +66,7 @@ def _assemble(descriptor: DatasetDescriptor, source: Any, recipe: dict[str, Any]
     """Join one spectral resource with its declared tables; observation ids continue from ``start``."""
     path = context.download(recipe["url"], recipe["filename"])
     raw = pd.read_csv(path, low_memory=False)
-    for join in recipe.get("joins", [recipe["join"]] if "join" in recipe else []):
+    for join in _joins(recipe):
         extra_path = context.download(join["url"], join["filename"])
         extra = pd.read_csv(extra_path, low_memory=False, encoding=join.get("encoding", "utf-8"))
         for original, alias in join.get("rename", {}).items():
