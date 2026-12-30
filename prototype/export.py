@@ -24,6 +24,9 @@ from nirs4all_datasets.studies import catalog_entries
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "prototype/out/data"
 
+# Keep the historical crosswalk intact. See DATASETS_TO_REVIEW.md for the reinstatement criteria.
+WITHHELD = {"zenodo_lyonia_petal_transmission_uvvisnir_wave3"}
+
 
 def read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -171,7 +174,75 @@ def scene_preview(root: Path, name: str, blocks: list[dict]) -> dict:
     return {"sample": sample, "unit": unit, "axis": axis[indices].tolist(), "shape": cube.shape, "lo": lo, "hi": hi, "pixels": pixels.reshape(len(planes), -1).tolist()}
 
 
-def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> None:
+def attach_visuals(slug: str, data: dict, card: dict, review: dict) -> list[dict]:
+    """Bind display summaries to the reviewed edition. Only mutate the preview copy."""
+    if data["id"] != slug:
+        raise ValueError(f"{slug} visual identity mismatch")
+    incoming = data["sources"]
+    sources = card.get("sources", [])
+    targets: dict[str, dict] = {}
+    if sources:
+        if not data.get("manifest") or data["manifest"] != review["registry"]["manifest"]:
+            raise ValueError(f"{slug} source manifest mismatch")
+        if set(incoming) != {s["source_id"] for s in sources}:
+            raise ValueError(f"{slug} source set mismatch")
+        targets = {v["name"]: v for v in card["variables"] if v["role"] == "target" and v["type"] == "numeric"}
+        for name, hist in data["targets"].items():
+            variable = targets[name]
+            stats = variable["stats"]
+            if sum(hist["counts"]) != stats["n"] - stats["n_missing"]:
+                raise ValueError(f"{slug} target count mismatch")
+            if not variable.get("histogram"):
+                variable["histogram"] = hist
+    else:
+        blocks = {b["source"]: b for b in review["blocks"]}
+        for name, item in incoming.items():
+            block = blocks[name]
+            n, width = item["shape"]
+            axis = item["curve"]["axis"]
+            if width != int(block["shape"].split("x")[-1]) or (axis[0], axis[-1]) != (float(block["first"]), float(block["last"])):
+                raise ValueError(f"{slug} block grid mismatch")
+            sources.append(
+                {
+                    "source_id": name,
+                    "name": item["role"].replace("_", " "),
+                    "instrument_name": block["instrument"],
+                    "previewUnit": item["unit"],
+                    "n_observations": n,
+                    "n_variables": width,
+                    "axis_unit": {"non précisée": "unit unspecified", "eV (en-tête, conflit README)": "eV (header conflicts with README)"}.get(block["axis_unit"], block["axis_unit"]),
+                    "axis_min": min(axis),
+                    "axis_max": max(axis),
+                    "spectral": {},
+                }
+            )
+    for src in sources:
+        item = incoming[src["source_id"]]
+        curve = item["curve"]
+        axis = curve["axis"]
+        if item["shape"] != [src["n_observations"], src["n_variables"]] or (min(axis), max(axis)) != (src["axis_min"], src["axis_max"]):
+            raise ValueError(f"{slug} incompatible source dimensions")
+        if axis not in (sorted(axis), sorted(axis, reverse=True)):
+            # An overlapping detector grid cannot be drawn as a function of wavelength.
+            import numpy as np
+
+            curve["nativeAxis"] = axis
+            curve["axis"] = np.linspace(0, src["n_variables"] - 1, len(axis)).round().astype(int).tolist()
+        sp = src["spectral"]
+        if not sp.get("curve") or curve.get("relative"):
+            sp["curve"] = curve
+        if item.get("score_plot") and not sp.get("score_plot"):
+            sp["score_plot"] = item["score_plot"]
+        existing = {p["target"] for p in sp.get("xy") or []}
+        for pair in item.get("xy", []):
+            if pair["target"] not in targets:
+                raise ValueError(f"{slug} unknown target")
+            if pair["target"] not in existing:
+                sp.setdefault("xy", []).append(pair)
+    return sources
+
+
+def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visuals: Path | None = None) -> None:
     OUT.mkdir(exist_ok=True, parents=True, mode=0o700)
     doc = read(ROOT / "catalog/studies.json")
     bank = yaml.load((ROOT / "catalog/datasets.yaml").read_text(), Loader=yaml.CSafeLoader)
@@ -182,7 +253,13 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
     entries = catalog_entries(bank["datasets"], doc["studies"])
     reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
     fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
+    terms = {r["ID"]: r for r in rows(source / "integration/abc/terms.csv")}
     catalog = PassportCatalog(source)
+    modes = {x["ID"]: x for x in rows(source / "integration/decisions.csv") if x["conversion"] == "modes"}
+    if visuals:
+        required = {e["id"] for e in entries if e.get("analysis_scope") or studies.get(e.get("study_id"), {}).get("representation") in ("Specialized", "Discrete modes")}
+        if missing := sorted(name for name in required if not (visuals / (name + ".json")).is_file()):
+            raise ValueError(f"Missing display summaries for {len(missing)} records, starting with {missing[:3]}")
     coverage = {r.pop("dataset_id"): r for r in rows(source / "integration/passport_review/coverage.csv")}
     facts = evidence(source, coverage, catalog)
     review = {r["ID"] or r["dataset_id"]: r for r in rows(source / "integration/passport_review/passports.csv")}
@@ -223,8 +300,25 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
         descriptor = desc.get("descriptor") or {}
         if descriptor and not card and descriptor.get("reproducibility", {}).get("qualification_status") != "not_run":
             raise ValueError(f"{slug} has no qualification card or documented reason")
+        if slug in WITHHELD:
+            if card:
+                raise ValueError(f"{slug} has a new card. Reassess the catalog hold.")
+            review.pop(key)
+            coverage.pop(rid)
+            for filename in (f"{slug}.json", f"{rid}.claims.gz"):
+                (OUT / filename).unlink(missing_ok=True)
+            continue
         review_data = catalog.lookup(rid)
         block = card.get("sources") or []
+        extra = visuals / (slug + ".json") if visuals else None
+        display = read(extra) if extra and extra.is_file() else {}
+        mode_summary = display.get("modes")
+        if mode_summary:
+            if display["id"] != slug or mode_summary["count"] != int(modes[key]["modes"]) or mode_summary["structures"] != int(modes[key]["structures"]):
+                raise ValueError(f"{slug} mode summary mismatch")
+        elif display:
+            block = attach_visuals(slug, display, card, review_data)
+        selected = bool(block and not card)
         metrics = [s.get("spectral") or {} for s in block]
         profiled = [x for x in block if any(v is not None for v in ((x.get("spectral") or {}).get("curve") or {}).get("median", []))]
         variables = card.get("variables") or []
@@ -235,6 +329,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "At least one target": bool(entry.get("n_targets")),
             "Supplied split": bool(entry.get("has_split")),
             "Quantile curve": bool(profiled),
+            "Calculated modes": bool(mode_summary),
             "Target histogram": any(v.get("histogram") for v in variables if v.get("role") == "target"),
             "Spectral profile": any(m.get("profile") for m in metrics),
             "PCA scores": any((m.get("score_plot") or {}).get("points") for m in metrics),
@@ -248,6 +343,9 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             by_field[field][state] += 1
         detail = {
             "card": card,
+            "supplement": bool(display and not mode_summary),
+            "modes": mode_summary,
+            "visualSources": block if selected else None,
             "descriptor": desc.get("descriptor"),
             "retrieval": desc.get("retrieval"),
             "study": study,
@@ -268,6 +366,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
         first = available[0] if available else {}
         preview = first["spectral"]["curve"] if profiled else {}
         name = entry["name"]
+        licenses = {x["license"] for x in descriptor.get("origin_sources", []) if x.get("license")}
         row = {
             "id": slug,
             "sid": entry.get("study_id"),
@@ -276,7 +375,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "technique": study.get("technique") or entry.get("spectro_family"),
             "modalities": study.get("modalities", ["spectroscopy"]),
             "n": entry.get("n_samples"),
-            "obs": (card.get("alignment") or {}).get("n_observations_total") if card else first.get("n_observations") if len(available) == 1 else None,
+            "obs": None if selected else (card.get("alignment") or {}).get("n_observations_total") if card else first.get("n_observations") if len(available) == 1 else None,
             "sources": entry.get("n_sources"),
             "channels": first.get("n_variables"),
             "unit": first.get("axis_unit"),
@@ -284,7 +383,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "hi": first.get("axis_max"),
             "instrument": first.get("instrument_name"),
             "previewSource": first.get("source_id") if preview else None,
-            "signalStatus": signal_status(block, len(profiled), descriptor),
+            "signalStatus": "Selected blocks" if selected else signal_status(block, len(profiled), descriptor),
             "curveCount": len(profiled),
             "pcaCount": sum(bool((m.get("score_plot") or {}).get("points")) for m in metrics),
             "histogramCount": sum(bool(v.get("histogram")) for v in variables if v.get("role") == "target"),
@@ -298,7 +397,13 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "conflicts": int(info["conflicts"]),
             "conflictFields": [k for k, state in covered.items() if state == "conflict"],
             "features": [k for k in features if features[k]],
-            "scope": entry.get("analysis_scope") or ("Protocol " + str(card["protocol_version"]) if card else "Descriptor only" if descriptor else None),
+            "originLicense": terms.get(key, {}).get("license") or study.get("source_license") or (licenses.pop() if len(licenses) == 1 else None),
+            "originReview": terms.get(key, {}).get("category"),
+            "scope": "Calculated modes"
+            if mode_summary
+            else "Selected blocks"
+            if selected
+            else entry.get("analysis_scope") or ("Protocol " + str(card["protocol_version"]) if card else "Descriptor only" if descriptor else None),
             "local": copies.get(key),
             "material": study.get("representation") or "Historical",
             "group": study.get("group"),
@@ -314,7 +419,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
     print("experiments", {k: sum(len(v.get(k, [])) for v in panels.values()) for k in ("manifest", "tasks", "metrics")})
     field_states = sum(by_field.values(), Counter())
     totals = {
-        "historical": len(doc["historical"]),
+        "historical": sum(r["sid"] is None for r in summary),
         "recent": len(studies),
         "conflicts": field_states["conflict"],
         "documented": sum(field_states[k] for k in ("prior", "revisited", "added")),
@@ -347,5 +452,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("--scene-root", type=Path)
     parser.add_argument("--scene", nargs=2, metavar=("STUDY", "COHORT"), action="append", default=[])
+    parser.add_argument("--visuals", type=Path, help="Local workstation display summaries")
     args = parser.parse_args()
-    export(args.source, args.scene_root, dict(args.scene))
+    export(args.source, args.scene_root, dict(args.scene), args.visuals)

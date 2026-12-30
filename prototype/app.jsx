@@ -346,6 +346,8 @@ function exportSelection(list) {
         "histogramCount",
         "correlationCount",
         "access",
+        "originLicense",
+        "originReview",
         "tier",
         "scope",
         "covered",
@@ -382,12 +384,15 @@ function Catalog({ compare, toggle, query, update }) {
         tech = "",
         feature = "",
         signals = "",
+        license = "",
+        rights = "",
         sort = "Analyses",
         page = 0,
     } = query;
     const [mobile, setMobile] = useState(false);
     const chips = [
         ["Quantile curve", "Spectra"],
+        ["PCA scores", "PCA"],
         ["At least one target", "Targets"],
         ["Supplied split", "Native split"],
         ["Postharvest tasks", "Evaluations"],
@@ -413,9 +418,22 @@ function Catalog({ compare, toggle, query, update }) {
                 (!domain || domain === r.domain) &&
                 (!feature || r.features.includes(feature)) &&
                 (!signals || r.signalStatus === signals) &&
+                (!license || r.originLicense === license) &&
+                (!rights || r.originReview === rights) &&
                 (!tech || r.modalities.includes(tech) || r.technique?.split(" + ").includes(tech)) &&
                 words.every((w) =>
-                    [r.id, r.sid, r.name, r.domain, r.technique, r.targets, r.search, r.access, ...r.modalities]
+                    [
+                        r.id,
+                        r.sid,
+                        r.name,
+                        r.domain,
+                        r.technique,
+                        r.targets,
+                        r.search,
+                        r.access,
+                        r.originLicense,
+                        ...r.modalities,
+                    ]
                         .join(" ")
                         .toLowerCase()
                         .includes(w),
@@ -435,7 +453,7 @@ function Catalog({ compare, toggle, query, update }) {
                         ? (b.sources ?? -1) - (a.sources ?? -1)
                         : 0) || a.name.localeCompare(b.name),
         );
-    }, [q, local, material, domain, feature, signals, tech, sort]);
+    }, [q, local, material, domain, feature, signals, license, rights, tech, sort]);
     const list = access ? filtered.filter((r) => r.access === access) : filtered;
     const shown = list.slice(page * 18, (page + 1) * 18);
     const counts = grouped(filtered, (r) => r.access);
@@ -538,6 +556,22 @@ function Catalog({ compare, toggle, query, update }) {
                         all="Any curve coverage"
                         value={signals}
                         set={(v) => set("signals", v)}
+                    />
+                    <h4>Reported source license</h4>
+                    <Select
+                        label="Source license"
+                        options={options("originLicense")}
+                        all="All licenses"
+                        value={license}
+                        set={(v) => set("license", v)}
+                    />
+                    <h4>Source rights review · draft</h4>
+                    <Select
+                        label="Source rights review"
+                        options={options("originReview").map((k) => [k, text(k)])}
+                        all="All review categories"
+                        value={rights}
+                        set={(v) => set("rights", v)}
                     />
                     <h4>Available information</h4>
                     <Select
@@ -772,12 +806,13 @@ function Stats({ list }) {
 function Curve({ source, declared, expanded = false }) {
     const sp = source.spectral,
         c = sp.curve;
-    const [measure, setMeasure] = useState("median"),
+    const flatMedian = new Set(c.median.filter(Number.isFinite)).size === 1;
+    const [measure, setMeasure] = useState(flatMedian && c.mean ? "mean" : "median"),
         [band, setBand] = useState("90"),
         [at, setAt] = useState(null);
     const [wide, setWide] = useState(false);
     const descending = c.axis[0] > c.axis.at(-1);
-    const unit = source.axis_unit,
+    const unit = c.nativeAxis ? "index" : source.axis_unit,
         xLabel =
             unit === "nm"
                 ? "Wavelength (nm)"
@@ -790,7 +825,7 @@ function Curve({ source, declared, expanded = false }) {
         declared?.signal_type && !["auto", "unknown"].includes(declared.signal_type)
             ? declared.signal_type
             : source.signal_type;
-    const yLabel = signal && signal !== "unknown" ? text(signal) : "Signal";
+    const yLabel = c.relative ? "Relative signal (0–100)" : signal && signal !== "unknown" ? text(signal) : "Signal";
     const width = expanded ? 1000 : 700,
         height = expanded ? 305 : 206;
     const range = band === "90" ? ["q05", "q95"] : ["q25", "q75"];
@@ -812,7 +847,7 @@ function Curve({ source, declared, expanded = false }) {
     return (
         <>
             <div className="controls">
-                {!single && (
+                {!single && !c.relative && (
                     <>
                         <div className="switch">
                             {["median", "mean"]
@@ -899,6 +934,7 @@ function Curve({ source, declared, expanded = false }) {
                         <div className={"tip " + (pct > 58 ? "flip" : "")}>
                             <b>
                                 {num(c.axis[at])} {unit}
+                                {c.nativeAxis && " · " + num(c.nativeAxis[at], 3) + " " + source.axis_unit}
                             </b>
                             <br />
                             {statistic} · {num(c[measure][at], 5)}
@@ -927,6 +963,14 @@ function Curve({ source, declared, expanded = false }) {
                     {c.axis.length} displayed · {num(source.n_variables)} channels
                 </small>
             </div>
+            {c.relative && (
+                <small>
+                    Relative {single ? "trace" : "median"} · scaled from minimum to maximum and rounded to whole units.
+                    Flat signals map to zero.
+                </small>
+            )}
+            {flatMedian && c.mean && <small>The median is constant across the displayed channels.</small>}
+            {c.nativeAxis && <small>Overlapping axis ranges · plotted in native channel order.</small>}
             {descending && (
                 <small>Horizontal axis increases to the right. Source channels are stored in descending order.</small>
             )}
@@ -1257,7 +1301,14 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
             : null;
     const facts = [
         ["Sample IDs", r.n],
-        [d.card.sources.length > 1 ? "Rows · this source" : "Observations", source.n_observations],
+        [
+            source.previewUnit
+                ? "Preview · " + source.previewUnit
+                : d.card.sources.length > 1
+                  ? "Rows · this source"
+                  : "Observations",
+            source.n_observations,
+        ],
         ["Channels", source.n_variables],
         [r.targetCount === 1 ? "Target" : "Targets", r.targetCount],
         [
@@ -1297,7 +1348,12 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                 </div>
                 <div className="idFoot">
                     <a href={href(r, "Design")}>
-                        {num(d.card.sources.length)} {d.card.sources.length === 1 ? "source" : "sources"}
+                        {source.previewUnit
+                            ? num(d.card.sources.length) +
+                              (d.card.sources.length === 1 ? " preview · " : " previews · ") +
+                              num(r.sources) +
+                              (r.sources === 1 ? " inventory block" : " inventory blocks")
+                            : num(d.card.sources.length) + (d.card.sources.length === 1 ? " source" : " sources")}
                         {r.obs != null && d.card.sources.length > 1
                             ? " · " + num(r.obs) + " total rows"
                             : sp.spacing?.median != null
@@ -1431,6 +1487,16 @@ function Association({ row: xy, unit, wide = false }) {
         </>
     );
 }
+function ProjectionNote({ plot: p }) {
+    return (
+        <p className="fine">
+            {p.grid
+                ? num(p.projected) + " projected · " + num(p.points.length) + " occupied cells · one dot per cell"
+                : num(p.points.length) + " projected points"}{" "}
+            · Spectra only
+        </p>
+    );
+}
 function Projection({ projection: p }) {
     const ratios = p.explained_variance_ratio;
     const pair = ratios?.length >= 2 && ratios.slice(0, 2).every(Number.isFinite);
@@ -1453,7 +1519,7 @@ function Projection({ projection: p }) {
                 legend={false}
                 title="Spectra projected onto PC1 and PC2"
             />
-            <p className="fine">{num(p.points.length)} projected points · Spectra only</p>
+            <ProjectionNote plot={p} />
         </>
     );
 }
@@ -1575,7 +1641,38 @@ function EvaluationPreview({ r, d, target, source }) {
         </Panel>
     );
 }
+function CalculatedModes({ modes }) {
+    return (
+        <section>
+            <p>
+                <b>{num(modes.count)} calculated modes</b> across {num(modes.structures)} structures. Each mode
+                contributes one count. The calculations supply discrete lines without an experimental spectrum or a
+                common sampling grid.
+            </p>
+            <div className="mainGrid">
+                {Object.entries(modes.columns).map(([name, { unit, histogram }]) => (
+                    <Panel key={name} title={text(name)} icon={ChartScatter}>
+                        <BinnedDistribution
+                            title={text(name) + " · mode counts"}
+                            edges={histogram.edges}
+                            counts={histogram.counts}
+                            xLabel={text(name) + " (" + (unit || "unit unspecified") + ")"}
+                            color={name === "frequency" ? viz : coral}
+                            width={480}
+                            height={230}
+                        />
+                        <p className="fine">
+                            {num(histogram.counts.reduce((a, b) => a + b, 0))} finite values · {histogram.counts.length}{" "}
+                            bins
+                        </p>
+                    </Panel>
+                ))}
+            </div>
+        </section>
+    );
+}
 function SourceRecord({ r, d }) {
+    if (d.modes) return <CalculatedModes modes={d.modes} />;
     if (d.scene || d.study.dimensions?.shape_count) {
         return (
             <div className="mainGrid">
@@ -1678,8 +1775,26 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
     return (
         <>
             {source ? <AxisProfile {...{ r, d, source, declared, sourcePicker }} /> : <SourceRecord r={r} d={d} />}
+            {d.supplement && (
+                <p className="fine">
+                    {source.previewUnit
+                        ? "Selected blocks · " +
+                          num(source.n_observations) +
+                          " " +
+                          source.previewUnit +
+                          " shown. Preview units may share a scene or sample."
+                        : "Local display summaries computed on the source workstation."}{" "}
+                    {source.n_observations < 3 && "PCA requires at least three rows per source."}
+                </p>
+            )}
+            {source?.previewUnit === "pixels" && (
+                <p className="fine">Pixels can include background. No additional segmentation was applied.</p>
+            )}
+            {!d.supplement && source?.n_observations < 3 && hasCurve(source) && (
+                <p className="fine">PCA requires at least three rows per source.</p>
+            )}
             {meta.qualification_provenance?.assessment_mode === "source_review" && (
-                <Disclosure title={"Analysis scope · " + r.scope}>
+                <Disclosure title={"Original review · " + r.scope}>
                     {meta.warnings.map((w, i) => (
                         <p key={i}>{w}</p>
                     ))}
@@ -1787,6 +1902,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                 </Panel>
                 <SourceSummary r={r} d={d} />
             </div>
+            {d.visualSources && <SourceRecord r={r} d={d} />}
         </>
     );
 }
@@ -1798,7 +1914,7 @@ function Signals({ r, d, source: s, declared, target }) {
         <>
             <Panel icon={Activity} title={s.name || s.source_id} action={<Tag>{s.source_id}</Tag>}>
                 {hasCurve(s) ? (
-                    <Curve source={s} declared={declared} expanded />
+                    <Curve key={s.source_id} source={s} declared={declared} expanded />
                 ) : (
                     <>
                         <p className="fine">
@@ -1815,7 +1931,7 @@ function Signals({ r, d, source: s, declared, target }) {
                         ["Declared signal", declared?.signal_type],
                         ["Automatic estimate", s.spectral && s.signal_type],
                         ["Instrument", s.instrument_name],
-                        ["Observations", num(s.n_observations)],
+                        [s.previewUnit ? "Preview · " + s.previewUnit : "Observations", num(s.n_observations)],
                         ["Channels", num(s.n_variables)],
                         ["Axis bounds", num(s.axis_min) + " – " + num(s.axis_max) + " " + s.axis_unit],
                         ["Median channel step", num(sp.spacing?.median)],
@@ -1836,7 +1952,7 @@ function Signals({ r, d, source: s, declared, target }) {
                         legend={false}
                         title="Recorded score projection"
                     />
-                    <p className="fine">{num(p.points.length)} plotted points · exploratory projection</p>
+                    <ProjectionNote plot={p} />
                     <Disclosure title="Variance and scores" data={{ pca: sp.pca, score_plot: p }} />
                 </Panel>
             )}
@@ -2456,6 +2572,7 @@ function Design({ d, r }) {
                 )}
                 {d.card.warnings?.map((t, i) => (
                     <Notice flag key={i}>
+                        {d.supplement && "Original review · "}
                         {t}
                     </Notice>
                 ))}
@@ -2516,7 +2633,8 @@ function Access({ r, d }) {
                 <Panel title="Rights and version" icon={Fingerprint}>
                     <KV
                         pairs={[
-                            ["Source license", d.study.source_license],
+                            ["Reported source license", r.originLicense],
+                            ["Source rights review (draft)", r.originReview],
                             ["Catalog license", card.governance?.license],
                             ["Redistribution tier", r.tier],
                             ["Content version", r.version],
@@ -2591,7 +2709,9 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                       versions: descriptor.versions,
                   },
               }
-            : record;
+            : record.visualSources
+              ? { ...record, card: { sources: record.visualSources } }
+              : record;
     const sources = d.card.sources || [],
         targets = (d.card.variables || []).filter((v) => v.role === "target");
     // Prefer available plots, preserving the catalog order within each group. Never rank by score.
@@ -2636,6 +2756,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                 Signals: sources.length,
                 Variables: !!(d.card.variables?.length || d.references.length),
                 Quality:
+                    !d.visualSources &&
                     !!source?.spectral &&
                     Object.values(source.spectral).some((v) => (Array.isArray(v) ? v.length : v != null)),
                 Results: !!d.experiments.manifest?.length,
@@ -2682,7 +2803,15 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                         {!r.tier && r.technique && r.material !== r.access && <Tag>{r.material}</Tag>}
                         {r.version && <span className="fine">v{r.version}</span>}{" "}
                         {active === "Overview" && r.scope && <span className="fine">{r.scope}</span>}
-                        {d.card.governance?.license && <span className="fine">{d.card.governance.license}</span>}
+                        {r.originLicense ? (
+                            <a className="fine" href={href(r, "Access")}>
+                                Source · {r.originLicense}
+                            </a>
+                        ) : (
+                            d.card.governance?.license && (
+                                <span className="fine">Catalog · {d.card.governance.license}</span>
+                            )
+                        )}
                         {r.conflicts > 0 && (
                             <a href={href(r, "Sources") + "/conflict"}>
                                 <Tag color="red">

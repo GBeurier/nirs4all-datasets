@@ -26,32 +26,47 @@ def check_record(row: dict, detail: dict) -> None:
         assert study["id"] == row["sid"] and study["url"].startswith(("https://", "http://", "10.")), slug
     if not descriptor:
         assert study and not card and not row["tier"], slug
-        return
-    assert (slug, row["name"], row["version"]) == (descriptor["id"], descriptor["name"], descriptor["versions"]["content"]), slug
-    if not card:
-        assert row["scope"] == "Descriptor only" and descriptor["reproducibility"]["qualification_status"] == "not_run", slug
-        return
-    assert card["identity"]["id"] == slug and card["identity"]["name"] == row["name"], slug
-    sources = card["sources"]
-    assert {s["source_id"] for s in sources} == {s["source_id"] for s in descriptor["sources"]}, slug
-    assert len({s["source_id"] for s in sources}) == row["sources"] == len(sources), slug
-    assert row["obs"] == sum(s["n_observations"] for s in sources), slug
-    assert row["n"] == card["alignment"].get("n_samples"), slug
-    targets = [v for v in card["variables"] if v["role"] == "target"]
-    assert [v["name"] for v in targets] == row["targets"], slug
-    if card["variables"]:
-        key = card.get("variable_join_key")
-        assert key in ("sample_id", "observation_id"), slug
-        directory = DATA.parents[2] / "datasets" / slug
-        assert f"Variable grain / join key:** {key}." in (directory / "card.md").read_text(), slug
-        croissant = json.loads((directory / "croissant.json").read_text())
-        variables = next(section for section in croissant["recordSet"] if section["@id"] == "variables")
-        assert variables["key"]["@id"] == "variables/" + key, slug
-        assert variables["field"][0]["source"]["extract"]["column"] == key, slug
+        if modes := detail.get("modes"):
+            assert row["material"] == "Discrete modes" and "Calculated modes" in row["features"], slug
+            assert set(modes["columns"]) == {"frequency", "intensity"}, slug
+            for column in modes["columns"].values():
+                hist = column["histogram"]
+                assert sum(hist["counts"]) == modes["count"] and len(hist["edges"]) == len(hist["counts"]) + 1, slug
+        if not detail.get("visualSources"):
+            assert not row["curveCount"] and not row["pcaCount"], slug
+            return
+        sources = detail["visualSources"]
+        assert row["signalStatus"] == "Selected blocks" and row["obs"] is None, slug
+        assert {s["source_id"] for s in sources} <= {b["source"] for b in detail["blocks"]}, slug
+        assert all(s["previewUnit"] in ("rows", "pixels", "scene means") for s in sources), slug
+        targets = []
+    else:
+        assert (slug, row["name"], row["version"]) == (descriptor["id"], descriptor["name"], descriptor["versions"]["content"]), slug
+        if not card:
+            assert row["scope"] == "Descriptor only" and descriptor["reproducibility"]["qualification_status"] == "not_run", slug
+            return
+        assert card["identity"]["id"] == slug and card["identity"]["name"] == row["name"], slug
+        sources = card["sources"]
+        assert {s["source_id"] for s in sources} == {s["source_id"] for s in descriptor["sources"]}, slug
+        assert len({s["source_id"] for s in sources}) == row["sources"] == len(sources), slug
+        assert row["obs"] == sum(s["n_observations"] for s in sources), slug
+        assert row["n"] == card["alignment"].get("n_samples"), slug
+        targets = [v for v in card["variables"] if v["role"] == "target"]
+        assert [v["name"] for v in targets] == row["targets"], slug
+        if card["variables"]:
+            key = card.get("variable_join_key")
+            assert key in ("sample_id", "observation_id"), slug
+            directory = DATA.parents[2] / "datasets" / slug
+            assert f"Variable grain / join key:** {key}." in (directory / "card.md").read_text(), slug
+            croissant = json.loads((directory / "croissant.json").read_text())
+            variables = next(section for section in croissant["recordSet"] if section["@id"] == "variables")
+            assert variables["key"]["@id"] == "variables/" + key, slug
+            assert variables["field"][0]["source"]["extract"]["column"] == key, slug
     for v in targets:
         if h := v.get("histogram"):
             edges, stats = h["edges"], v["stats"]
-            assert edges[0] == stats["min"] and edges[-1] == stats["max"], slug
+            if "min" in stats and "max" in stats:
+                assert edges[0] == stats["min"] and edges[-1] == stats["max"], slug
             assert len(edges) == len(h["counts"]) + 1 and all(a < b for a, b in zip(edges, edges[1:], strict=False)), slug
             assert sum(h["counts"]) == stats["n"] - stats["n_missing"], slug
     visible = []
@@ -60,12 +75,19 @@ def check_record(row: dict, detail: dict) -> None:
         if curve := sp.get("curve"):
             axis = curve["axis"]
             assert len(axis) <= source["n_variables"] and axis in (sorted(axis), sorted(axis, reverse=True)), slug
-            assert all(len(q) == len(axis) for q in curve.values()), slug
-            for values in zip(*(curve[k] for k in ("q05", "q25", "median", "q75", "q95")), strict=True):
-                assert all(x is None for x in values) or list(values) == sorted(values), slug
+            assert all(len(q) == len(axis) for q in curve.values() if isinstance(q, list)), slug
+            if curve.get("relative"):
+                assert not {"q05", "q25", "mean", "q75", "q95"}.intersection(curve), slug
+                assert all(v is None or 0 <= v <= 100 for v in curve["median"]), slug
+            else:
+                for values in zip(*(curve[k] for k in ("q05", "q25", "median", "q75", "q95")), strict=True):
+                    assert all(x is None for x in values) or list(values) == sorted(values), slug
             if any(x is not None for x in curve["median"]):
                 visible.append(source["source_id"])
         if plot := sp.get("score_plot"):
+            if plot.get("grid"):
+                assert sum(p["count"] for p in plot["points"]) == plot["projected"] <= min(800, source["n_observations"]), slug
+                assert all(set(p) == {"x", "y", "count"} and p["count"] > 0 for p in plot["points"]), slug
             assert len(plot["points"]) <= source["n_observations"], slug
             assert all(math.isfinite(pt["x"]) and math.isfinite(pt["y"]) for pt in plot["points"]), slug
             assert 0 < sum(plot["explained_variance_ratio"]) <= 1 + 1e-10, slug
@@ -76,14 +98,18 @@ def check_record(row: dict, detail: dict) -> None:
             assert all(v is None or abs(v) <= xy["max_abs_corr"] + 1e-10 for v in xy["curve"]["corr"]), slug
     assert row["curveCount"] == len(visible) and row["previewSource"] == next(iter(visible), None), slug
     assert bool(visible) == ("Quantile curve" in row["features"]), slug
-    if row["tier"] == "public":
+    assert row["pcaCount"] == sum(bool(s["spectral"].get("score_plot")) for s in sources), slug
+    if row["tier"] == "public" or detail.get("supplement"):
         assert len(visible) == len(sources), slug
 
 
 def snapshot() -> list[dict]:
     records = json.loads((DATA / "catalog.json").read_text())
     audit = json.loads((DATA / "audit.json").read_text())
-    assert len({r["id"] for r in records}) == len(records) == 1018
+    assert len({r["id"] for r in records}) == len(records) == 1017
+    held = "zenodo_lyonia_petal_transmission_uvvisnir_wave3"
+    assert all(r["id"] != held for r in records)
+    assert not (DATA / f"{held}.json").exists() and not (DATA / f"{held}.claims.gz").exists()
     assert len(audit["fields"]) == 173
     counts: Counter = Counter()
     states: Counter = Counter()
@@ -111,9 +137,15 @@ def snapshot() -> list[dict]:
             assert scenario(m) in tasks
             counts["metrics"] += 1
         counts.update(t["kind"] for t in exp.get("tasks", []))
-    assert counts == Counter(assertions=240445, blocks=19853, facts=51020, external=311, internal=191, metrics=2776), counts
-    assert sum(states.values()) == 176114 and states["conflict"] == 44
-    assert sum(states[k] for k in ("prior", "added", "revisited")) == audit["totals"]["documented"] == 28498
+    assert counts == Counter(assertions=240368, blocks=19853, facts=50951, external=311, internal=191, metrics=2776), counts
+    assert sum(states.values()) == 175941 and states["conflict"] == 44
+    assert sum(states[k] for k in ("prior", "added", "revisited")) == audit["totals"]["documented"] == 28461
+    if any(r["signalStatus"] == "Selected blocks" for r in records):
+        recent = [r for r in records if r["sid"] and r["curveCount"]]
+        assert len(recent) == 554 and sum(bool(r["pcaCount"]) for r in recent) == 526
+        assert sum(r["curveCount"] for r in records) == 4138
+        assert sum(r["pcaCount"] for r in records) == 2044
+        assert sum("Calculated modes" in r["features"] for r in records) == 3
     print("Validated", counts, flush=True)
     return records
 
@@ -183,6 +215,9 @@ def browse(records: list[dict], every: bool) -> None:
         page.get_by_label("Spectral curves", exact=True).select_option(label="No finite signal")
         assert page.locator(".rowname").count() == 4
         page.get_by_label("Spectral curves", exact=True).select_option("")
+        page.get_by_label("Source rights review", exact=True).select_option("restricted")
+        assert page.locator(".rowname").count() == 5
+        page.get_by_label("Source rights review", exact=True).select_option("")
         page.get_by_label("Coverage", exact=True).select_option("Postharvest tasks")
         assert page.locator(".rowname").count() == 15
         h = "huelva_citrus_leaf_nitrogen"
@@ -234,11 +269,6 @@ def browse(records: list[dict], every: bool) -> None:
             record("ossl_afsis1_visnir_soil_all_y")
             assert not page.locator(".plot").count()
             assert "non-finite" in page.locator(".idFallback").inner_text()
-            record("zenodo_lyonia_petal_transmission_uvvisnir_wave3")
-            assert "3,648" in page.locator(".idValues").inner_text()
-            assert not page.locator(".plot").count()
-            record("zenodo_lyonia_petal_transmission_uvvisnir_wave3", "Access")
-            assert "zenodo.org/records/22038338" in page.locator("a.btn").first.get_attribute("href")
             record("acetylated_pine_decay")
             assert page.locator(".plot .n4viz-line").count() == 1
             corr_y.select_option("0")
@@ -278,6 +308,17 @@ def browse(records: list[dict], every: bool) -> None:
             page.get_by_label("Field status").select_option("conflict")
             assert page.locator(".tag.red").count() > 0
             record("new_dec26_s0413")
+            if any(r["signalStatus"] == "Selected blocks" for r in records):
+                record("S0382")
+                assert "pixels" in page.locator(".idValues").inner_text()
+                source.select_option("1")
+                assert pca_x.input_value() == "1" and "FX17" in source.locator("option:checked").inner_text()
+                assert "occupied cells" in page.locator(".insights").inner_text()
+                record("new_dec26_s0057")
+                assert "Relative median" in page.locator(".idTrace").inner_text()
+                assert not page.locator(".n4viz-band").count()
+                record("S0700")
+                assert page.locator(".n4viz-binned").count() == 2 and not page.locator(".n4viz-pca").count()
             record("S0700", "Access")
             page.get_by_text("Review the source terms").click()
             assert "identity.access_and_license" in page.url
@@ -290,7 +331,7 @@ def browse(records: list[dict], every: bool) -> None:
             with downloaded.value.path().open(newline="") as stream:
                 audit_rows = list(csv.DictReader(stream))
             assert len(audit_rows) == len(records)
-            assert sum(int(x["curveCount"]) for x in audit_rows) == 1451
+            assert sum(int(x["curveCount"]) for x in audit_rows) == sum(r["curveCount"] for r in records)
             assert sum(x["reviewUrl"].endswith("/Sources/conflict") for x in audit_rows) == 32
             page.get_by_role("button", name="Metrics · 175").click()
             assert page.locator(".disclosure").count() == 175
@@ -304,7 +345,7 @@ def browse(records: list[dict], every: bool) -> None:
                     assert page.locator(".insights .n4viz-pca").count() == 1, r["id"]
                     assert page.locator(".insights .n4viz-binned").count() == 1, r["id"]
                     pairs += 1
-            assert pairs == 238
+            assert pairs == sum(bool(r["pcaCount"] and r["histogramCount"]) for r in records)
         fits()
         print("Browser checks passed", "including all mobile overviews" if every else "")
         browser.close()
