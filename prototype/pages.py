@@ -211,9 +211,13 @@ def main() -> None:
             raise ValueError(f"Check public metadata in {path.name}")
     write(
         SITE / "record-link.js",
-        'if (location.hash === "#study") {\n'
-        '    location.replace(document.querySelector("[data-record]").dataset.record + "/Sources");\n'
-        '}\n',
+        'function followStudyLink() {\n'
+        '    if (location.hash === "#study") {\n'
+        '        location.replace(document.querySelector("[data-record]").dataset.record + "/Sources");\n'
+        '    }\n'
+        '}\n'
+        'window.addEventListener("hashchange", followStudyLink);\n'
+        'followStudyLink();\n',
     )
     redirect(SITE / "catalog.html", "./#/catalog", "Catalog")
     redirect(SITE / "studies.html", "./#/catalog", "Studies")
