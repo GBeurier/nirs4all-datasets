@@ -178,3 +178,25 @@ def test_coffee_retains_unlabelled_spectrum_and_source_dispersion(tmp_path: Path
     assert pd.isna(context.targets["Moisture_WB"].iloc[1])
     assert context.metadata["moisture_standard_deviation"].iloc[0] == 0.95
     assert context.metadata["moisture_coefficient_of_variation_pct"].iloc[0] == 1.83
+
+
+def test_pmma_original_column_and_provider_agree_on_thickness(tmp_path: Path, monkeypatch) -> None:
+    from nirs4all_datasets import get
+    from nirs4all_datasets.access import _read_descriptor
+    from nirs4all_datasets.curation import contract_for
+    from nirs4all_datasets.public_pull.common import PullContext
+
+    name = "mendeley_black_pmma_transmissivity_uvvisnir"
+    descriptor = _read_descriptor(Path(__file__).resolve().parents[1], name)
+    assert [(v.name, v.unit, v.original_name) for v in descriptor.targets] == [("film_thickness_um", "um", "sample_temperature_C")]
+    rule = contract_for(name)["fields"]["Y"]["sample_temperature_C"]
+    assert (rule["name"], rule["unit"]) == ("film_thickness_um", "um")
+    names = [f"Transmissivity_{thickness}µm_UV-Vis-NIR.xlsx" for thickness in (50, 73)]
+    for filename in names:
+        pd.DataFrame({"Wavelength (µm)": [0.25, 2.6], "Transmissivity (%)": [12.5, 17.5]}).to_excel(tmp_path / filename, index=False)
+    monkeypatch.setattr(PullContext, "provider_files", lambda *args: [{"name": f, "url": f"https://example.test/{f}"} for f in names])
+    monkeypatch.setattr(PullContext, "download", lambda self, url, filename, **kwargs: tmp_path / filename)
+    data = get(name, root=tmp_path, cache_dir=tmp_path / "cache")
+    assert data.wavelengths("X").tolist() == [250, 2600]
+    assert data.y().columns.tolist() == ["sample_id", "film_thickness_um"]
+    assert dict(data.y().values) == {"black_PMMA_50um": 50, "black_PMMA_73um": 73}

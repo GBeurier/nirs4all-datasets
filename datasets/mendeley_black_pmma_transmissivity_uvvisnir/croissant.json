@@ -38,21 +38,21 @@
   "citeAs": null,
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "creator": [],
-  "description": "Mendeley black PMMA transmissivity UV-Vis-NIR. v2.0 standardized NIRS package: 1 spectral source(s), 1 declared target(s). Auto-generated from dataset_card.json (verify before publication).\n\nOpen tier: freely usable and redistributable under the stated license.",
+  "description": "UV-Vis-NIR transmittance for two black PMMA films. The source filenames identify film thicknesses of 50 and 73 micrometers. The legacy sample identifiers and raw column name are preserved for traceability.\n\nOpen tier: freely usable and redistributable under the stated license.",
   "distribution": [
     {
       "@id": "file/X.parquet",
       "@type": "cr:FileObject",
       "encodingFormat": "application/vnd.apache.parquet",
       "name": "black PMMA UV-Vis-NIR transmissivity",
-      "sha256": "4e68b32743efd8c3b437678cb9171a32e1691c879faaa8a64eb5fe4bdfe99068"
+      "sha256": "8f03be3e978e8eaf543153f1208fb8007aac9fd2f3dea7eeaa91b16b8b775642"
     },
     {
       "@id": "file/variables.parquet",
       "@type": "cr:FileObject",
       "encodingFormat": "application/vnd.apache.parquet",
       "name": "variables",
-      "sha256": "31f15b66c6cee1b22392d97cfbef31fc7b38cd2f24869ff83b3b856402cfe788"
+      "sha256": "550629a7138e98e51bbcc3e5ebd6f71778da89c1eff1d107f6941cfbbd71d97e"
     }
   ],
   "keywords": [
@@ -131,6 +131,21 @@
           "source": {
             "extract": {
               "column": "sample_id"
+            },
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            }
+          }
+        },
+        {
+          "@id": "variables/film_thickness_um",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "Variable 'film_thickness_um' (role target, type numeric, unit um).",
+          "name": "film_thickness_um",
+          "source": {
+            "extract": {
+              "column": "film_thickness_um"
             },
             "fileObject": {
               "@id": "file/variables.parquet"
@@ -391,21 +406,6 @@
               "@id": "file/variables.parquet"
             }
           }
-        },
-        {
-          "@id": "variables/sample_temperature_C",
-          "@type": "cr:Field",
-          "dataType": "sc:Float",
-          "description": "Variable 'sample_temperature_C' (role target, type numeric).",
-          "name": "sample_temperature_C",
-          "source": {
-            "extract": {
-              "column": "sample_temperature_C"
-            },
-            "fileObject": {
-              "@id": "file/variables.parquet"
-            }
-          }
         }
       ],
       "key": {
@@ -421,5 +421,5 @@
     "source_to_standard.py"
   ],
   "url": "https://entrepot.recherche.data.gouv.fr",
-  "version": "1.2.1"
+  "version": "1.3.0"
 }

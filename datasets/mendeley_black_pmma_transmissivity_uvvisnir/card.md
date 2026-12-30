@@ -5,7 +5,7 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 ## Motivation
 
 - **Domain / purpose:** mendeley
-- **Description:** Mendeley black PMMA transmissivity UV-Vis-NIR. v2.0 standardized NIRS package: 1 spectral source(s), 1 declared target(s). Auto-generated from dataset_card.json (verify before publication).
+- **Description:** UV-Vis-NIR transmittance for two black PMMA films. The source filenames identify film thicknesses of 50 and 73 micrometers. The legacy sample identifiers and raw column name are preserved for traceability.
 - **Keywords:** nir, v2, mendeley
 - **Contributor:** Spectral radiative properties of black PMMA
 
@@ -26,6 +26,7 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 
 | Name | Role | Type | Unit | Summary |
 | --- | --- | --- | --- | --- |
+| film_thickness_um | target | numeric | um | n=2, missing=0, range 50–73, mean 61.5 ± 16.26 |
 | api_url | metadata | categorical | *Not specified.* | n=2, missing=0, classes=1, top https://data.mendeley.com/public-api/datasets/8wpgzrp33s/snapshot/1 (×2) |
 | files_api_url | metadata | categorical | *Not specified.* | n=2, missing=0, classes=1, top https://data.mendeley.com/public-api/datasets/8wpgzrp33s/files?folder_id=root&version=1&$start=0&$limit=1000 (×2) |
 | article_url | metadata | categorical | *Not specified.* | n=2, missing=0, classes=1, top https://www.sciencedirect.com/science/article/pii/S2352340922003079 (×2) |
@@ -43,7 +44,6 @@ _Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru 
 | n_points_original | metadata | numeric | *Not specified.* | n=2, missing=0, range 2351–2351, mean 2351 ± 0 |
 | measured_property | metadata | categorical | *Not specified.* | n=2, missing=0, classes=1, top Transmissivity_pct (×2) |
 | notes | metadata | categorical | *Not specified.* | n=2, missing=0, classes=1, top UV-Vis-NIR transmissivity subset of black PMMA spectral radiative properties, other optical property files remain in raw source. (×2) |
-| sample_temperature_C | target | numeric | *Not specified.* | n=2, missing=0, range 50–73, mean 61.5 ± 16.26 |
 
 ## Statistics — splits
 
@@ -86,6 +86,6 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 ## Maintenance
 
-- **Content version:** 1.2.1 | **schema/protocol:** 2.0
-- **Content hash:** `19af2319104163c4499f3cf7e28d063ae0ae8a3218fa4d50992b7d0d7494630a`
-- **Processing hash:** `e0f171a2387f512131ad4a26ae0cad9da47aeb567fab9c9a381c9e18cb7f26d8` | **metadata hash:** `aa64067c4eaec335dbfd511b17affeb1bdb24c9a168408b93c1ab753cc8f9a23`
+- **Content version:** 1.3.0 | **schema/protocol:** 2.0
+- **Content hash:** `eccfaad29687577e27ecaabd78ac672ac08a877ac4f6d5522c4189977e861dec`
+- **Processing hash:** `1842da1a30e01937aa71b0cd1189332d3b24f655de0449d4f477e7009986afba` | **metadata hash:** `bf6896f1b159743e884d5b3dabc0e99c5dcd219fe4636ffe54589dc69c2781cd`
