@@ -21,13 +21,22 @@ use crate::http::HttpClient;
 use crate::model::Resolved;
 
 /// Where and how to download one canonical file.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct FileLocation {
     /// The URL to GET.
     pub url: String,
     /// A Dataverse token to attach in `X-Dataverse-key` — and to **not** replay onto
     /// a signed-storage redirect. `None` for open origins (no auth).
     pub token: Option<String>,
+}
+
+impl std::fmt::Debug for FileLocation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Storage URLs can also contain a signed access grant.
+        f.debug_struct("FileLocation")
+            .field("authenticated", &self.token.is_some())
+            .finish_non_exhaustive()
+    }
 }
 
 /// Build the `relpath -> FileLocation` map for a resolved dataset.
@@ -223,7 +232,9 @@ pub mod dataverse {
         let headers: Vec<(String, String)> = token
             .map(|t| vec![("X-Dataverse-key".to_string(), t.to_string())])
             .unwrap_or_default();
-        let resp = http.get(&url, &headers, true, None)?;
+        // A redirected inventory request is not a storage download. Stop at
+        // the first response when authenticated, including same-site redirects.
+        let resp = http.get(&url, &headers, token.is_none(), None)?;
         if !resp.is_success() {
             return Err(Error::Http(format!(
                 "Dataverse version files: HTTP {}",
@@ -556,6 +567,36 @@ mod tests {
             Some("987654")
         );
         assert_eq!(figshare::article_id("not-a-doi"), None);
+    }
+
+    #[test]
+    fn dataverse_inventory_does_not_redirect_with_a_key() {
+        use crate::http::testing::{MockHttp, MockResponse};
+
+        let http = MockHttp::new(|call| {
+            assert_eq!(call.header("X-Dataverse-key"), Some("test-key"));
+            assert!(!call.follow_redirects);
+            MockResponse::redirect("https://storage.example/file?sig=private")
+        });
+        let Err(error) = dataverse::list_version_files(
+            &http,
+            "https://dv.example",
+            "10.70112/ABC",
+            "1.0",
+            Some("test-key"),
+        ) else {
+            panic!("authenticated redirects must fail");
+        };
+        assert_eq!(http.call_count(), 1);
+        assert_eq!(error.to_string(), "http: Dataverse version files: HTTP 303");
+
+        let public = MockHttp::new(|call| {
+            assert!(call.follow_redirects);
+            assert!(call.header("X-Dataverse-key").is_none());
+            MockResponse::ok(b"[]".to_vec())
+        });
+        dataverse::list_version_files(&public, "https://dv.example", "10.70112/ABC", "1.0", None)
+            .unwrap();
     }
 
     #[test]

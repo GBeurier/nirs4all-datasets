@@ -17,7 +17,7 @@ use crate::model::Resolved;
 use crate::origins::{locate, FileLocation};
 
 /// Options for [`fetch`] (the C ABI's `opts_json`).
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Clone, Default, Deserialize)]
 pub struct FetchOptions {
     /// Cache root (defaults to the OS cache dir).
     #[serde(default)]
@@ -31,6 +31,16 @@ pub struct FetchOptions {
     /// Per-request read timeout in seconds (used by the real client, not the seam).
     #[serde(default)]
     pub timeout_secs: Option<u64>,
+}
+
+impl std::fmt::Debug for FetchOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FetchOptions")
+            .field("cache_dir", &self.cache_dir)
+            .field("authenticated", &self.token.is_some())
+            .field("timeout_secs", &self.timeout_secs)
+            .finish_non_exhaustive()
+    }
 }
 
 impl FetchOptions {
@@ -228,6 +238,21 @@ mod tests {
         // a second fetch is a cache hit (no new download)
         let res2 = fetch(&resolved, &opts, &http).unwrap();
         assert_eq!(res2.files[0].status, "cached");
+    }
+
+    #[test]
+    fn debug_omits_keys_and_signed_urls() {
+        let opts = FetchOptions {
+            token: Some("example-key".into()),
+            ..Default::default()
+        };
+        let location = FileLocation {
+            url: "https://storage.example/file?sig=private".into(),
+            token: opts.token.clone(),
+        };
+        let message = format!("{opts:?} {location:?}");
+        assert!(!message.contains("example-key"));
+        assert!(!message.contains("sig=private"));
     }
 
     #[test]

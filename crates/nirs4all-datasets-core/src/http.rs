@@ -167,6 +167,40 @@ mod ureq_client {
         }
     }
 
+    fn allows_dataverse_key(request: &ureq::Request) -> bool {
+        request.request_url().is_ok_and(|parsed| {
+            let url = parsed.as_url();
+            url.username().is_empty()
+                && url.password().is_none()
+                && url.fragment().is_none()
+                && (parsed.scheme() == "https"
+                    || (parsed.scheme() == "http"
+                        && parsed
+                            .host()
+                            .trim_matches(['[', ']'])
+                            .parse::<std::net::IpAddr>()
+                            .is_ok_and(|ip| ip.is_loopback())))
+        })
+    }
+
+    #[test]
+    fn dataverse_credentials_require_https_or_loopback() {
+        for url in [
+            "https://dv.example/api",
+            "http://127.0.0.1:8080",
+            "http://[::1]:8080/",
+        ] {
+            assert!(allows_dataverse_key(&ureq::get(url)));
+        }
+        for url in [
+            "http://dv.example",
+            "https://user:password@dv.example",
+            "invalid",
+        ] {
+            assert!(!allows_dataverse_key(&ureq::get(url)));
+        }
+    }
+
     impl HttpClient for UreqClient {
         fn get(
             &self,
@@ -175,12 +209,21 @@ mod ureq_client {
             follow_redirects: bool,
             range_start: Option<u64>,
         ) -> Result<HttpResponse> {
-            let agent = if follow_redirects {
+            let has_key = headers
+                .iter()
+                .any(|(name, _)| name.eq_ignore_ascii_case("X-Dataverse-key"));
+            let agent = if follow_redirects && !has_key {
                 &self.follow
             } else {
                 &self.no_follow
             };
             let mut req = agent.get(url);
+            if has_key && !allows_dataverse_key(&req) {
+                return Err(Error::Http(
+                    "Dataverse credentials require HTTPS or a loopback IP and no URL credentials"
+                        .into(),
+                ));
+            }
             for (k, v) in headers {
                 req = req.set(k, v);
             }

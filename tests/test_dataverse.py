@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+import requests
 
 from nirs4all_datasets.dataverse import DataverseClient, DataverseError, dataset_metadata
 
@@ -36,6 +37,7 @@ def test_upload_file_puts_tab_ingest_in_jsondata(tmp_path: Path) -> None:
     assert args[0].endswith("/api/datasets/:persistentId/add")
     assert kwargs["params"] == {"persistentId": "doi:10.70112/ABC"}
     assert kwargs["headers"] == {"X-Dataverse-key": "SECRET-TOKEN"}
+    assert kwargs["allow_redirects"] is False
     meta = json.loads(kwargs["data"]["jsonData"])
     assert meta["tabIngest"] == "false"
     assert meta["directoryLabel"] == "canonical"
@@ -70,9 +72,54 @@ def test_file_checksums_parses_native_checksums() -> None:
 def test_error_is_token_free() -> None:
     session = MagicMock()
     session.post.return_value = _resp({"message": "bad"}, ok=False, status=400)
+    session.post.return_value.reason = "SUPER-SECRET"
+    client = _client(session, token="SUPER-SECRET")
+    assert "SUPER-SECRET" not in repr(client)
     with pytest.raises(DataverseError) as excinfo:
-        _client(session, token="SUPER-SECRET").publish_dataset("doi:10.70112/ABC")
+        client.publish_dataset("doi:10.70112/ABC")
     assert "SUPER-SECRET" not in str(excinfo.value)
+    session.post.side_effect = requests.RequestException("invalid header SUPER-SECRET")
+    with pytest.raises(DataverseError, match="Dataverse request failed") as transport:
+        client.publish_dataset("doi:10.70112/ABC")
+    assert "SUPER-SECRET" not in str(transport.value)
+
+
+@pytest.mark.parametrize(
+    ("verb", "operation", "args"),
+    [
+        ("get", "get_version", ("doi:10.70112/ABC",)),
+        ("post", "publish_dataset", ("doi:10.70112/ABC",)),
+        ("put", "restrict_file", (7,)),
+        ("delete", "delete_assignment", (42, 100)),
+    ],
+)
+def test_authenticated_calls_refuse_redirects(verb: str, operation: str, args: tuple) -> None:
+    session = MagicMock()
+    request = getattr(session, verb)
+    request.return_value = _resp({}, status=307, method=verb.upper())
+    with pytest.raises(DataverseError, match="HTTP 307"):
+        getattr(_client(session), operation)(*args)
+    assert request.call_count == 1
+    assert request.call_args.kwargs["allow_redirects"] is False
+    assert request.call_args.kwargs["headers"] == {"X-Dataverse-key": "SECRET-TOKEN"}
+    request.return_value.json.assert_not_called()
+
+
+@pytest.mark.parametrize("instance", ["http://dv.example", "https://user:password@dv.example", "https://dv.example/?key=value"])
+def test_invalid_instance_refused_before_sending_credentials(instance: str) -> None:
+    session = MagicMock()
+    client = DataverseClient(instance=instance, token="test-key", session=session)
+    with pytest.raises(DataverseError, match="HTTPS"):
+        client.get_version("doi:10.70112/ABC")
+    session.get.assert_not_called()
+
+
+def test_loopback_allows_local_testing_without_following_redirects() -> None:
+    session = MagicMock()
+    session.get.return_value = _resp({"data": {"files": []}}, method="GET")
+    client = DataverseClient(instance="http://127.0.0.1:8080", token="test-key", session=session)
+    client.get_version("doi:10.70112/ABC")
+    assert session.get.call_args.kwargs["allow_redirects"] is False
 
 
 def test_no_token_means_no_auth_header() -> None:
@@ -80,6 +127,7 @@ def test_no_token_means_no_auth_header() -> None:
     session.get.return_value = _resp({"data": {"files": []}}, method="GET")
     _client(session, token=None).get_version("doi:10.70112/ABC")
     assert session.get.call_args.kwargs["headers"] == {}
+    assert session.get.call_args.kwargs["allow_redirects"] is True
 
 
 def test_upload_file_restrict_flag(tmp_path: Path) -> None:
