@@ -74,3 +74,35 @@ def test_canonical_review_is_keyed_and_bound_to_the_manifest(tmp_path: Path, mon
     (root / "signals.parquet").write_bytes(b"changed")
     with pytest.raises(ValueError, match="Source hash mismatch"):
         summarize(job)
+
+
+def test_spatial_display_preserves_mask_grid_and_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from prototype import export
+    from prototype.spatial import spatial_preview
+
+    image = pytest.importorskip("PIL.Image")
+    cube = np.arange(60).reshape(3, 4, 5)
+    mask = np.ones(cube.shape[:2], dtype=bool)
+    mask[0, 3] = False
+    axis = np.arange(400, 900, 100)
+    preview = spatial_preview(cube, axis, shape=(10, 12, 5), origin=(3, 4), mask=mask)
+    assert preview["window"] == [3, 4, 3, 4] and preview["axis"] == axis.tolist()
+    with pytest.raises(ValueError, match="window"):
+        spatial_preview(cube, axis, shape=cube.shape, origin=(1, 0))
+    monkeypatch.setattr(export, "OUT", tmp_path)
+    (tmp_path / "spatial").mkdir()
+    (tmp_path / "spatial/demo.json").write_text(json.dumps({"id": "demo", "images": {"sensor": preview}}))
+    source = {"source_id": "sensor", "n_variables": 5, "axis_unit": "nm"}
+    block = {"source": "sensor", "shape": "10x12x5", "first": 400, "last": 800}
+    result = export.bind_images(tmp_path, "demo", "study", [block], [source])["sensor"]
+    with image.open(tmp_path / Path(result["composite"]).name) as png:
+        assert png.size == (4, 3) and png.getpixel((3, 0))[-1] == 0 and png.getpixel((0, 2))[-1] == 255
+    with pytest.raises(ValueError, match="grid mismatch"):
+        export.bind_images(tmp_path, "demo", "study", [{**block, "shape": "12x10x5"}], [source])
+
+
+def test_inventory_counts_distinguish_matrices_from_spatial_blocks() -> None:
+    from prototype.export import inventory_counts
+
+    blocks = [{"shape": s} for s in ("4x4x12", "8x8x12", "4x4x20", "12x40", "5x3")]
+    assert inventory_counts(blocks) == {"matrixRows": 17, "cubeCount": 3, "bandCounts": [12, 20]}

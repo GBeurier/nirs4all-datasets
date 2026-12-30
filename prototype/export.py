@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import gzip
 import hashlib
@@ -245,6 +246,64 @@ def attach_visuals(slug: str, data: dict, card: dict, review: dict) -> list[dict
     return sources
 
 
+def bind_images(visuals: Path | None, slug: str, study_id: str, blocks: list[dict], sources: list[dict]) -> dict:
+    """Bind spatial previews to a reviewed source, independent of the PCA or curve selection."""
+    path = visuals / "spatial" / (slug + ".json") if visuals else None
+    if not path or not path.is_file():
+        return {}
+    obj = read(path)
+    if obj["id"] != slug or not re.fullmatch(r"[a-zA-Z0-9_-]+", slug):
+        raise ValueError("Spatial identity mismatch")
+    inventory = {b["source"]: b for b in blocks}
+    indexed = {s["source_id"]: s for s in sources}
+    images = obj["images"]
+    for i, (name, image) in enumerate(images.items()):
+        block, src = inventory[name], indexed[name]
+        h, w, bands = image["shape"]
+        y, x, height, width = image["window"]
+        indices, axis = image["indices"], image["axis"]
+        layout = image.get("layout", "cube")
+        geometry = block["shape"] == f"{h}x{w}x{bands}" and layout == "cube"
+        if layout in ("pixel grid", "original cube") and image["study"] == study_id == block["ID"]:
+            # Converted rows can represent all pixels, or a spatial summary of the original cube.
+            expected = h * w if layout == "pixel grid" else src["n_observations"]
+            geometry = block["shape"] == f"{expected}x{bands}"
+        if (
+            not geometry
+            or bands != src["n_variables"]
+            or not (0 <= y < y + height <= h and 0 <= x < x + width <= w)
+            or len(indices) != len(axis)
+            or len(axis) != len(image["planes"])
+            or indices != sorted(set(indices))
+            or (indices[0], indices[-1]) != (0, bands - 1)
+            or (axis[0], axis[-1]) != (float(block["first"]), float(block["last"]))
+        ):
+            raise ValueError(f"{slug} spatial grid mismatch")
+        image["unit"] = src["axis_unit"]
+        files = []
+        for j, payload in enumerate([image["composite"], *image["planes"]]):
+            binary = base64.b64decode(payload, validate=True)
+            if not binary.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError("Expected a PNG display image")
+            filename = f"{slug}-scene-{i}-{j}.png"
+            (OUT / filename).write_bytes(binary)
+            files.append("data/" + filename)
+        image["composite"], image["planes"] = files[0], files[1:]
+    return images
+
+
+def inventory_counts(blocks: list[dict]) -> dict:
+    """Keep row totals separate from spatial blocks and from distinct sample IDs."""
+    shapes = [tuple(map(int, b["shape"].split("x"))) for b in blocks]
+    matrices = [s for s in shapes if len(s) == 2]
+    cubes = [s for s in shapes if len(s) == 3]
+    return {
+        "matrixRows": sum(s[0] for s in matrices) if matrices else None,
+        "cubeCount": len(cubes) or None,
+        "bandCounts": sorted({s[-1] for s in cubes or matrices}),
+    }
+
+
 def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visuals: Path | None = None) -> None:
     OUT.mkdir(exist_ok=True, parents=True, mode=0o700)
     doc = read(ROOT / "catalog/studies.json")
@@ -257,6 +316,10 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
     reg = read(source / "registries/field-registry-v2-20261104/field_registry.v2.json")
     fields = {r["field_id"]: [r["definition"], r["deposit_requirement"]["level"], r["deposit_requirement"]["module"]] for r in reg["fields"] if r["claimable"]}
     terms = {r["ID"]: r for r in rows(source / "integration/abc/terms.csv")}
+    # Product codes were reconciled across sensors against the same reference table.
+    matched = {
+        r["ID"]: int(r["matched"]) for r in rows(source / "integration/abc/spectrofood.csv") if r["complete"] == "True" and r["matched"] == r["references"] and all(r[k] == "0" for k in ("extra", "absent", "ambiguous"))
+    }
     catalog = PassportCatalog(source)
     modes = {x["ID"]: x for x in rows(source / "integration/decisions.csv") if x["conversion"] == "modes"}
     if visuals:
@@ -312,10 +375,14 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             for filename in (f"{slug}.json", f"{rid}.claims.gz"):
                 (OUT / filename).unlink(missing_ok=True)
             continue
+        block = card.get("sources") or []
+        declared_channels = entry.get("n_features_total")
+        if block and all(src.get("n_variables") is not None for src in block):
+            # Report the analyzed grid in both the landing charts and the catalog.
+            entry = {**entry, "n_features_total": sum(src["n_variables"] for src in block)}
         if descriptor:
             views.append(_dataset_view(ROOT, entry, index))
         review_data = catalog.lookup(rid)
-        block = card.get("sources") or []
         extra = visuals / (slug + ".json") if visuals else None
         display = read(extra) if extra and extra.is_file() else {}
         mode_summary = display.get("modes")
@@ -325,10 +392,16 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
         elif display:
             block = attach_visuals(slug, display, card, review_data)
         selected = bool(block and not card)
+        images = bind_images(visuals, slug, key, review_data["blocks"], block)
+        inventory_facts = inventory_counts(review_data["blocks"]) if not descriptor and review_data["blocks"] else {}
+        devices = sorted({x["model"].strip() for x in abc[key].get("instruments", []) if x["model"].strip()})
+        references = len({x["variable"] for x in review_data["references"] if x.get("variable")})
         metrics = [s.get("spectral") or {} for s in block]
         profiled = [x for x in block if any(v is not None for v in ((x.get("spectral") or {}).get("curve") or {}).get("median", []))]
         variables = card.get("variables") or []
         features = {
+            "Spatial image": bool(images),
+            "Observation count": bool(card.get("alignment", {}).get("n_observations_total")),
             "Structured descriptor": bool(desc),
             "Identity card": bool(card),
             "Sample count": entry.get("n_samples") is not None,
@@ -351,6 +424,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
             "card": card,
             "supplement": bool(display and not mode_summary),
             "modes": mode_summary,
+            "images": images,
             "visualSources": block if selected else None,
             "descriptor": desc.get("descriptor"),
             "retrieval": desc.get("retrieval"),
@@ -373,18 +447,35 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str], visual
         preview = first["spectral"]["curve"] if profiled else {}
         name = entry["name"]
         licenses = {x["license"] for x in descriptor.get("origin_sources", []) if x.get("license")}
+        spatial = next(iter(images), None)
+        modalities = list(study.get("modalities", ["spectroscopy"]))
+        if images and "hyperspectral" not in modalities:
+            modalities.append("hyperspectral")
+        if not images and any(s["modality"] == "hyperspectral" for s in descriptor.get("sources", [])):
+            modalities.append("hyperspectral spectra")
         row = {
             "id": slug,
+            **inventory_facts,
+            "productIDs": matched.get(key),
+            "reportedDevices": devices,
+            "referenceVariables": references or None,
+            "documents": int(info["documents"]),
+            "imageSource": spatial,
+            "image": images[spatial]["composite"] if spatial else None,
+            "imageShape": images[spatial]["shape"] if spatial else None,
+            "cropped": images[spatial]["window"][2:] != images[spatial]["shape"][:2] if spatial else False,
+            "modeSummary": {"structures": mode_summary["structures"], "count": mode_summary["count"], "bins": mode_summary["columns"]["frequency"]["histogram"]["counts"]} if mode_summary else None,
             "sid": entry.get("study_id"),
             "name": name,
             "domain": entry.get("application_domain") or entry.get("domain"),
             "collection": entry.get("domain") if descriptor else None,
             "family": entry.get("spectro_family") if descriptor else None,
             "totalChannels": entry.get("n_features_total"),
-            "signalTypes": sorted({x["signal_type"] for x in descriptor.get("sources", []) if x.get("signal_type") not in (None, "auto", "unknown")}),
+            "declaredChannels": declared_channels,
+            "signalTypes": sorted({x["signal_type"] for x in descriptor.get("sources", []) if x.get("signal_type") not in (None, "auto", "unknown")} or set(study.get("signals", []))),
             "catalogLicense": entry.get("license"),
             "technique": study.get("technique") or entry.get("spectro_family"),
-            "modalities": study.get("modalities", ["spectroscopy"]),
+            "modalities": modalities,
             "n": entry.get("n_samples"),
             "obs": None if selected else (card.get("alignment") or {}).get("n_observations_total") if card else first.get("n_observations") if len(available) == 1 else None,
             "sources": entry.get("n_sources"),

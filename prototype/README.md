@@ -10,7 +10,7 @@ This is a local design review for datasets.nirs4all.org. Keep the existing landi
 | Can I use this dataset? | [Huelva citrus leaves](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Overview) | Compare the reflectance envelope and Dumas nitrogen distribution. Switch the statistic, inspect a channel with arrow keys, expand the plot and open the loading snippet. |
 | How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Scroll through all matches as cards or a table, filter by domain and task, search for a target or export the filtered metadata to CSV. |
 | How do datasets differ? | [Compare](http://127.0.0.1:18470/#/compare) | Add up to four records from the catalog or search here. Choose a signal source per column and toggle Differences only. Median curves use independent scales. Compare bars within a single row. |
-| How do I read a cube? | [S0265](http://127.0.0.1:18470/#/record/S0265/Overview) | Scrub the local canopy scene, then open Design and inspect the other source shapes. |
+| How do I read a cube? | [SpectroFood leek](http://127.0.0.1:18470/#/record/S0382/Overview) | Switch between the FX10 and FX17, inspect a band and open Spectra. Each camera has an example scene. The views do not assert pixel or individual correspondence. |
 | Which prediction result applies? | [Perten cereals](http://127.0.0.1:18470/#/record/perten_cereals_nir/Results) | Compare the archived treatments for the same year contrast. Inspect the selected dimension, interval, split digest and underlying metric rows. |
 | Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Sources) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
 | How should access work? | [S0345](http://127.0.0.1:18470/#/record/S0345/Access) and [project access](http://127.0.0.1:18470/#/record/grapevine_leaftraits_multisensor_nir/Access) | Distinguish the dated CIRAD embargo from a project client template. Neither sends a token from the browser. |
@@ -54,7 +54,9 @@ The optional local inventory dated 30 December records 375 recent canonical copi
 | Structured descriptor | 772 | Each displayed descriptor has a current card. |
 | Current card | 772 | 476 protocol 7 cards and 296 reviews with narrower or different scope |
 | Source review | 296 | 220 full block summaries, 68 inventories with selected summaries and 8 column projections |
-| Sample count | 479 | Missing counts stay unknown. Cross-source row totals can exceed sample counts. |
+| Distinct sample IDs | 479 | Use the alignment count when available. It does not establish statistical independence. |
+| Observation counts | 772 | All structured records expose total rows. The remaining 293 without a sample count can contain repetitions across or within sources. |
+| Spatial previews | 18 | 24 image previews, including scenes from two cameras and selected regions of larger cubes. |
 | At least one declared target | 635 | A separate reference document does not create a target. |
 | Multiple sources | 317 | Inspect the chosen source's grid and observation count. |
 | Supplied split | 38 | Declared partitions only. No generated folds. |
@@ -65,7 +67,11 @@ The optional local inventory dated 30 December records 375 recent canonical copi
 | PCA scores | 756 | 2,044 exploratory projections. Component count for a predictive model requires training-only selection. |
 | Archived evaluations | 15 | 16 reviewed datasets include one without a scored task. |
 
-These counts include the private display summaries. Counts refer to records out of 1,017 and overlap. A single qualifying source or target suffices for an availability flag. A dash means information is unavailable. The sizes of a profile, a file and an evidence bundle measure different things.
+These counts include the private display summaries. Counts refer to records out of 1,017 and overlap. A single qualifying source or target suffices for an availability flag. Cards adapt to the available units. Matrix rows, spatial blocks, frequency modes and documentary counts remain distinct. The SpectroFood product counts use complete, unambiguous matches in `integration/abc/spectrofood.csv`. The 288 leek codes span 576 cubes. These counts do not modify sample alignment in the canonical cards. Instrument models listed as reported come from `integration/abc/instruments.csv` and may describe another view. Reference variables may require a separate join.
+
+Channel totals use the widths of the analyzed source matrices. The preview retains the original descriptor total separately. For ChEMBL the two analyzed grids have 1,024 channels in total against 582 declared. For Dryad gastropods the corresponding counts are 2,422 and 2,482. The grapevine chloride descriptor lacks widths and the analyzed sources supply 228 and 2,177 channels. The differences remain open for source review.
+
+A dash means information is unavailable. The sizes of a profile, a file and an evidence bundle measure different things.
 
 ### Record refresh on 30 December 2026
 
@@ -93,11 +99,12 @@ Three additional aggregate reviews gained 13 curves with at most 140 coordinates
 
 ## How the overview adapts
 
-Every record uses the same view. The renderer makes its choices from the card, source, variable, review and experiment fields. It contains no switches for particular dataset IDs. It initially selects the first source with PCA scores, otherwise the first with a median curve, otherwise the first source. The initial target comes from those with a histogram if available. Within that set, or among all targets otherwise, the first one with a recorded correlation for the selected source takes priority. These defaults use availability alone, independent of the numerical results. Source menus on the spectral profile, PCA and correlation share the same selection. The distribution and correlation menus share the target. Choosing a combination with no reported correlation keeps both choices and explicitly identifies the gap. A change of source never silently changes the target.
+Every record uses the same view. The renderer makes its choices from the card, source, variable, review and experiment fields. It contains no switches for particular dataset IDs. It initially selects the source shown in the spatial preview, then prioritizes PCA scores, a median curve and the first source in that order. The initial target comes from those with a histogram if available. Within that set, or among all targets otherwise, the first one with a recorded correlation for the selected source takes priority. These defaults use availability alone, independent of the numerical results. Source menus on the spectral profile, PCA and correlation share the same selection. The distribution and correlation menus share the target. Choosing a combination with no reported correlation keeps both choices and explicitly identifies the gap. A change of source never silently changes the target.
 
 | Inputs | Summary |
 | --- | --- |
 | Source and native grid | Instrument, axis, sample IDs, total rows, selected source rows, channels, target count and fraction of finite cells |
+| Spatial image | A false-color composite with the exact band mapping, nine band thumbnails, zoom, native geometry, crop bounds when applicable and a link to the spectral summary |
 | Reported median curve | Interactive mean or median, central interval, displayed and original channel counts |
 | Multiple sources with matching axis units and no curve | Bounds for up to five sources on the same axis, selected source first |
 | Target histogram or five-number summary | Original bin counts when provided, otherwise the reported quartiles with minimum and maximum. Present equals total minus missing. |
@@ -149,6 +156,12 @@ python prototype/serve.py
 Omit `--visuals` for the card-only baseline. For the extended review, use an authorized, private directory of 322 JSON summaries named by record ID. The input directory is independent of the static server root. Preserve it alongside the local inventory. The exporter checks the expected records before rebuilding.
 
 To refresh a canonical summary, run `python -B prototype/visuals.py` from the workstation data root using the installed qualification package. Supply one JSON job per line with the record `id`, relative `folder`, manifest SHA-256 in `manifest`, variable join `key`, sample-key availability in `samples`, the `protected` flag and reviewed numeric `targets`. Use the confidentiality review or restricted status to set `protected` and an empty target list for private targets. Mode jobs take `kind` equal to `modes`, the record ID and relative folder. The worker outputs one ID and one base64-encoded gzip JSON document per successful job. Reject error lines and check the returned ID before storing the decoded document. For specialized sources, call `preview_block` with verified arrays from the external readers and supply the resulting dictionaries under `sources`, keyed by the reviewed block identifier, alongside the record `id`. A directory of display summaries is insufficient to reconstruct the source datasets.
+
+To add spatial examples, use [spatial.py](spatial.py) with NumPy and Pillow on the workstation. Pass verified band-last arrays, the original grid, mask when applicable, full shape and window origin to `spatial_preview`. The output contains nine band images sampled on a grid up to 200 pixels per side. Each band has its own 2nd–98th percentile display stretch. Missing pixels are transparent. The red, green and blue components use the eighth, fifth and second displayed bands. These previews cannot be compared quantitatively by color.
+
+Save each private display bundle as `$DISPLAY_SUMMARIES/spatial/<record ID>.json` with `id` and `images` keyed by reviewed source ID. For native cubes use the conversion, volume and SpectroFood readers with the reviewed receipts. For an explicitly verified flattened grid, provide the original study ID in `study` and set `layout` to `pixel grid`. For an original cube linked to a table of regional means, use `original cube`. The exporter checks source, shape or pixel count, band count and endpoints. Establish geometry using the original reader before generating the display. Salinas uses its verified row and column coordinates. An arbitrary matrix does not imply an image.
+
+The local snapshot includes images for 13 of the 14 specialist records with 3D blocks. S0267 remains under confidentiality review. Five more records have verified pixel grids or original scenes, including SpectroFood apple and mushroom, the apple tile, papaya and Salinas. Source summaries preserve their original scope. The spatial files are private design assets and have no publication clearance.
 
 The optional `--scene STUDY COHORT` binding checks the sample identifier, cube shape, axis bounds and units against the reviewed record. Omit both optional arguments to skip the local inventory and image. The server binds to 127.0.0.1 on port 18470 and refuses other host names. Files in `out/` are ignored. The static preview uses bundled fonts and no third-party scripts.
 

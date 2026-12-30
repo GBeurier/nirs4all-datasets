@@ -22,6 +22,16 @@ def check_record(row: dict, detail: dict) -> None:
     slug = row["id"]
     card, descriptor, study = detail["card"], detail["descriptor"], detail["study"]
     assert row["conflicts"] == len(row["conflictFields"]) == list(detail["coverage"].values()).count("conflict"), slug
+    images = detail["images"]
+    assert bool(images) == ("Spatial image" in row["features"]), slug
+    if images:
+        assert row["image"] == images[row["imageSource"]]["composite"], slug
+        assert "hyperspectral" in row["modalities"], slug
+        for key, image in images.items():
+            source = next(s for s in (card.get("sources") or detail["visualSources"]) if s["source_id"] == key)
+            assert image["shape"][2] == source["n_variables"] and len(image["planes"]) == len(image["axis"]) == 9, slug
+            for file in [image["composite"], *image["planes"]]:
+                assert (DATA.parent / file).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), slug
     if study:
         assert study["id"] == row["sid"] and study["url"].startswith(("https://", "http://", "10.")), slug
     if not descriptor:
@@ -36,6 +46,9 @@ def check_record(row: dict, detail: dict) -> None:
             assert not row["curveCount"] and not row["pcaCount"], slug
             return
         sources = detail["visualSources"]
+        shapes = [tuple(map(int, b["shape"].split("x"))) for b in detail["blocks"]]
+        assert (row["cubeCount"] or 0) == sum(len(shape) == 3 for shape in shapes), slug
+        assert (row["matrixRows"] or 0) == sum(shape[0] for shape in shapes if len(shape) == 2), slug
         assert row["signalStatus"] == "Selected blocks" and row["obs"] is None, slug
         assert {s["source_id"] for s in sources} <= {b["source"] for b in detail["blocks"]}, slug
         assert all(s["previewUnit"] in ("rows", "pixels", "scene means") for s in sources), slug
@@ -49,6 +62,7 @@ def check_record(row: dict, detail: dict) -> None:
         sources = card["sources"]
         assert {s["source_id"] for s in sources} == {s["source_id"] for s in descriptor["sources"]}, slug
         assert len({s["source_id"] for s in sources}) == row["sources"] == len(sources), slug
+        assert row["totalChannels"] == sum(s["n_variables"] for s in sources), slug
         assert row["obs"] == sum(s["n_observations"] for s in sources), slug
         assert row["n"] == card["alignment"].get("n_samples"), slug
         targets = [v for v in card["variables"] if v["role"] == "target"]
@@ -187,6 +201,15 @@ def browse(records: list[dict], every: bool) -> None:
         page.locator(".cardGrid").wait_for()
         assert page.locator(".bankCard").count() == len(records)
         assert not page.locator(".catalog .pager").count()
+        assert "—" not in page.locator(".bankCard dd").all_text_contents()
+        assert "489" in page.locator(".bankCard:has(#entry-cordoba_cereals_nir) dl").inner_text()
+        assert "Rows" in page.locator(".bankCard:has(#entry-cordoba_cereals_nir) dl").inner_text()
+        if spatial := [r for r in records if r["image"]]:
+            images = page.locator(".chipline").get_by_role("button", name="Images", exact=True)
+            images.click()
+            assert page.locator(".bankCard .sampleThumb img").count() == len(spatial)
+            images.click()
+
         assert page.locator(".bankCard .domain").count() == len(records)
         page.locator(".results .switch button").last.click(timeout=20000)
         page.locator(".catalogGrid tbody").wait_for(timeout=20000)
@@ -349,6 +372,21 @@ def browse(records: list[dict], every: bool) -> None:
             if any(r["signalStatus"] == "Selected blocks" for r in records):
                 record("S0382")
                 assert "pixels" in page.locator(".idValues").inner_text()
+                if page.locator(".sampleZoom").count():
+                    assert "288" in page.locator(".idValues").inner_text() and "576" in page.locator(".idValues").inner_text()
+                    preview = page.locator(".sampleZoom img")
+                    initial_image = preview.get_attribute("src")
+                    page.locator(".bandStrip button").nth(2).click()
+                    assert preview.get_attribute("src") != initial_image and "471.26 nm" in page.locator(".sampleTools").inner_text()
+                    page.locator(".sampleZoom").click()
+                    page.locator("dialog .sceneLarge").wait_for()
+                    page.keyboard.press("Escape")
+                    source.select_option("1")
+                    assert preview.get_attribute("src") != initial_image and page.locator(".bandStrip button").first.get_attribute("aria-pressed") == "true"
+                    page.locator(".sampleTools .jump").click()
+                    page.locator(".plot").first.wait_for()
+                    record("S0382")
+
                 source.select_option("1")
                 assert pca_x.input_value() == "1" and "FX17" in source.locator("option:checked").inner_text()
                 assert "occupied cells" in page.locator(".insights").inner_text()
@@ -378,7 +416,10 @@ def browse(records: list[dict], every: bool) -> None:
             pairs = 0
             for r in records:
                 record(r["id"])
-                assert bool(page.locator(".idTrace .plot").count()) == bool(r["curveCount"]), r["id"]
+                assert bool(page.locator(".idTrace .plot, .sampleZoom").count()) == bool(r["curveCount"]), r["id"]
+                if r["image"]:
+                    assert page.locator(".sampleZoom img").get_attribute("src") == r["image"], r["id"]
+                    page.wait_for_function('document.querySelector(".sampleZoom img")?.naturalWidth > 0')
                 if {"PCA scores", "Target histogram"}.issubset(r["features"]):
                     assert page.locator(".insights .n4viz-pca").count() == 1, r["id"]
                     assert page.locator(".insights .n4viz-binned").count() == 1, r["id"]

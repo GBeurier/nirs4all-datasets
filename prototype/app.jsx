@@ -413,22 +413,26 @@ function Home({ update }) {
                                 ))}
                             </div>
                             <p>
-                                Sample counts are reported for {num(bank.knownSamples)} datasets and can overlap across
-                                collections.
+                                {num(bank.knownSamples)} datasets report distinct sample IDs. All{" "}
+                                {num(audit.counts["Observation count"])} structured datasets report observation rows,
+                                which can include repeat measurements.
                             </p>
                         </>
                     )}
                     <div className="shortcuts">
                         {Object.entries({
                             "Quantile curve": "spectral previews",
+                            "Spatial image": "spatial previews",
                             "PCA scores": "PCA projections",
                             "Target histogram": "target distributions",
                             "Channel correlations": "channel correlations",
-                        }).map(([feature, label]) => (
-                            <a key={feature} href="#/catalog" onClick={() => update({ feature })}>
-                                {audit.counts[feature]} with {label} <ArrowRight />
-                            </a>
-                        ))}
+                        })
+                            .filter(([feature]) => audit.counts[feature])
+                            .map(([feature, label]) => (
+                                <a key={feature} href="#/catalog" onClick={() => update({ feature })}>
+                                    {audit.counts[feature]} with {label} <ArrowRight />
+                                </a>
+                            ))}
                     </div>
                     <p>
                         These links include specialized previews from the {rows.length - structured} additional source
@@ -476,20 +480,99 @@ function Home({ update }) {
         </main>
     );
 }
+function Preview({ r }) {
+    if (r.image)
+        return (
+            <div className="sampleThumb">
+                <img loading="lazy" src={r.image} alt={"False-color composite · " + r.name} />
+                <span>
+                    <b>False color{r.cropped ? " · crop" : ""}</b>
+                    <small>{r.imageShape.join(" × ")}</small>
+                </span>
+            </div>
+        );
+    if (r.modeSummary) {
+        const bins = r.modeSummary.bins;
+        const max = Math.max(...bins);
+        return (
+            <svg
+                className="modeBins"
+                role="img"
+                aria-label="Frequency distribution of calculated modes"
+                viewBox={"0 0 " + bins.length + " 50"}
+                preserveAspectRatio="none"
+            >
+                {bins.map((v, i) => (
+                    <rect key={i} x={i} y={50 - (50 * v) / max} width=".9" height={(50 * v) / max} />
+                ))}
+            </svg>
+        );
+    }
+    if (r.cubeCount)
+        return (
+            <div className="documentThumb">
+                <Boxes />
+                Cube inventory · {num(r.cubeCount)} spatial blocks
+            </div>
+        );
+    if (!r.tier && !r.curveCount)
+        return (
+            <div className="documentThumb">
+                <BookOpen />
+                {r.material} · {r.sid}
+            </div>
+        );
+    return <Spark row={r} />;
+}
+function catalogCounts(r) {
+    if (r.modeSummary)
+        return [
+            ["Structures", r.modeSummary.structures],
+            ["Modes", r.modeSummary.count],
+            ["Documents", r.documents],
+        ];
+    if (r.tier)
+        return [
+            r.n != null ? ["Sample IDs", r.n] : r.productIDs ? ["Product IDs", r.productIDs] : ["Rows", r.obs],
+            ["Channels", r.totalChannels],
+            ["Targets", r.targetCount],
+            ["Sources", r.sources],
+        ];
+    if (!r.sources)
+        return [
+            ["Documents", r.documents],
+            ["Fields", r.covered],
+            ["Conflicts", r.conflicts],
+        ];
+    const bands = r.bandCounts;
+    return [
+        r.productIDs ? ["Product IDs", r.productIDs] : r.cubeCount ? ["Cubes", r.cubeCount] : ["Rows", r.matrixRows],
+        [r.cubeCount ? "Bands" : "Width", bands.length === 1 ? bands[0] : num(bands[0]) + "–" + num(bands.at(-1))],
+        ["Ref. variables", r.referenceVariables],
+        [
+            r.productIDs && r.cubeCount ? "Cubes" : "Blocks",
+            !r.productIDs && r.cubeCount === r.sources ? null : r.sources,
+        ],
+    ].filter(([, n]) => n != null);
+}
 const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
-    const counts = [
-        ["Samples", r.n],
-        ["Channels", r.totalChannels],
-        ["Targets", r.targetCount],
-        [r.tier ? "Sources" : "Blocks", r.sources],
-    ];
+    const counts = catalogCounts(r);
+    const device = r.instrument || r.reportedDevices.join(" · ");
+    const deviceLabel = r.instrument ? device : device && "Reported · " + device;
+    const spatial = r.modalities.includes("hyperspectral");
     const picker = <CompareButton r={r} selected={selected} full={full} toggle={toggle} icon />;
     const title = (
         <a id={"entry-" + r.id} href={href(r)} className="rowname" title={r.name}>
             {r.name}
         </a>
     );
-    const technique = r.technique === "other" ? "Unclassified" : r.technique;
+    const technique = spatial
+        ? "HSI · " + r.technique
+        : r.modeSummary
+          ? "Modes · " + r.technique
+          : r.technique === "other"
+            ? "Unclassified"
+            : r.technique;
     const route = (
         <a href={href(r, "Access")} className="route">
             <Route row={r} />
@@ -512,20 +595,42 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                     <small>{signals}</small>
                 </td>
                 <td>
-                    <Spark row={r} />
+                    <Preview r={r} />
                 </td>
-                {counts.map(([k, v]) => (
-                    <td className="count" key={k}>
-                        {num(v)}
+                {!r.tier && !r.sources ? (
+                    <td colSpan={4}>
+                        <div className="noticeCounts">
+                            {counts.map(([key, value]) => (
+                                <span key={key}>
+                                    {num(value)} {key.toLowerCase()}
+                                </span>
+                            ))}
+                        </div>
                     </td>
-                ))}
+                ) : (
+                    <>
+                        <td className="count">
+                            {num(counts[0][1])}
+                            <small>{counts[0][0]}</small>
+                        </td>
+                        <td className="count">
+                            {num(counts[1][1])}
+                            {!r.tier && <small>{counts[1][0]}</small>}
+                        </td>
+                        <td className="count">
+                            {num(r.targetCount ?? r.referenceVariables)}
+                            {r.targetCount == null && r.referenceVariables && <small>Ref. variables</small>}
+                        </td>
+                        <td className="count">{num(r.sources)}</td>
+                    </>
+                )}
                 <td>
                     {taskLabel(r)}
                     <small>{r.features.includes("Supplied split") ? "Native split" : ""}</small>
                 </td>
                 <td>
-                    <span className="instrumentCell" title={r.instrument}>
-                        {r.instrument || "—"}
+                    <span className="instrumentCell" title={deviceLabel}>
+                        {deviceLabel || "—"}
                     </span>
                 </td>
                 <td>{r.lo != null && r.hi != null ? num(r.lo) + " – " + num(r.hi) + " " + r.unit : "—"}</td>
@@ -546,10 +651,10 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
             <div className="cardMeta">
                 <b>{technique}</b>
                 {r.sid && <code>{r.sid}</code>}
-                <span>{signals || r.instrument || (r.tier ? r.collection : r.material)}</span>
+                <span title={deviceLabel}>{deviceLabel || signals || (r.tier ? r.collection : r.material)}</span>
             </div>
-            <div className="cardPlot">
-                <Spark row={r} />
+            <div className={"cardPlot" + (r.image ? " hasImage" : "")}>
+                <Preview r={r} />
             </div>
             <dl>
                 {counts.map(([k, v]) => (
@@ -561,6 +666,12 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
             </dl>
             <div className="cardTask">
                 {r.task && <span>{taskLabel(r)}</span>}
+                {r.declaredChannels != null && r.declaredChannels !== r.totalChannels && (
+                    <span>{num(r.declaredChannels)} declared</span>
+                )}
+                {r.modeSummary && <span>Frequency distribution</span>}
+                {r.image && <span>Band explorer</span>}
+                {!r.tier && !r.sources && !r.modeSummary && <span>Source record</span>}
                 {r.features.includes("Supplied split") && <span>Native split</span>}
                 {r.pcaCount > 0 && <span>PCA</span>}
                 {r.correlationCount > 0 && <span>X–Y</span>}
@@ -597,11 +708,19 @@ function exportSelection(list) {
         "task",
         "signalTypes",
         "totalChannels",
+        "declaredChannels",
         "instrument",
         "material",
         "technique",
         "n",
         "obs",
+        "matrixRows",
+        "productIDs",
+        "cubeCount",
+        "bandCounts",
+        "referenceVariables",
+        "reportedDevices",
+        "imageSource",
         "targetCount",
         "sources",
         "signalStatus",
@@ -677,6 +796,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
     }
     const chips = [
         ["Quantile curve", "Spectra"],
+        ...(audit.counts["Spatial image"] ? [["Spatial image", "Images"]] : []),
         ["PCA scores", "PCA"],
         ["At least one target", "Targets"],
         ["Supplied split", "Native split"],
@@ -721,6 +841,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         r.access,
                         r.originLicense,
                         r.instrument,
+                        r.reportedDevices,
                         r.task,
                         r.signalTypes,
                         r.collection,
@@ -739,15 +860,17 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
             (a, b) =>
                 (sort === "Analyses"
                     ? rank(b) - rank(a)
-                    : sort === "Samples"
-                      ? (b.n ?? -1) - (a.n ?? -1)
-                      : sort === "Channels"
-                        ? (b.totalChannels ?? -1) - (a.totalChannels ?? -1)
-                        : sort === "Targets"
-                          ? (b.targetCount ?? -1) - (a.targetCount ?? -1)
-                          : sort === "Sources"
-                            ? (b.sources ?? -1) - (a.sources ?? -1)
-                            : 0) || a.name.localeCompare(b.name),
+                    : sort === "Rows"
+                      ? (b.obs ?? b.matrixRows ?? -1) - (a.obs ?? a.matrixRows ?? -1)
+                      : sort === "Samples"
+                        ? (b.n ?? -1) - (a.n ?? -1)
+                        : sort === "Channels"
+                          ? (b.totalChannels ?? -1) - (a.totalChannels ?? -1)
+                          : sort === "Targets"
+                            ? (b.targetCount ?? -1) - (a.targetCount ?? -1)
+                            : sort === "Sources"
+                              ? (b.sources ?? -1) - (a.sources ?? -1)
+                              : 0) || a.name.localeCompare(b.name),
         );
     }, [q, local, material, domain, feature, signals, license, rights, tech, sort, task, signal, tier]);
     const list = access ? filtered.filter((r) => r.access === access) : filtered;
@@ -954,7 +1077,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                             options={[
                                 ["Analyses", "Most analysis types"],
                                 ["Name", "Name A–Z"],
-                                ["Samples", "Most samples"],
+                                ["Samples", "Most sample IDs"],
+                                ["Rows", "Most rows"],
                                 ["Sources", "Most sources"],
                                 ["Targets", "Most targets"],
                                 ["Channels", "Most channels"],
@@ -963,8 +1087,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         />
                     </div>
                     <p className="listHint">
-                        Colors indicate application domains. Median profiles use independent scales. Channels are
-                        totaled across sources.
+                        Colors show application domains. Sample IDs count distinct identifiers. Rows include repeated
+                        measurements across sources. Spectral medians use independent scales.
                     </p>
                     {!list.length ? (
                         <div className="empty panel">
@@ -982,8 +1106,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                                             "Dataset",
                                             "Application domain",
                                             "Technique / signal",
-                                            "Median",
-                                            "Samples",
+                                            "Preview",
+                                            "Size",
                                             "Channels",
                                             "Targets",
                                             "Sources / blocks",
@@ -1004,8 +1128,10 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         <div className="cardGrid">{entries}</div>
                     )}
                     <p className="fine">
-                        {table && "¹ Instrument and bounds refer to the preview source. "}A dash indicates missing
-                        information. Sample counts refer to sample IDs.
+                        {table &&
+                            "¹ Instrument and axis refer to the spectral summary. Reported models come from source documentation. "}
+                        A dash indicates missing information. Channels are totaled across structured sources. Bands and
+                        widths report the per-block range. Reference variables may require a separate join.
                     </p>
                 </div>
             </div>
@@ -1035,11 +1161,16 @@ function Compare({ compare, toggle, clear }) {
         const r = find(id),
             d = details[id],
             sources = d?.card?.sources || d?.visualSources || [];
-        const s = sources.find((x) => x.source_id === choices[id]) || sources.find(hasCurve) || sources[0];
+        const s =
+            sources.find((x) => x.source_id === choices[id]) ||
+            sources.find((x) => x.source_id === r.imageSource) ||
+            sources.find(hasCurve) ||
+            sources[0];
         return { r, d, s, sources };
     });
     function property(label, value, render, bar = false) {
         const values = selected.map(value);
+        if (values.every((v) => v == null)) return null;
         if (differences && selected.length > 1 && values.every((v) => v === values[0])) return null;
         return {
             id: label,
@@ -1092,12 +1223,20 @@ function Compare({ compare, toggle, clear }) {
                 },
                 {
                     id: "signal",
-                    label: "Median · independent scales",
+                    label: "Preview · independent scales",
                     cells: Object.fromEntries(
-                        selected.map(({ r, s }) => [
+                        selected.map(({ r, d, s }) => [
                             r.id,
                             {
-                                content: hasCurve(s) ? (
+                                content: d?.images?.[s?.source_id] ? (
+                                    <img
+                                        className="compareScene"
+                                        src={d.images[s.source_id].composite}
+                                        alt={"False color · " + s.source_id}
+                                    />
+                                ) : r.modeSummary ? (
+                                    <Preview r={r} />
+                                ) : hasCurve(s) ? (
                                     <div style={domainStyle(r)}>
                                         <Spark
                                             row={{
@@ -1115,7 +1254,8 @@ function Compare({ compare, toggle, clear }) {
                         ]),
                     ),
                 },
-                property("Instrument", ({ s }) => s?.instrument_name),
+                property("Instrument", ({ s }) => s?.instrument_name || null),
+                property("Reported models", ({ r }) => r.reportedDevices.join(" · ") || null),
                 property("Axis bounds", ({ s }) =>
                     s?.axis_min != null && s.axis_max != null
                         ? num(s.axis_min) + " – " + num(s.axis_max) + " " + s.axis_unit
@@ -1143,10 +1283,16 @@ function Compare({ compare, toggle, clear }) {
                 ),
                 property("Technique", ({ r }) => r.technique),
                 property("Task", ({ r }) => taskLabel(r)),
-                property("Samples", ({ r }) => r.n, null, true),
+                property("Sample IDs", ({ r }) => r.n, null, true),
+                property("Matched product IDs", ({ r }) => r.productIDs, null, true),
+                property("Cubes", ({ r }) => r.cubeCount, null, true),
+                property("Matrix rows", ({ r }) => r.matrixRows, null, true),
+                property("Structures", ({ r }) => r.modeSummary?.structures, null, true),
+                property("Calculated modes", ({ r }) => r.modeSummary?.count, null, true),
                 property("Observations", ({ r }) => r.obs, null, true),
                 property("Sources / blocks", ({ r }) => r.sources, null, true),
                 property("Total channels", ({ r }) => r.totalChannels, null, true),
+                property("Reference variables", ({ r }) => r.referenceVariables, null, true),
                 property("Target count", ({ r }) => r.targetCount, null, true),
                 property(
                     "Declared targets",
@@ -1830,8 +1976,71 @@ function ChartPicker({ label, picker, axis }) {
         </div>
     );
 }
+function SpatialSample({ image, r }) {
+    const [plane, setPlane] = useState(-1);
+    const [large, expand] = useState(false);
+    const [top, left, h, w] = image.window;
+    const cropped = h !== image.shape[0] || w !== image.shape[1];
+    const coord = (i) =>
+        image.unit === "index" || image.unit === "unit unspecified"
+            ? "Index " + image.indices[i]
+            : num(image.axis[i], 2) + " " + image.unit;
+    const label = plane < 0 ? "False color · R / G / B" : coord(plane);
+    const url = plane < 0 ? image.composite : image.planes[plane];
+    return (
+        <div className="spatialSample">
+            <button className="sampleZoom" aria-label="Expand spatial image" onClick={() => expand(true)}>
+                <img src={url} alt={label + " · " + r.name} />
+                <ZoomIn />
+            </button>
+            <div className="sampleTools">
+                <div className="ph">
+                    <b>{label}</b>
+                    <Jump row={r} tab="Signals">
+                        Spectra
+                    </Jump>
+                </div>
+                <small>
+                    {plane < 0
+                        ? image.rgb.map(coord).join(" / ")
+                        : "Band " + (image.indices[plane] + 1) + " of " + image.shape[2]}
+                </small>
+                <div className="bandStrip">
+                    <button aria-pressed={plane < 0} onClick={() => setPlane(-1)}>
+                        RGB
+                    </button>
+                    {image.planes.map((src, i) => (
+                        <button
+                            key={i}
+                            title={coord(i)}
+                            aria-label={"Show " + coord(i)}
+                            aria-pressed={plane === i}
+                            onClick={() => setPlane(i)}
+                        >
+                            <img alt="" src={src} />
+                        </button>
+                    ))}
+                </div>
+                <small>
+                    {image.layout === "original cube" && "Original scene · profiles use spatial means. "}
+                    {image.shape.join(" × ")} · height × width × bands
+                    {cropped && " · " + h + " × " + w + " crop at row " + top + ", column " + left + " (zero-based)"}
+                </small>
+                <small>
+                    Display contrast per band · 2nd–98th percentiles. Transparent pixels indicate missing values.
+                </small>
+            </div>
+            {large && (
+                <Modal title={label} close={() => expand(false)}>
+                    <img className="sceneLarge" alt={label} src={url} />
+                </Modal>
+            )}
+        </div>
+    );
+}
 function AxisProfile({ r, d, source, declared, sourcePicker }) {
     const sp = source.spectral || {};
+    const image = d.images?.[source.source_id];
     const instrument =
         [source.instrument_name, source.name].find((v) => v && v.toLowerCase() !== "unknown") || source.source_id;
     const comparable =
@@ -1856,9 +2065,12 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
             : null;
     const facts = [
         ["Sample IDs", r.n],
+        ["Matched product IDs", r.n == null ? r.productIDs : null],
+        ["Cubes", r.cubeCount],
+        ["Matrix rows", !r.tier && !r.cubeCount ? r.matrixRows : null],
         [
             source.previewUnit
-                ? "Preview · " + source.previewUnit
+                ? "Profile · " + source.previewUnit
                 : d.card.sources.length > 1
                   ? "Rows · this source"
                   : "Observations",
@@ -1922,7 +2134,9 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                     )}
                 </div>
             </div>
-            {hasCurve(source) ? (
+            {image ? (
+                <SpatialSample key={source.source_id} image={image} r={r} />
+            ) : hasCurve(source) ? (
                 <div className="idTrace">
                     <div className="charttop">
                         <Jump row={r} tab="Signals">
@@ -2330,6 +2544,19 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
     return (
         <>
             {source ? <AxisProfile {...{ r, d, source, declared, sourcePicker }} /> : <SourceRecord r={r} d={d} />}
+            {r.declaredChannels != null && r.declaredChannels !== r.totalChannels && (
+                <p className="fine">
+                    The analyzed sources contain {num(r.totalChannels)} channels in total. The descriptor reports{" "}
+                    {num(r.declaredChannels)}. Counts and charts use the analyzed grids.
+                </p>
+            )}
+            {r.productIDs && r.n == null && (
+                <p className="fine">
+                    {num(r.productIDs)} product codes matched to the SpectroFood reference table across{" "}
+                    {num(r.cubeCount || r.obs)} {r.cubeCount ? "cubes" : "rows"}.{" "}
+                    {r.productIDs < (r.cubeCount || r.obs) && "Repeated views share product codes."}
+                </p>
+            )}
             {d.supplement && (
                 <p className="fine">
                     {source.previewUnit
@@ -3269,8 +3496,10 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
               : record;
     const sources = d.card.sources || [],
         targets = (d.card.variables || []).filter((v) => v.role === "target");
-    // Prefer available plots, preserving the catalog order within each group. Never rank by score.
+    // Start with the catalog image, then prefer sources with a projection or a curve.
     const [si, setSi] = useState(() => {
+            const sceneIndex = sources.findIndex((s) => s.source_id === r.imageSource);
+            if (sceneIndex >= 0) return sceneIndex;
             const projected = sources.findIndex((s) => s.spectral?.score_plot?.points?.length);
             if (projected >= 0) return projected;
             return Math.max(0, sources.findIndex(hasCurve));
@@ -3292,7 +3521,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
             i,
             [
                 ...new Set(
-                    [s.source_id, s.instrument_name, s.name || s.modality].filter(
+                    [d.images?.[s.source_id] && "Image", s.instrument_name, s.name || s.modality, s.source_id].filter(
                         (v) => v && v.toLowerCase() !== "unknown",
                     ),
                 ),
