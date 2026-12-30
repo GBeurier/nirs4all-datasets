@@ -1,0 +1,569 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0057",
+  "description": "NIR · Food and beverages. 1 spectral block(s) in the reviewed conversion of S0057. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://github.com/mlesnoff/JchemoData.jl"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0057",
+    "NIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X.parquet",
+      "name": "X",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X",
+      "name": "X",
+      "description": "Spectra from source 'X' (240 observations x 100 wavelengths).",
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the index axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/observation_id",
+          "name": "observation_id",
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC1",
+          "name": "PC1",
+          "description": "Variable 'PC1' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC1"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC2",
+          "name": "PC2",
+          "description": "Variable 'PC2' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC3",
+          "name": "PC3",
+          "description": "Variable 'PC3' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC4",
+          "name": "PC4",
+          "description": "Variable 'PC4' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC4"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC5",
+          "name": "PC5",
+          "description": "Variable 'PC5' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC5"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC6",
+          "name": "PC6",
+          "description": "Variable 'PC6' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC6"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC7",
+          "name": "PC7",
+          "description": "Variable 'PC7' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC7"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC8",
+          "name": "PC8",
+          "description": "Variable 'PC8' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC8"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC9",
+          "name": "PC9",
+          "description": "Variable 'PC9' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC9"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC10",
+          "name": "PC10",
+          "description": "Variable 'PC10' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC10"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC11",
+          "name": "PC11",
+          "description": "Variable 'PC11' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC11"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC12",
+          "name": "PC12",
+          "description": "Variable 'PC12' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC12"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC13",
+          "name": "PC13",
+          "description": "Variable 'PC13' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC13"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC14",
+          "name": "PC14",
+          "description": "Variable 'PC14' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC14"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC15",
+          "name": "PC15",
+          "description": "Variable 'PC15' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC15"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC16",
+          "name": "PC16",
+          "description": "Variable 'PC16' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC16"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC17",
+          "name": "PC17",
+          "description": "Variable 'PC17' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC17"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC18",
+          "name": "PC18",
+          "description": "Variable 'PC18' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC18"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC19",
+          "name": "PC19",
+          "description": "Variable 'PC19' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC19"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC20",
+          "name": "PC20",
+          "description": "Variable 'PC20' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC20"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC21",
+          "name": "PC21",
+          "description": "Variable 'PC21' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC21"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PC22",
+          "name": "PC22",
+          "description": "Variable 'PC22' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PC22"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/moisture",
+          "name": "moisture",
+          "description": "Variable 'moisture' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "moisture"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/fat",
+          "name": "fat",
+          "description": "Variable 'fat' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "fat"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protein",
+          "name": "protein",
+          "description": "Variable 'protein' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protein"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/partition",
+          "name": "partition",
+          "description": "Variable 'partition' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "partition"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/group_id",
+          "name": "group_id",
+          "description": "Variable 'group_id' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "group_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/cross_partition",
+          "name": "cross_partition",
+          "description": "Variable 'cross_partition' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "cross_partition"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4020 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0241",
+  "description": "NIR + MIR · Geology and minerals. 5 spectral block(s) in the reviewed conversion of S0241. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://zenodo.org/records/20202088"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0241",
+    "NIR",
+    "MIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "Mineral_MWIR-LWIR_lab.csv",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "Mineral_VNIR-SWIR-MWIR-LWIR_lab.csv",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X3.parquet",
+      "name": "Mineral_VNIR-SWIR_insitu.csv",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X4.parquet",
+      "name": "Mineral_VNIR-SWIR_lab.csv",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X5.parquet",
+      "name": "Water_VNIR_in_situ.csv",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'Mineral_MWIR-LWIR_lab.csv' (26 observations x 1797 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'Mineral_VNIR-SWIR-MWIR-LWIR_lab.csv' (26 observations x 3948 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X3",
+      "name": "X3",
+      "description": "Spectra from source 'Mineral_VNIR-SWIR_insitu.csv' (16 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X3/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X4",
+      "name": "X4",
+      "description": "Spectra from source 'Mineral_VNIR-SWIR_lab.csv' (26 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X4/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X5",
+      "name": "X5",
+      "description": "Spectra from source 'Water_VNIR_in_situ.csv' (9 observations x 1024 wavelengths).",
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X5/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by None.",
+      "key": {
+        "@id": "variables/None"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/None",
+          "name": null,
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": null
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/scan_code",
+          "name": "scan_code",
+          "description": "Variable 'scan_code' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "scan_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/lab_code",
+          "name": "lab_code",
+          "description": "Variable 'lab_code' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "lab_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/material",
+          "name": "material",
+          "description": "Variable 'material' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "material"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/mineral_pH",
+          "name": "mineral_pH",
+          "description": "Variable 'mineral_pH' (role target, type numeric, unit 1).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "mineral_pH"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_SiO2",
+          "name": "xrf_SiO2",
+          "description": "Variable 'xrf_SiO2' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_SiO2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_TiO2",
+          "name": "xrf_TiO2",
+          "description": "Variable 'xrf_TiO2' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_TiO2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_Al2O3",
+          "name": "xrf_Al2O3",
+          "description": "Variable 'xrf_Al2O3' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_Al2O3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_Fe2O3",
+          "name": "xrf_Fe2O3",
+          "description": "Variable 'xrf_Fe2O3' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_Fe2O3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_MnO",
+          "name": "xrf_MnO",
+          "description": "Variable 'xrf_MnO' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_MnO"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_MgO_native",
+          "name": "xrf_MgO_native",
+          "description": "Variable 'xrf_MgO_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_MgO_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_MgO",
+          "name": "xrf_MgO",
+          "description": "Variable 'xrf_MgO' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_MgO"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_CaO_native",
+          "name": "xrf_CaO_native",
+          "description": "Variable 'xrf_CaO_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_CaO_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_CaO",
+          "name": "xrf_CaO",
+          "description": "Variable 'xrf_CaO' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_CaO"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_Na2O_native",
+          "name": "xrf_Na2O_native",
+          "description": "Variable 'xrf_Na2O_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_Na2O_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_Na2O",
+          "name": "xrf_Na2O",
+          "description": "Variable 'xrf_Na2O' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_Na2O"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_K2O_native",
+          "name": "xrf_K2O_native",
+          "description": "Variable 'xrf_K2O_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_K2O_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_K2O",
+          "name": "xrf_K2O",
+          "description": "Variable 'xrf_K2O' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_K2O"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_P2O5",
+          "name": "xrf_P2O5",
+          "description": "Variable 'xrf_P2O5' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_P2O5"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_L_O_I",
+          "name": "xrf_L_O_I",
+          "description": "Variable 'xrf_L_O_I' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_L_O_I"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrf_SUM",
+          "name": "xrf_SUM",
+          "description": "Variable 'xrf_SUM' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrf_SUM"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Units",
+          "name": "icp_Units",
+          "description": "Variable 'icp_Units' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Units"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ag_native",
+          "name": "icp_Ag_native",
+          "description": "Variable 'icp_Ag_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ag_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ag",
+          "name": "icp_Ag",
+          "description": "Variable 'icp_Ag' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ag"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_As",
+          "name": "icp_As",
+          "description": "Variable 'icp_As' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_As"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Au_native",
+          "name": "icp_Au_native",
+          "description": "Variable 'icp_Au_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Au_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ba",
+          "name": "icp_Ba",
+          "description": "Variable 'icp_Ba' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ba"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Bi",
+          "name": "icp_Bi",
+          "description": "Variable 'icp_Bi' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Bi"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Cd_native",
+          "name": "icp_Cd_native",
+          "description": "Variable 'icp_Cd_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Cd_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Cd",
+          "name": "icp_Cd",
+          "description": "Variable 'icp_Cd' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Cd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ce",
+          "name": "icp_Ce",
+          "description": "Variable 'icp_Ce' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ce"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Co_native",
+          "name": "icp_Co_native",
+          "description": "Variable 'icp_Co_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Co_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Co",
+          "name": "icp_Co",
+          "description": "Variable 'icp_Co' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Co"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Cr",
+          "name": "icp_Cr",
+          "description": "Variable 'icp_Cr' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Cr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Cu",
+          "name": "icp_Cu",
+          "description": "Variable 'icp_Cu' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Cu"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Dy_native",
+          "name": "icp_Dy_native",
+          "description": "Variable 'icp_Dy_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Dy_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Dy",
+          "name": "icp_Dy",
+          "description": "Variable 'icp_Dy' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Dy"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Er_native",
+          "name": "icp_Er_native",
+          "description": "Variable 'icp_Er_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Er_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Er",
+          "name": "icp_Er",
+          "description": "Variable 'icp_Er' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Er"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Eu_native",
+          "name": "icp_Eu_native",
+          "description": "Variable 'icp_Eu_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Eu_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Eu",
+          "name": "icp_Eu",
+          "description": "Variable 'icp_Eu' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Eu"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ga",
+          "name": "icp_Ga",
+          "description": "Variable 'icp_Ga' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ga"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Gd_native",
+          "name": "icp_Gd_native",
+          "description": "Variable 'icp_Gd_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Gd_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Gd",
+          "name": "icp_Gd",
+          "description": "Variable 'icp_Gd' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Gd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ge_native",
+          "name": "icp_Ge_native",
+          "description": "Variable 'icp_Ge_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ge_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Hf_native",
+          "name": "icp_Hf_native",
+          "description": "Variable 'icp_Hf_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Hf_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Hf",
+          "name": "icp_Hf",
+          "description": "Variable 'icp_Hf' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Hf"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Hg",
+          "name": "icp_Hg",
+          "description": "Variable 'icp_Hg' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Hg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ho_native",
+          "name": "icp_Ho_native",
+          "description": "Variable 'icp_Ho_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ho_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ir_native",
+          "name": "icp_Ir_native",
+          "description": "Variable 'icp_Ir_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ir_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_La",
+          "name": "icp_La",
+          "description": "Variable 'icp_La' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_La"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Li",
+          "name": "icp_Li",
+          "description": "Variable 'icp_Li' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Li"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Lu_native",
+          "name": "icp_Lu_native",
+          "description": "Variable 'icp_Lu_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Lu_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Mo_native",
+          "name": "icp_Mo_native",
+          "description": "Variable 'icp_Mo_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Mo_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Mo",
+          "name": "icp_Mo",
+          "description": "Variable 'icp_Mo' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Mo"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Nb",
+          "name": "icp_Nb",
+          "description": "Variable 'icp_Nb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Nb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Nd",
+          "name": "icp_Nd",
+          "description": "Variable 'icp_Nd' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Nd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ni_native",
+          "name": "icp_Ni_native",
+          "description": "Variable 'icp_Ni_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ni_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ni",
+          "name": "icp_Ni",
+          "description": "Variable 'icp_Ni' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ni"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Pb",
+          "name": "icp_Pb",
+          "description": "Variable 'icp_Pb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Pb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Pd_native",
+          "name": "icp_Pd_native",
+          "description": "Variable 'icp_Pd_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Pd_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Pd",
+          "name": "icp_Pd",
+          "description": "Variable 'icp_Pd' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Pd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Pr",
+          "name": "icp_Pr",
+          "description": "Variable 'icp_Pr' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Pr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Pt_native",
+          "name": "icp_Pt_native",
+          "description": "Variable 'icp_Pt_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Pt_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Rb_native",
+          "name": "icp_Rb_native",
+          "description": "Variable 'icp_Rb_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Rb_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Rb",
+          "name": "icp_Rb",
+          "description": "Variable 'icp_Rb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Rb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Re_native",
+          "name": "icp_Re_native",
+          "description": "Variable 'icp_Re_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Re_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Rh_native",
+          "name": "icp_Rh_native",
+          "description": "Variable 'icp_Rh_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Rh_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ru_native",
+          "name": "icp_Ru_native",
+          "description": "Variable 'icp_Ru_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ru_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sb",
+          "name": "icp_Sb",
+          "description": "Variable 'icp_Sb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sc",
+          "name": "icp_Sc",
+          "description": "Variable 'icp_Sc' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sm",
+          "name": "icp_Sm",
+          "description": "Variable 'icp_Sm' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sn_native",
+          "name": "icp_Sn_native",
+          "description": "Variable 'icp_Sn_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sn_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sn",
+          "name": "icp_Sn",
+          "description": "Variable 'icp_Sn' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Sr",
+          "name": "icp_Sr",
+          "description": "Variable 'icp_Sr' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Sr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ta_native",
+          "name": "icp_Ta_native",
+          "description": "Variable 'icp_Ta_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ta_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Ta",
+          "name": "icp_Ta",
+          "description": "Variable 'icp_Ta' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Ta"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Tb_native",
+          "name": "icp_Tb_native",
+          "description": "Variable 'icp_Tb_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Tb_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Tb",
+          "name": "icp_Tb",
+          "description": "Variable 'icp_Tb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Tb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Te_native",
+          "name": "icp_Te_native",
+          "description": "Variable 'icp_Te_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Te_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Te",
+          "name": "icp_Te",
+          "description": "Variable 'icp_Te' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Te"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Tl_native",
+          "name": "icp_Tl_native",
+          "description": "Variable 'icp_Tl_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Tl_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Tl",
+          "name": "icp_Tl",
+          "description": "Variable 'icp_Tl' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Tl"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Tm_native",
+          "name": "icp_Tm_native",
+          "description": "Variable 'icp_Tm_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Tm_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_U_native",
+          "name": "icp_U_native",
+          "description": "Variable 'icp_U_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_U_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_U",
+          "name": "icp_U",
+          "description": "Variable 'icp_U' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_U"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_V",
+          "name": "icp_V",
+          "description": "Variable 'icp_V' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_V"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Y",
+          "name": "icp_Y",
+          "description": "Variable 'icp_Y' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Y"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Yb_native",
+          "name": "icp_Yb_native",
+          "description": "Variable 'icp_Yb_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Yb_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Yb",
+          "name": "icp_Yb",
+          "description": "Variable 'icp_Yb' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Yb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Zn",
+          "name": "icp_Zn",
+          "description": "Variable 'icp_Zn' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Zn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Th",
+          "name": "icp_Th",
+          "description": "Variable 'icp_Th' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Th"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_W",
+          "name": "icp_W",
+          "description": "Variable 'icp_W' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_W"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Zr_native",
+          "name": "icp_Zr_native",
+          "description": "Variable 'icp_Zr_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Zr_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Zr",
+          "name": "icp_Zr",
+          "description": "Variable 'icp_Zr' (role target, type numeric, unit ppm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Zr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Total_Carbon__C",
+          "name": "icp_Total_Carbon__C",
+          "description": "Variable 'icp_Total_Carbon__C' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Total_Carbon__C"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_Total_Sulphur_S",
+          "name": "icp_Total_Sulphur_S",
+          "description": "Variable 'icp_Total_Sulphur_S' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_Total_Sulphur_S"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/icp_LOI",
+          "name": "icp_LOI",
+          "description": "Variable 'icp_LOI' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "icp_LOI"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Units",
+          "name": "field_xrf_Units",
+          "description": "Variable 'field_xrf_Units' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Units"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Mode",
+          "name": "field_xrf_Mode",
+          "description": "Variable 'field_xrf_Mode' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Mode"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ag",
+          "name": "field_xrf_Ag",
+          "description": "Variable 'field_xrf_Ag' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ag"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Al",
+          "name": "field_xrf_Al",
+          "description": "Variable 'field_xrf_Al' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Al"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_As",
+          "name": "field_xrf_As",
+          "description": "Variable 'field_xrf_As' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_As"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Au",
+          "name": "field_xrf_Au",
+          "description": "Variable 'field_xrf_Au' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Au"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ba",
+          "name": "field_xrf_Ba",
+          "description": "Variable 'field_xrf_Ba' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ba"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Bal",
+          "name": "field_xrf_Bal",
+          "description": "Variable 'field_xrf_Bal' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Bal"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Bi",
+          "name": "field_xrf_Bi",
+          "description": "Variable 'field_xrf_Bi' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Bi"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ca",
+          "name": "field_xrf_Ca",
+          "description": "Variable 'field_xrf_Ca' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ca"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Cd",
+          "name": "field_xrf_Cd",
+          "description": "Variable 'field_xrf_Cd' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Cd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Cl",
+          "name": "field_xrf_Cl",
+          "description": "Variable 'field_xrf_Cl' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Cl"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Co",
+          "name": "field_xrf_Co",
+          "description": "Variable 'field_xrf_Co' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Co"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Cr",
+          "name": "field_xrf_Cr",
+          "description": "Variable 'field_xrf_Cr' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Cr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Cu",
+          "name": "field_xrf_Cu",
+          "description": "Variable 'field_xrf_Cu' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Cu"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Fe",
+          "name": "field_xrf_Fe",
+          "description": "Variable 'field_xrf_Fe' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Fe"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Hf",
+          "name": "field_xrf_Hf",
+          "description": "Variable 'field_xrf_Hf' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Hf"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Hg",
+          "name": "field_xrf_Hg",
+          "description": "Variable 'field_xrf_Hg' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Hg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_K",
+          "name": "field_xrf_K",
+          "description": "Variable 'field_xrf_K' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_K"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Mg",
+          "name": "field_xrf_Mg",
+          "description": "Variable 'field_xrf_Mg' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Mg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Mn",
+          "name": "field_xrf_Mn",
+          "description": "Variable 'field_xrf_Mn' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Mn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Mo",
+          "name": "field_xrf_Mo",
+          "description": "Variable 'field_xrf_Mo' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Mo"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Nb",
+          "name": "field_xrf_Nb",
+          "description": "Variable 'field_xrf_Nb' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Nb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ni",
+          "name": "field_xrf_Ni",
+          "description": "Variable 'field_xrf_Ni' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ni"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_P",
+          "name": "field_xrf_P",
+          "description": "Variable 'field_xrf_P' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_P"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Pb",
+          "name": "field_xrf_Pb",
+          "description": "Variable 'field_xrf_Pb' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Pb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Pd",
+          "name": "field_xrf_Pd",
+          "description": "Variable 'field_xrf_Pd' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Pd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Rb",
+          "name": "field_xrf_Rb",
+          "description": "Variable 'field_xrf_Rb' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Rb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Re",
+          "name": "field_xrf_Re",
+          "description": "Variable 'field_xrf_Re' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Re"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_S",
+          "name": "field_xrf_S",
+          "description": "Variable 'field_xrf_S' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_S"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Sb",
+          "name": "field_xrf_Sb",
+          "description": "Variable 'field_xrf_Sb' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Sb"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Se",
+          "name": "field_xrf_Se",
+          "description": "Variable 'field_xrf_Se' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Se"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Si",
+          "name": "field_xrf_Si",
+          "description": "Variable 'field_xrf_Si' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Si"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Sn",
+          "name": "field_xrf_Sn",
+          "description": "Variable 'field_xrf_Sn' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Sn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Sr",
+          "name": "field_xrf_Sr",
+          "description": "Variable 'field_xrf_Sr' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Sr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ta",
+          "name": "field_xrf_Ta",
+          "description": "Variable 'field_xrf_Ta' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ta"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Th",
+          "name": "field_xrf_Th",
+          "description": "Variable 'field_xrf_Th' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Th"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Ti",
+          "name": "field_xrf_Ti",
+          "description": "Variable 'field_xrf_Ti' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Ti"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_U",
+          "name": "field_xrf_U",
+          "description": "Variable 'field_xrf_U' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_U"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_V",
+          "name": "field_xrf_V",
+          "description": "Variable 'field_xrf_V' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_V"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_W",
+          "name": "field_xrf_W",
+          "description": "Variable 'field_xrf_W' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_W"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Y",
+          "name": "field_xrf_Y",
+          "description": "Variable 'field_xrf_Y' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Y"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Zn",
+          "name": "field_xrf_Zn",
+          "description": "Variable 'field_xrf_Zn' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Zn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_xrf_Zr",
+          "name": "field_xrf_Zr",
+          "description": "Variable 'field_xrf_Zr' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_xrf_Zr"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Qz",
+          "name": "xrd_Qz",
+          "description": "Variable 'xrd_Qz' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Qz"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Dol",
+          "name": "xrd_Dol",
+          "description": "Variable 'xrd_Dol' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Dol"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Pl",
+          "name": "xrd_Pl",
+          "description": "Variable 'xrd_Pl' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Pl"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Afs",
+          "name": "xrd_Afs",
+          "description": "Variable 'xrd_Afs' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Afs"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Chl",
+          "name": "xrd_Chl",
+          "description": "Variable 'xrd_Chl' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Chl"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Kln",
+          "name": "xrd_Kln",
+          "description": "Variable 'xrd_Kln' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Kln"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Ilt_Ms",
+          "name": "xrd_Ilt_Ms",
+          "description": "Variable 'xrd_Ilt_Ms' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Ilt_Ms"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Sme",
+          "name": "xrd_Sme",
+          "description": "Variable 'xrd_Sme' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Sme"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Gp",
+          "name": "xrd_Gp",
+          "description": "Variable 'xrd_Gp' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Gp"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Tlc",
+          "name": "xrd_Tlc",
+          "description": "Variable 'xrd_Tlc' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Tlc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Gn",
+          "name": "xrd_Gn",
+          "description": "Variable 'xrd_Gn' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Gn"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Py",
+          "name": "xrd_Py",
+          "description": "Variable 'xrd_Py' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Py"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Sp",
+          "name": "xrd_Sp",
+          "description": "Variable 'xrd_Sp' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Sp"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Hem",
+          "name": "xrd_Hem",
+          "description": "Variable 'xrd_Hem' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Hem"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Gth",
+          "name": "xrd_Gth",
+          "description": "Variable 'xrd_Gth' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Gth"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Cal",
+          "name": "xrd_Cal",
+          "description": "Variable 'xrd_Cal' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Cal"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Mcal",
+          "name": "xrd_Mcal",
+          "description": "Variable 'xrd_Mcal' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Mcal"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Cer",
+          "name": "xrd_Cer",
+          "description": "Variable 'xrd_Cer' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Cer"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Ep",
+          "name": "xrd_Ep",
+          "description": "Variable 'xrd_Ep' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Ep"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Ank",
+          "name": "xrd_Ank",
+          "description": "Variable 'xrd_Ank' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Ank"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Jrs",
+          "name": "xrd_Jrs",
+          "description": "Variable 'xrd_Jrs' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Jrs"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Tnt",
+          "name": "xrd_Tnt",
+          "description": "Variable 'xrd_Tnt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Tnt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Eng",
+          "name": "xrd_Eng",
+          "description": "Variable 'xrd_Eng' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Eng"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Brt",
+          "name": "xrd_Brt",
+          "description": "Variable 'xrd_Brt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Brt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Aik",
+          "name": "xrd_Aik",
+          "description": "Variable 'xrd_Aik' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Aik"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Jrd",
+          "name": "xrd_Jrd",
+          "description": "Variable 'xrd_Jrd' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Jrd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Luz",
+          "name": "xrd_Luz",
+          "description": "Variable 'xrd_Luz' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Luz"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Ang",
+          "name": "xrd_Ang",
+          "description": "Variable 'xrd_Ang' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Ang"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Ccp",
+          "name": "xrd_Ccp",
+          "description": "Variable 'xrd_Ccp' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Ccp"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/xrd_Krk",
+          "name": "xrd_Krk",
+          "description": "Variable 'xrd_Krk' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "xrd_Krk"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/image_calibration_only",
+          "name": "image_calibration_only",
+          "description": "Variable 'image_calibration_only' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "image_calibration_only"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/water_pH",
+          "name": "water_pH",
+          "description": "Variable 'water_pH' (role target, type numeric, unit 1).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "water_pH"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Temperature__C",
+          "name": "amd_Temperature__C",
+          "description": "Variable 'amd_Temperature__C' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Temperature__C"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Electrical_Conductivity_at_25oC__μS_cm",
+          "name": "amd_Electrical_Conductivity_at_25oC__μS_cm",
+          "description": "Variable 'amd_Electrical_Conductivity_at_25oC__μS_cm' (role target, type numeric, unit μS/cm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Electrical_Conductivity_at_25oC__μS_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Ca__mg_l",
+          "name": "amd_Ca__mg_l",
+          "description": "Variable 'amd_Ca__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Ca__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Mg__mg_l",
+          "name": "amd_Mg__mg_l",
+          "description": "Variable 'amd_Mg__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Mg__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Na__mg_l",
+          "name": "amd_Na__mg_l",
+          "description": "Variable 'amd_Na__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Na__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_K__mg_l",
+          "name": "amd_K__mg_l",
+          "description": "Variable 'amd_K__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_K__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_CO3__mg_l",
+          "name": "amd_CO3__mg_l",
+          "description": "Variable 'amd_CO3__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_CO3__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_HCO3__mg_l",
+          "name": "amd_HCO3__mg_l",
+          "description": "Variable 'amd_HCO3__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_HCO3__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Cl__mg_l",
+          "name": "amd_Cl__mg_l",
+          "description": "Variable 'amd_Cl__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Cl__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_SO4__mg_l",
+          "name": "amd_SO4__mg_l",
+          "description": "Variable 'amd_SO4__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_SO4__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_NO3__mg_l_native",
+          "name": "amd_NO3__mg_l_native",
+          "description": "Variable 'amd_NO3__mg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_NO3__mg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_NO3__mg_l",
+          "name": "amd_NO3__mg_l",
+          "description": "Variable 'amd_NO3__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_NO3__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_NO2__mg_l_native",
+          "name": "amd_NO2__mg_l_native",
+          "description": "Variable 'amd_NO2__mg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_NO2__mg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_NH4__mg_l_native",
+          "name": "amd_NH4__mg_l_native",
+          "description": "Variable 'amd_NH4__mg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_NH4__mg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_NH4__mg_l",
+          "name": "amd_NH4__mg_l",
+          "description": "Variable 'amd_NH4__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_NH4__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Total_hardness__mg_l_CaCO3",
+          "name": "amd_Total_hardness__mg_l_CaCO3",
+          "description": "Variable 'amd_Total_hardness__mg_l_CaCO3' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Total_hardness__mg_l_CaCO3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Temporary_Hardness__mg_l_CaCO3",
+          "name": "amd_Temporary_Hardness__mg_l_CaCO3",
+          "description": "Variable 'amd_Temporary_Hardness__mg_l_CaCO3' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Temporary_Hardness__mg_l_CaCO3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_Permanent_Hardness__mg_l_CaCO3",
+          "name": "amd_Permanent_Hardness__mg_l_CaCO3",
+          "description": "Variable 'amd_Permanent_Hardness__mg_l_CaCO3' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_Permanent_Hardness__mg_l_CaCO3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_TDS__mg_l",
+          "name": "amd_TDS__mg_l",
+          "description": "Variable 'amd_TDS__mg_l' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_TDS__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/amd_DOC__mg_l",
+          "name": "amd_DOC__mg_l",
+          "description": "Variable 'amd_DOC__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "amd_DOC__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_SiO2__mg_l",
+          "name": "dissolved_SiO2__mg_l",
+          "description": "Variable 'dissolved_SiO2__mg_l' (role target, type numeric, unit mg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_SiO2__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Li__μg_l_native",
+          "name": "dissolved_Li__μg_l_native",
+          "description": "Variable 'dissolved_Li__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Li__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Li__μg_l",
+          "name": "dissolved_Li__μg_l",
+          "description": "Variable 'dissolved_Li__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Li__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Fe__μg_l_native",
+          "name": "dissolved_Fe__μg_l_native",
+          "description": "Variable 'dissolved_Fe__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Fe__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Fe__μg_l",
+          "name": "dissolved_Fe__μg_l",
+          "description": "Variable 'dissolved_Fe__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Fe__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Ni__μg_l_native",
+          "name": "dissolved_Ni__μg_l_native",
+          "description": "Variable 'dissolved_Ni__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Ni__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Ni__μg_l",
+          "name": "dissolved_Ni__μg_l",
+          "description": "Variable 'dissolved_Ni__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Ni__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Mn__μg_l",
+          "name": "dissolved_Mn__μg_l",
+          "description": "Variable 'dissolved_Mn__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Mn__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cr__μg_l_native",
+          "name": "dissolved_Cr__μg_l_native",
+          "description": "Variable 'dissolved_Cr__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cr__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cr__μg_l",
+          "name": "dissolved_Cr__μg_l",
+          "description": "Variable 'dissolved_Cr__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cr__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Pb__μg_l_native",
+          "name": "dissolved_Pb__μg_l_native",
+          "description": "Variable 'dissolved_Pb__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Pb__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Pb__μg_l",
+          "name": "dissolved_Pb__μg_l",
+          "description": "Variable 'dissolved_Pb__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Pb__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cu__μg_l_native",
+          "name": "dissolved_Cu__μg_l_native",
+          "description": "Variable 'dissolved_Cu__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cu__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cu__μg_l",
+          "name": "dissolved_Cu__μg_l",
+          "description": "Variable 'dissolved_Cu__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cu__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Zn__μg_l_native",
+          "name": "dissolved_Zn__μg_l_native",
+          "description": "Variable 'dissolved_Zn__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Zn__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Zn__μg_l",
+          "name": "dissolved_Zn__μg_l",
+          "description": "Variable 'dissolved_Zn__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Zn__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_As__μg_l_native",
+          "name": "dissolved_As__μg_l_native",
+          "description": "Variable 'dissolved_As__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_As__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_As__μg_l",
+          "name": "dissolved_As__μg_l",
+          "description": "Variable 'dissolved_As__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_As__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cd__μg_l_native",
+          "name": "dissolved_Cd__μg_l_native",
+          "description": "Variable 'dissolved_Cd__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cd__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Cd__μg_l",
+          "name": "dissolved_Cd__μg_l",
+          "description": "Variable 'dissolved_Cd__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Cd__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Ba__μg_l",
+          "name": "dissolved_Ba__μg_l",
+          "description": "Variable 'dissolved_Ba__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Ba__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Sr__μg_l",
+          "name": "dissolved_Sr__μg_l",
+          "description": "Variable 'dissolved_Sr__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Sr__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Al__μg_l_native",
+          "name": "dissolved_Al__μg_l_native",
+          "description": "Variable 'dissolved_Al__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Al__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Al__μg_l",
+          "name": "dissolved_Al__μg_l",
+          "description": "Variable 'dissolved_Al__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Al__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Sb__μg_l_native",
+          "name": "dissolved_Sb__μg_l_native",
+          "description": "Variable 'dissolved_Sb__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Sb__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Co__μg_l_native",
+          "name": "dissolved_Co__μg_l_native",
+          "description": "Variable 'dissolved_Co__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Co__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Co__μg_l",
+          "name": "dissolved_Co__μg_l",
+          "description": "Variable 'dissolved_Co__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Co__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Bi__μg_l_native",
+          "name": "dissolved_Bi__μg_l_native",
+          "description": "Variable 'dissolved_Bi__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Bi__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Se__μg_l_native",
+          "name": "dissolved_Se__μg_l_native",
+          "description": "Variable 'dissolved_Se__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Se__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_U__μg_l_native",
+          "name": "dissolved_U__μg_l_native",
+          "description": "Variable 'dissolved_U__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_U__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_U__μg_l",
+          "name": "dissolved_U__μg_l",
+          "description": "Variable 'dissolved_U__μg_l' (role target, type numeric, unit μg/l).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_U__μg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dissolved_Ag__μg_l_native",
+          "name": "dissolved_Ag__μg_l_native",
+          "description": "Variable 'dissolved_Ag__μg_l_native' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dissolved_Ag__μg_l_native"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Method",
+          "name": "field_water_Method",
+          "description": "Variable 'field_water_Method' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Method"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Barometer__mmHg",
+          "name": "field_water_Barometer__mmHg",
+          "description": "Variable 'field_water_Barometer__mmHg' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Barometer__mmHg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Conductivity__µS_cm",
+          "name": "field_water_Conductivity__µS_cm",
+          "description": "Variable 'field_water_Conductivity__µS_cm' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Conductivity__µS_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Specific_Conductivity__µS_cm",
+          "name": "field_water_Specific_Conductivity__µS_cm",
+          "description": "Variable 'field_water_Specific_Conductivity__µS_cm' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Specific_Conductivity__µS_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Total_dissolved_solids__mg_l",
+          "name": "field_water_Total_dissolved_solids__mg_l",
+          "description": "Variable 'field_water_Total_dissolved_solids__mg_l' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Total_dissolved_solids__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Salinity__PSU",
+          "name": "field_water_Salinity__PSU",
+          "description": "Variable 'field_water_Salinity__PSU' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Salinity__PSU"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Non_Linear_Function_Conductivity__µS_cm",
+          "name": "field_water_Non_Linear_Function_Conductivity__µS_cm",
+          "description": "Variable 'field_water_Non_Linear_Function_Conductivity__µS_cm' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Non_Linear_Function_Conductivity__µS_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Depth__m",
+          "name": "field_water_Depth__m",
+          "description": "Variable 'field_water_Depth__m' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Depth__m"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Vertical_Position__m",
+          "name": "field_water_Vertical_Position__m",
+          "description": "Variable 'field_water_Vertical_Position__m' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Vertical_Position__m"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Pressure__PSI__Absolute",
+          "name": "field_water_Pressure__PSI__Absolute",
+          "description": "Variable 'field_water_Pressure__PSI__Absolute' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Pressure__PSI__Absolute"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Dissolved_Oxygen___Saturation",
+          "name": "field_water_Dissolved_Oxygen___Saturation",
+          "description": "Variable 'field_water_Dissolved_Oxygen___Saturation' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Dissolved_Oxygen___Saturation"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Dissolved_Oxygen__mg_l",
+          "name": "field_water_Dissolved_Oxygen__mg_l",
+          "description": "Variable 'field_water_Dissolved_Oxygen__mg_l' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Dissolved_Oxygen__mg_l"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Oxidation_Reduction_Potential__mV",
+          "name": "field_water_Oxidation_Reduction_Potential__mV",
+          "description": "Variable 'field_water_Oxidation_Reduction_Potential__mV' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Oxidation_Reduction_Potential__mV"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_pH",
+          "name": "field_water_pH",
+          "description": "Variable 'field_water_pH' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_pH"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_pH__mV",
+          "name": "field_water_pH__mV",
+          "description": "Variable 'field_water_pH__mV' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_pH__mV"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Temperature__C",
+          "name": "field_water_Temperature__C",
+          "description": "Variable 'field_water_Temperature__C' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Temperature__C"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/field_water_Turbidity__FNU",
+          "name": "field_water_Turbidity__FNU",
+          "description": "Variable 'field_water_Turbidity__FNU' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "field_water_Turbidity__FNU"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

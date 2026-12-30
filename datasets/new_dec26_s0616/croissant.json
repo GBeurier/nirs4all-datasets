@@ -1,0 +1,239 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0616",
+  "description": "Raman · Microbiology and bioprocessing. 1 spectral block(s) in the reviewed conversion of S0616. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://huggingface.co/datasets/chlange/streptococcus_thermophilus_fermentation_kaiser/tree/refs/convert/parquet"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0616",
+    "Raman"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X.parquet",
+      "name": "Raman",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X",
+      "name": "X",
+      "description": "Spectra from source 'Raman' (14 observations x 1501 wavelengths).",
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the none axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/observation_id",
+          "name": "observation_id",
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Lactose",
+          "name": "Lactose",
+          "description": "Variable 'Lactose' (role target, type numeric, unit g/L).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Lactose"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Galactose",
+          "name": "Galactose",
+          "description": "Variable 'Galactose' (role target, type numeric, unit g/L).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Galactose"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Lactate",
+          "name": "Lactate",
+          "description": "Variable 'Lactate' (role target, type numeric, unit g/L).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Lactate"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/OD600",
+          "name": "OD600",
+          "description": "Variable 'OD600' (role target, type numeric, unit 1).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "OD600"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/partition",
+          "name": "partition",
+          "description": "Variable 'partition' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "partition"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/record",
+          "name": "record",
+          "description": "Variable 'record' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "record"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,15 +5,15 @@ automatically from the catalog + health probe; **validation** is the human revie
 `catalog/validation.yaml` (hand-edited, never overwritten by `bootstrap`)._
 
 ## Summary
-- **477 datasets** — 146 private, 331 public
-- **Processing:** 1 described, 476 qualified (qualified = metrics computed)
-- **Origin:** 10 unreachable, 243 unverified, 224 verified
-- **Validation (human):** 477 pending
-- **Distribution:** 331 public tier, 146 no personal DOI
-- **Retrieval:** 2 blocked_parser, 1 documented_only, 7 manual_only, 49 missing_delegate, 417 raw_reproducible, 1 token_required
+- **773 datasets** — 442 private, 331 public
+- **Processing:** 1 described, 296 profiled, 476 qualified (qualified = metrics computed, profiled = scoped aggregate review)
+- **Origin:** 10 unreachable, 539 unverified, 224 verified
+- **Validation (human):** 773 pending
+- **Distribution:** 331 public tier, 442 no personal DOI
+- **Retrieval:** 2 blocked_parser, 1 documented_only, 147 manual_only, 205 missing_delegate, 417 raw_reproducible, 1 token_required
 
 ## Legend
-- **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed)
+- **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed). **`profiled`** records a source review with its analysis scope on the card.
 - **mat.** — ✅ canonical bytes materialized + SHA-256 in the manifest (download-verifiable)
 - **origin** — ✅ reachable · ⚠️ degraded (public, all open origins dead) · ❌ unreachable · — not probed
 - **validation** — ⏳ pending · 👁 reviewed · ✅ approved (human sign-off)
@@ -23,10 +23,12 @@ automatically from the catalog + health probe; **validation** is the human revie
 ## Datasets
 | id | tier | state | mat. | origin | validation | distribution | retrieval | samples |
 |----|------|-------|:----:|:------:|------------|--------------|-----------|--------:|
+| `acetylated_pine` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `acetylated_pine_decay` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
 | `adenine_interlab` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1744 |
 | `aerosol_deposition` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
 | `afm_polymers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `agricultural_particles` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `al_substituted_iron_oxides` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `alberts_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16 |
 | `algal_filters` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -35,16 +37,23 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `apple_pesticide_spikes_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `apple_ssc_mpa` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `aqueous_hcl_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `aramo_native_spectra` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 904 |
+| `asc_native_grids` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `asr_omnic_query_plots` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `astragalus_raman_uv` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `atr_pairs` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `au_formulations_ir` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 49 |
 | `auravle_binary_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `austrian_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2131 |
 | `badong_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 139 |
 | `baltic_bark_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `bath_hollow_core_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `bath_hydrogel_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `bath_nanohelix_linear` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 6 |
 | `bath_shifted_excitation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `bath_violet_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `beef_protein_patties` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 240 |
+| `beehive_panels` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
 | `beijing_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `beta_glucan_extracts_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `betalactam_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 17 |
@@ -57,14 +66,20 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `boreal_lichens` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 83 |
 | `boreal_sphagnum_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
 | `bosentan_mill` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
+| `brazil_gap_species` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 53 |
 | `brejui_technosols` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 120 |
 | `broiler_tissue_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 775 |
 | `bssl_v002` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16084 |
+| `caco_nigella_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 6 |
+| `calcium_polymorph_points` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
 | `camel_meat_adulteration_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 749 |
 | `canopy_treatment_2009_2016_to_cedar_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
+| `carbyne_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `carp_collagen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `cartilage_spectroscopy_scientificdata_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 869 |
+| `cell_nutrients` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 17 |
 | `cellulose_lacquer` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `cervical_tissue_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `cgl_nir_grain_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 231 |
 | `charcoal_furnace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 66 |
 | `cheese_sticks_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -90,12 +105,18 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `cotton_immersion` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
 | `cotton_redye` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
 | `craw_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `cryptogam_mask_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 29 |
 | `dairy_carbohydrates_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `dalecarlia` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `daly_fuels` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 236 |
 | `data_in_brief_rice_amylose_transflection_nir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 313 |
 | `diesel_cleaner_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `diesel_fuels_nir_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 784 |
+| `diffuse_tissue_absorption` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 102 |
+| `dom_plant_residues` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
+| `dreamer_qcl_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 18 |
+| `drone_context_regions` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
+| `drone_polymer_regions` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 5 |
 | `droplet_maps` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `dryad_avocado_felix_handheld_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1139 |
 | `dryad_avocado_oo_benchtop_snv_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 199 |
@@ -238,27 +259,37 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ecostress_water_all_965points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
 | `eeocm_pellets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `enoki_powder_absorbance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `epfl_lab_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 3 |
 | `essential_antibiotic_powders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `european_maize_mycotoxins` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 259 |
+| `ev_temperature_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `evoo_ageing_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 30 |
 | `excipient_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 75 |
 | `exciton_phonon_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `faecal_bwspec` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
 | `fairdata_bovine_knee_ligament_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 50 |
+| `ferrierite_operando` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `fertigation_dso` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 26 |
 | `figshare_uva_illicit_drugs_avg_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 599 |
 | `finland_branch_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `finland_broadleaf_views` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `fityk_sers_fingerprints` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 63 |
 | `flanagan_api_compounds_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 32 |
 | `forest_floor` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 135 |
 | `formula_retail_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `fortified_milk_tablets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `ftir_material_references` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `ftpo_lorber_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `ganoderma_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `garlic_raman_pls` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
 | `german_urban_hymap` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `ghorai_coastal_debris` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 23 |
 | `github_grapevine_chloride_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 556 |
 | `github_streptanthus_leaf_reflectance_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 51 |
 | `glehnia_counterfeits` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 148 |
+| `globaldkd_ir` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
 | `glucose_sequences` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
+| `gold_titania_modulation` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 30 |
 | `grainit_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `granada_olive_blends_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `grape_trays_specim` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -274,22 +305,35 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `helicity_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
 | `helsinki_boreal_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 708 |
 | `hemiboreal_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 465 |
+| `heritage_stones_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `hesperidin_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
+| `hfq_infrared` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `high_order_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `hnl_raman_series` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 40 |
 | `household_fuel_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `hsdos` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5490 |
 | `huelva_citrus_leaf_nitrogen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 684 |
 | `huila_dry_coffee_mir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
 | `hydrous_glass` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
+| `hyrank_land_cover` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
 | `hyytiala_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 540 |
 | `ice_ir_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 23 |
 | `icos_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `igneous_rock_reff` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `igrins_k_stellar_atlas` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 77 |
 | `ilmenite_vials` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
+| `immune_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `infrared_reference_exports` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `ingv_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 8 |
+| `insulin_aggregate_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 169 |
+| `interface_condensation_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `ir_archive_grid` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `irradiated_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
 | `italian_poplar_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `jeon_group1_residual` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
+| `jeon_training_pixels` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 8905 |
 | `kiruna` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `knotweed_uvc_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `kraft_pulp` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `kristianopel` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `lake_sediment_loi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 536 |
@@ -297,16 +341,22 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `latvia_atr_honey` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `leaf_sample_category_fresh_dry_ecosis` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 74 |
 | `led_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 15 |
+| `lena_delta` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 26 |
+| `lif_scan_series_a` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5 |
+| `lif_scan_series_b` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 7 |
 | `lightning_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 43 |
 | `lignin_char` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `liquid_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `locust_hemolymph` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 377 |
 | `lunar_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
 | `lunar_nwa12279` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `maaninka_raw_milk_mems_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 295 |
+| `magoss_standards` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 42 |
 | `mango_dmc_f750` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `marine_flights` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 3 |
 | `martian_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 56 |
 | `martin_regolith` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `mean_raman_polymer_series` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `medicinal_edible_herbs_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `mendeley_agricultural_soil_fertility_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 40 |
 | `mendeley_animal_feed_quality_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 25 |
@@ -329,6 +379,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `methane_ice_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `methanol_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 51 |
 | `microfibres_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `microplastic_scene` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
 | `milk_greenfeed` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 155 |
 | `milk_impurities_photodiodes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `milk_water_levels_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -339,8 +390,207 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `mlnir_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 208 |
 | `montesinho` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 313 |
 | `mos2_gold_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `munsell_color_chips` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 443 |
+| `murine_bones` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 47 |
+| `mushroom_caps` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 250 |
+| `mwir_plastic_masks` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 11 |
+| `mxene_rhodium_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `nanhu_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 457 |
 | `naturally_aged_oils_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `new_dec26_s0001` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0009` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0010` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0011` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 2304 |
+| `new_dec26_s0019` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0022` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0030` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0035` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0036` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1747 |
+| `new_dec26_s0039` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 407 |
+| `new_dec26_s0045` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0046` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 70 |
+| `new_dec26_s0054` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0057` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0061` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 453 |
+| `new_dec26_s0062` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 9 |
+| `new_dec26_s0065` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0067` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0068` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0077` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0078` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0087` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0095` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0096` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0098` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 687 |
+| `new_dec26_s0104` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0108` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 4896 |
+| `new_dec26_s0109` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1578 |
+| `new_dec26_s0110` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 4131 |
+| `new_dec26_s0112` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 61502 |
+| `new_dec26_s0113` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 361 |
+| `new_dec26_s0119` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0120` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0121` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0128` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0137` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 427 |
+| `new_dec26_s0141` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 30 |
+| `new_dec26_s0154` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0155` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0157` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 20 |
+| `new_dec26_s0160` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 308 |
+| `new_dec26_s0163` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0170` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0172` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 110 |
+| `new_dec26_s0177` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0181` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0187` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0188` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0189` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0194` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0195` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 640 |
+| `new_dec26_s0198` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0199` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0202` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0203` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0205` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 134 |
+| `new_dec26_s0211` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 55 |
+| `new_dec26_s0224` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 504 |
+| `new_dec26_s0227` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 285 |
+| `new_dec26_s0231` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 153 |
+| `new_dec26_s0236` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0238` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5 |
+| `new_dec26_s0241` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 36 |
+| `new_dec26_s0244` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 425 |
+| `new_dec26_s0253` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0255` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0270` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0278` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 274 |
+| `new_dec26_s0279` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0280` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 280 |
+| `new_dec26_s0281` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0282` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0283` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0286` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 148 |
+| `new_dec26_s0290` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0295` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 78 |
+| `new_dec26_s0305` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5867 |
+| `new_dec26_s0306` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0307` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0308` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 155 |
+| `new_dec26_s0310` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0324` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1114 |
+| `new_dec26_s0325` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 160 |
+| `new_dec26_s0336` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 41 |
+| `new_dec26_s0337` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0367` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 785 |
+| `new_dec26_s0370` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 437 |
+| `new_dec26_s0372` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 74 |
+| `new_dec26_s0392` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 572 |
+| `new_dec26_s0395` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 127 |
+| `new_dec26_s0399` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 273 |
+| `new_dec26_s0400` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0412` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 21 |
+| `new_dec26_s0413` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 127 |
+| `new_dec26_s0426` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0434` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0435` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0436` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0440` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 14 |
+| `new_dec26_s0441` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0442` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 137 |
+| `new_dec26_s0444` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0445` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0448` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 19 |
+| `new_dec26_s0456` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1085 |
+| `new_dec26_s0458` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 177461 |
+| `new_dec26_s0462` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0463` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0464` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 760 |
+| `new_dec26_s0467` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0468` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 36 |
+| `new_dec26_s0470` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0473` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0474` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 573 |
+| `new_dec26_s0475` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 789345 |
+| `new_dec26_s0478` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1045 |
+| `new_dec26_s0480` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0482` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0484` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0492` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0498` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0503` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 7223 |
+| `new_dec26_s0504` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0505` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 80 |
+| `new_dec26_s0507` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0509` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 35 |
+| `new_dec26_s0510` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0513` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0517` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 50 |
+| `new_dec26_s0519` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 129 |
+| `new_dec26_s0521` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0523` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0524` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0525` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0526` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0527` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0528` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0529` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0530` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0531` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0532` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0538` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0539` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0544` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0545` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0547` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0548` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0552` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0554` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0555` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0556` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0557` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 20 |
+| `new_dec26_s0558` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0560` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0561` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0562` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0563` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0564` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0566` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0567` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0568` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0570` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0571` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0572` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0575` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0576` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0583` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0584` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0588` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0589` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0590` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0592` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0595` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0599` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0601` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0602` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 79 |
+| `new_dec26_s0604` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0607` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0608` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0610` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0616` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0617` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0620` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 9 |
+| `new_dec26_s0621` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 33 |
+| `new_dec26_s0624` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `new_dec26_s0625` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0629` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 117 |
+| `new_dec26_s0631` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `new_dec26_s0670` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 18 |
+| `new_dec26_s0673` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 559 |
+| `new_dec26_s0714` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 9537 |
+| `new_dec26_s0729` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 65 |
+| `new_dec26_s0753` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 20 |
+| `nir_atr_archive` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `nirpy_abs_plastic_frc_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
 | `nirpy_avocado_whittaker_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 100 |
 | `nirpy_black_foam_entropy_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
@@ -360,6 +610,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ohpl_wheat_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
 | `openspecy_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
 | `openspecy_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
+| `optical_text_grid` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `ossl_afsis1_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1904 |
 | `ossl_afsis2_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 151 |
 | `ossl_cassl_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1578 |
@@ -374,10 +625,13 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `oxide_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `oxygen_ice_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
 | `padua_butter_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 99 |
+| `paired_fluids_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 59 |
+| `palladium_titania_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
 | `pani_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `papaya_snapscan_patch_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 102 |
 | `paprika_specim_fx10_fx17` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `paraguay_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `pe_raman_reference` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
 | `peatland_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 446 |
 | `peg_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `pelagic_sargassum_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 37 |
@@ -385,17 +639,25 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `pga_batches` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
 | `pharmaceutical_tablets_nir_shootout_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 655 |
 | `phbv_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `philpot_soil_drying` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
 | `pigment_qcl` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
 | `pill_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
+| `pitaya_storage` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 140 |
 | `pla_lignin` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
 | `plant_milk_austria_croatia_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 153 |
 | `plastic_fractions` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 48 |
+| `plastic_lif_nir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `plastic_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 229 |
 | `plastic_polymer_name_grouped_flopp_e_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 195 |
 | `plastic_polymer_name_grouped_flopp_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 186 |
 | `plastic_trace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 515 |
+| `plastictrace_raman_standards` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `pnnl_quant_ir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
+| `polyethylene_weathering` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 3 |
 | `polymer_pellets_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `polyoxometalate_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `porous_stone_saturation` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 36 |
+| `portugal_grassland_reflectance` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
 | `potato_manitoba` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 60 |
 | `powder_blend` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `pressed_soil_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -403,6 +665,11 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `profile_imaging_swir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 200 |
 | `protein_titration` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
 | `pvdf_phases_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `qcl_ftir_lines` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1 |
+| `raman_grid_1376` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `raman_map_averages` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `raman_native_axes` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `rampi_annotated_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 34 |
 | `rap_binders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 14 |
 | `rdc_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `recherche_data_gouv_fresh_dried_manure_nir_jigo8r` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 332 |
@@ -410,7 +677,10 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `recherche_data_gouv_oilseed_rape_tissue_ftnir_6vyuqn` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 2427 |
 | `recherche_data_gouv_raw_manure_nir_e1ji8u` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 490 |
 | `red_clover_broomrape_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `rewetspecs` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 407 |
 | `rex_pet_products` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `rhenium_alloys_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `riotinto_rocks` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 32 |
 | `river_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 381 |
 | `rocha_ceot_2019` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `rocha_ceot_2021` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
@@ -429,20 +699,37 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `salt_spirit_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `sameer_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `semiconductor_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
+| `sers_reference_text` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
+| `serum_cohort_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 144 |
+| `serum_spike_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 54 |
 | `sftci_apple_tile` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
 | `shallot_water_stress` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 144 |
+| `shared_raman_archive` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `shrimp_freshness_hsi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `silicate_grains` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
+| `silicon_ingot_scans` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
+| `silver_paper_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `sispec_snow` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 47 |
 | `skim_milk_temperature_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
 | `sludge_material_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `smart_raman_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 61 |
+| `snow_bacteria` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 45 |
 | `snow_field` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `sodankyla_snow_mosaics` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 82973 |
 | `soil_elevation_2024_lake_fire_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
 | `soil_fep_film` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `soil_microplastics` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 37 |
+| `soil_ossl13_gpkor_nir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1500 |
+| `soil_ossl13_hlf_can_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 271 |
+| `soil_ossl13_lf_bra_vswir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 102 |
+| `soil_ossl13_pf_nzl_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 775 |
+| `soil_ossl13_ws_swind_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 182 |
 | `soil_oxidation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
+| `sorption_material_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
 | `spanish_wheat_canopy` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
 | `specialty_roast_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
 | `spectrofood_apple_cube_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `spex_stellar_flux` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
 | `spuikom` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
 | `stein_chloride_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `straw_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
@@ -452,6 +739,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `textile_composition_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `textile_ma` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5 |
 | `three_site_tree_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `tighza_raman_row_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
 | `tilden_leaf_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `timeseries_boeuf_classe_adulteration_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 60 |
 | `timeseries_cafe_instantane_espece_cafe_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 56 |
@@ -463,9 +751,11 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `timeseries_viande_espece_viande_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 120 |
 | `timeseries_vin_cepage_type_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 111 |
 | `toffolo_sediments_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `tomato_drought` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 80 |
 | `tomato_taste_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 648 |
 | `tree_scattering` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
 | `tuebingen_apple_leaves` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `turmeric_chromate_ft_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `turmeric_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 350 |
 | `ucph_bread_staling_enzyme_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 324 |
 | `ucph_granules_ambient_moisture_api_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 216 |
@@ -474,10 +764,14 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `ucph_soil_som_ergosterol_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 108 |
 | `ucph_tablet_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 310 |
 | `ucph_wheat_kernel_nit` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 523 |
+| `unlabelled_optical_traces` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
+| `unlinked_raman_tsv` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `urban_pe` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `uric_coadsorption` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
+| `urine_spikes` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 10 |
 | `vasa_salts_1` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 12 |
 | `vasa_salts_2` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
+| `venere_lines` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
 | `venus_golden_bagged_apples_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
 | `viikki_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 54 |
 | `vine_irrigation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 154 |
@@ -488,6 +782,7 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `weathered_particles` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 173 |
 | `weathered_wpc` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `wheat_don_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 408 |
+| `wheat_nutrients` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 26 |
 | `wheat_salinity` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
 | `wiley_blueberry_phenomics_nir_manual` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | — |
 | `wood_density` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 72 |
@@ -499,4 +794,5 @@ automatically from the catalog + health probe; **validation** is the human revie
 | `zenodo_twinspectra_rdf_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 768 |
 | `zenodo_western_highveld_soil_nir_mir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 803 |
 | `zhu_fruit_multiband` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
+| `zimmermann_plastic_plots` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 34 |
 | `zlatia_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 134 |

@@ -1,0 +1,1604 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0673",
+  "description": "NIR · Medicine and biology. 2 spectral block(s) in the reviewed conversion of S0673. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://doi.org/10.18710/9qkuiq"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0673",
+    "NIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "individual",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "repeated",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'individual' (83 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'repeated' (1308 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by None.",
+      "key": {
+        "@id": "variables/None"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/None",
+          "name": null,
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": null
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Wavelength",
+          "name": "Wavelength",
+          "description": "Variable 'Wavelength' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Wavelength"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ID",
+          "name": "ID",
+          "description": "Variable 'ID' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ID"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/species",
+          "name": "species",
+          "description": "Variable 'species' (role target, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "species"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sex",
+          "name": "sex",
+          "description": "Variable 'sex' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sex"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/lem01",
+          "name": "lem01",
+          "description": "Variable 'lem01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "lem01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ruf01",
+          "name": "ruf01",
+          "description": "Variable 'ruf01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ruf01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/oec01",
+          "name": "oec01",
+          "description": "Variable 'oec01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "oec01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ruti01",
+          "name": "ruti01",
+          "description": "Variable 'ruti01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ruti01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/species01",
+          "name": "species01",
+          "description": "Variable 'species01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "species01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/species007",
+          "name": "species007",
+          "description": "Variable 'species007' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "species007"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/genus",
+          "name": "genus",
+          "description": "Variable 'genus' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "genus"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/myomic",
+          "name": "myomic",
+          "description": "Variable 'myomic' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "myomic"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/microtus",
+          "name": "microtus",
+          "description": "Variable 'microtus' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "microtus"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/myodes",
+          "name": "myodes",
+          "description": "Variable 'myodes' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "myodes"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/body.mass..g.",
+          "name": "body.mass..g.",
+          "description": "Variable 'body.mass..g.' (role target, type numeric, unit g).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "body.mass..g."
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/age_field",
+          "name": "age_field",
+          "description": "Variable 'age_field' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "age_field"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/pregnant",
+          "name": "pregnant",
+          "description": "Variable 'pregnant' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "pregnant"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/date.of.capture",
+          "name": "date.of.capture",
+          "description": "Variable 'date.of.capture' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "date.of.capture"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/area",
+          "name": "area",
+          "description": "Variable 'area' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "area"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/rep.stat",
+          "name": "rep.stat",
+          "description": "Variable 'rep.stat' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "rep.stat"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/series",
+          "name": "series",
+          "description": "Variable 'series' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "series"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Group.1",
+          "name": "Group.1",
+          "description": "Variable 'Group.1' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Group.1"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/agr01",
+          "name": "agr01",
+          "description": "Variable 'agr01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "agr01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/fs",
+          "name": "fs",
+          "description": "Variable 'fs' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "fs"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ls",
+          "name": "ls",
+          "description": "Variable 'ls' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ls"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sex01",
+          "name": "sex01",
+          "description": "Variable 'sex01' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sex01"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/week",
+          "name": "week",
+          "description": "Variable 'week' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "week"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/lem0lem",
+          "name": "lem0lem",
+          "description": "Variable 'lem0lem' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "lem0lem"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/age",
+          "name": "age",
+          "description": "Variable 'age' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "age"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/year",
+          "name": "year",
+          "description": "Variable 'year' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "year"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/season",
+          "name": "season",
+          "description": "Variable 'season' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "season"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/grid.id",
+          "name": "grid.id",
+          "description": "Variable 'grid.id' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "grid.id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/habitat",
+          "name": "habitat",
+          "description": "Variable 'habitat' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "habitat"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sick",
+          "name": "sick",
+          "description": "Variable 'sick' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sick"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_1",
+          "name": "diet_rra_family_1",
+          "description": "Variable 'diet_rra_family_1' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_1"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_2",
+          "name": "diet_rra_family_2",
+          "description": "Variable 'diet_rra_family_2' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_3",
+          "name": "diet_rra_family_3",
+          "description": "Variable 'diet_rra_family_3' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_4",
+          "name": "diet_rra_family_4",
+          "description": "Variable 'diet_rra_family_4' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_4"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_5",
+          "name": "diet_rra_family_5",
+          "description": "Variable 'diet_rra_family_5' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_5"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_6",
+          "name": "diet_rra_family_6",
+          "description": "Variable 'diet_rra_family_6' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_6"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_7",
+          "name": "diet_rra_family_7",
+          "description": "Variable 'diet_rra_family_7' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_7"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_8",
+          "name": "diet_rra_family_8",
+          "description": "Variable 'diet_rra_family_8' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_8"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_9",
+          "name": "diet_rra_family_9",
+          "description": "Variable 'diet_rra_family_9' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_9"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_10",
+          "name": "diet_rra_family_10",
+          "description": "Variable 'diet_rra_family_10' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_10"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_11",
+          "name": "diet_rra_family_11",
+          "description": "Variable 'diet_rra_family_11' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_11"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_12",
+          "name": "diet_rra_family_12",
+          "description": "Variable 'diet_rra_family_12' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_12"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_13",
+          "name": "diet_rra_family_13",
+          "description": "Variable 'diet_rra_family_13' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_13"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_14",
+          "name": "diet_rra_family_14",
+          "description": "Variable 'diet_rra_family_14' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_14"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_15",
+          "name": "diet_rra_family_15",
+          "description": "Variable 'diet_rra_family_15' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_15"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_16",
+          "name": "diet_rra_family_16",
+          "description": "Variable 'diet_rra_family_16' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_16"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_17",
+          "name": "diet_rra_family_17",
+          "description": "Variable 'diet_rra_family_17' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_17"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_18",
+          "name": "diet_rra_family_18",
+          "description": "Variable 'diet_rra_family_18' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_18"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_19",
+          "name": "diet_rra_family_19",
+          "description": "Variable 'diet_rra_family_19' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_19"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_20",
+          "name": "diet_rra_family_20",
+          "description": "Variable 'diet_rra_family_20' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_20"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_21",
+          "name": "diet_rra_family_21",
+          "description": "Variable 'diet_rra_family_21' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_21"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_22",
+          "name": "diet_rra_family_22",
+          "description": "Variable 'diet_rra_family_22' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_22"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_23",
+          "name": "diet_rra_family_23",
+          "description": "Variable 'diet_rra_family_23' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_23"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_24",
+          "name": "diet_rra_family_24",
+          "description": "Variable 'diet_rra_family_24' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_24"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_25",
+          "name": "diet_rra_family_25",
+          "description": "Variable 'diet_rra_family_25' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_25"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_26",
+          "name": "diet_rra_family_26",
+          "description": "Variable 'diet_rra_family_26' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_26"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_27",
+          "name": "diet_rra_family_27",
+          "description": "Variable 'diet_rra_family_27' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_27"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_28",
+          "name": "diet_rra_family_28",
+          "description": "Variable 'diet_rra_family_28' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_28"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_29",
+          "name": "diet_rra_family_29",
+          "description": "Variable 'diet_rra_family_29' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_29"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_30",
+          "name": "diet_rra_family_30",
+          "description": "Variable 'diet_rra_family_30' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_30"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_31",
+          "name": "diet_rra_family_31",
+          "description": "Variable 'diet_rra_family_31' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_31"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_32",
+          "name": "diet_rra_family_32",
+          "description": "Variable 'diet_rra_family_32' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_32"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_33",
+          "name": "diet_rra_family_33",
+          "description": "Variable 'diet_rra_family_33' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_33"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_34",
+          "name": "diet_rra_family_34",
+          "description": "Variable 'diet_rra_family_34' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_34"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_35",
+          "name": "diet_rra_family_35",
+          "description": "Variable 'diet_rra_family_35' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_35"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_36",
+          "name": "diet_rra_family_36",
+          "description": "Variable 'diet_rra_family_36' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_36"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_37",
+          "name": "diet_rra_family_37",
+          "description": "Variable 'diet_rra_family_37' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_37"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_38",
+          "name": "diet_rra_family_38",
+          "description": "Variable 'diet_rra_family_38' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_38"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_39",
+          "name": "diet_rra_family_39",
+          "description": "Variable 'diet_rra_family_39' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_39"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_40",
+          "name": "diet_rra_family_40",
+          "description": "Variable 'diet_rra_family_40' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_40"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_41",
+          "name": "diet_rra_family_41",
+          "description": "Variable 'diet_rra_family_41' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_41"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_42",
+          "name": "diet_rra_family_42",
+          "description": "Variable 'diet_rra_family_42' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_42"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_43",
+          "name": "diet_rra_family_43",
+          "description": "Variable 'diet_rra_family_43' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_43"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_44",
+          "name": "diet_rra_family_44",
+          "description": "Variable 'diet_rra_family_44' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_44"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_45",
+          "name": "diet_rra_family_45",
+          "description": "Variable 'diet_rra_family_45' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_45"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_46",
+          "name": "diet_rra_family_46",
+          "description": "Variable 'diet_rra_family_46' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_46"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_47",
+          "name": "diet_rra_family_47",
+          "description": "Variable 'diet_rra_family_47' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_47"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_48",
+          "name": "diet_rra_family_48",
+          "description": "Variable 'diet_rra_family_48' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_48"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_49",
+          "name": "diet_rra_family_49",
+          "description": "Variable 'diet_rra_family_49' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_49"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_50",
+          "name": "diet_rra_family_50",
+          "description": "Variable 'diet_rra_family_50' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_50"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_51",
+          "name": "diet_rra_family_51",
+          "description": "Variable 'diet_rra_family_51' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_51"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_52",
+          "name": "diet_rra_family_52",
+          "description": "Variable 'diet_rra_family_52' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_52"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_53",
+          "name": "diet_rra_family_53",
+          "description": "Variable 'diet_rra_family_53' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_53"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_54",
+          "name": "diet_rra_family_54",
+          "description": "Variable 'diet_rra_family_54' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_54"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_55",
+          "name": "diet_rra_family_55",
+          "description": "Variable 'diet_rra_family_55' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_55"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_56",
+          "name": "diet_rra_family_56",
+          "description": "Variable 'diet_rra_family_56' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_56"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_57",
+          "name": "diet_rra_family_57",
+          "description": "Variable 'diet_rra_family_57' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_57"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_58",
+          "name": "diet_rra_family_58",
+          "description": "Variable 'diet_rra_family_58' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_58"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/diet_rra_family_59",
+          "name": "diet_rra_family_59",
+          "description": "Variable 'diet_rra_family_59' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "diet_rra_family_59"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

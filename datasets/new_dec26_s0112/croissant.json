@@ -1,0 +1,1739 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0112",
+  "description": "MIR · Soil science. 13 spectral block(s) in the reviewed conversion of S0112. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://docs.soilspectroscopy.org/datasets/KSSL.html"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0112",
+    "MIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "chunk_1",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "chunk_2",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X3.parquet",
+      "name": "chunk_3",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X4.parquet",
+      "name": "chunk_4",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X5.parquet",
+      "name": "chunk_5",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X6.parquet",
+      "name": "chunk_6",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X7.parquet",
+      "name": "chunk_7",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X8.parquet",
+      "name": "chunk_8",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X9.parquet",
+      "name": "chunk_9",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X10.parquet",
+      "name": "chunk_10",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X11.parquet",
+      "name": "chunk_11",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X12.parquet",
+      "name": "chunk_12",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X13.parquet",
+      "name": "chunk_13",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'chunk_1' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'chunk_2' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X3",
+      "name": "X3",
+      "description": "Spectra from source 'chunk_3' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X3/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X4",
+      "name": "X4",
+      "description": "Spectra from source 'chunk_4' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X4/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X5",
+      "name": "X5",
+      "description": "Spectra from source 'chunk_5' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X5/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X6",
+      "name": "X6",
+      "description": "Spectra from source 'chunk_6' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X6/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X6/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X6/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X7",
+      "name": "X7",
+      "description": "Spectra from source 'chunk_7' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X7/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X7/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X7/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X7/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X8",
+      "name": "X8",
+      "description": "Spectra from source 'chunk_8' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X8/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X8/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X8/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X8/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X9",
+      "name": "X9",
+      "description": "Spectra from source 'chunk_9' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X9/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X9/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X9/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X9/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X9.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X10",
+      "name": "X10",
+      "description": "Spectra from source 'chunk_10' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X10/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X10/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X10.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X10/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X10.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X10/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X10.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X11",
+      "name": "X11",
+      "description": "Spectra from source 'chunk_11' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X11/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X11/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X11.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X11/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X11.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X11/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X11.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X12",
+      "name": "X12",
+      "description": "Spectra from source 'chunk_12' (5000 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X12/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X12/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X12.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X12/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X12.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X12/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X12.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X13",
+      "name": "X13",
+      "description": "Spectra from source 'chunk_13' (1502 observations x 1701 wavelengths).",
+      "key": {
+        "@id": "X13/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X13/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X13.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X13/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X13.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X13/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X13.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by None.",
+      "key": {
+        "@id": "variables/None"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/None",
+          "name": null,
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": null
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/id.scan_local_c",
+          "name": "id.scan_local_c",
+          "description": "Variable 'id.scan_local_c' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "id.scan_local_c"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/id.sample_local_c",
+          "name": "id.sample_local_c",
+          "description": "Variable 'id.sample_local_c' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "id.sample_local_c"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/id.layer_local_c",
+          "name": "id.layer_local_c",
+          "description": "Variable 'id.layer_local_c' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "id.layer_local_c"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer.upper.depth_usda_cm",
+          "name": "layer.upper.depth_usda_cm",
+          "description": "Variable 'layer.upper.depth_usda_cm' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer.upper.depth_usda_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer.lower.depth_usda_cm",
+          "name": "layer.lower.depth_usda_cm",
+          "description": "Variable 'layer.lower.depth_usda_cm' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer.lower.depth_usda_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/acidity_usda.a795_cmolc.kg",
+          "name": "acidity_usda.a795_cmolc.kg",
+          "description": "Variable 'acidity_usda.a795_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "acidity_usda.a795_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/aggstb_usda.a1_w.pct",
+          "name": "aggstb_usda.a1_w.pct",
+          "description": "Variable 'aggstb_usda.a1_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "aggstb_usda.a1_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/al.dith_usda.a65_w.pct",
+          "name": "al.dith_usda.a65_w.pct",
+          "description": "Variable 'al.dith_usda.a65_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "al.dith_usda.a65_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/al.ext_usda.a1056_mg.kg",
+          "name": "al.ext_usda.a1056_mg.kg",
+          "description": "Variable 'al.ext_usda.a1056_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "al.ext_usda.a1056_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/al.ext_usda.a69_cmolc.kg",
+          "name": "al.ext_usda.a69_cmolc.kg",
+          "description": "Variable 'al.ext_usda.a69_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "al.ext_usda.a69_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/al.ox_usda.a59_w.pct",
+          "name": "al.ox_usda.a59_w.pct",
+          "description": "Variable 'al.ox_usda.a59_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "al.ox_usda.a59_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/awc.33.1500kPa_usda.c80_w.frac",
+          "name": "awc.33.1500kPa_usda.c80_w.frac",
+          "description": "Variable 'awc.33.1500kPa_usda.c80_w.frac' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "awc.33.1500kPa_usda.c80_w.frac"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/bd_usda.a21_g.cm3",
+          "name": "bd_usda.a21_g.cm3",
+          "description": "Variable 'bd_usda.a21_g.cm3' (role target, type numeric, unit g/cm3).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "bd_usda.a21_g.cm3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/bd_usda.a4_g.cm3",
+          "name": "bd_usda.a4_g.cm3",
+          "description": "Variable 'bd_usda.a4_g.cm3' (role target, type numeric, unit g/cm3).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "bd_usda.a4_g.cm3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/c.tot_usda.a622_w.pct",
+          "name": "c.tot_usda.a622_w.pct",
+          "description": "Variable 'c.tot_usda.a622_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "c.tot_usda.a622_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ca.ext_usda.a1059_mg.kg",
+          "name": "ca.ext_usda.a1059_mg.kg",
+          "description": "Variable 'ca.ext_usda.a1059_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ca.ext_usda.a1059_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ca.ext_usda.a722_cmolc.kg",
+          "name": "ca.ext_usda.a722_cmolc.kg",
+          "description": "Variable 'ca.ext_usda.a722_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ca.ext_usda.a722_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/caco3_usda.a54_w.pct",
+          "name": "caco3_usda.a54_w.pct",
+          "description": "Variable 'caco3_usda.a54_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "caco3_usda.a54_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/cec_usda.a723_cmolc.kg",
+          "name": "cec_usda.a723_cmolc.kg",
+          "description": "Variable 'cec_usda.a723_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "cec_usda.a723_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/cf_usda.c236_w.pct",
+          "name": "cf_usda.c236_w.pct",
+          "description": "Variable 'cf_usda.c236_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "cf_usda.c236_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/clay.tot_usda.a334_w.pct",
+          "name": "clay.tot_usda.a334_w.pct",
+          "description": "Variable 'clay.tot_usda.a334_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "clay.tot_usda.a334_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/cu.ext_usda.a1063_mg.kg",
+          "name": "cu.ext_usda.a1063_mg.kg",
+          "description": "Variable 'cu.ext_usda.a1063_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "cu.ext_usda.a1063_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ec_usda.a364_ds.m",
+          "name": "ec_usda.a364_ds.m",
+          "description": "Variable 'ec_usda.a364_ds.m' (role target, type numeric, unit dS/m).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ec_usda.a364_ds.m"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/fe.dith_usda.a66_w.pct",
+          "name": "fe.dith_usda.a66_w.pct",
+          "description": "Variable 'fe.dith_usda.a66_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "fe.dith_usda.a66_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/fe.ext_usda.a1064_mg.kg",
+          "name": "fe.ext_usda.a1064_mg.kg",
+          "description": "Variable 'fe.ext_usda.a1064_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "fe.ext_usda.a1064_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/fe.ox_usda.a60_w.pct",
+          "name": "fe.ox_usda.a60_w.pct",
+          "description": "Variable 'fe.ox_usda.a60_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "fe.ox_usda.a60_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/k.ext_usda.a1065_mg.kg",
+          "name": "k.ext_usda.a1065_mg.kg",
+          "description": "Variable 'k.ext_usda.a1065_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "k.ext_usda.a1065_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/k.ext_usda.a725_cmolc.kg",
+          "name": "k.ext_usda.a725_cmolc.kg",
+          "description": "Variable 'k.ext_usda.a725_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "k.ext_usda.a725_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/mg.ext_usda.a1066_mg.kg",
+          "name": "mg.ext_usda.a1066_mg.kg",
+          "description": "Variable 'mg.ext_usda.a1066_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "mg.ext_usda.a1066_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/mg.ext_usda.a724_cmolc.kg",
+          "name": "mg.ext_usda.a724_cmolc.kg",
+          "description": "Variable 'mg.ext_usda.a724_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "mg.ext_usda.a724_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/mn.ext_usda.a1067_mg.kg",
+          "name": "mn.ext_usda.a1067_mg.kg",
+          "description": "Variable 'mn.ext_usda.a1067_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "mn.ext_usda.a1067_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/mn.ext_usda.a70_mg.kg",
+          "name": "mn.ext_usda.a70_mg.kg",
+          "description": "Variable 'mn.ext_usda.a70_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "mn.ext_usda.a70_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/n.tot_usda.a623_w.pct",
+          "name": "n.tot_usda.a623_w.pct",
+          "description": "Variable 'n.tot_usda.a623_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "n.tot_usda.a623_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/na.ext_usda.a1068_mg.kg",
+          "name": "na.ext_usda.a1068_mg.kg",
+          "description": "Variable 'na.ext_usda.a1068_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "na.ext_usda.a1068_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/na.ext_usda.a726_cmolc.kg",
+          "name": "na.ext_usda.a726_cmolc.kg",
+          "description": "Variable 'na.ext_usda.a726_cmolc.kg' (role target, type numeric, unit cmolc/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "na.ext_usda.a726_cmolc.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/oc_usda.c1059_w.pct",
+          "name": "oc_usda.c1059_w.pct",
+          "description": "Variable 'oc_usda.c1059_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "oc_usda.c1059_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/oc_usda.c729_w.pct",
+          "name": "oc_usda.c729_w.pct",
+          "description": "Variable 'oc_usda.c729_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "oc_usda.c729_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/p.ext_usda.a1070_mg.kg",
+          "name": "p.ext_usda.a1070_mg.kg",
+          "description": "Variable 'p.ext_usda.a1070_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "p.ext_usda.a1070_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/p.ext_usda.a270_mg.kg",
+          "name": "p.ext_usda.a270_mg.kg",
+          "description": "Variable 'p.ext_usda.a270_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "p.ext_usda.a270_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/p.ext_usda.a274_mg.kg",
+          "name": "p.ext_usda.a274_mg.kg",
+          "description": "Variable 'p.ext_usda.a274_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "p.ext_usda.a274_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/p.ext_usda.a652_mg.kg",
+          "name": "p.ext_usda.a652_mg.kg",
+          "description": "Variable 'p.ext_usda.a652_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "p.ext_usda.a652_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ph.cacl2_usda.a477_index",
+          "name": "ph.cacl2_usda.a477_index",
+          "description": "Variable 'ph.cacl2_usda.a477_index' (role target, type numeric, unit index).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ph.cacl2_usda.a477_index"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ph.cacl2_usda.a481_index",
+          "name": "ph.cacl2_usda.a481_index",
+          "description": "Variable 'ph.cacl2_usda.a481_index' (role target, type numeric, unit index).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ph.cacl2_usda.a481_index"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ph.h2o_usda.a268_index",
+          "name": "ph.h2o_usda.a268_index",
+          "description": "Variable 'ph.h2o_usda.a268_index' (role target, type numeric, unit index).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ph.h2o_usda.a268_index"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/s.tot_usda.a624_w.pct",
+          "name": "s.tot_usda.a624_w.pct",
+          "description": "Variable 's.tot_usda.a624_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "s.tot_usda.a624_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sand.tot_usda.c405_w.pct",
+          "name": "sand.tot_usda.c405_w.pct",
+          "description": "Variable 'sand.tot_usda.c405_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sand.tot_usda.c405_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sand.tot_usda.c60_w.pct",
+          "name": "sand.tot_usda.c60_w.pct",
+          "description": "Variable 'sand.tot_usda.c60_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sand.tot_usda.c60_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/silt.tot_usda.c407_w.pct",
+          "name": "silt.tot_usda.c407_w.pct",
+          "description": "Variable 'silt.tot_usda.c407_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "silt.tot_usda.c407_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/silt.tot_usda.c62_w.pct",
+          "name": "silt.tot_usda.c62_w.pct",
+          "description": "Variable 'silt.tot_usda.c62_w.pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "silt.tot_usda.c62_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/wr.10kPa_usda.a414_w.pct",
+          "name": "wr.10kPa_usda.a414_w.pct",
+          "description": "Variable 'wr.10kPa_usda.a414_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "wr.10kPa_usda.a414_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/wr.10kPa_usda.a8_w.pct",
+          "name": "wr.10kPa_usda.a8_w.pct",
+          "description": "Variable 'wr.10kPa_usda.a8_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "wr.10kPa_usda.a8_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/wr.1500kPa_usda.a417_w.pct",
+          "name": "wr.1500kPa_usda.a417_w.pct",
+          "description": "Variable 'wr.1500kPa_usda.a417_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "wr.1500kPa_usda.a417_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/wr.33kPa_usda.a415_w.pct",
+          "name": "wr.33kPa_usda.a415_w.pct",
+          "description": "Variable 'wr.33kPa_usda.a415_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "wr.33kPa_usda.a415_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/wr.33kPa_usda.a9_w.pct",
+          "name": "wr.33kPa_usda.a9_w.pct",
+          "description": "Variable 'wr.33kPa_usda.a9_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "wr.33kPa_usda.a9_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/zn.ext_usda.a1073_mg.kg",
+          "name": "zn.ext_usda.a1073_mg.kg",
+          "description": "Variable 'zn.ext_usda.a1073_mg.kg' (role target, type numeric, unit mg/kg).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "zn.ext_usda.a1073_mg.kg"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/efferv_usda.a479_class",
+          "name": "efferv_usda.a479_class",
+          "description": "Variable 'efferv_usda.a479_class' (role target, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "efferv_usda.a479_class"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/site_group",
+          "name": "site_group",
+          "description": "Variable 'site_group' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "site_group"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/lab_match",
+          "name": "lab_match",
+          "description": "Variable 'lab_match' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "lab_match"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

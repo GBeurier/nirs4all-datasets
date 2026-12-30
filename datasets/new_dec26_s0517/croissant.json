@@ -1,0 +1,404 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0517",
+  "description": "MIR · Fuels. 1 spectral block(s) in the reviewed conversion of S0517. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://data.mendeley.com/datasets/p8p6b6tjr5/1"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0517",
+    "MIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X.parquet",
+      "name": "X",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X",
+      "name": "X",
+      "description": "Spectra from source 'X' (50 observations x 2385 wavelengths).",
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/observation_id",
+          "name": "observation_id",
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Sample_ID",
+          "name": "Sample_ID",
+          "description": "Variable 'Sample_ID' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Sample_ID"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Viscosity -20",
+          "name": "Viscosity -20",
+          "description": "Variable 'Viscosity -20' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Viscosity -20"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Viscosity -40",
+          "name": "Viscosity -40",
+          "description": "Variable 'Viscosity -40' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Viscosity -40"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/T10",
+          "name": "T10",
+          "description": "Variable 'T10' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "T10"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/T90",
+          "name": "T90",
+          "description": "Variable 'T90' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "T90"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/LHV",
+          "name": "LHV",
+          "description": "Variable 'LHV' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "LHV"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Flash_point",
+          "name": "Flash_point",
+          "description": "Variable 'Flash_point' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Flash_point"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Freezing_Point",
+          "name": "Freezing_Point",
+          "description": "Variable 'Freezing_Point' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Freezing_Point"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Density",
+          "name": "Density",
+          "description": "Variable 'Density' (role target, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Density"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Blend_Category",
+          "name": "Blend_Category",
+          "description": "Variable 'Blend_Category' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Blend_Category"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/SAF_vol_pct",
+          "name": "SAF_vol_pct",
+          "description": "Variable 'SAF_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "SAF_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Jet3_vol_pct",
+          "name": "Jet3_vol_pct",
+          "description": "Variable 'Jet3_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Jet3_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Ar100_vol_pct",
+          "name": "Ar100_vol_pct",
+          "description": "Variable 'Ar100_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Ar100_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Ar150_vol_pct",
+          "name": "Ar150_vol_pct",
+          "description": "Variable 'Ar150_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Ar150_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Ar200_vol_pct",
+          "name": "Ar200_vol_pct",
+          "description": "Variable 'Ar200_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Ar200_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Total_Aromatics_vol_pct",
+          "name": "Total_Aromatics_vol_pct",
+          "description": "Variable 'Total_Aromatics_vol_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Total_Aromatics_vol_pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Total_Volume_pct",
+          "name": "Total_Volume_pct",
+          "description": "Variable 'Total_Volume_pct' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Total_Volume_pct"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

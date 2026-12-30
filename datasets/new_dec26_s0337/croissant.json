@@ -1,0 +1,749 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0337",
+  "description": "NIR · Agriculture and livestock. 8 spectral block(s) in the reviewed conversion of S0337. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://entrepot.recherche.data.gouv.fr/dataset.xhtml?persistentId=doi%3A10.15454%2FBICRFX"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0337",
+    "NIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "diallel_leaves_2020.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "p279_wood_2020.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X3.parquet",
+      "name": "diallel_wood_2021.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X4.parquet",
+      "name": "diallel_leaves_2021.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X5.parquet",
+      "name": "p279_leaves_2021.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X6.parquet",
+      "name": "p279_leaves_2020.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X7.parquet",
+      "name": "p279_wood_2021.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X8.parquet",
+      "name": "diallel_wood_2020_all.zip",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'diallel_leaves_2020.zip' (5543 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'p279_wood_2020.zip' (1896 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X3",
+      "name": "X3",
+      "description": "Spectra from source 'diallel_wood_2021.zip' (5466 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X3/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X4",
+      "name": "X4",
+      "description": "Spectra from source 'diallel_leaves_2021.zip' (5929 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X4/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X5",
+      "name": "X5",
+      "description": "Spectra from source 'p279_leaves_2021.zip' (1720 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X5/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X6",
+      "name": "X6",
+      "description": "Spectra from source 'p279_leaves_2020.zip' (1836 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X6/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X6/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X6/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X6/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X6.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X7",
+      "name": "X7",
+      "description": "Spectra from source 'p279_wood_2021.zip' (1806 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X7/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X7/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X7/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X7/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X7.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X8",
+      "name": "X8",
+      "description": "Spectra from source 'diallel_wood_2020_all.zip' (6001 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X8/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X8/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X8/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X8/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X8.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by None.",
+      "key": {
+        "@id": "variables/None"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/None",
+          "name": null,
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": null
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/asd_member",
+          "name": "asd_member",
+          "description": "Variable 'asd_member' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "asd_member"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/folder",
+          "name": "folder",
+          "description": "Variable 'folder' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "folder"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/scan",
+          "name": "scan",
+          "description": "Variable 'scan' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "scan"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Bloc",
+          "name": "Bloc",
+          "description": "Variable 'Bloc' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Bloc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Rang",
+          "name": "Rang",
+          "description": "Variable 'Rang' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Rang"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Plac",
+          "name": "Plac",
+          "description": "Variable 'Plac' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Plac"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/replicate",
+          "name": "replicate",
+          "description": "Variable 'replicate' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "replicate"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/worksheet",
+          "name": "worksheet",
+          "description": "Variable 'worksheet' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "worksheet"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/population",
+          "name": "population",
+          "description": "Variable 'population' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "population"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/genotype",
+          "name": "genotype",
+          "description": "Variable 'genotype' (role target, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "genotype"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/campaign",
+          "name": "campaign",
+          "description": "Variable 'campaign' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "campaign"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/group_id",
+          "name": "group_id",
+          "description": "Variable 'group_id' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "group_id"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

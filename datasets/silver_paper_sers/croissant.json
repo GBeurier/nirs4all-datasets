@@ -1,0 +1,869 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "silver_paper_sers",
+  "description": "Raman · Medicine and biology. 5 spectral block(s) in the reviewed conversion of S0158. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://zenodo.org/records/5644790"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0158",
+    "Raman"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "fig2",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "fig4",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X3.parquet",
+      "name": "fig5",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X4.parquet",
+      "name": "fig6",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X5.parquet",
+      "name": "fig7",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'fig2' (69 observations x 2048 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'fig4' (125 observations x 2048 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X3",
+      "name": "X3",
+      "description": "Spectra from source 'fig5' (120 observations x 2048 wavelengths).",
+      "key": {
+        "@id": "X3/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X3/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X3/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X3.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X4",
+      "name": "X4",
+      "description": "Spectra from source 'fig6' (63 observations x 2048 wavelengths).",
+      "key": {
+        "@id": "X4/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X4/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X4/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X4.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X5",
+      "name": "X5",
+      "description": "Spectra from source 'fig7' (150 observations x 2048 wavelengths).",
+      "key": {
+        "@id": "X5/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X5/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X5/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the cm-1 axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X5.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by sample_id.",
+      "key": {
+        "@id": "variables/sample_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sample_id",
+          "name": "sample_id",
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/figure",
+          "name": "figure",
+          "description": "Variable 'figure' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "figure"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/csv_keys",
+          "name": "csv_keys",
+          "description": "Variable 'csv_keys' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "csv_keys"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_processing",
+          "name": "protocol_processing",
+          "description": "Variable 'protocol_processing' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_processing"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_rep",
+          "name": "protocol_rep",
+          "description": "Variable 'protocol_rep' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_rep"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_id",
+          "name": "protocol_id",
+          "description": "Variable 'protocol_id' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_pw",
+          "name": "protocol_pw",
+          "description": "Variable 'protocol_pw' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_pw"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_acc",
+          "name": "protocol_acc",
+          "description": "Variable 'protocol_acc' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_acc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/spike_um",
+          "name": "spike_um",
+          "description": "Variable 'spike_um' (role target, type numeric, unit µM).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "spike_um"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_run",
+          "name": "protocol_run",
+          "description": "Variable 'protocol_run' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_run"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_tasc",
+          "name": "protocol_tasc",
+          "description": "Variable 'protocol_tasc' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_tasc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_vcol",
+          "name": "protocol_vcol",
+          "description": "Variable 'protocol_vcol' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_vcol"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_tinc",
+          "name": "protocol_tinc",
+          "description": "Variable 'protocol_tinc' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_tinc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_tcent",
+          "name": "protocol_tcent",
+          "description": "Variable 'protocol_tcent' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_tcent"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_rpm",
+          "name": "protocol_rpm",
+          "description": "Variable 'protocol_rpm' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_rpm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_tatt",
+          "name": "protocol_tatt",
+          "description": "Variable 'protocol_tatt' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_tatt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_y",
+          "name": "protocol_y",
+          "description": "Variable 'protocol_y' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_y"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_strip",
+          "name": "protocol_strip",
+          "description": "Variable 'protocol_strip' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_strip"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_pwl",
+          "name": "protocol_pwl",
+          "description": "Variable 'protocol_pwl' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_pwl"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_tmes",
+          "name": "protocol_tmes",
+          "description": "Variable 'protocol_tmes' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_tmes"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_ratio",
+          "name": "protocol_ratio",
+          "description": "Variable 'protocol_ratio' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_ratio"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_shelf_life",
+          "name": "protocol_shelf_life",
+          "description": "Variable 'protocol_shelf_life' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_shelf_life"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_strip_rep",
+          "name": "protocol_strip_rep",
+          "description": "Variable 'protocol_strip_rep' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_strip_rep"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_date",
+          "name": "protocol_date",
+          "description": "Variable 'protocol_date' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_time_mes",
+          "name": "protocol_time_mes",
+          "description": "Variable 'protocol_time_mes' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_time_mes"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_hours",
+          "name": "protocol_hours",
+          "description": "Variable 'protocol_hours' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_hours"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_id2",
+          "name": "protocol_id2",
+          "description": "Variable 'protocol_id2' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_id2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_num",
+          "name": "protocol_num",
+          "description": "Variable 'protocol_num' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_num"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_method",
+          "name": "protocol_method",
+          "description": "Variable 'protocol_method' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_method"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_serum_typ",
+          "name": "protocol_serum_typ",
+          "description": "Variable 'protocol_serum_typ' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_serum_typ"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_metabolite",
+          "name": "protocol_metabolite",
+          "description": "Variable 'protocol_metabolite' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_metabolite"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_conc",
+          "name": "protocol_conc",
+          "description": "Variable 'protocol_conc' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_conc"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/protocol_t_mes",
+          "name": "protocol_t_mes",
+          "description": "Variable 'protocol_t_mes' (role metadata, type categorical).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "protocol_t_mes"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

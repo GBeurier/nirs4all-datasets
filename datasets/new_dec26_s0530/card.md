@@ -1,0 +1,77 @@
+# Datasheet — chlange/RamanSpectraBioprocessAnalystesTornado at refs/convert/parquet
+
+_Generated from the dataset card and descriptor (Datasheets for Datasets, Gebru et al. 2021)._
+
+## Motivation
+
+- **Domain / purpose:** Microbiology and bioprocessing
+- **Description:** Raman · Microbiology and bioprocessing. 1 spectral block(s) in the reviewed conversion of S0530. Source files, archived conversions and their reference tables have separate access conditions.
+- **Keywords:** S0530, Raman
+- **Contributor:** Denis Cornet (source inventory and conversion)
+
+## Composition
+
+- **Alignment:** observation level; *Not specified.* sample(s), 385 observation(s) total; sample_id available: False.
+- **Exported observations per source unit:** ND (identity/repetition information unavailable).
+- **Documented technical repetitions:** *Not specified.*.
+- **Variable grain / join key:** observation_id.
+
+### Sources (X)
+
+| ID | Name | Instrument | Modality | Axis | Observations | Wavelengths |
+| --- | --- | --- | --- | --- | --- | --- |
+| X | Raman spectra | Tornado HyperFlux Pro plus | Raman | 300–3300 cm-1 | 385 | 3001 |
+
+### Variables (Y / metadata)
+
+| Name | Role | Type | Unit | Summary |
+| --- | --- | --- | --- | --- |
+| Glucose | target | numeric | g/L | n=385, missing=0, range —, mean *Not specified.* ± *Not specified.* |
+| Acetate | target | numeric | g/L | n=385, missing=0, range —, mean *Not specified.* ± *Not specified.* |
+| MagnesiumSulfate | target | numeric | g/L | n=385, missing=0, range —, mean *Not specified.* ± *Not specified.* |
+| partition | metadata | text | *Not specified.* | *Not specified.* |
+| source_row | metadata | numeric | *Not specified.* | n=385, missing=0, range —, mean *Not specified.* ± *Not specified.* |
+| first_observation_id | metadata | text | *Not specified.* | *Not specified.* |
+| first_sample_id | metadata | text | *Not specified.* | *Not specified.* |
+
+## Statistics — splits
+
+Splits are **documented, never auto-applied** (the supervised task is a consumer choice).
+
+- *No native split documented.*
+
+## Collection process
+
+- **Reference method:** *Not specified.*
+- **Conversion status:** ok
+
+### Origin sources (where the bytes live)
+
+- chlange/RamanSpectraBioprocessAnalystesTornado at refs/convert/parquet — kind `url`, access `manual`, license *Not specified.*: `https://huggingface.co/datasets/chlange/RamanSpectraBioprocessAnalystesTornado/tree/refs/convert/parquet`
+
+## Preprocessing / cleaning / labeling
+
+- **Conversion warnings:** *Not specified.*
+- **Curated views:** *Not specified.*. Original variables and the versioned mapping are retained separately.
+
+## Uses
+
+- **Permitted use:** *Not specified.*
+- **Access policy:** Consult the original provider for its terms. The local conversion is restricted.
+
+### Related publications
+
+- *No related publication.*
+
+## Distribution
+
+- **License:** LicenseRef-LocalOnly
+- **Tier:** private — Private — export requires an access token (Dataverse); not openly redistributable.
+- **Redistribution rights:** No redistribution grant for the assembled material.
+- **DOI:** *Not specified.*
+
+## Maintenance
+
+- **Content version:** 1.0.0 | **schema/protocol:** 2.0
+- **Content hash:** `*Not specified.*`
+- **Processing hash:** `0ecf976191237ad1d8b232f1186e815d11242cf5e1a36faf4831b3f34b219749` | **metadata hash:** `06f683b25115d590eeeaef144ec07492fa4878e8b944f878cec8e8d13ce11b91`

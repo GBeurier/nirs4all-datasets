@@ -1,0 +1,494 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0039",
+  "description": "NIR · Soil science. 1 spectral block(s) in the reviewed conversion of S0039. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://docs.soilspectroscopy.org/datasets/MTQ.html"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0039",
+    "NIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X.parquet",
+      "name": "X",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X",
+      "name": "X",
+      "description": "Spectra from source 'X' (407 observations x 700 wavelengths).",
+      "key": {
+        "@id": "X/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by observation_id.",
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/observation_id",
+          "name": "observation_id",
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/id.layer_local_c",
+          "name": "id.layer_local_c",
+          "description": "Variable 'id.layer_local_c' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "id.layer_local_c"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/dataset.code_ascii_txt",
+          "name": "dataset.code_ascii_txt",
+          "description": "Variable 'dataset.code_ascii_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "dataset.code_ascii_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/id.layer_uuid_txt",
+          "name": "id.layer_uuid_txt",
+          "description": "Variable 'id.layer_uuid_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "id.layer_uuid_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/site.id_src_txt",
+          "name": "site.id_src_txt",
+          "description": "Variable 'site.id_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "site.id_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/loc.region_src_txt",
+          "name": "loc.region_src_txt",
+          "description": "Variable 'loc.region_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "loc.region_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/loc.municipality_src_txt",
+          "name": "loc.municipality_src_txt",
+          "description": "Variable 'loc.municipality_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "loc.municipality_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/latitude.point_wgs84_dd",
+          "name": "latitude.point_wgs84_dd",
+          "description": "Variable 'latitude.point_wgs84_dd' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "latitude.point_wgs84_dd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/longitude.point_wgs84_dd",
+          "name": "longitude.point_wgs84_dd",
+          "description": "Variable 'longitude.point_wgs84_dd' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "longitude.point_wgs84_dd"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/pedon.taxa_src_txt",
+          "name": "pedon.taxa_src_txt",
+          "description": "Variable 'pedon.taxa_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "pedon.taxa_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/site.land.use_src_txt",
+          "name": "site.land.use_src_txt",
+          "description": "Variable 'site.land.use_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "site.land.use_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/site.land.history_src_txt",
+          "name": "site.land.history_src_txt",
+          "description": "Variable 'site.land.history_src_txt' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "site.land.history_src_txt"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer.upper.depth_usda_cm",
+          "name": "layer.upper.depth_usda_cm",
+          "description": "Variable 'layer.upper.depth_usda_cm' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer.upper.depth_usda_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer.lower.depth_usda_cm",
+          "name": "layer.lower.depth_usda_cm",
+          "description": "Variable 'layer.lower.depth_usda_cm' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer.lower.depth_usda_cm"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer.sequence_usda_uint16",
+          "name": "layer.sequence_usda_uint16",
+          "description": "Variable 'layer.sequence_usda_uint16' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer.sequence_usda_uint16"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/oc_iso.10694_w.pct",
+          "name": "oc_iso.10694_w.pct",
+          "description": "Variable 'oc_iso.10694_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "oc_iso.10694_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/n.tot_iso.13878_w.pct",
+          "name": "n.tot_iso.13878_w.pct",
+          "description": "Variable 'n.tot_iso.13878_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "n.tot_iso.13878_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/clay.tot_iso.11277_w.pct",
+          "name": "clay.tot_iso.11277_w.pct",
+          "description": "Variable 'clay.tot_iso.11277_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "clay.tot_iso.11277_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/bd_iso.11277_g.cm3",
+          "name": "bd_iso.11277_g.cm3",
+          "description": "Variable 'bd_iso.11277_g.cm3' (role target, type numeric, unit g/cm3).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "bd_iso.11277_g.cm3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/cf_iso.11464_w.pct",
+          "name": "cf_iso.11464_w.pct",
+          "description": "Variable 'cf_iso.11464_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "cf_iso.11464_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/sand.tot_iso.11277_w.pct",
+          "name": "sand.tot_iso.11277_w.pct",
+          "description": "Variable 'sand.tot_iso.11277_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "sand.tot_iso.11277_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/silt.tot_iso.11277_w.pct",
+          "name": "silt.tot_iso.11277_w.pct",
+          "description": "Variable 'silt.tot_iso.11277_w.pct' (role target, type numeric, unit %).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "silt.tot_iso.11277_w.pct"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/layer_match",
+          "name": "layer_match",
+          "description": "Variable 'layer_match' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "layer_match"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/group_id",
+          "name": "group_id",
+          "description": "Variable 'group_id' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "group_id"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

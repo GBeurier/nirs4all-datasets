@@ -1,0 +1,704 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "new_dec26_s0061",
+  "description": "NIR · Soil science. 2 spectral block(s) in the reviewed conversion of S0061. Source files, archived conversions and their reference tables have separate access conditions.\n\nPrivate tier: export requires an access token; not openly redistributable.",
+  "version": "1.0.0",
+  "license": "LicenseRef-LocalOnly",
+  "url": "https://entrepot.recherche.data.gouv.fr",
+  "sameAs": [
+    "https://catalogue.ceh.ac.uk/documents/ea727f8d-6441-4d88-8ed7-1760bda0c3c3"
+  ],
+  "citeAs": null,
+  "keywords": [
+    "S0061",
+    "NIR"
+  ],
+  "creator": [],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X1.parquet",
+      "name": "foss",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/X2.parquet",
+      "name": "asd",
+      "encodingFormat": "application/vnd.apache.parquet"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/variables.parquet",
+      "name": "variables",
+      "encodingFormat": "application/vnd.apache.parquet"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X1",
+      "name": "X1",
+      "description": "Spectra from source 'foss' (306 observations x 4200 wavelengths).",
+      "key": {
+        "@id": "X1/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X1/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X1/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X1.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "X2",
+      "name": "X2",
+      "description": "Spectra from source 'asd' (451 observations x 2151 wavelengths).",
+      "key": {
+        "@id": "X2/observation_id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "X2/observation_id",
+          "name": "observation_id",
+          "description": "Unique acquisition identity within this spectral source.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "observation_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/sample_id",
+          "name": "sample_id",
+          "description": "Source-unit grouping (may repeat; availability documented in the card).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            },
+            "extract": {
+              "column": "sample_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "X2/spectrum",
+          "name": "spectrum",
+          "description": "Spectral intensities across the nm axis.",
+          "dataType": "sc:Float",
+          "repeated": true,
+          "source": {
+            "fileObject": {
+              "@id": "file/X2.parquet"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "variables",
+      "name": "variables",
+      "description": "Target and metadata variables keyed by None.",
+      "key": {
+        "@id": "variables/None"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "variables/None",
+          "name": null,
+          "description": "Sample identity (join key).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": null
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/SQ_ID",
+          "name": "SQ_ID",
+          "description": "Variable 'SQ_ID' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "SQ_ID"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PLOT",
+          "name": "PLOT",
+          "description": "Variable 'PLOT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PLOT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/YEAR",
+          "name": "YEAR",
+          "description": "Variable 'YEAR' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "YEAR"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/EQ_ID",
+          "name": "EQ_ID",
+          "description": "Variable 'EQ_ID' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "EQ_ID"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/LC07",
+          "name": "LC07",
+          "description": "Variable 'LC07' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "LC07"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/LC07_NUM",
+          "name": "LC07_NUM",
+          "description": "Variable 'LC07_NUM' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "LC07_NUM"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/EZ_DESC",
+          "name": "EZ_DESC",
+          "description": "Variable 'EZ_DESC' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "EZ_DESC"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/COUNTRY",
+          "name": "COUNTRY",
+          "description": "Variable 'COUNTRY' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "COUNTRY"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/BROAD_HABITAT",
+          "name": "BROAD_HABITAT",
+          "description": "Variable 'BROAD_HABITAT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "BROAD_HABITAT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/BROAD_HABITAT_DESC",
+          "name": "BROAD_HABITAT_DESC",
+          "description": "Variable 'BROAD_HABITAT_DESC' (role metadata, type text).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "BROAD_HABITAT_DESC"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ACIDITY",
+          "name": "ACIDITY",
+          "description": "Variable 'ACIDITY' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ACIDITY"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Al_EXT",
+          "name": "Al_EXT",
+          "description": "Variable 'Al_EXT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Al_EXT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/BULK_DENSITY",
+          "name": "BULK_DENSITY",
+          "description": "Variable 'BULK_DENSITY' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "BULK_DENSITY"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/C_TOTAL",
+          "name": "C_TOTAL",
+          "description": "Variable 'C_TOTAL' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "C_TOTAL"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Ca_EXT",
+          "name": "Ca_EXT",
+          "description": "Variable 'Ca_EXT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Ca_EXT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/CACO3",
+          "name": "CACO3",
+          "description": "Variable 'CACO3' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "CACO3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/CEC",
+          "name": "CEC",
+          "description": "Variable 'CEC' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "CEC"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/COARSE",
+          "name": "COARSE",
+          "description": "Variable 'COARSE' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "COARSE"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/CLAY",
+          "name": "CLAY",
+          "description": "Variable 'CLAY' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "CLAY"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/EC",
+          "name": "EC",
+          "description": "Variable 'EC' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "EC"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/K_EXT",
+          "name": "K_EXT",
+          "description": "Variable 'K_EXT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "K_EXT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Mg_EXT",
+          "name": "Mg_EXT",
+          "description": "Variable 'Mg_EXT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Mg_EXT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/N_TOTAL",
+          "name": "N_TOTAL",
+          "description": "Variable 'N_TOTAL' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "N_TOTAL"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/Na_EXT",
+          "name": "Na_EXT",
+          "description": "Variable 'Na_EXT' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "Na_EXT"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/ORGANIC C_Total",
+          "name": "ORGANIC C_Total",
+          "description": "Variable 'ORGANIC C_Total' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "ORGANIC C_Total"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/PO4_ OlSEN",
+          "name": "PO4_ OlSEN",
+          "description": "Variable 'PO4_ OlSEN' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "PO4_ OlSEN"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/pH_CaCl2",
+          "name": "pH_CaCl2",
+          "description": "Variable 'pH_CaCl2' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "pH_CaCl2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/pH",
+          "name": "pH",
+          "description": "Variable 'pH' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "pH"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/S_TOTAL",
+          "name": "S_TOTAL",
+          "description": "Variable 'S_TOTAL' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "S_TOTAL"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/SAND_TOTAL",
+          "name": "SAND_TOTAL",
+          "description": "Variable 'SAND_TOTAL' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "SAND_TOTAL"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/SILT_TOTAL",
+          "name": "SILT_TOTAL",
+          "description": "Variable 'SILT_TOTAL' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "SILT_TOTAL"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/WR_15 BAR",
+          "name": "WR_15 BAR",
+          "description": "Variable 'WR_15 BAR' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "WR_15 BAR"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "variables/WR_1/3 BAR",
+          "name": "WR_1/3 BAR",
+          "description": "Variable 'WR_1/3 BAR' (role metadata, type numeric).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "file/variables.parquet"
+            },
+            "extract": {
+              "column": "WR_1/3 BAR"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
