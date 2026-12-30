@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import gzip
 import json
+import math
 import os
 from collections import Counter
 from pathlib import Path
@@ -13,6 +15,69 @@ from playwright.sync_api import sync_playwright
 
 DATA = Path(__file__).parent / "out" / "data"
 BASE = "http://127.0.0.1:18470/#/"
+
+
+def check_record(row: dict, detail: dict) -> None:
+    """Check joins, measurement grids and denominators without recomputing results in the UI."""
+    slug = row["id"]
+    card, descriptor, study = detail["card"], detail["descriptor"], detail["study"]
+    assert row["conflicts"] == len(row["conflictFields"]) == list(detail["coverage"].values()).count("conflict"), slug
+    if study:
+        assert study["id"] == row["sid"] and study["url"].startswith(("https://", "http://", "10.")), slug
+    if not descriptor:
+        assert study and not card and not row["tier"], slug
+        return
+    assert (slug, row["name"], row["version"]) == (descriptor["id"], descriptor["name"], descriptor["versions"]["content"]), slug
+    if not card:
+        assert row["scope"] == "Descriptor only" and descriptor["reproducibility"]["qualification_status"] == "not_run", slug
+        return
+    assert card["identity"]["id"] == slug and card["identity"]["name"] == row["name"], slug
+    sources = card["sources"]
+    assert {s["source_id"] for s in sources} == {s["source_id"] for s in descriptor["sources"]}, slug
+    assert len({s["source_id"] for s in sources}) == row["sources"] == len(sources), slug
+    assert row["obs"] == sum(s["n_observations"] for s in sources), slug
+    assert row["n"] == card["alignment"].get("n_samples"), slug
+    targets = [v for v in card["variables"] if v["role"] == "target"]
+    assert [v["name"] for v in targets] == row["targets"], slug
+    if card["variables"]:
+        key = card.get("variable_join_key")
+        assert key in ("sample_id", "observation_id"), slug
+        directory = DATA.parents[2] / "datasets" / slug
+        assert f"Variable grain / join key:** {key}." in (directory / "card.md").read_text(), slug
+        croissant = json.loads((directory / "croissant.json").read_text())
+        variables = next(section for section in croissant["recordSet"] if section["@id"] == "variables")
+        assert variables["key"]["@id"] == "variables/" + key, slug
+        assert variables["field"][0]["source"]["extract"]["column"] == key, slug
+    for v in targets:
+        if h := v.get("histogram"):
+            edges, stats = h["edges"], v["stats"]
+            assert edges[0] == stats["min"] and edges[-1] == stats["max"], slug
+            assert len(edges) == len(h["counts"]) + 1 and all(a < b for a, b in zip(edges, edges[1:], strict=False)), slug
+            assert sum(h["counts"]) == stats["n"] - stats["n_missing"], slug
+    visible = []
+    for source in sources:
+        sp = source["spectral"]
+        if curve := sp.get("curve"):
+            axis = curve["axis"]
+            assert len(axis) <= source["n_variables"] and axis in (sorted(axis), sorted(axis, reverse=True)), slug
+            assert all(len(q) == len(axis) for q in curve.values()), slug
+            for values in zip(*(curve[k] for k in ("q05", "q25", "median", "q75", "q95")), strict=True):
+                assert all(x is None for x in values) or list(values) == sorted(values), slug
+            if any(x is not None for x in curve["median"]):
+                visible.append(source["source_id"])
+        if plot := sp.get("score_plot"):
+            assert len(plot["points"]) <= source["n_observations"], slug
+            assert all(math.isfinite(pt["x"]) and math.isfinite(pt["y"]) for pt in plot["points"]), slug
+            assert 0 < sum(plot["explained_variance_ratio"]) <= 1 + 1e-10, slug
+        for xy in sp.get("xy", []):
+            assert xy["target"] in row["targets"] and 3 <= xy["n"] <= source["n_observations"], slug
+            assert len(xy["curve"]["axis"]) == len(xy["curve"]["corr"]), slug
+            assert 0 <= xy["max_abs_corr"] <= 1 + 1e-10, slug
+            assert all(v is None or abs(v) <= xy["max_abs_corr"] + 1e-10 for v in xy["curve"]["corr"]), slug
+    assert row["curveCount"] == len(visible) and row["previewSource"] == next(iter(visible), None), slug
+    assert bool(visible) == ("Quantile curve" in row["features"]), slug
+    if row["tier"] == "public":
+        assert len(visible) == len(sources), slug
 
 
 def snapshot() -> list[dict]:
@@ -24,6 +89,7 @@ def snapshot() -> list[dict]:
     states: Counter = Counter()
     for r in records:
         detail = json.loads((DATA / (r["id"] + ".json")).read_text())
+        check_record(r, detail)
         key = detail["review"]["dataset_id"]
         with gzip.open(DATA / (key + ".claims.gz")) as stream:
             doc = json.load(stream)
@@ -114,6 +180,9 @@ def browse(records: list[dict], every: bool) -> None:
         assert page.locator("thead th").count() == 5
         page.goto(BASE + "catalog")
         page.get_by_label("Clear comparison").click()
+        page.get_by_label("Spectral curves", exact=True).select_option(label="No finite signal")
+        assert page.locator(".rowname").count() == 4
+        page.get_by_label("Spectral curves", exact=True).select_option("")
         page.get_by_label("Coverage", exact=True).select_option("Postharvest tasks")
         assert page.locator(".rowname").count() == 15
         h = "huelva_citrus_leaf_nitrogen"
@@ -137,7 +206,9 @@ def browse(records: list[dict], every: bool) -> None:
             record("acetylated_pine")
             assert page.locator(".ministats b").all_text_contents()[:2] == ["8", "12"]
             record("S0345")
-            assert not page.locator(".identity, .n4viz-pca, .n4viz-correlation").count()
+            assert page.locator(".documentary").count() == 1
+            assert not page.locator(".plot, .n4viz-pca, .n4viz-correlation").count()
+            assert "2027-04-10" in page.locator(".documentary").inner_text()
             record("S0345", "Access")
             assert "2027-04-10" in page.locator("main").inner_text()
             assert "dataverse.cirad.fr" in page.locator("a.btn").first.get_attribute("href")
@@ -157,8 +228,19 @@ def browse(records: list[dict], every: bool) -> None:
             corr_x = page.get_by_label("Correlation source", exact=True)
             corr_y = page.get_by_label("Correlation target", exact=True)
             pca_x = page.get_by_label("PCA source", exact=True)
+            record("pill_atr")
+            assert "Single observation" in page.locator(".legend").inner_text()
+            assert not page.locator(".n4viz-band").count()
+            record("ossl_afsis1_visnir_soil_all_y")
+            assert not page.locator(".plot").count()
+            assert "non-finite" in page.locator(".idFallback").inner_text()
+            record("zenodo_lyonia_petal_transmission_uvvisnir_wave3")
+            assert "3,648" in page.locator(".idValues").inner_text()
+            assert not page.locator(".plot").count()
+            record("zenodo_lyonia_petal_transmission_uvvisnir_wave3", "Access")
+            assert "zenodo.org/records/22038338" in page.locator("a.btn").first.get_attribute("href")
             record("acetylated_pine_decay")
-            assert page.locator(".n4viz-intervals").count() == 2
+            assert page.locator(".plot .n4viz-line").count() == 1
             corr_y.select_option("0")
             assert target.input_value() == "0"
             assert page.locator(".n4viz-correlation").count() == 0
@@ -196,10 +278,20 @@ def browse(records: list[dict], every: bool) -> None:
             page.get_by_label("Field status").select_option("conflict")
             assert page.locator(".tag.red").count() > 0
             record("new_dec26_s0413")
+            record("S0700", "Access")
+            page.get_by_text("Review the source terms").click()
+            assert "identity.access_and_license" in page.url
             record("grapevine_leaftraits_multisensor_nir", "Access")
             page.get_by_text("Project client template").click()
             page.locator("pre", has_text="token_file").wait_for()
             page.goto(BASE + "coverage")
+            with page.expect_download() as downloaded:
+                page.get_by_role("button", name="Record audit CSV").click()
+            with downloaded.value.path().open(newline="") as stream:
+                audit_rows = list(csv.DictReader(stream))
+            assert len(audit_rows) == len(records)
+            assert sum(int(x["curveCount"]) for x in audit_rows) == 1451
+            assert sum(x["reviewUrl"].endswith("/Sources/conflict") for x in audit_rows) == 32
             page.get_by_role("button", name="Metrics · 175").click()
             assert page.locator(".disclosure").count() == 175
             fits()
@@ -207,11 +299,12 @@ def browse(records: list[dict], every: bool) -> None:
             pairs = 0
             for r in records:
                 record(r["id"])
+                assert bool(page.locator(".idTrace .plot").count()) == bool(r["curveCount"]), r["id"]
                 if {"PCA scores", "Target histogram"}.issubset(r["features"]):
                     assert page.locator(".insights .n4viz-pca").count() == 1, r["id"]
                     assert page.locator(".insights .n4viz-binned").count() == 1, r["id"]
                     pairs += 1
-            assert pairs == 115
+            assert pairs == 238
         fits()
         print("Browser checks passed", "including all mobile overviews" if every else "")
         browser.close()

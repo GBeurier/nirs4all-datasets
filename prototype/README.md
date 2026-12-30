@@ -57,13 +57,26 @@ The optional local inventory dated 30 December records 375 recent canonical copi
 | Multiple sources | 302 | Inspect the chosen source's grid and observation count. |
 | Supplied split | 38 | Declared partitions only. No generated folds. |
 | Spectral profile | 602 | The signal, axis, scope and assessment protocol govern interpretation. |
-| Quantile curves | 325 | 534 source curves. Displayed coordinates can be a subset of the native grid. |
-| Target histogram | 183 | 1,459 target histograms. Preserve edges, counts, units and missing values. |
-| Channel correlations | 238 | Descriptive associations on the stated pairs |
-| PCA scores | 233 | Exploratory projection. Component count for a predictive model requires training-only selection. |
+| Quantile curves | 555 | 1,451 source curves. Displayed coordinates can be a subset of the native grid. |
+| Target histogram | 307 | 1,924 target histograms. Preserve edges, counts, units and missing values. |
+| Channel correlations | 260 | 2,707 source–target associations on the stated pairs |
+| PCA scores | 451 | 924 exploratory projections. Component count for a predictive model requires training-only selection. |
 | Archived evaluations | 15 | 16 reviewed datasets include one without a scored task. |
 
 Counts refer to records out of 1,018 and overlap. A single qualifying source or target suffices for an availability flag. A dash means information is unavailable. The sizes of a profile, a file and an evidence bundle measure different things.
+
+### Record refresh on 30 December 2026
+
+The [coverage page](http://127.0.0.1:18470/#/coverage) exports a record audit CSV. The catalog exports the same fields for the current selection. Each row links to the overview or directly to the unresolved fields. The CSV and local review links belong to the private review.
+
+- All 330 qualified public records have a curve for every source (1,024 sources). [Lyonia](http://127.0.0.1:18470/#/record/zenodo_lyonia_petal_transmission_uvvisnir_wave3/Overview) has a public descriptor with 227 measurements, 3,648 channels and five metadata variables. Its keyed conversion remains unqualified. The view uses the descriptor and links directly to the selected originals.
+- Across tiers, 541 records have curves for all sources and 14 for selected sources. Four OSSL records have no finite signal. Three further records contain both an empty source and a usable source. Empty channels break plotted lines. A single observation is labelled explicitly and has no envelope.
+- Of 296 aggregate reviews, 213 have no curve. Of those, 116 have disclosure limits, 41 other records have fewer than 20 rows per block, and 56 others lack the source conditions used for curve inclusion. The threshold describes this review edition only. The 245 source records remain distinct from qualified measurements.
+- The 44 documentary disagreements on 32 records remain visible. Six concern access or licensing. All six retain provider routes and link to their conflicting statements in Access. The audit does not adjudicate statements from different sources or versions.
+
+For 232 public records, verify the SHA-256 of each canonical source table against the local manifest and the source workstation manifest. For numeric targets, also verify the variables table. Match by source ID and variable name. Use the protocol 7 functions in [qualification metrics](../src/nirs4all_datasets/qualify/metrics.py) on the source workstation. The refresh added 911 `spectral_curve` summaries with at most 250 coordinates, 656 `pca_score_plot` projections with at most 800 rows and 465 `histogram_bins` tables. Only the derived results were transferred. The original qualification timestamps, content identities and earlier numerical results were preserved.
+
+Three additional aggregate reviews gained 13 curves with at most 140 coordinates. For 22 reviews with exact source binding, compatible usage conditions and verified join keys, [the qualification pipeline](../src/nirs4all_datasets/qualify/profile.py) supplied 310 additional channel associations with at least 20 matched units. These reviews contain no individual PCA points. For 66 reviews the canonical metadata established 59 observation keys and seven sample keys for the variables table. The JSON, Markdown and Croissant records use those keys consistently.
 
 ## How the overview adapts
 
@@ -80,7 +93,7 @@ Every record uses the same view. The renderer makes its choices from the card, s
 | Source profile, review or archived evaluations | Signal checks, design, partitions, direct links to supporting statements and a named archive scenario where available |
 | Source-only record | Recorded dimensions or source inventory, access and documentary context. A local cube preview requires an explicit cohort binding. |
 
-In this snapshot 115 records support both PCA and target histograms. They appear side by side for exploration, with independent denominators. A further 124 records have sufficient statistics for a target interval and no target histogram. The [four-instrument example](http://127.0.0.1:18470/#/record/padua_butter_nir/Overview) illustrates how switching source or target changes the reported association. The four spectral envelopes (250 channels each), four PCA projections and 31 target histograms were added on 30 December 2026 using the protocol 7 qualification functions `spectral_curve` with the full grid, `pca_score_plot` and `histogram_bins` on the canonical tables verified against the [Butter manifest](../datasets/padua_butter_nir/manifest.json). The original qualification timestamp and channel correlations are preserved. The [reference method](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Sources/variables.reference_method) illustrates a link directly to the statement and its locator.
+In this snapshot 238 records support both PCA and target histograms. They appear side by side for exploration, with independent denominators. The [four-instrument example](http://127.0.0.1:18470/#/record/padua_butter_nir/Overview) illustrates how switching source or target changes the reported association. The four spectral envelopes (250 channels each), four PCA projections and 31 target histograms were added on 30 December 2026 using the protocol 7 qualification functions `spectral_curve` with the full grid, `pca_score_plot` and `histogram_bins` on the canonical tables verified against the [Butter manifest](../datasets/padua_butter_nir/manifest.json). The original qualification timestamp and channel correlations are preserved. The [reference method](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Sources/variables.reference_method) illustrates a link directly to the statement and its locator.
 
 ## Scientific hierarchy
 
@@ -128,4 +141,4 @@ In a second terminal, use a Python environment with Playwright and its Chromium 
 python prototype/check.py --all
 ```
 
-The snapshot check validates the record, field, evidence, block and result counts, plus the identity of every assertion and the task join for every metric. Browser checks cover search, CSV, comparison, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.
+The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover search, CSV, comparison, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.

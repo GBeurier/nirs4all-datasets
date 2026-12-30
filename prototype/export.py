@@ -52,6 +52,17 @@ def route(entry: dict, index: dict) -> str:
     return "Token" if retrieval["status"] == "token_required" else "Provider"
 
 
+def signal_status(blocks: list[dict], visible: int, descriptor: dict) -> str:
+    """Summarize curve coverage separately from licensing or access."""
+    if not blocks:
+        return "Descriptor only" if descriptor else "Source record"
+    if visible:
+        return "All sources" if visible == len(blocks) else "Some sources"
+    if all(((x.get("spectral") or {}).get("profile") or {}).get("integrity", {}).get("finite_ratio") == 0 for x in blocks):
+        return "No finite signal"
+    return "No curve in review"
+
+
 def evidence(source: Path, keys: dict, passports: PassportCatalog) -> dict:
     """Preserve each reviewed fact and prior examples, including unresolved disagreements."""
     review = source / "integration/passport_review"
@@ -206,11 +217,16 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
         if entry["tier"] == "anonymized":
             raise ValueError("This private crosswalk does not authorize identity joins on anonymized datasets.")
         desc = index.get(slug, {})
-        card = public_card(read(ROOT / "datasets" / slug / "card.json"), Tier(entry["tier"])) if entry.get("has_card") and not entry.get("is_stale") else {}
+        if entry.get("is_stale"):
+            raise ValueError(f"{slug} has a stale descriptor, manifest or card")
+        card = public_card(read(ROOT / "datasets" / slug / "card.json"), Tier(entry["tier"])) if entry.get("has_card") else {}
+        descriptor = desc.get("descriptor") or {}
+        if descriptor and not card and descriptor.get("reproducibility", {}).get("qualification_status") != "not_run":
+            raise ValueError(f"{slug} has no qualification card or documented reason")
         review_data = catalog.lookup(rid)
         block = card.get("sources") or []
         metrics = [s.get("spectral") or {} for s in block]
-        curves = [m["curve"] for m in metrics if (m.get("curve") or {}).get("axis")]
+        profiled = [x for x in block if any(v is not None for v in ((x.get("spectral") or {}).get("curve") or {}).get("median", []))]
         variables = card.get("variables") or []
         features = {
             "Structured descriptor": bool(desc),
@@ -218,7 +234,7 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "Sample count": entry.get("n_samples") is not None,
             "At least one target": bool(entry.get("n_targets")),
             "Supplied split": bool(entry.get("has_split")),
-            "Quantile curve": bool(curves),
+            "Quantile curve": bool(profiled),
             "Target histogram": any(v.get("histogram") for v in variables if v.get("role") == "target"),
             "Spectral profile": any(m.get("profile") for m in metrics),
             "PCA scores": any((m.get("score_plot") or {}).get("points") for m in metrics),
@@ -247,8 +263,10 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
         if key in scenes and scene_root:
             detail["scene"] = scene_preview(scene_root, scenes[key], review_data["blocks"])
         write(slug, detail)
-        first = block[0] if block else {}
-        preview = curves[0] if curves else {}
+        # Label catalog previews with the source they actually summarize.
+        available = profiled or block or descriptor.get("sources") or []
+        first = available[0] if available else {}
+        preview = first["spectral"]["curve"] if profiled else {}
         name = entry["name"]
         row = {
             "id": slug,
@@ -258,13 +276,19 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "technique": study.get("technique") or entry.get("spectro_family"),
             "modalities": study.get("modalities", ["spectroscopy"]),
             "n": entry.get("n_samples"),
-            "obs": (card.get("alignment") or {}).get("n_observations_total"),
+            "obs": (card.get("alignment") or {}).get("n_observations_total") if card else first.get("n_observations") if len(available) == 1 else None,
             "sources": entry.get("n_sources"),
             "channels": first.get("n_variables"),
             "unit": first.get("axis_unit"),
             "lo": first.get("axis_min"),
             "hi": first.get("axis_max"),
             "instrument": first.get("instrument_name"),
+            "previewSource": first.get("source_id") if preview else None,
+            "signalStatus": signal_status(block, len(profiled), descriptor),
+            "curveCount": len(profiled),
+            "pcaCount": sum(bool((m.get("score_plot") or {}).get("points")) for m in metrics),
+            "histogramCount": sum(bool(v.get("histogram")) for v in variables if v.get("role") == "target"),
+            "correlationCount": sum(len(m.get("xy") or []) for m in metrics),
             "targets": entry.get("targets"),
             "targetCount": entry.get("n_targets"),
             "task": entry.get("task"),
@@ -272,8 +296,9 @@ def export(source: Path, scene_root: Path | None, scenes: dict[str, str]) -> Non
             "tier": entry["tier"] if desc else None,
             "covered": int(info["combined"]),
             "conflicts": int(info["conflicts"]),
+            "conflictFields": [k for k, state in covered.items() if state == "conflict"],
             "features": [k for k in features if features[k]],
-            "scope": entry.get("analysis_scope") or ("Protocol " + str(card["protocol_version"]) if card else None),
+            "scope": entry.get("analysis_scope") or ("Protocol " + str(card["protocol_version"]) if card else "Descriptor only" if descriptor else None),
             "local": copies.get(key),
             "material": study.get("representation") or "Historical",
             "group": study.get("group"),

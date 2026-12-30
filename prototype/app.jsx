@@ -280,21 +280,25 @@ function Pager({ page, set, n, size }) {
         )
     );
 }
+const hasCurve = (s) => s?.spectral?.curve?.median?.some(Number.isFinite);
+
 function Spark({ row: r }) {
     const [x, y] = r.preview;
-    if (!x?.length || !y?.length || !y.every(Number.isFinite))
+    if (!x?.length || !y?.some(Number.isFinite))
         return <span className="dim">{r.material === "Specialized" ? "Array inventory" : "—"}</span>;
     const a = Math.min(...x),
         b = Math.max(...x),
-        lo = Math.min(...y),
-        hi = Math.max(...y);
+        finite = y.filter(Number.isFinite),
+        lo = Math.min(...finite),
+        hi = Math.max(...finite);
     const path = x
-        .map(
-            (v, i) =>
-                (i ? "L" : "M") +
-                (((v - a) / (b - a || 1)) * 106 + 2).toFixed(1) +
-                " " +
-                (30 - ((y[i] - lo) / (hi - lo || 1)) * 26).toFixed(1),
+        .map((v, i) =>
+            !Number.isFinite(y[i])
+                ? ""
+                : (i && Number.isFinite(y[i - 1]) ? "L" : "M") +
+                  (((v - a) / (b - a || 1)) * 106 + 2).toFixed(1) +
+                  " " +
+                  (30 - ((y[i] - lo) / (hi - lo || 1)) * 26).toFixed(1),
         )
         .join("");
     return (
@@ -302,7 +306,7 @@ function Spark({ row: r }) {
             viewBox="0 0 110 34"
             className="spark"
             role="img"
-            aria-label="Median of the first profiled source, individually scaled"
+            aria-label={"Median signal · " + r.previewSource + " · individually scaled"}
         >
             <path d={path} stroke={viz} strokeLinejoin="round" fill="none" strokeWidth="1.7" />
         </svg>
@@ -335,18 +339,33 @@ function exportSelection(list) {
         "n",
         "obs",
         "targetCount",
+        "sources",
+        "signalStatus",
+        "curveCount",
+        "pcaCount",
+        "histogramCount",
+        "correlationCount",
         "access",
         "tier",
         "scope",
         "covered",
         "conflicts",
+        "conflictFields",
+        "reviewUrl",
     ];
     const quote = (v) => {
         const raw = String(v ?? "");
         const guarded = /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
         return '"' + guarded.replaceAll('"', '""') + '"';
     };
-    const lines = [fields.join(","), ...list.map((row) => fields.map((k) => quote(row[k])).join(","))];
+    const lines = [
+        fields.join(","),
+        ...list.map((row) => {
+            const reviewUrl = new URL(row.conflicts ? href(row, "Sources") + "/conflict" : href(row), location.href);
+            const item = { ...row, reviewUrl, conflictFields: row.conflictFields.join(" | ") };
+            return fields.map((k) => quote(item[k])).join(",");
+        }),
+    ];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
     a.download = "catalog-selection.csv";
@@ -362,6 +381,7 @@ function Catalog({ compare, toggle, query, update }) {
         domain = "",
         tech = "",
         feature = "",
+        signals = "",
         sort = "Analyses",
         page = 0,
     } = query;
@@ -392,6 +412,7 @@ function Catalog({ compare, toggle, query, update }) {
                 (!material || r.material === material) &&
                 (!domain || domain === r.domain) &&
                 (!feature || r.features.includes(feature)) &&
+                (!signals || r.signalStatus === signals) &&
                 (!tech || r.modalities.includes(tech) || r.technique?.split(" + ").includes(tech)) &&
                 words.every((w) =>
                     [r.id, r.sid, r.name, r.domain, r.technique, r.targets, r.search, r.access, ...r.modalities]
@@ -414,7 +435,7 @@ function Catalog({ compare, toggle, query, update }) {
                         ? (b.sources ?? -1) - (a.sources ?? -1)
                         : 0) || a.name.localeCompare(b.name),
         );
-    }, [q, local, material, domain, feature, tech, sort]);
+    }, [q, local, material, domain, feature, signals, tech, sort]);
     const list = access ? filtered.filter((r) => r.access === access) : filtered;
     const shown = list.slice(page * 18, (page + 1) * 18);
     const counts = grouped(filtered, (r) => r.access);
@@ -509,6 +530,14 @@ function Catalog({ compare, toggle, query, update }) {
                         all="All domains"
                         value={domain}
                         set={(v) => set("domain", v)}
+                    />
+                    <h4>Spectral curves</h4>
+                    <Select
+                        label="Spectral curves"
+                        options={options("signalStatus")}
+                        all="Any curve coverage"
+                        value={signals}
+                        set={(v) => set("signals", v)}
                     />
                     <h4>Available information</h4>
                     <Select
@@ -767,7 +796,9 @@ function Curve({ source, declared, expanded = false }) {
     const range = band === "90" ? ["q05", "q95"] : ["q25", "q75"];
     const lower = c[range[0]],
         upper = c[range[1]];
-    const validBand = band !== "off" && lower && upper;
+    const single = source.n_observations === 1;
+    const validBand = !single && band !== "off" && lower && upper;
+    const statistic = single ? "Single observation" : text(measure);
     const left = 64,
         right = 24,
         lo = Math.min(...c.axis),
@@ -781,25 +812,29 @@ function Curve({ source, declared, expanded = false }) {
     return (
         <>
             <div className="controls">
-                <div className="switch">
-                    {["median", "mean"]
-                        .filter((k) => c[k])
-                        .map((k) => (
-                            <button key={k} aria-pressed={measure === k} onClick={() => setMeasure(k)}>
-                                {text(k)}
-                            </button>
-                        ))}
-                </div>
-                <Select
-                    label="Envelope"
-                    value={band}
-                    options={[
-                        ["90", "5–95% range"],
-                        ["50", "25–75% range"],
-                        ["off", "Line only"],
-                    ]}
-                    set={setBand}
-                />
+                {!single && (
+                    <>
+                        <div className="switch">
+                            {["median", "mean"]
+                                .filter((k) => c[k])
+                                .map((k) => (
+                                    <button key={k} aria-pressed={measure === k} onClick={() => setMeasure(k)}>
+                                        {text(k)}
+                                    </button>
+                                ))}
+                        </div>
+                        <Select
+                            label="Envelope"
+                            value={band}
+                            options={[
+                                ["90", "5–95% range"],
+                                ["50", "25–75% range"],
+                                ["off", "Line only"],
+                            ]}
+                            set={setBand}
+                        />
+                    </>
+                )}
                 {!expanded && (
                     <button
                         className="tiny"
@@ -838,7 +873,7 @@ function Curve({ source, declared, expanded = false }) {
             >
                 <SpectraPlot
                     wavelengths={c.axis}
-                    series={[{ id: measure, label: text(measure), values: c[measure], color: viz, opacity: 1 }]}
+                    series={[{ id: measure, label: statistic, values: c[measure], color: viz, opacity: 1 }]}
                     bands={
                         validBand
                             ? [
@@ -857,7 +892,7 @@ function Curve({ source, declared, expanded = false }) {
                     width={width}
                     height={height}
                     padding={{ left, right, top: 15, bottom: 44 }}
-                    title={text(measure) + " " + yLabel}
+                    title={statistic + " " + yLabel}
                 />
                 {at != null && (
                     <div className="cross" style={{ left: pct + "%" }}>
@@ -866,8 +901,8 @@ function Curve({ source, declared, expanded = false }) {
                                 {num(c.axis[at])} {unit}
                             </b>
                             <br />
-                            {text(measure)} · {num(c[measure][at], 5)}
-                            {validBand && (
+                            {statistic} · {num(c[measure][at], 5)}
+                            {validBand && lower[at] != null && upper[at] != null && (
                                 <>
                                     <br />
                                     Range · {num(lower[at], 4)} – {num(upper[at], 4)}
@@ -880,7 +915,7 @@ function Curve({ source, declared, expanded = false }) {
             <div className="legend">
                 <span>
                     <i />
-                    {text(measure)}
+                    {statistic}
                 </span>
                 {validBand && (
                     <span>
@@ -977,15 +1012,16 @@ function Distribution({ v, summary = false }) {
                     height={summary ? 195 : 212}
                 />
             ) : (
-                <KV
-                    pairs={[
-                        ["Type", v.type],
-                        ["Classes", s.n_classes],
-                        ["Distinct values", s.n_unique],
-                        ["Minimum", num(s.min)],
-                        ["Maximum", num(s.max)],
-                    ]}
-                />
+                <>
+                    <p className="fine">No distribution recorded for this variable.</p>
+                    <KV
+                        pairs={[
+                            ["Distinct values", s.n_unique],
+                            ["Minimum", s.min],
+                            ["Maximum", s.max],
+                        ]}
+                    />
+                </>
             )}
             <div className="ministats">
                 {[
@@ -997,12 +1033,14 @@ function Distribution({ v, summary = false }) {
                               ["Mean", s.mean],
                               ["Std. dev.", s.std],
                           ]),
-                ].map(([k, val]) => (
-                    <div key={k}>
-                        <small>{k}</small>
-                        <b>{num(val, 2)}</b>
-                    </div>
-                ))}
+                ]
+                    .filter(([, val]) => val != null)
+                    .map(([k, val]) => (
+                        <div key={k}>
+                            <small>{k}</small>
+                            <b>{num(val, 2)}</b>
+                        </div>
+                    ))}
             </div>
         </div>
     );
@@ -1081,7 +1119,10 @@ function Command({ r, d }) {
               : r.sid
                 ? "n4a-datasets access " + r.sid + " --open"
                 : null;
-    const url = link(d.study.url) || d.card.provenance?.origin_sources?.map((o) => link(o.locator)).find(Boolean);
+    const url =
+        link(d.study.url) ||
+        d.descriptor?.retrieval?.routes?.map((item) => link(item.landing_url)).find(Boolean) ||
+        d.card.provenance?.origin_sources?.map((o) => link(o.locator)).find(Boolean);
     return (
         <>
             <p>
@@ -1191,9 +1232,9 @@ function ChartPicker({ label, picker, axis }) {
     );
 }
 function AxisProfile({ r, d, source, declared, sourcePicker }) {
-    const sp = source.spectral || {},
-        curve = sp.curve;
-    const instrument = source.instrument_name || source.name || source.source_id;
+    const sp = source.spectral || {};
+    const instrument =
+        [source.instrument_name, source.name].find((v) => v && v.toLowerCase() !== "unknown") || source.source_id;
     const comparable =
         source.axis_unit && !["index", "unknown"].includes(source.axis_unit)
             ? d.card.sources.filter(
@@ -1215,10 +1256,14 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
             ? num(source.axis_min, 2) + " – " + num(source.axis_max, 2) + " " + (source.axis_unit || "")
             : null;
     const facts = [
-        ["Sample IDs", r.n ?? "Unknown"],
+        ["Sample IDs", r.n],
         [d.card.sources.length > 1 ? "Rows · this source" : "Observations", source.n_observations],
         ["Channels", source.n_variables],
         [r.targetCount === 1 ? "Target" : "Targets", r.targetCount],
+        [
+            "Other variables",
+            r.n == null && d.card.variables?.length > r.targetCount ? d.card.variables.length - r.targetCount : null,
+        ],
     ].filter(([, n]) => n != null);
     const fin = sp.profile?.integrity?.finite_ratio;
     return (
@@ -1233,10 +1278,14 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                 {sourcePicker.options.length > 1 ? (
                     <ChartPicker label="Source" picker={sourcePicker} axis="Source" />
                 ) : (
-                    <h2>{instrument}</h2>
+                    <h2>
+                        {/\.(csv|txt|parquet|xlsx?)$/i.test(instrument) ? "Source " + source.source_id : instrument}
+                    </h2>
                 )}
                 <div className="idAxis">
-                    {[axis, source.modality && text(source.modality)].filter(Boolean).join(" · ")}
+                    {[axis, source.modality && source.modality !== "other" && text(source.modality)]
+                        .filter(Boolean)
+                        .join(" · ")}
                 </div>
                 <div className="idValues">
                     {facts.map(([k, n]) => (
@@ -1262,7 +1311,7 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                     )}
                 </div>
             </div>
-            {curve?.median ? (
+            {hasCurve(source) ? (
                 <div className="idTrace">
                     <div className="charttop">
                         <Jump row={r} tab="Signals">
@@ -1287,17 +1336,29 @@ function AxisProfile({ r, d, source, declared, sourcePicker }) {
                                 xLabel={source.axis_unit}
                             />
                             <small>
-                                No spectral curve recorded. Selected source first · {ranges.length} of{" "}
-                                {comparable.length} in {source.axis_unit} · Equal bounds can have different sampling
-                                grids.
+                                {fin === 0 ? "No finite signal cells." : "No spectral curve recorded."} Selected source
+                                first · {ranges.length} of {comparable.length} in {source.axis_unit} · Equal bounds can
+                                have different sampling grids.
                             </small>
                         </>
                     ) : (
                         <>
-                            <h3>Measurement details</h3>
+                            <h3>{r.scope === "Descriptor only" ? "Declared measurements" : "Measurement details"}</h3>
+                            <p className="fine">
+                                {fin === 0
+                                    ? "All signal cells are missing or non-finite. No spectral curve can be drawn."
+                                    : r.scope === "Descriptor only"
+                                      ? "Source dimensions come from the descriptor. Numerical qualification has not run."
+                                      : "The selected source has no spectral curve in this review."}
+                            </p>
                             <KV
                                 pairs={[
-                                    ["Signal", declared?.signal_type || source.signal_type],
+                                    [
+                                        "Signal",
+                                        [declared?.signal_type, source.signal_type].find(
+                                            (v) => v && !["auto", "unknown"].includes(v),
+                                        ),
+                                    ],
                                     ["Source", source.source_id],
                                     [
                                         "Median step",
@@ -1514,6 +1575,98 @@ function EvaluationPreview({ r, d, target, source }) {
         </Panel>
     );
 }
+function SourceRecord({ r, d }) {
+    if (d.scene || d.study.dimensions?.shape_count) {
+        return (
+            <div className="mainGrid">
+                {d.scene ? <Scene scene={d.scene} /> : <Structure r={r} d={d} />}
+                {d.scene ? (
+                    <Structure r={r} d={d} />
+                ) : (
+                    <Panel title="Source access" icon={FolderOpen} action={<Route row={r} />}>
+                        <Command r={r} d={d} />
+                    </Panel>
+                )}
+            </div>
+        );
+    }
+    const kind =
+        {
+            Documentation: "Source documentation",
+            Annex: "Supplementary material",
+            "Discrete modes": "Discrete modes",
+            Duplicate: "Duplicate notice",
+        }[r.material] || r.material;
+    const provider = link(d.study.url);
+    return (
+        <section className="identity documentary">
+            <div className="idLeft">
+                <div className="idTop">
+                    <span>
+                        <BookOpen /> Source record
+                    </span>
+                    <code>{name(r)}</code>
+                </div>
+                <h2>{kind}</h2>
+                <div className="idAxis">{r.domain}</div>
+                <div className="idValues">
+                    <div>
+                        <b>{num(d.review.documents)}</b>
+                        <span>Linked documents</span>
+                    </div>
+                    <div>
+                        <b>{num(r.covered)}</b>
+                        <span>Documented fields</span>
+                    </div>
+                </div>
+                <Jump row={r} tab="Sources">
+                    Inspect sources
+                </Jump>
+            </div>
+            <div className="idFallback">
+                <div className="ph">
+                    <h3>Source access</h3>
+                    <Jump row={r} tab="Access">
+                        Access details
+                    </Jump>
+                </div>
+                <KV
+                    pairs={[
+                        ["Provider", provider && new URL(provider).hostname],
+                        ["Technique", r.technique],
+                        ["Instrument", d.study.devices?.join(", ")],
+                        ["Reported signals", d.study.signals?.join(", ")],
+                        ["Access", label(r.access)],
+                    ]}
+                />
+                <p className="fine">
+                    {r.access === "Embargo"
+                        ? "Embargo reported through " + d.study.embargo + ". Check the current terms at the source."
+                        : r.access === "Duplicate"
+                          ? "The primary record contains the acquisition instructions."
+                          : r.access === "Withdrawn"
+                            ? "The provider withdrew this version."
+                            : r.access === "Files"
+                              ? "Selected original files are available. The catalog has no qualified numerical profile for this record."
+                              : "This record describes the source. It contains no qualified numerical profile."}
+                </p>
+                <div className="actions">
+                    {d.study.duplicate_of ? (
+                        <a className="jump" href={href(find(d.study.duplicate_of))}>
+                            Primary record · {d.study.duplicate_of} <ArrowRight />
+                        </a>
+                    ) : (
+                        provider && (
+                            <a className="jump" target="_blank" rel="noreferrer" href={provider}>
+                                Provider page <ExternalLink />
+                            </a>
+                        )
+                    )}
+                </div>
+            </div>
+        </section>
+    );
+}
 function Overview({ r, d, source, declared, target, targets, sourcePicker, targetPicker }) {
     const meta = d.card,
         sp = source?.spectral || {},
@@ -1524,19 +1677,13 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
     const shared = r.group && rows.some((x) => x.group === r.group && x.id !== r.id);
     return (
         <>
-            {source ? (
-                <AxisProfile {...{ r, d, source, declared, sourcePicker }} />
-            ) : (
-                <div className="mainGrid">
-                    {d.scene ? <Scene scene={d.scene} /> : <Structure r={r} d={d} />}
-                    {d.scene ? (
-                        <Structure r={r} d={d} />
-                    ) : (
-                        <Panel title="Source access" icon={FolderOpen} action={<Route row={r} />}>
-                            <Command r={r} d={d} />
-                        </Panel>
-                    )}
-                </div>
+            {source ? <AxisProfile {...{ r, d, source, declared, sourcePicker }} /> : <SourceRecord r={r} d={d} />}
+            {meta.qualification_provenance?.assessment_mode === "source_review" && (
+                <Disclosure title={"Analysis scope · " + r.scope}>
+                    {meta.warnings.map((w, i) => (
+                        <p key={i}>{w}</p>
+                    ))}
+                </Disclosure>
             )}
             <div className="insights">
                 {target && (
@@ -1650,11 +1797,23 @@ function Signals({ r, d, source: s, declared, target }) {
     return (
         <>
             <Panel icon={Activity} title={s.name || s.source_id} action={<Tag>{s.source_id}</Tag>}>
-                {sp.curve?.median ? <Curve source={s} declared={declared} expanded /> : <Structure r={r} d={d} />}
+                {hasCurve(s) ? (
+                    <Curve source={s} declared={declared} expanded />
+                ) : (
+                    <>
+                        <p className="fine">
+                            {sp.profile?.integrity?.finite_ratio === 0
+                                ? "No finite measurements in "
+                                : "No spectral curve available for "}
+                            {s.source_id}.
+                        </p>
+                        <Structure r={r} d={d} />
+                    </>
+                )}
                 <KV
                     pairs={[
                         ["Declared signal", declared?.signal_type],
-                        ["Automatic estimate", sp && s.signal_type],
+                        ["Automatic estimate", s.spectral && s.signal_type],
                         ["Instrument", s.instrument_name],
                         ["Observations", num(s.n_observations)],
                         ["Channels", num(s.n_variables)],
@@ -2267,7 +2426,9 @@ function Design({ d, r }) {
     return (
         <>
             <Panel title="Units and partitions" icon={FlaskConical}>
-                <p>{d.card.identity?.description || d.study.title}</p>
+                {d.card.identity?.description?.includes("Auto-generated") ? null : (
+                    <p>{d.card.identity?.description || d.study.title}</p>
+                )}
                 <KV
                     pairs={[
                         ["Sample IDs", num(r.n)],
@@ -2298,9 +2459,13 @@ function Design({ d, r }) {
                         {t}
                     </Notice>
                 ))}
-                <Disclosure title="Sample identity, coverage and repetitions" data={d.card.alignment} />
-                <Disclosure title="Supplied partitions" data={d.card.splits} />
-                <Disclosure title="Source review · all declared dimensions" data={d.study.dimensions} />
+                {d.card.alignment && (
+                    <Disclosure title="Sample identity, coverage and repetitions" data={d.card.alignment} />
+                )}
+                {!!d.card.splits?.length && <Disclosure title="Supplied partitions" data={d.card.splits} />}
+                {d.study.dimensions && (
+                    <Disclosure title="Source review · all declared dimensions" data={d.study.dimensions} />
+                )}
             </Panel>
             <Structure r={r} d={d} />
             {Object.keys(d.science).length > 0 && (
@@ -2355,10 +2520,18 @@ function Access({ r, d }) {
                             ["Catalog license", card.governance?.license],
                             ["Redistribution tier", r.tier],
                             ["Content version", r.version],
-                            ["Review version", d.review.version],
+                            ["Source version or identifier", d.review.version],
                         ]}
                     />
                     <p>{card.governance?.permitted_use || card.governance?.redistribution_rights}</p>
+                    {card.governance?.access_policy && <p>{card.governance.access_policy}</p>}
+                    {r.conflictFields.includes("identity.access_and_license") && (
+                        <Notice flag>
+                            Sources disagree on access or licensing.{" "}
+                            <a href={href(r, "Sources") + "/identity.access_and_license"}>Review the source terms</a>{" "}
+                            before reuse.
+                        </Notice>
+                    )}
                     {card.governance ? (
                         <Disclosure title="Terms of use" data={card.governance} />
                     ) : (
@@ -2374,12 +2547,14 @@ function Access({ r, d }) {
                         <ExternalLink />
                     </a>
                 )}
-                {d.papers?.map((p, i) => (
-                    <a key={i} className="itemlink" href={link(p.doi)} target="_blank" rel="noreferrer">
-                        {p.role} · {p.doi}
-                        <ExternalLink />
-                    </a>
-                ))}
+                {d.papers
+                    ?.filter((p) => link(p.doi))
+                    .map((p, i) => (
+                        <a key={i} className="itemlink" href={link(p.doi)} target="_blank" rel="noreferrer">
+                            {p.role} · {p.doi}
+                            <ExternalLink />
+                        </a>
+                    ))}
                 {card.provenance?.origin_sources?.map(
                     (o, i) =>
                         link(o.locator) && (
@@ -2400,17 +2575,30 @@ function Access({ r, d }) {
         </>
     );
 }
-function Record({ r, d, tab, field, compare, toggle }) {
+function Record({ r, d: record, tab, field, compare, toggle }) {
+    const descriptor = record.descriptor;
+    // Keep a metadata-only view separate from the original qualification record.
+    const d =
+        r.scope === "Descriptor only"
+            ? {
+                  ...record,
+                  card: {
+                      identity: { description: descriptor.description },
+                      governance: descriptor.governance,
+                      provenance: { ...descriptor.provenance, origin_sources: descriptor.origin_sources },
+                      sources: descriptor.sources,
+                      variables: descriptor.variables,
+                      versions: descriptor.versions,
+                  },
+              }
+            : record;
     const sources = d.card.sources || [],
         targets = (d.card.variables || []).filter((v) => v.role === "target");
     // Prefer available plots, preserving the catalog order within each group. Never rank by score.
     const [si, setSi] = useState(() => {
             const projected = sources.findIndex((s) => s.spectral?.score_plot?.points?.length);
             if (projected >= 0) return projected;
-            return Math.max(
-                0,
-                sources.findIndex((s) => s.spectral?.curve?.median?.length),
-            );
+            return Math.max(0, sources.findIndex(hasCurve));
         }),
         [vi, setVi] = useState(() => {
             const paired = new Set(sources[si]?.spectral?.xy?.map((row) => row.target));
@@ -2427,7 +2615,13 @@ function Record({ r, d, tab, field, compare, toggle }) {
         set: (x) => setSi(+x),
         options: sources.map((s, i) => [
             i,
-            [...new Set([s.source_id, s.instrument_name, s.name || s.modality].filter(Boolean))].join(" · "),
+            [
+                ...new Set(
+                    [s.source_id, s.instrument_name, s.name || s.modality].filter(
+                        (v) => v && v.toLowerCase() !== "unknown",
+                    ),
+                ),
+            ].join(" · "),
         ]),
     };
     const targetPicker = {
@@ -2457,10 +2651,20 @@ function Record({ r, d, tab, field, compare, toggle }) {
     const title = compact(r);
     const description = d.card.identity?.description;
     const subtitle = r.name !== title ? r.name.slice(title.length + 3) : null;
+    const synopsis =
+        description && !description.includes("Auto-generated") && description.match(/^.{1,190}?[.!?](?=\s|$)/)?.[0];
     const sub =
-        (!description || description.includes("Auto-generated")
-            ? null
-            : description.match(/^.{1,190}?[.!?](?=\s|$)/)?.[0]) || subtitle;
+        subtitle ||
+        synopsis ||
+        (r.tier &&
+            [
+                r.domain,
+                r.technique,
+                sources.length && (sources.length === 1 ? "1 source" : num(sources.length) + " sources"),
+                r.obs != null && num(r.obs) + " observations",
+            ]
+                .filter(Boolean)
+                .join(" · "));
     return (
         <main className="record">
             <div className="crumb">
@@ -2475,13 +2679,15 @@ function Record({ r, d, tab, field, compare, toggle }) {
                     <div className="tags">
                         <Route row={r} />
                         <Tag color="mint">{r.technique || r.material}</Tag>
-                        {!r.tier && r.technique && <Tag>{r.material}</Tag>}
+                        {!r.tier && r.technique && r.material !== r.access && <Tag>{r.material}</Tag>}
                         {r.version && <span className="fine">v{r.version}</span>}{" "}
                         {active === "Overview" && r.scope && <span className="fine">{r.scope}</span>}
                         {d.card.governance?.license && <span className="fine">{d.card.governance.license}</span>}
                         {r.conflicts > 0 && (
                             <a href={href(r, "Sources") + "/conflict"}>
-                                <Tag color="red">{r.conflicts} conflicts</Tag>
+                                <Tag color="red">
+                                    {r.conflicts} {r.conflicts === 1 ? "conflict" : "conflicts"}
+                                </Tag>
                             </a>
                         )}
                     </div>
@@ -2517,7 +2723,11 @@ function Record({ r, d, tab, field, compare, toggle }) {
                         {tabName(t)}
                         {t === "Variables" && <small>{d.card.variables?.length || d.references.length}</small>}
                         {t === "Results" && <small>{d.experiments.tasks?.length || 0}</small>}
-                        {t === "Sources" && r.conflicts > 0 && <small>{r.conflicts} conflicts</small>}
+                        {t === "Sources" && r.conflicts > 0 && (
+                            <small>
+                                {r.conflicts} {r.conflicts === 1 ? "conflict" : "conflicts"}
+                            </small>
+                        )}
                     </a>
                 ))}
             </div>
@@ -2533,7 +2743,7 @@ function Record({ r, d, tab, field, compare, toggle }) {
 
             <View {...props} key={active + (active === "Overview" ? "" : si) + (field || "")} />
             <Disclosure title="Complete record · card, descriptor, sources and original metrics">
-                <Tree data={d} />
+                <Tree data={record} />
             </Disclosure>
             <div className="endline">
                 <small>Local research preview · {r.id}</small>
@@ -2637,6 +2847,31 @@ function Coverage() {
                     ))}
                 </Panel>
             )}
+            <Panel
+                title="Spectral curves"
+                icon={Waves}
+                action={
+                    <button className="csv" onClick={() => exportSelection(rows)}>
+                        <Download />
+                        Record audit CSV
+                    </button>
+                }
+            >
+                <p>
+                    {num(rows.reduce((n, r) => n + r.curveCount, 0))} spectral profiles across{" "}
+                    {audit.counts["Quantile curve"]} records. Each record appears once below. The CSV lists the sources,
+                    plots, access route and unresolved conflicts for each record.
+                </p>
+                {Object.entries(grouped(rows, (r) => r.signalStatus)).map(([k, v]) => (
+                    <div className="barline" key={k}>
+                        <span>{k}</span>
+                        <i>
+                            <b style={{ width: (100 * v.length) / rows.length + "%" }} />
+                        </i>
+                        <b>{num(v.length)}</b>
+                    </div>
+                ))}
+            </Panel>
             <Panel title="Analysis scope" icon={ScanLine}>
                 <p>Each record appears once. A selected summary can describe only part of the original material.</p>
                 {Object.entries(grouped(rows, (r) => r.scope || "No analysis card")).map(([k, v]) => (
