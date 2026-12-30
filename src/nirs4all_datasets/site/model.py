@@ -105,7 +105,7 @@ def _read_json(path: Path) -> dict[str, Any] | None:
     return data
 
 
-def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any]) -> DatasetView:
+def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any] | None = None) -> DatasetView:
     """Resolve one catalog entry into its tier-gated view (card.json is already anon for anonymized)."""
     dataset_id = str(entry["id"])
     tier = str(entry.get("tier") or PUBLIC)
@@ -135,7 +135,7 @@ def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any]) -> D
     # A numerical estimate cannot establish the acquisition mode. Keep the
     # estimate on the card and use reviewed declarations for the site badges.
     declared_sources: list[dict[str, Any]] = []
-    if card is not None and tier != ANONYMIZED:
+    if card is not None and tier != ANONYMIZED and index:
         descriptor_data = index.get(dataset_id, {}).get("descriptor") or {}
         declared_sources = descriptor_data.get("sources") or []
         declared = {s["source_id"]: s["signal_type"] for s in declared_sources if s.get("signal_type") not in (None, "auto")}
