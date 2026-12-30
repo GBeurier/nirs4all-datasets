@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 from nirs4all_datasets.config import Settings, get_settings
 
@@ -24,11 +24,28 @@ if TYPE_CHECKING:  # type hints only; runtime resolves these lazily to keep impo
     from pathlib import Path
 
     from nirs4all_datasets.dataset import NirsDataset
+    from nirs4all_datasets.project_client import MaterializedDataset
+    from nirs4all_datasets.public_client import PublicMaterializedDataset
 
 try:
     __version__ = version("nirs4all-datasets")
 except PackageNotFoundError:  # running from a source checkout without install
     __version__ = "0.1.0.dev0"
+
+
+@overload
+def get(
+    name: str, *, root: str | Path = ".", source: str | None = None, split: str | None = None, token: str | None = None,
+    instance: str | None = None, cache_dir: str | Path | None = None, concat: bool = True, reproduce: bool = False,
+    guestbook_response: dict[str, Any] | None = None, server_url: None = None,
+) -> NirsDataset: ...
+
+
+@overload
+def get(
+    name: str, *, server_url: str, token: str | None = None, token_file: str | Path | None = None, cache_dir: str | Path | None = None,
+    version: str | None = None, record_id: str | None = None, content_sha256: str | None = None, timeout: float = 30.0, ca_file: str | Path | None = None,
+) -> MaterializedDataset: ...
 
 
 def get(
@@ -43,7 +60,14 @@ def get(
     concat: bool = True,
     reproduce: bool = False,
     guestbook_response: dict[str, Any] | None = None,
-) -> NirsDataset:
+    server_url: str | None = None,
+    token_file: str | Path | None = None,
+    version: str | None = None,
+    record_id: str | None = None,
+    content_sha256: str | None = None,
+    timeout: float = 30.0,
+    ca_file: str | Path | None = None,
+) -> NirsDataset | MaterializedDataset:
     """Resolve a catalog dataset and return it as a :class:`NirsDataset` (local-first, else fetch).
 
     The bundled catalog works without a checkout. Current local canonical data are reused;
@@ -52,10 +76,61 @@ def get(
     only when an origin requires one. With
     ``reproduce=True``, an un-fetchable dataset is re-ingested from an OPEN origin via nirs4all-io (a
     reproduction; needs the ``[io]`` extra). See :func:`nirs4all_datasets.access.get`.
+
+    With explicit ``server_url``, resolve an authenticated project record at
+    ``<server_url>/api/datasets`` and return ``MaterializedDataset``. ``token``
+    then means the project credential, separate from Dataverse; ``token_file``
+    precedes the project-token environment. Optional ``version`` selects the
+    exact asserted content version; ``record_id``/``content_sha256`` pin immutable
+    owner content. No denied/missing project lookup falls back to local/public.
+    The verified files are opaque until the result's explicit ``load()`` call.
     """
+    if server_url is not None:
+        from nirs4all_datasets.project_client import ProjectClient, ProjectClientError, platform_service_url
+
+        if source is not None or split is not None or instance is not None or reproduce or guestbook_response is not None or concat is not True:
+            raise ProjectClientError("unsupported_project_options")
+        return ProjectClient(platform_service_url(server_url), token=token, token_file=token_file, timeout=timeout, ca_file=ca_file).get(
+            name, version=version, record_id=record_id, content_sha256=content_sha256, cache_dir=cache_dir,
+        )
+    if any(option is not None for option in (token_file, version, record_id, content_sha256, ca_file)):
+        raise ValueError("Project options require an explicit server_url.")
+
     from nirs4all_datasets.access import get as _get
 
     return _get(name, root=root, source=source, split=split, token=token, instance=instance, cache_dir=cache_dir, concat=concat, reproduce=reproduce, guestbook_response=guestbook_response)
+
+
+fetch = get
+
+
+def get_public(
+    name: str,
+    *,
+    server_url: str,
+    version: str | None = None,
+    record_id: str | None = None,
+    content_sha256: str | None = None,
+    cache_dir: str | Path | None = None,
+    timeout: float = 30.0,
+    ca_file: str | Path | None = None,
+) -> PublicMaterializedDataset:
+    """Fetch every verified file of an explicitly hosted anonymous public release.
+
+    The selected server's public service is authoritative, including withdrawal
+    and ambiguous versions. No private credential, catalog or origin is used.
+    Call the returned result's explicit ``load()`` for its declared IO profile.
+    """
+    from nirs4all_datasets.public_client import PublicClient, platform_public_service_url
+
+    return PublicClient(platform_public_service_url(server_url), timeout=timeout, ca_file=ca_file).get(
+        name, version=version, record_id=record_id, content_sha256=content_sha256, cache_dir=cache_dir,
+    )
+
+
+def fetch_public(name: str, *, server_url: str, **kwargs: Any) -> PublicMaterializedDataset:
+    """Acquire an explicitly hosted anonymous release through :func:`get_public`."""
+    return get_public(name, server_url=server_url, **kwargs)
 
 
 def list(root: str | Path = ".", **filters: Any) -> Sequence[dict[str, Any]]:
@@ -111,4 +186,4 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-__all__ = ["Settings", "get_settings", "get", "retrieve", "NirsDataset", "list", "card", "metrics", "__version__"]
+__all__ = ["Settings", "get_settings", "get", "fetch", "get_public", "fetch_public", "retrieve", "NirsDataset", "list", "card", "metrics", "__version__"]

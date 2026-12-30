@@ -95,6 +95,15 @@ def _canonical(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
+def record_content_sha256(record: Mapping[str, Any]) -> str:
+    """Hash the owner's immutable submitted envelope, excluding server stamps.
+
+    This content identity deliberately equals ``PrivateSubmission.record_id``.
+    It proves submitted envelope integrity, never scientific identity or rights.
+    """
+    return hashlib.sha256(_canonical({"descriptor": record["descriptor"], "files": record["files"]})).hexdigest()
+
+
 def _json_types(value: Any) -> None:
     if type(value) is dict:
         for key, item in value.items():
@@ -781,6 +790,50 @@ class PrivateStore:
                     raise PrivateStoreError("response_too_large", 413)
             records.append(record)
         return records
+
+    def resolve_record(self, context: StoreContext, code: str, *, version: str | None = None, record_id: str | None = None, max_metadata_bytes: int | None = None) -> dict[str, Any]:
+        """Resolve exact asserted code/content version without a bounded list.
+
+        ``version`` is the optional descriptor ``versions.content`` assertion,
+        never a guessed semantic version. An immutable record pin can disambiguate
+        a code; every supplied selector must agree. The owner record ID is the
+        SHA-256 of the immutable descriptor/files envelope, not a scientific
+        fingerprint or a provenance attestation.
+        """
+        if not isinstance(code, str) or re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", code) is None:
+            raise PrivateStoreError("invalid_selection")
+        if version is not None and (not isinstance(version, str) or not version.strip()):
+            raise PrivateStoreError("invalid_selection")
+        if record_id is not None:
+            candidate = self.get_record(context, record_id, max_metadata_bytes=max_metadata_bytes)
+            descriptor = candidate["descriptor"]
+            if descriptor["id"] != code or version is not None and descriptor.get("versions", {}).get("content") != version:
+                raise PrivateStoreError("not_found", 404)
+            return candidate
+        found = None
+        parts = (*self._project(context), "records")
+        try:
+            with self._directory(parts) as directory, os.scandir(directory) as entries:
+                for entry in entries:
+                    if re.fullmatch(r"\.tmp-[0-9a-f]{32}", entry.name):
+                        continue
+                    if re.fullmatch(r"[0-9a-f]{64}\.json", entry.name) is None:
+                        raise PrivateStoreError("corrupt_record", 409)
+                    candidate = self._read_json(parts, entry.name)
+                    submission = self._stored_submission(candidate, context, pending=False)
+                    if entry.name != submission.record_id + ".json":
+                        raise PrivateStoreError("corrupt_record", 409)
+                    descriptor = candidate["descriptor"]
+                    if descriptor["id"] != code or version is not None and descriptor.get("versions", {}).get("content") != version:
+                        continue
+                    if found is not None:
+                        raise PrivateStoreError("ambiguous_selection", 409)
+                    found = submission.record_id
+        except FileNotFoundError:
+            pass
+        if found is None:
+            raise PrivateStoreError("not_found", 404)
+        return self.get_record(context, found, max_metadata_bytes=max_metadata_bytes)
 
     def read_file(self, context: StoreContext, record_id: str, sha256: str) -> bytes:
         """Return opaque bytes belonging to a sound record in this project."""
