@@ -189,7 +189,7 @@ def retrieval_badge(status: str | None) -> str:
     labels = {
         "canonical_verified": ("canonical verified", "info"),
         "raw_reproducible": ("raw reproducible", "info"),
-        "token_required": ("token access / hosting pending", "warn"),
+        "token_required": ("authorization required", "warn"),
         "manual": ("manual retrieval", "warn"),
         "delegate": ("delegate", "neutral"),
         "missing_delegate": ("raw source available · assembly incomplete", "warn"),
@@ -320,11 +320,20 @@ def code_block(lines: list[tuple[str, str]]) -> str:
 
 def load_snippet(dataset_id: str, tier: str, *, open_retrieval: bool = False, retrieval_status: str | None = None, raw_route_available: bool = True) -> str:
     """Choose assembled loading or raw retrieval independently of redistribution rights."""
-    if retrieval_status == "manual_only" and tier != "public":
+    if tier != "public" and not open_retrieval and retrieval_status != "canonical_verified":
         return code_block([
-            ("c", "# Obtain the original files through the source links in Provenance & citation."),
-            ("c", "# This dataset has a manual route; no automatic assembly recipe is recorded."),
-            ("c", "# A Dataverse token is not required merely because redistribution is restricted."),
+            ("c", "# Check the provider links in Provenance & citation for access terms."),
+            ("c", "# If your project hosts this dataset, set NIRS4ALL_PROJECT_TOKEN privately."),
+            ("", "from nirs4all_datasets import get"),
+            ("", f'files = get("{dataset_id}", server_url="https://your-server.example")'),
+            ("", "print(files.directory)"),
+        ])
+    if tier == "public" and retrieval_status == "manual_only":
+        return code_block([
+            ("c", "# Read the provider terms in Provenance & citation."),
+            ("c", "# Supply your own responses when the provider requires a guestbook."),
+            ("", "from nirs4all_datasets import get"),
+            ("", f'ds = get("{dataset_id}", guestbook_response=responses)'),
         ])
     if open_retrieval and (tier != "public" or retrieval_status == "missing_delegate"):
         if not raw_route_available:

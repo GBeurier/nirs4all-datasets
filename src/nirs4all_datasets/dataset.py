@@ -206,6 +206,37 @@ class NirsDataset:
         spectral = df.drop(columns=[c for c in _ID_COLS if c in df.columns])
         return np.asarray(spectral.to_numpy(dtype="float32"))
 
+    def archived_x(self, source: str) -> np.ndarray:
+        """Read one block at its archived precision, including a verified float64 sidecar.
+
+        A sidecar must match the manifest, observation order, dimensions, missing
+        values and float32 projection. Ordinary canonical sources retain their stored dtype.
+        """
+        import pyarrow.parquet as pq
+
+        from nirs4all_datasets.manifest import read_manifest, sha256_file
+
+        if Path(source).name != source or "\\" in source:
+            raise ValueError("Invalid precision source identifier")
+        frame = self._read_source(source)
+        stored = frame.drop(columns=[key for key in _ID_COLS if key in frame]).to_numpy()
+        relative = f"canonical/precision/{source}_f64.parquet"
+        path = self._dir / relative
+        manifest = self._dir / "manifest.json"
+        files = read_manifest(manifest).files if manifest.exists() else []
+        entries = [item for item in files if item.path == relative]
+        if not entries and not path.exists():
+            return np.asarray(stored)
+        if len(entries) != 1 or not path.is_file() or sha256_file(path) != entries[0].sha256:
+            raise ValueError("Missing or unverified precision file")
+        table = pq.read_table(path, columns=[_OBS_KEY, "original"])
+        if table[_OBS_KEY].to_pylist() != frame[_OBS_KEY].tolist():
+            raise ValueError("Precision observations differ from canonical order")
+        values = np.stack(table["original"].to_numpy(zero_copy_only=False))
+        if values.dtype != np.float64 or not np.array_equal(values.astype(stored.dtype), stored, equal_nan=True):
+            raise ValueError("Precision data disagree with the canonical projection")
+        return values
+
     def wavelengths(self, source: str) -> np.ndarray:
         """The wavelength axis of a source as floats (its Parquet column headers; non-numeric -> NaN)."""
         df = self._read_source(source)

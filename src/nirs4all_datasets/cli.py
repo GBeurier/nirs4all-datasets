@@ -273,6 +273,30 @@ def list_cmd(
         typer.echo(f"{e['id']:<34} {e['tier']:<10} {e.get('spectro_family',''):<6} src={e.get('n_sources')} Y={e.get('n_targets')} n={e.get('n_samples')} doi={e.get('doi')}")
 
 
+@app.command("passport")
+def passport_cmd(
+    identifier: str,
+    root: Path = typer.Option(..., help="Local documentary checkout containing integration/abc."),
+    search: bool = typer.Option(False, "--search", help="List matching source records."),
+    markdown: bool = typer.Option(False, "--markdown", help="Print the original passport text."),
+) -> None:
+    """Inspect private documentary evidence offline. No source code or downloads are run."""
+    from nirs4all_datasets.passports import PassportCatalog
+
+    try:
+        if markdown and search:
+            raise typer.BadParameter("Choose --search or --markdown.")
+        catalog = PassportCatalog(root)
+        if markdown:
+            typer.echo(catalog.markdown(identifier), nl=False)
+            return
+        result = catalog.search(identifier) if search else catalog.lookup(identifier)
+    except (OSError, KeyError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(json.dumps(result, indent=2, ensure_ascii=False))
+
+
 @app.command()
 def card(dataset_id: str, root: Path = typer.Option(Path("."), help="Registry root.")) -> None:
     """Print a dataset's identity card (JSON)."""
@@ -290,16 +314,40 @@ def get(
     dataset_id: str,
     root: Path = typer.Option(Path("."), help="Registry root."),
     source: str | None = typer.Option(None, help="Single source id (e.g. X1) instead of all sources."),
-    token: str | None = typer.Option(None, help="Dataverse token for a private/anonymized dataset (else resolved from settings)."),
+    token: str | None = typer.Option(None, help="Dataverse token, or project token with --server-url. Prefer a token file or environment variable."),
+    server_url: str | None = typer.Option(None, help="Explicit private platform URL. Uses only this server."),
+    token_file: Path | None = typer.Option(None, help="Private project token file (mode 600)."),
+    version: str | None = typer.Option(None, help="Exact project content version."),
+    record_id: str | None = typer.Option(None, help="Immutable project record SHA-256."),
+    ca_file: Path | None = typer.Option(None, help="Project HTTPS trust anchor."),
     instance: str | None = typer.Option(None, help="Dataverse instance URL override."),
     cache_dir: Path | None = typer.Option(None, help="Original-source download and dataset cache."),
     guestbook_response: Path | None = typer.Option(None, help="Optional JSON with your responses to an origin's required guestbook."),
 ) -> None:
-    """Load a dataset (local if present, else fetched by DOI/origin) and print a one-line summary."""
-    from nirs4all_datasets.access import get as get_dataset
+    """Load a catalog dataset or download verified files from a private project."""
+    from nirs4all_datasets import get as get_dataset
+    from nirs4all_datasets.project_client import ProjectClientError
 
-    profile = json.loads(guestbook_response.read_text(encoding="utf-8")) if guestbook_response else None
-    ds = get_dataset(dataset_id, root=root, source=source, token=token, instance=instance, cache_dir=cache_dir, guestbook_response=profile)
+    try:
+        if server_url is not None:
+            if source is not None or instance is not None or guestbook_response is not None:
+                raise typer.BadParameter("--source, --instance and --guestbook-response apply only to catalog access.")
+            if token is not None and token_file is not None:
+                raise typer.BadParameter("Choose either --token or --token-file.")
+            result = get_dataset(dataset_id, server_url=server_url, token=token, token_file=token_file, version=version, record_id=record_id, cache_dir=cache_dir, ca_file=ca_file)
+            typer.echo(f"verified {result.code} record={result.record_id} directory={result.directory}")
+            return
+        if any(value is not None for value in (token_file, version, record_id, ca_file)):
+            raise typer.BadParameter("Project options require --server-url.")
+        profile = json.loads(guestbook_response.read_text(encoding="utf-8")) if guestbook_response else None
+        ds = get_dataset(dataset_id, root=root, source=source, token=token, instance=instance, cache_dir=cache_dir, guestbook_response=profile)
+    except ProjectClientError as exc:
+        hint = " Supply --token-file or NIRS4ALL_PROJECT_TOKEN." if exc.code == "invalid_credential" else ""
+        typer.echo(f"Private download failed ({exc.code}).{hint}", err=True)
+        raise typer.Exit(1) from exc
+    except (OSError, KeyError, RuntimeError, ValueError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
     typer.echo(f"loaded {dataset_id}: {len(ds.sources())} source(s) {ds.sources()}, {len(ds.sample_ids())} samples, {len(ds.variables())} variable(s), tier={ds.tier.value}")
 
 

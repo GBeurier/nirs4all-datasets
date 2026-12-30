@@ -379,3 +379,37 @@ def test_to_io_spec_refuses_ambiguous_multisource_repetitions(canonical_dataset:
 
     one = ds.to_io_spec(source="X1")
     assert [source["id"] for source in one["sources"] if source["id"].startswith("X")] == ["X1"]
+
+
+def test_archived_precision_requires_manifest_keys_and_matching_projection(canonical_dataset: Any) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from nirs4all_datasets.manifest import build_manifest, write_manifest
+
+    folder, descriptor = canonical_dataset("precision", blocks=("X",), sample_of={"o1": "s1", "o2": "s2"})
+    ds = NirsDataset(folder, descriptor)
+    stored = ds.x("X")
+    np.testing.assert_array_equal(ds.archived_x("X"), stored)
+    precise = stored.astype(np.float64) + 1e-12
+    path = folder / "canonical/precision/X_f64.parquet"
+    path.parent.mkdir()
+
+    def save(ids, values):
+        table = pa.table({"observation_id": ids, "original": pa.FixedSizeListArray.from_arrays(values.ravel(), values.shape[1])})
+        pq.write_table(table, path)
+        manifest = build_manifest(descriptor, dataset_dir=folder, converter_name="test", converter_version="1", converter_config={}, row_counts={})
+        write_manifest(manifest, folder / "manifest.json")
+
+    keys = ds.observation_ids("X").tolist()
+    save(keys, precise)
+    np.testing.assert_array_equal(ds.archived_x("X"), precise)
+    path.write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="unverified"):
+        ds.archived_x("X")
+    save(keys[::-1], precise)
+    with pytest.raises(ValueError, match="order"):
+        ds.archived_x("X")
+    save(keys, precise + 1)
+    with pytest.raises(ValueError, match="projection"):
+        ds.archived_x("X")

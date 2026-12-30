@@ -347,3 +347,30 @@ def test_explicit_credentials_precedence_and_private_file(tmp_path, monkeypatch)
     monkeypatch.delenv("NIRS4ALL_PROJECT_TOKEN")
     with pytest.raises(ProjectClientError, match="invalid_credential"):
         ProjectClient("https://example.org/mount")
+
+
+def test_cli_project_download_verifies_files_and_refuses_mixed_options(service, tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from nirs4all_datasets.cli import app
+
+    owner, tokens = service
+    record = commit(owner.store, StoreContext("project-a", "author"), descriptor(), {"payload.bin": b"private fixture"})
+    token_file = tmp_path / "reader.token"
+    token_file.write_text(tokens["reader"])
+    token_file.chmod(0o600)
+    monkeypatch.delenv("NIRS4ALL_PROJECT_TOKEN", raising=False)
+    monkeypatch.setenv("NIRS4ALL_DATAVERSE_TOKEN", tokens["reader"])
+    runner = CliRunner()
+    with mounted_service(owner) as (url, calls):
+        args = ["get", "private_example", "--server-url", url.removesuffix("/api/datasets"), "--cache-dir", str(tmp_path / "cache")]
+        failed = runner.invoke(app, args)
+        assert failed.exit_code != 0 and "NIRS4ALL_PROJECT_TOKEN" in failed.output
+        assert runner.invoke(app, args + ["--source", "X"]).exit_code != 0
+        assert runner.invoke(app, ["get", "private_example", "--token-file", str(token_file)]).exit_code != 0
+        assert calls == []
+        result = runner.invoke(app, args + ["--token-file", str(token_file), "--record-id", record["record_id"]])
+        assert result.exit_code == 0, result.output
+        assert record["record_id"] in result.output
+        assert tokens["reader"] not in result.output + failed.output
+        assert next((tmp_path / "cache").rglob("payload.bin")).read_bytes() == b"private fixture"

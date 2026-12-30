@@ -1263,11 +1263,14 @@ def _tier_note(view: DatasetView) -> str:
                 'You can obtain original resources from the source; their license still applies. '
                 'Raw retrieval and automatic assembly are separate; use the loading example below.</div></div>'
             )
+        provenance = (view.card or {}).get("provenance") or {}
+        links = [locator_link(origin["locator"]) for origin in provenance.get("origin_sources") or [] if origin.get("locator") and origin.get("kind") != "script"]
+        access = "Request access from the provider at " + ", ".join(links) + ". " if links else "Check the citation for author contact details. "
         return (
             '<div class="tier-note private"><span class="ico">&#128274;</span><div>'
             "<strong>No automatic open retrieval route is recorded.</strong> Full metadata and metrics are shown. "
-            "Check the origin links for manual access. A hosted canonical download needs a configured "
-            "Dataverse DOI and token; a token alone cannot make an unhosted dataset available.</div></div>"
+            f"{access}If your project hosts a copy, "
+            "use its server URL and project token. A Dataverse token works only for a configured Dataverse DOI.</div></div>"
         )
     if view.tier == "anonymized":
         return (

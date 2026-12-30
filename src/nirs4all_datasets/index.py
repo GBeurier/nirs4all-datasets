@@ -214,7 +214,7 @@ def _retrieval(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, Any
             "status": "token_required",
             "public_retrievable": False,
             "public_redistributable": False,
-            "blockers": ["no open machine-actionable raw route; use token-gated Dataverse fallback"],
+            "blockers": ["no open machine-actionable raw route; contact the provider or select an authorized project server"],
         }
 
     if missing_converters:

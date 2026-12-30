@@ -71,8 +71,8 @@ def get(
     """Resolve a catalog dataset and return it as a :class:`NirsDataset` (local-first, else fetch).
 
     The bundled catalog works without a checkout. Current local canonical data are reused;
-    packaged public recipes otherwise download and assemble original resources. Protected datasets
-    use the personal Dataverse DOI and token. The optional ``guestbook_response`` supplies a profile
+    packaged public recipes otherwise download and assemble original resources. Protected Dataverse records
+    require a Dataverse token. Manual origins provide access instructions. The optional ``guestbook_response`` supplies a profile
     only when an origin requires one. With
     ``reproduce=True``, an un-fetchable dataset is re-ingested from an OPEN origin via nirs4all-io (a
     reproduction; needs the ``[io]`` extra). See :func:`nirs4all_datasets.access.get`.

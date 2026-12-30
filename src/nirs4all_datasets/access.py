@@ -70,25 +70,43 @@ def _origin_link(locator: str) -> str:
     return loc
 
 
-def _origin_message(name: str, descriptor: DatasetDescriptor) -> str:
-    """Actionable error when nothing can be auto-fetched: a resolvable download link per origin.
+def access_guidance(name: str, tier: str, origins: list[dict[str, Any]], routes: list[dict[str, Any]], publications: list[dict[str, Any]] | None = None) -> str:
+    """Describe human access without forwarding credentials or exposing anonymized origins."""
+    from urllib.parse import urlsplit
 
-    The bank's origins are mostly ``raw`` (the original vendor data) — fetching one yields raw files
-    that must be re-ingested locally (a reproduction), so it is not the verified-canonical ``get()``
-    path. The message therefore points at *where to download*, with a usable link.
-    """
-    if not descriptor.origin_sources:
-        return f"{name!r} has no local canonical data, no published canonical DOI, and no documented origin source."
-    lines: list[str] = []
-    for s in descriptor.origin_sources:
-        what = "canonical bytes" if s.mode is SourceMode.CANONICAL else "raw data (re-ingest locally)"
-        note = f"  — {s.title}" if s.title else ""
-        access = "" if s.access is SourceAccess.OPEN else f" [{s.access.value} access]"
-        lines.append(f"  • {s.kind.value}{access}, {what}: {_origin_link(s.locator)}{note}")
-    return (
-        f"{name!r} is not auto-fetchable: it has no local canonical data and no published canonical DOI yet. "
-        f"Download it from one of its origin sources:\n" + "\n".join(lines)
-    )
+    links: dict[str, None] = {}
+    if tier != "anonymized":
+        for entry in [*origins, *(route for route in routes if route.get("method") == "manual")]:
+            if entry.get("kind") == "script":
+                continue
+            url = _origin_link(entry.get("locator") or "")
+            try:
+                parsed = urlsplit(url)
+            except ValueError:
+                continue
+            if parsed.scheme in {"http", "https"} and parsed.hostname and parsed.username is None:
+                links[url] = None
+    lines = ["Visit the origin source and follow its access terms.", *links] if links else []
+    if not links and tier != "anonymized":
+        for publication in publications or []:
+            doi = publication.get("doi") or ""
+            if _DOI_RE.match(doi):
+                lines.append(f"Related publication (check availability with the authors) {_origin_link(doi)}")
+    if tier in {"private", "anonymized"}:
+        lines.append(
+            f"If your project hosts this dataset, use get({name!r}, server_url=..., token_file=...) "
+            "or n4a-datasets get with --server-url and NIRS4ALL_PROJECT_TOKEN."
+        )
+    return "\n".join(lines) or "No origin source page is recorded."
+
+
+def _origin_message(name: str, descriptor: DatasetDescriptor) -> str:
+    from nirs4all_datasets.qualify.anonymize import public_descriptor
+
+    public = public_descriptor(descriptor)
+    origins = [origin.model_dump(mode="json") for origin in public.origin_sources]
+    routes = [route.model_dump(mode="json") for route in public.retrieval.routes]
+    return f"{name!r} has no automatic canonical download. " + access_guidance(name, public.tier.value, origins, routes, [p.model_dump(mode="json") for p in public.publications])
 
 
 def get(
@@ -110,7 +128,7 @@ def get(
     are assembled from their original public resources using packaged recipes; no checkout is needed.
     These results carry their own provenance and hashes, rather than claiming byte identity with
     historical canonical exports. Hosted canonical downloads retain manifest SHA-256 verification.
-    Private/anonymized datasets require a Dataverse token.
+    A protected Dataverse download requires a Dataverse token. Manual origins return guidance.
 
     Args:
         name: Dataset id from the bundled catalog, optionally overridden by a local descriptor.

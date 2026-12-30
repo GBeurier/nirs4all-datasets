@@ -29,7 +29,7 @@ def preview_view(view: DatasetView) -> dict[str, Any]:
     retrieval = {
         "canonical_verified": ("canonical verified", "default"),
         "raw_reproducible": ("raw reproducible", "default"),
-        "token_required": ("token access / hosting pending", "warning"),
+        "token_required": ("authorization required", "warning"),
         "manual": ("manual retrieval", "warning"),
         "delegate": ("delegate", "muted"),
         "missing_delegate": ("raw source available · assembly incomplete", "warning"),
