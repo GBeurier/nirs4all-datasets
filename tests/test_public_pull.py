@@ -311,3 +311,24 @@ def test_public_local_invalid_cache_uses_recipe(tmp_path: Path, monkeypatch: Any
     assert dataset._dir == remote
     assert dataset.x()[0, 0] == pytest.approx(0.75)
     assert dataset.y()["protein"].tolist() == [8.5]
+
+
+def test_study_and_installed_recipe_share_cache_key(tmp_path: Path, monkeypatch: Any) -> None:
+    from nirs4all_datasets import index
+
+    root = Path(__file__).resolve().parents[1]
+    name = "fertigation_dso"
+    bundled = index.load_index(root)["datasets"][name]
+    monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {name: bundled}})
+    requests = []
+
+    def capture(descriptor: DatasetDescriptor, **kwargs: Any) -> None:
+        requests.append(descriptor.model_dump_json())
+        raise RuntimeError("before acquisition")
+
+    monkeypatch.setattr(public_pull, "pull", capture)
+    for source in (root, tmp_path):
+        with pytest.raises(RuntimeError, match="before acquisition"):
+            access.get(name, root=source)
+    assert requests[0] == requests[1]
+    assert requests[0].count('"id":"public_origin_recipe"') == 1

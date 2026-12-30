@@ -195,6 +195,13 @@ def get(
         from nirs4all_datasets.public_pull import available, pull
 
         if available(name):
+            # The wheel index includes the versioned delegate. Apply the same
+            # plan to source YAML so get() and retrieve() share a cache key.
+            if (root / "catalog/datasets" / f"{name}.yaml").is_file() and not any(route.id == "public_origin_recipe" for route in descriptor.retrieval.routes):
+                from nirs4all_datasets.index import _retrieval
+                from nirs4all_datasets.schema import Retrieval
+
+                descriptor.retrieval = Retrieval.model_validate(_retrieval(root, descriptor))
             directory, runtime_descriptor = pull(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response)
             return _wrap(directory, runtime_descriptor, source=source, split=split, concat=concat)
 
