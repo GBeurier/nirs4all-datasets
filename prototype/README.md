@@ -57,17 +57,17 @@ The optional local inventory dated 30 December records 375 recent canonical copi
 | Multiple sources | 302 | Inspect the chosen source's grid and observation count. |
 | Supplied split | 38 | Declared partitions only. No generated folds. |
 | Spectral profile | 602 | The signal, axis, scope and assessment protocol govern interpretation. |
-| Quantile curves | 324 | 530 source curves. Displayed coordinates can be a subset of the native grid. |
-| Target histogram | 182 | 1,428 target histograms. Preserve edges, counts, units and missing values. |
+| Quantile curves | 325 | 534 source curves. Displayed coordinates can be a subset of the native grid. |
+| Target histogram | 183 | 1,459 target histograms. Preserve edges, counts, units and missing values. |
 | Channel correlations | 238 | Descriptive associations on the stated pairs |
-| PCA scores | 232 | Exploratory projection. Component count for a predictive model requires training-only selection. |
+| PCA scores | 233 | Exploratory projection. Component count for a predictive model requires training-only selection. |
 | Archived evaluations | 15 | 16 reviewed datasets include one without a scored task. |
 
 Counts refer to records out of 1,018 and overlap. A single qualifying source or target suffices for an availability flag. A dash means information is unavailable. The sizes of a profile, a file and an evidence bundle measure different things.
 
 ## How the overview adapts
 
-Every record uses the same view. The renderer makes its choices from the card, source, variable, review and experiment fields. It contains no switches for particular dataset IDs. It initially selects the first source with PCA scores, otherwise the first with a median curve, otherwise the first source. The first target with a histogram is shown when possible. These defaults use availability alone, independent of the numerical results. The selectors remain editable.
+Every record uses the same view. The renderer makes its choices from the card, source, variable, review and experiment fields. It contains no switches for particular dataset IDs. It initially selects the first source with PCA scores, otherwise the first with a median curve, otherwise the first source. The initial target comes from those with a histogram if available. Within that set, or among all targets otherwise, the first one with a recorded correlation for the selected source takes priority. These defaults use availability alone, independent of the numerical results. Source menus on the spectral profile, PCA and correlation share the same selection. The distribution and correlation menus share the target. Choosing a combination with no reported correlation keeps both choices and explicitly identifies the gap. A change of source never silently changes the target.
 
 | Inputs | Summary |
 | --- | --- |
@@ -80,7 +80,7 @@ Every record uses the same view. The renderer makes its choices from the card, s
 | Source profile, review or archived evaluations | Signal checks, design, partitions, direct links to supporting statements and a named archive scenario where available |
 | Source-only record | Recorded dimensions or source inventory, access and documentary context. A local cube preview requires an explicit cohort binding. |
 
-In this snapshot 114 records support both PCA and target histograms. They appear side by side for exploration, with independent denominators. A further 125 records have sufficient statistics for a target interval and no target histogram. The [four-instrument example](http://127.0.0.1:18470/#/record/padua_butter_nir/Overview) illustrates how switching source or target changes the reported association. The [reference method](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Sources/variables.reference_method) illustrates a link directly to the statement and its locator.
+In this snapshot 115 records support both PCA and target histograms. They appear side by side for exploration, with independent denominators. A further 124 records have sufficient statistics for a target interval and no target histogram. The [four-instrument example](http://127.0.0.1:18470/#/record/padua_butter_nir/Overview) illustrates how switching source or target changes the reported association. The four spectral envelopes (250 channels each), four PCA projections and 31 target histograms were added on 30 December 2026 using the protocol 7 qualification functions `spectral_curve` with the full grid, `pca_score_plot` and `histogram_bins` on the canonical tables verified against the [Butter manifest](../datasets/padua_butter_nir/manifest.json). The original qualification timestamp and channel correlations are preserved. The [reference method](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Sources/variables.reference_method) illustrates a link directly to the statement and its locator.
 
 ## Scientific hierarchy
 

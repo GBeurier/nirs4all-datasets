@@ -152,15 +152,46 @@ def browse(records: list[dict], every: bool) -> None:
             record("S0265", "Design")
             page.locator(".search input").fill("030e92522246bfe4")
             assert "64x64x421" in page.locator("main").inner_text()
-            record("padua_butter_nir")
+            source = page.get_by_label("Source", exact=True)
+            target = page.get_by_label("Target", exact=True)
+            corr_x = page.get_by_label("Correlation source", exact=True)
+            corr_y = page.get_by_label("Correlation target", exact=True)
+            pca_x = page.get_by_label("PCA source", exact=True)
+            record("acetylated_pine_decay")
             assert page.locator(".n4viz-intervals").count() == 2
-            assert "0.491" in page.locator(".insights").inner_text()
-            page.get_by_label("Source", exact=True).select_option("1")
-            assert "0.311" in page.locator(".insights").inner_text()
-            page.get_by_label("Target", exact=True).select_option("2")
+            corr_y.select_option("0")
+            assert target.input_value() == "0"
+            assert page.locator(".n4viz-correlation").count() == 0
+            assert "No channel correlation recorded" in page.locator(".insights").inner_text()
+            target.select_option("2")
+            assert page.locator(".n4viz-correlation").count() == 1
+
+            record("padua_butter_nir")
+            assert source.locator("option").count() == corr_x.locator("option").count() == 4
+            assert target.locator("option").count() == corr_y.locator("option").count() == 31
+            assert "250 displayed" in page.locator(".idTrace").inner_text()
+            assert "0.491" in page.locator(".chartPair + .reading").inner_text()
+            traces = set()
+            for i, picker in enumerate((source, source, pca_x, corr_x)):
+                picker.select_option(str(i))
+                assert source.input_value() == pca_x.input_value() == corr_x.input_value() == str(i)
+                traces.add(page.locator(".plot .n4viz-line").get_attribute("d"))
+            assert len(traces) == 4
+            corr_x.select_option("1")
+            assert "0.311" in page.locator(".chartPair + .reading").inner_text()
+            target.select_option("2")
             fits()
-            assert "0.345" in page.locator(".insights").inner_text()
-            assert "c4_0" in page.locator(".insights").inner_text()
+            assert corr_y.input_value() == "2"
+            assert "0.345" in page.locator(".chartPair + .reading").inner_text()
+            assert "c4_0" in page.locator(".dist .n4viz-binned").text_content()
+            corr_y.select_option("30")
+            assert target.input_value() == "30"
+            assert "n6" in page.locator(".dist .n4viz-binned").text_content()
+            record("padua_butter_nir", "Signals")
+            assert source.input_value() == "1" and target.input_value() == "30"
+            target.select_option("2")
+            assert "c4_0" in page.locator(".disclosure[open] > summary").inner_text()
+            fits()
             record("new_dec26_s0054", "Sources")
             page.get_by_label("Field status").select_option("conflict")
             assert page.locator(".tag.red").count() > 0
@@ -180,7 +211,7 @@ def browse(records: list[dict], every: bool) -> None:
                     assert page.locator(".insights .n4viz-pca").count() == 1, r["id"]
                     assert page.locator(".insights .n4viz-binned").count() == 1, r["id"]
                     pairs += 1
-            assert pairs == 114
+            assert pairs == 115
         fits()
         print("Browser checks passed", "including all mobile overviews" if every else "")
         browser.close()

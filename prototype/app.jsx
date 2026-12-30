@@ -1181,7 +1181,16 @@ function Scene({ scene }) {
         </Panel>
     );
 }
-function AxisProfile({ r, d, source, declared }) {
+function ChartPicker({ label, picker, axis }) {
+    if (picker.options.length < 2) return null;
+    return (
+        <div className="chartPicker">
+            <b aria-hidden="true">{axis}</b>
+            <Select label={label} {...picker} />
+        </div>
+    );
+}
+function AxisProfile({ r, d, source, declared, sourcePicker }) {
     const sp = source.spectral || {},
         curve = sp.curve;
     const instrument = source.instrument_name || source.name || source.source_id;
@@ -1221,7 +1230,11 @@ function AxisProfile({ r, d, source, declared }) {
                     </span>
                     <code>{name(r)}</code>
                 </div>
-                <h2>{instrument}</h2>
+                {sourcePicker.options.length > 1 ? (
+                    <ChartPicker label="Source" picker={sourcePicker} axis="Source" />
+                ) : (
+                    <h2>{instrument}</h2>
+                )}
                 <div className="idAxis">
                     {[axis, source.modality && text(source.modality)].filter(Boolean).join(" · ")}
                 </div>
@@ -1274,8 +1287,9 @@ function AxisProfile({ r, d, source, declared }) {
                                 xLabel={source.axis_unit}
                             />
                             <small>
-                                Selected source first · {ranges.length} of {comparable.length} in {source.axis_unit} ·
-                                Equal bounds can have different sampling grids.
+                                No spectral curve recorded. Selected source first · {ranges.length} of{" "}
+                                {comparable.length} in {source.axis_unit} · Equal bounds can have different sampling
+                                grids.
                             </small>
                         </>
                     ) : (
@@ -1500,16 +1514,18 @@ function EvaluationPreview({ r, d, target, source }) {
         </Panel>
     );
 }
-function Overview({ r, d, source, declared, target }) {
+function Overview({ r, d, source, declared, target, targets, sourcePicker, targetPicker }) {
     const meta = d.card,
         sp = source?.spectral || {},
         p = sp.score_plot;
     const xy = target && sp.xy?.find((x) => x.target === target.name);
+    const hasCorrelations = target && meta.sources?.some((s) => s.spectral?.xy?.length);
+    const paired = new Set(sp.xy?.map((row) => row.target));
     const shared = r.group && rows.some((x) => x.group === r.group && x.id !== r.id);
     return (
         <>
             {source ? (
-                <AxisProfile {...{ r, d, source, declared }} />
+                <AxisProfile {...{ r, d, source, declared, sourcePicker }} />
             ) : (
                 <div className="mainGrid">
                     {d.scene ? <Scene scene={d.scene} /> : <Structure r={r} d={d} />}
@@ -1525,6 +1541,7 @@ function Overview({ r, d, source, declared, target }) {
             <div className="insights">
                 {target && (
                     <Panel title="Target distribution" icon={Target} action={<Jump row={r} tab="Variables" />}>
+                        <ChartPicker label="Target" picker={targetPicker} axis="Y" />
                         {target.stats?.median != null && (
                             <div className="reading">
                                 <strong>
@@ -1547,10 +1564,11 @@ function Overview({ r, d, source, declared, target }) {
                             </Jump>
                         }
                     >
+                        <ChartPicker label="PCA source" picker={sourcePicker} axis="X" />
                         <Projection projection={p} />
                     </Panel>
                 )}
-                {xy && (
+                {hasCorrelations && (
                     <Panel
                         title="Channel correlation"
                         icon={Waves}
@@ -1560,7 +1578,27 @@ function Overview({ r, d, source, declared, target }) {
                             </Jump>
                         }
                     >
-                        <Association row={xy} unit={source.axis_unit} />
+                        <div className="chartPair">
+                            <ChartPicker label="Correlation source" picker={sourcePicker} axis="X" />
+                            <ChartPicker
+                                label="Correlation target"
+                                picker={{
+                                    ...targetPicker,
+                                    options: targetPicker.options.map(([i, label]) => [
+                                        i,
+                                        paired.has(targets[i].name) ? label : label + " · unavailable",
+                                    ]),
+                                }}
+                                axis="Y"
+                            />
+                        </div>
+                        {xy ? (
+                            <Association row={xy} unit={source.axis_unit} />
+                        ) : (
+                            <p className="fine" role="status">
+                                No channel correlation recorded for {source.source_id} and {target.name}.
+                            </p>
+                        )}
                     </Panel>
                 )}
                 <EvaluationPreview {...{ r, d, target, source }} />
@@ -1651,8 +1689,8 @@ function Signals({ r, d, source: s, declared, target }) {
                     </p>
                     {sp.xy.map((x, i) => (
                         <Disclosure
-                            key={i}
-                            open={sp.xy.some((a) => a.target === target?.name) ? x.target === target.name : !i}
+                            key={target ? target.name + i : i}
+                            open={target ? x.target === target.name : !i}
                             title={x.target + " · " + num(x.n) + " pairs"}
                         >
                             <Association row={x} unit={s.axis_unit} wide />
@@ -2374,16 +2412,30 @@ function Record({ r, d, tab, field, compare, toggle }) {
                 sources.findIndex((s) => s.spectral?.curve?.median?.length),
             );
         }),
-        [vi, setVi] = useState(() =>
-            Math.max(
-                0,
-                targets.findIndex((t) => t.histogram?.counts?.length),
-            ),
-        ),
+        [vi, setVi] = useState(() => {
+            const paired = new Set(sources[si]?.spectral?.xy?.map((row) => row.target));
+            const hist = targets.filter((t) => t.histogram?.counts?.length);
+            const candidates = hist.length ? hist : targets;
+            const first = candidates.find((t) => paired.has(t.name)) ?? candidates[0];
+            return Math.max(0, targets.indexOf(first));
+        }),
         [action, setAction] = useState(false);
     const source = sources[si],
         declared = d.descriptor?.sources?.find((s) => s.source_id === source?.source_id);
-    const props = { r, d, source, declared, target: targets[vi], field };
+    const sourcePicker = {
+        value: si,
+        set: (x) => setSi(+x),
+        options: sources.map((s, i) => [
+            i,
+            [...new Set([s.source_id, s.instrument_name, s.name || s.modality].filter(Boolean))].join(" · "),
+        ]),
+    };
+    const targetPicker = {
+        value: vi,
+        set: (x) => setVi(+x),
+        options: targets.map((v, i) => [i, v.name + (v.unit ? " (" + v.unit + ")" : "")]),
+    };
+    const props = { r, d, source, declared, target: targets[vi], targets, field, sourcePicker, targetPicker };
     const tabs = paths.filter(
         (k) =>
             ({
@@ -2469,38 +2521,17 @@ function Record({ r, d, tab, field, compare, toggle }) {
                     </a>
                 ))}
             </div>
-            {["Overview", "Signals", "Quality"].includes(active) && (
+            {["Signals", "Quality"].includes(active) && (
                 <div className="pickers">
-                    {sources.length > 1 && (
-                        <>
-                            <b>Source</b>
-                            <Select
-                                label="Source"
-                                value={si}
-                                set={(x) => setSi(+x)}
-                                options={sources.map((s, i) => [
-                                    i,
-                                    s.source_id + " · " + (s.name || s.instrument_name || s.modality),
-                                ])}
-                            />
-                        </>
+                    <ChartPicker label="Source" picker={sourcePicker} axis="Source" />
+                    {active === "Signals" && d.card.sources.some((s) => s.spectral?.xy?.length) && (
+                        <ChartPicker label="Target" picker={targetPicker} axis="Target" />
                     )}
-                    {active === "Overview" && targets.length > 1 && (
-                        <>
-                            <b>Target</b>
-                            <Select
-                                label="Target"
-                                value={vi}
-                                set={(x) => setVi(+x)}
-                                options={targets.map((s, i) => [i, s.name])}
-                            />
-                        </>
-                    )}
-                    {r.scope && active !== "Overview" && <small>Analysis · {r.scope}</small>}
+                    {r.scope && <small>Analysis · {r.scope}</small>}
                 </div>
             )}
 
-            <View {...props} key={active + si + (field || "")} />
+            <View {...props} key={active + (active === "Overview" ? "" : si) + (field || "")} />
             <Disclosure title="Complete record · card, descriptor, sources and original metrics">
                 <Tree data={d} />
             </Disclosure>
