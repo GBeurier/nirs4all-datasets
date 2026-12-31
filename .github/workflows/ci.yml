@@ -29,6 +29,7 @@ jobs:
         run: |
           cargo test --locked --manifest-path scripts/native-catalog/Cargo.toml
           cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
+          cargo run --locked -p nirs4all-datasets-cli -- resolve --index catalog/index.json zenodo_ftir_plastics > /dev/null
       - name: Build core (no default features)
         run: cargo build -p nirs4all-datasets-core --no-default-features
 

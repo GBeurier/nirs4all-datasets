@@ -139,7 +139,11 @@ for (const id of [slug, potato]) {
         tier: d.tier,
         retrieval,
         files: [],
-        dataverse: { dataset_version: null, doi: null, instance: null },
+        dataverse: {
+            dataset_version: null,
+            doi: null,
+            instance: "https://entrepot.recherche.data.gouv.fr",
+        },
         origins: d.origin_sources.map(({ kind, mode, locator, access }) => ({
             kind,
             mode,
