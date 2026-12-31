@@ -117,6 +117,11 @@ pub(crate) fn sheet(
                 rendered: Some(token),
                 ..
             } => token.clone(),
+            XlsxCellValue::Error(error)
+                if sheet.name == "insert your data here" && error == "#N/A" && col < 5 =>
+            {
+                continue
+            }
             _ => return Err(invalid("Unsupported original worksheet cell")),
         };
     }

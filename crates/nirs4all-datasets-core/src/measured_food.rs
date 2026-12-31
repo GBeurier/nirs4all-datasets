@@ -38,11 +38,11 @@ fn integer(value: &str) -> Result<String> {
     Ok(value.to_string())
 }
 
-fn book(file: &BrowserFile) -> Result<nirs4all_formats::DecodedWorkbook> {
+pub(crate) fn book(file: &BrowserFile) -> Result<nirs4all_formats::DecodedWorkbook> {
     decode_xlsx_cells(&file.bytes, &file.name, XlsxDecodeLimits::unlimited()).map_err(invalid)
 }
 
-fn cells(sheet: &nirs4all_formats::DecodedSheet) -> Result<Rows> {
+pub(crate) fn cells(sheet: &nirs4all_formats::DecodedSheet) -> Result<Rows> {
     let extent = sheet
         .used_extent
         .ok_or_else(|| invalid("Empty original sheet"))?;

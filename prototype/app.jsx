@@ -2110,7 +2110,11 @@ function Command({ r, d }) {
             <p>
                 {
                     {
-                        Recipe: "This record describes a reproducible preparation route from the provider’s original files.",
+                        Recipe: nativeSources.length
+                            ? "Use the provider’s original files to prepare a selected source with the Rust CLI or a binding."
+                            : nativeOriginals
+                              ? "The CLI can retrieve the original files. To open this dataset, supply a verified local copy of the standardized tables."
+                              : "Request the files from the provider. The CLI opens a verified local copy of the standardized tables.",
                         Files: "Selected original files are listed in the acquisition plan.",
                         Embargo:
                             "Reported embargo through " +
@@ -2155,7 +2159,7 @@ function Command({ r, d }) {
                 </p>
             )}
             {nativeOriginals && <OriginalFiles id={r.id} />}
-            {(nativeOriginals || direct) && nativeSources.length === 0 && (
+            {nativeOriginals && !direct && nativeSources.length === 0 && (
                 <p>Native preparation from the provider’s originals is unavailable for this record.</p>
             )}
             <div className="actions">

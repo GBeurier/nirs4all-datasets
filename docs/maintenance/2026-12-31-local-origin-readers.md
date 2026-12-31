@@ -137,7 +137,7 @@ This exercise covers one native pipeline, one source and one target.
 
 The [public input inventory](../../catalog/display/native.json) distinguishes
 a request for files from the ability to prepare selected sources.
-The checkout adds 123 public original-file recipes covering 423 sources.
+The first batch added 123 public original-file recipes covering 423 sources.
 For 106 of these datasets a Rust probe on the storage host compared 269
 selected outputs to independent Parquet files. It checked the axes,
 observation and sample identities and spectra. All compared values matched
@@ -157,3 +157,34 @@ datasets across nine sources. The nine additional Dryad recipes have no
 successful original-file replay in this check. HTTP 401 prevented access to
 the archives. Use the reviewed edition if authorized. A declared resource
 URL does not establish that the provider will serve it to every client.
+
+### Further public source comparisons
+
+The [public replay register](public-origin-replay.csv) covers the next 89 datasets.
+The Rust probe opened the authors' archived files for all 422 declared sources
+on the storage host. It compared 159,035 observations and 201,544,217 measurement
+cells against the curator's Parquet edition. These totals count repeated scans
+and separate acquisitions. They cannot be used to count independent samples.
+
+The comparison checked observation order and IDs, sample keys, axes, signals,
+and variables joined by their declared keys. Coordinates used a tolerance of
+1e-10 times the larger of one and the absolute reference value. Single-precision
+signals were compared after conversion to f32. For double-precision companions
+and numerical variables the tolerance factor was 1e-9. Text comparisons allowed
+case differences. No differences remained under these rules. This check covers
+preparation from files already present and does not test upstream availability,
+model fitting or browser memory requirements.
+
+The MPA apple recipe cross-checks the OPUS traces against the CSV and MATLAB
+exports for the second acquisition. The first matrix lacks fruit keys, so its
+unpaired SSC values stay separate from the keyed target. The roast recipe
+links moisture and water activity by lot. Assay replicates and ATR scans have
+no shared replicate key. The forest floor plan omits the photographic archives.
+The oxygen, irradiated ice and plastic fraction plans request just the selected
+measurement file. The raw inventory remains available separately.
+
+The resulting Rust checkout has 299 public datasets with original-file plans.
+For the other 33, use a verified local edition. Examples include measured
+inputs with workbook colour annotations, WinSpec SPE data, and cross-version
+reference matches that still need validation. The public catalog and the local
+input inventory describe distinct access policies.

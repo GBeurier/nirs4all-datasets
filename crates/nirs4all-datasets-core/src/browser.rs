@@ -390,7 +390,7 @@ pub(crate) fn origin(entry: &Value) -> String {
 
 /// Whether the installed edition can prepare author files for this public ID.
 pub(crate) fn supports_originals(id: &str) -> bool {
-    original_adapter(id).is_some()
+    original_adapter(id, None).is_some()
         || reason(
             &metadata()["datasets"][id],
             metadata()["table_recipes"].get(id),
@@ -403,12 +403,12 @@ pub fn browser_catalog() -> Value {
     let datasets = metadata()["datasets"].as_object().unwrap().iter().map(|(id, entry)| {
         let descriptor = &entry["descriptor"];
         let recipe = metadata()["table_recipes"].get(id);
-        let adapter = original_adapter(id);
+        let adapter = original_adapter(id, None);
         let reason = if adapter.is_some() {None} else {reason(entry, recipe)};
         let sources = descriptor["sources"].as_array().unwrap().iter().map(|source| {
             let mut value = json!({"id": source["source_id"], "name": source["name"],
                 "status": if reason.is_none() {"supported"} else {"unsupported"},
-                "resources": if let Some(resources)=&adapter {resources.clone()} else if reason.is_none() {resources(ecosis::source_recipe(recipe.unwrap(), source["source_id"].as_str().unwrap()))} else {vec![]}});
+                "resources": if let Some(resources)=&adapter {source_resources(id,source,resources)} else if reason.is_none() {resources(ecosis::source_recipe(recipe.unwrap(), source["source_id"].as_str().unwrap()))} else {vec![]}});
             if let Some(reason) = &reason { value["reason"] = Value::String(reason.clone()); }
             value
         }).collect::<Vec<_>>();
@@ -453,6 +453,30 @@ fn projector(id: &str) -> Option<Projector> {
         Some(crate::measured_mixtures::project)
     } else if crate::measured_dairy::supports(id) {
         Some(crate::measured_dairy::project)
+    } else if crate::measured_environment::supports(id) {
+        Some(crate::measured_environment::project)
+    } else if crate::measured_field::supports(id) {
+        Some(crate::measured_field::project)
+    } else if crate::measured_laser::supports(id) {
+        Some(crate::measured_laser::project)
+    } else if crate::measured_optics::supports(id) {
+        Some(crate::measured_optics::project)
+    } else if crate::measured_scans::supports(id) {
+        Some(crate::measured_scans::project)
+    } else if crate::measured_harvest::supports(id) {
+        Some(crate::measured_harvest::project)
+    } else if crate::measured_growth::supports(id) {
+        Some(crate::measured_growth::project)
+    } else if crate::measured_lab_extra::supports(id) {
+        Some(crate::measured_lab_extra::project)
+    } else if crate::measured_produce::supports(id) {
+        Some(crate::measured_produce::project)
+    } else if crate::measured_agronomy::supports(id) {
+        Some(crate::measured_agronomy::project)
+    } else if crate::measured_minerals::supports(id) {
+        Some(crate::measured_minerals::project)
+    } else if crate::measured_crops::supports(id) {
+        Some(crate::measured_crops::project)
     } else if crate::measured_raman::supports(id) {
         Some(crate::measured_raman::project)
     } else if crate::measured_simple::supports(id) {
@@ -472,7 +496,15 @@ fn projector(id: &str) -> Option<Projector> {
     }
 }
 
-fn original_adapter(id: &str) -> Option<Vec<Value>> {
+fn source_resources(id: &str, source: &Value, files: &[Value]) -> Vec<Value> {
+    let name = source["name"].as_str().unwrap_or_default();
+    files
+        .iter()
+        .filter(|f| crate::measured_scans::needs(id, name, f["name"].as_str().unwrap()))
+        .cloned()
+        .collect()
+}
+fn original_adapter(id: &str, source: Option<&Value>) -> Option<Vec<Value>> {
     projector(id)?;
     let route = &metadata()["datasets"][id]["retrieval"]["routes"][0];
     if route["access"] != "open" || route["automated_download_allowed"] != true {
@@ -483,7 +515,26 @@ fn original_adapter(id: &str) -> Option<Vec<Value>> {
     if files.is_empty() || !matches!(manifest["provider"].as_str(), Some("url" | "mendeley")) {
         return None;
     }
-    Some(files.iter().map(|file| {let mut r=json!({"id":file["name"],"name":file["name"],"url":file["url"],"size_bytes":file["size"],"sha256":file["sha256"]}); if manifest["provider"]=="mendeley" {r["provider"]=manifest["provider"].clone(); r["locator"]=manifest["locator"].clone();} r}).collect())
+    let inventory: Vec<Value> = files
+        .iter()
+        .filter(|file| crate::measured_environment::needs(id, file["name"].as_str().unwrap()))
+        .map(|file| {
+            let mut resource = json!({
+                "id": file["name"], "name": file["name"], "url": file["url"],
+                "size_bytes": file["size"], "sha256": file["sha256"]
+            });
+            if manifest["provider"] == "mendeley" {
+                resource["provider"] = manifest["provider"].clone();
+                resource["locator"] = manifest["locator"].clone();
+            }
+            resource
+        })
+        .collect();
+    Some(if let Some(source) = source {
+        source_resources(id, source, &inventory)
+    } else {
+        inventory
+    })
 }
 
 /// Resolve one declared source to original resources and the exact owner recipe.
@@ -498,17 +549,13 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         .get(dataset_id)
         .ok_or_else(|| Error::UnknownDataset(dataset_id.into()))?;
     let descriptor = &entry["descriptor"];
-    if !descriptor["sources"]
+    let source = descriptor["sources"]
         .as_array()
         .unwrap()
         .iter()
-        .any(|source| source["source_id"] == source_id)
-    {
-        return Err(refuse(format!(
-            "{dataset_id}: unknown source {source_id:?}"
-        )));
-    }
-    if let Some(resources) = original_adapter(dataset_id) {
+        .find(|s| s["source_id"] == source_id)
+        .ok_or_else(|| refuse(format!("{dataset_id}: unknown source {source_id:?}")))?;
+    if let Some(resources) = original_adapter(dataset_id, Some(source)) {
         let mut proof = provenance(descriptor);
         proof["profile"] = json!("public-source-projection-v1");
         return Ok(
@@ -1544,9 +1591,32 @@ mod tests {
     fn catalogue_is_public_and_every_refusal_is_explicit() {
         for dataset in browser_catalog()["datasets"].as_array().unwrap() {
             assert_eq!(dataset["tier"], "public");
+            let id = dataset["id"].as_str().unwrap();
             for source in dataset["sources"].as_array().unwrap() {
                 if source["status"] == "unsupported" {
                     assert!(!source["reason"].as_str().unwrap().is_empty());
+                } else {
+                    let resources = source["resources"].as_array().unwrap();
+                    assert!(!resources.is_empty(), "{id}");
+                    if matches!(
+                        id,
+                        "plastic_fractions"
+                            | "irradiated_ices"
+                            | "oxygen_ice_series"
+                            | "forest_floor"
+                    ) {
+                        let plan =
+                            resolve_browser_plan(id, source["id"].as_str().unwrap()).unwrap();
+                        assert_eq!(source["resources"], plan["resources"]);
+                        if id == "forest_floor" {
+                            assert_eq!(resources.len(), 4);
+                            assert!(resources
+                                .iter()
+                                .all(|r| r["name"].as_str().unwrap().ends_with(".csv")));
+                        } else {
+                            assert_eq!(resources.len(), 1);
+                        }
+                    }
                 }
             }
         }

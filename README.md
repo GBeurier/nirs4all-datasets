@@ -145,7 +145,7 @@ ds.to_nirs4all(apply_split=True)         # the same, with the native train and t
 
 The published catalog includes 774 structured cards and 244 source records, including 18 archive notices.
 The development [native API](docs/NATIVE.md) accepts an authorized local representation for all 774 structured cards.
-Of 332 public datasets, 329 have an original-file request and 210 have an original-to-table recipe.
+Of 332 public datasets, 329 have an original-file request and 299 have an original-to-table recipe.
 The 442 local-only datasets include 229 original-file recipes and 213 that need the exact curated edition.
 Use `n4ds info ID` to see which inputs are accepted before requesting access.
 The [December review](docs/maintenance/december-2026.md) explains the revised observation keys,

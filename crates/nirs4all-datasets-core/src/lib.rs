@@ -45,21 +45,45 @@ pub mod http;
 #[cfg(feature = "browser")]
 mod mat_public;
 #[cfg(feature = "browser")]
+mod measured_agronomy;
+#[cfg(feature = "browser")]
+mod measured_crops;
+#[cfg(feature = "browser")]
 mod measured_dairy;
 #[cfg(feature = "browser")]
 mod measured_ecology;
 #[cfg(feature = "browser")]
+mod measured_environment;
+#[cfg(feature = "browser")]
+mod measured_field;
+#[cfg(feature = "browser")]
 mod measured_food;
+#[cfg(feature = "browser")]
+mod measured_growth;
+#[cfg(feature = "browser")]
+mod measured_harvest;
 #[cfg(feature = "browser")]
 mod measured_lab;
 #[cfg(feature = "browser")]
+mod measured_lab_extra;
+#[cfg(feature = "browser")]
+mod measured_laser;
+#[cfg(feature = "browser")]
 mod measured_materials;
 #[cfg(feature = "browser")]
+mod measured_minerals;
+#[cfg(feature = "browser")]
 mod measured_mixtures;
+#[cfg(feature = "browser")]
+mod measured_optics;
+#[cfg(feature = "browser")]
+mod measured_produce;
 #[cfg(feature = "browser")]
 mod measured_products;
 #[cfg(feature = "browser")]
 mod measured_raman;
+#[cfg(feature = "browser")]
+mod measured_scans;
 #[cfg(feature = "browser")]
 mod measured_series;
 #[cfg(feature = "browser")]

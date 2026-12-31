@@ -287,6 +287,19 @@ async function smoke(root, browser) {
     await page.getByText("JavaScript · WASM", { exact: true }).first().waitFor();
     await fits();
 
+    await record("afm_polymers", "Access");
+    await page.getByText("The CLI can retrieve the original files.", { exact: false }).waitFor();
+    await page.getByText('n4ds originals "afm_polymers"', { exact: true }).waitFor();
+    assert.equal(await page.getByText("Prepare the provider’s originals", { exact: true }).count(), 0);
+    await page.getByText("Open a local standardized copy", { exact: true }).click();
+    await page.getByText('n4ds get "afm_polymers" --source "X1" --path ./standard-tables --out ./prepared', { exact: true }).waitFor();
+    await fits();
+
+    await record("apple_bolzano", "Access");
+    await page.getByText("Prepare the provider’s originals", { exact: true }).click();
+    await page.getByText('n4ds get "apple_bolzano" --source "X" --out ./prepared', { exact: true }).waitFor();
+    await fits();
+
     for (const [id, title, source, folder] of [
         ["corn_eigenvector_nir", "Prepare the provider’s originals", "X1", "originals"],
         ["corn_eigenvector_nir", "Open a local standardized copy", "X1", "standard-tables"],

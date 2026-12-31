@@ -70,7 +70,7 @@ either tier. The following counts describe the public subset.
 | Discover | 332 datasets | Read the name, license, origin and access policy. |
 | Request originals | 329 datasets | Inspect `original_request`. 309 have direct URLs, 20 use a provider inventory. |
 | Compare with expected digests | 245 datasets | All 1,082 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare author originals | 210 datasets, 528 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Prepare author originals | 299 datasets, 950 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
 | Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
@@ -127,7 +127,8 @@ with the source descriptor, listed in the [review register](../prototype/DATASET
 Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
 and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
 Access to standardized copies is independent of the ability to recreate them from the originals.
-122 public datasets still require a separately prepared copy for this Rust table workflow.
+The [curated input register](maintenance/curated-inputs-required.csv) lists the 33 public and 213 local-only
+datasets that still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
 
 ## Prepare authorized originals from the private edition

@@ -13,9 +13,9 @@ function smoke_table()
   assert(strcmp(source.status, 'supported') && strcmp(source.id, 'X'));
   assert(strcmp(source.resources.name, 'e244_multispec_raw_data.csv'));
 
-  unsupported = 'apple_bolzano';
+  unsupported = 'afm_polymers';
   listing = n4ds_table_catalog(unsupported);
-  match = listing.datasets.sources;
+  match = listing.datasets.sources(1);
   assert(strcmp(match.status, 'unsupported') && ~isempty(match.reason));
   supported = n4ds_table_catalog(unsupported, true);
   assert(isempty(supported.datasets));
@@ -78,7 +78,7 @@ function smoke_table()
   expect_rejection(@() n4ds_get(id, struct('output_dir', bad, 'path', original, ...
     'source_id', '#1', 'locked', result.lock)));
   expect_rejection(@() n4ds_get(id, 'X', bad, csv_path));
-  expect_rejection(@() n4ds_get(unsupported, 'X', bad, root));
+  expect_rejection(@() n4ds_get(unsupported, 'X1', bad, root));
   assert(~exist(bad, 'dir'), 'failed export left a directory');
 end
 

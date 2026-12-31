@@ -17,7 +17,7 @@ from nirs4all_datasets.public_pull import ecosis
 from nirs4all_datasets.schema import DatasetDescriptor
 
 CANOPY = "canopy_treatment_2009_2016_to_cedar_ecosis"
-UNSUPPORTED = "apple_bolzano"
+UNSUPPORTED = "afm_polymers"
 NAME = "e244_multispec_raw_data.csv"
 CSV = (
     b"Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\n"
@@ -151,7 +151,7 @@ def test_refusals_do_not_fetch_or_overwrite(original: Path, tmp_path: Path) -> N
     with pytest.raises(ValueError, match="unknown source"):
         native.get(CANOPY, source_id="unknown", path=original)
     with pytest.raises(ValueError, match="not implemented"):
-        native.get(UNSUPPORTED, source_id="X", path=original)
+        native.get(UNSUPPORTED, source_id="X1", path=original)
     with pytest.raises(ValueError, match=NAME):
         native.export_csv(CANOPY, out, path=tmp_path / "wrong.csv")
     original.write_bytes(CSV.replace(b"Control", b"Unexpected"))
