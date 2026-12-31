@@ -11,8 +11,8 @@ per dataset, *which* card to serve and *what* may be shown:
   names, normalized Y). Per-variable PNG assets are **never** served (their filenames embed real names)
   and the description/keywords/contributor are never printed; only structure + normalized stats.
 
-No tier ever serves the dataset bytes — the site links to origins/DOI. The catalog index summary is
-passed through verbatim (it is whole-bank aggregate, computed upstream by ``catalog.bank_summary``).
+No tier ever serves the dataset bytes — the site links to origins/DOI. The catalog index summary
+covers the discoverable entries after applying any catalog holds.
 """
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
+from nirs4all_datasets.catalog import bank_summary, withheld_ids
 
 PUBLIC, PRIVATE, ANONYMIZED = "public", "private", "anonymized"
 
@@ -173,11 +175,13 @@ def load_catalog(root: str | Path) -> Catalog:
     raw = yaml.safe_load((root / "catalog" / "datasets.yaml").read_text(encoding="utf-8")) if (root / "catalog" / "datasets.yaml").exists() else {}
     raw = raw or {}
     entries: list[dict[str, Any]] = raw.get("datasets") or []
+    held = withheld_ids(root)
+    visible = [entry for entry in entries if entry["id"] not in held]
     index = (_read_json(root / "catalog/index.json") or {}).get("datasets") or {}
-    views = [_dataset_view(root, e, index) for e in entries]
+    views = [_dataset_view(root, e, index) for e in visible]
     return Catalog(
         root=root,
         schema_version=str(raw.get("schema_version") or "2.0"),
-        summary=raw.get("summary") or {},
+        summary=bank_summary(visible) if len(visible) != len(entries) else raw.get("summary") or {},
         datasets=views,
     )

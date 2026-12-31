@@ -31,10 +31,19 @@ its origin, distribution, and human-validation status — lives in the **{doc}`D
 The **{doc}`DATAVERSE_PENDING`** page lists the small subset that cannot be retrieved from an open
 origin and must be uploaded to the private Dataverse before users can fetch bytes with a token.
 
-From your own checkout you can list and inspect the catalog directly:
+The installed package lists the catalog snapshot shipped with that release, including sample counts
+and card availability recorded when it was assembled. A registry selected with `--root` or the
+Python `root` argument supplies its own catalog. A registry with only a download index provides
+descriptor-derived summaries and any locally available card metadata.
+
+The public catalog, Python `list()` and CLI `list` omit entries placed on hold by that catalog's
+`catalog/withheld.yaml`. The catalog assembly and download index keep the historical records
+for maintenance. Locally registered cohorts remain discoverable.
+
+List and inspect the catalog with:
 
 ```bash
-n4a-datasets list                 # every catalogued dataset
+n4a-datasets list                 # discoverable catalog entries
 n4a-datasets list --tier public   # filter by tier / domain / spectro-family
 n4a-datasets card <id>            # one dataset's identity card
 ```

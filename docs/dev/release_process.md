@@ -124,10 +124,10 @@ Rust semver, and the `n4ds_` exported-symbol surface is diffed by
 ## Exact release artifacts — what each binding ships, and where to upload it
 
 Every artifact below is also attached to the **GitHub Release** for the tag, so
-they are downloadable from one place. **The bundled `catalog/index.json` rides
-inside the Python wheel** (`[tool.maturin] include = ["catalog/index.json"]`) and
-is attached to the Release as the cross-language download contract every binding
-reads.
+they are downloadable from one place. The Python wheel includes
+`catalog/datasets.yaml` for discovery, `catalog/withheld.yaml` for discovery holds,
+and `catalog/index.json` for acquisition. The Release also includes
+`catalog/index.json` as the cross-language download contract.
 
 | Binding | Registry | Exact file(s) | Upload |
 |---|---|---|---|

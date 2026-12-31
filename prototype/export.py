@@ -17,7 +17,7 @@ from typing import Any
 import yaml
 
 from nirs4all_datasets import public_pull
-from nirs4all_datasets.catalog import bank_summary
+from nirs4all_datasets.catalog import bank_summary, withheld_ids
 from nirs4all_datasets.passports import PassportCatalog
 from nirs4all_datasets.public_pull.measured import recipes as measured_recipes
 from nirs4all_datasets.qualify.anonymize import public_card
@@ -34,9 +34,6 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "prototype/out/data"
-
-# Keep the historical crosswalk intact. See DATASETS_TO_REVIEW.md for the reinstatement criteria.
-WITHHELD = {"zenodo_lyonia_petal_transmission_uvvisnir_wave3"}
 
 
 def read(path: Path) -> Any:
@@ -350,6 +347,7 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
     doc = read(ROOT / "catalog/studies.json")
     bank = yaml.load((ROOT / "catalog/datasets.yaml").read_text(), Loader=yaml.CSafeLoader)
     index = read(ROOT / "catalog/index.json")["datasets"]
+    held = withheld_ids(ROOT)
     studies = {r["id"]: r for r in doc["studies"]}
     if scenes and (not scene_root or scenes.keys() - studies.keys()):
         raise ValueError("A local root and known study identifiers are required for scene previews")
@@ -361,7 +359,7 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
         metadata = read(META / "coverage.json")
         displays = read(META / "summaries.json")
         records = metadata["records"]
-        if metadata["date"] != doc["as_of"] or set(records) != {e["id"] for e in entries} - WITHHELD or displays.keys() - records.keys():
+        if metadata["date"] != doc["as_of"] or set(records) != {e["id"] for e in entries} - held or displays.keys() - records.keys():
             raise ValueError("Refresh the reviewed catalog statistics")
         fields = metadata["fields"]
         coverage = {k: {f: r["coverage"].get(f, "not_extracted") for f in fields} for k, r in records.items()}
@@ -414,7 +412,7 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
         slug = entry["id"]
         key = entry.get("study_id", slug)
         study = studies.get(key, {})
-        if public and slug in WITHHELD:
+        if public and slug in held:
             if entry.get("has_card"):
                 raise ValueError(f"{slug} has a new card. Reassess the catalog hold.")
             continue
@@ -433,7 +431,7 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
         descriptor = desc.get("descriptor") or {}
         if descriptor and not card and descriptor.get("reproducibility", {}).get("qualification_status") != "not_run":
             raise ValueError(f"{slug} has no qualification card or documented reason")
-        if slug in WITHHELD:
+        if slug in held:
             if card:
                 raise ValueError(f"{slug} has a new card. Reassess the catalog hold.")
             review.pop(key)

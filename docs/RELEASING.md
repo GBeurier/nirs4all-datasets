@@ -73,13 +73,10 @@ canonical release process. Python publishes through
 [`release-python.yml`](../.github/workflows/release-python.yml) and the protected
 `pypi` environment. Verify the published package in a clean virtual environment.
 
-> **Caveat — runtime catalog.** The wheel ships the code **and** the bundled
-> cross-language `catalog/index.json`, but the assembled catalog
-> (`catalog/datasets.yaml`), descriptors, cards, and manifests still live in the
-> registry checkout. A pip-installed Python consumer therefore still points
-> `get(root=<checkout>)` at a clone of this repo for the high-level
-> `get()/list()/card()` surface. Non-Python bindings can consume the bundled or
-> committed `catalog/index.json` directly.
+The wheel includes the runtime catalog snapshot, study records, availability
+holds, identity cards, and the cross-language download index. Verify Python and
+CLI catalog discovery from outside a registry checkout. Non-Python bindings can
+consume the cross-language `catalog/index.json` directly.
 
 ## 2. The datasets → Dataverse (protected data)
 

@@ -198,8 +198,11 @@ def render_studies(catalog: Catalog, out: Path) -> dict[str, str]:
     path = catalog.root / "catalog/studies.json"
     if not path.is_file():
         return {}
+    from nirs4all_datasets.catalog import withheld_ids
+
     data = json.loads(path.read_text(encoding="utf-8"))
-    rows = data["studies"]
+    held = withheld_ids(catalog.root)
+    rows = [row for row in data["studies"] if row["dataset"] not in held]
     records = {row["id"]: row for row in rows}
     visible = {v.id for v in catalog.datasets if v.tier != "anonymized"}
     public = {v.id for v in catalog.datasets if v.tier == PUBLIC and v.has_open_retrieval}

@@ -37,6 +37,22 @@ def descriptor_paths(root: str | Path) -> list[Path]:
     return sorted((Path(root) / "catalog" / "datasets").glob("*.yaml"))
 
 
+def _bundled_catalog_file(name: str) -> Path:
+    """Locate a bundled catalog file in a source checkout or an installed wheel."""
+    checkout = Path(__file__).resolve().parents[2] / "catalog" / name
+    if checkout.is_file():
+        return checkout
+    from importlib.metadata import distribution
+
+    return Path(str(distribution("nirs4all-datasets").locate_file(f"catalog/{name}")))
+
+
+def withheld_ids(root: str | Path, *, bundled: bool = False) -> set[str]:
+    """Return dataset IDs excluded from discovery by the selected catalog."""
+    path = _bundled_catalog_file("withheld.yaml") if bundled else Path(root) / "catalog" / "withheld.yaml"
+    return set(yaml.safe_load(path.read_text(encoding="utf-8")) or []) if path.is_file() else set()
+
+
 APPLICATION_DOMAINS_FILE = Path("catalog") / "application_domains.yaml"
 NOT_CURATED = "Not curated"
 UNDISCLOSED = "Undisclosed"
@@ -250,9 +266,11 @@ def build_catalog(root: str | Path, *, write: bool = True) -> dict[str, Any]:
 
 
 def load_catalog(root: str | Path) -> dict[str, Any]:
-    """Read the assembled catalog index."""
-    path = Path(root) / "catalog" / "datasets.yaml"
-    if not path.exists():
+    """Read the assembled catalog from the selected registry or the bundled snapshot."""
+    root = Path(root)
+    base = root / "catalog"
+    path = base / "datasets.yaml" if base.exists() or root.is_file() else _bundled_catalog_file("datasets.yaml")
+    if not path.is_file():
         from nirs4all_datasets.index import load_index
 
         try:
@@ -269,7 +287,7 @@ def load_catalog(root: str | Path) -> dict[str, Any]:
 
 
 def search(root: str | Path, *, modality: str | None = None, tier: str | None = None, domain: str | None = None, spectro_family: str | None = None, has_target: bool | None = None) -> list[dict[str, Any]]:
-    """Filter catalog entries by tier, domain, spectroscopy family, and/or whether a target is declared."""
+    """Filter discoverable catalog entries and local cards by their declared properties."""
     entries: list[dict[str, Any]] = load_catalog(root).get("datasets", [])
     from nirs4all_datasets import studies
     from nirs4all_datasets.multimodal import local_cards
@@ -283,6 +301,8 @@ def search(root: str | Path, *, modality: str | None = None, tier: str | None = 
         # A custom or partial index must not inherit unrelated provider records.
         if {r["dataset"] for r in records if r["dataset"]} <= {e["id"] for e in entries}:
             entries = studies.catalog_entries(entries, records)
+    held = withheld_ids(root, bundled=not base.exists() and not Path(root).is_file())
+    entries = [entry for entry in entries if entry["id"] not in held]
     for entry in entries:
         entry.setdefault("modalities", ["spectroscopy"])
     entries.extend(local_cards(root))

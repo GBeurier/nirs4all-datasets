@@ -11,6 +11,7 @@ descriptor YAML under ``catalog/datasets/<id>.yaml`` plus a real ``card.json`` +
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -274,13 +275,39 @@ def test_search_filters(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> Non
     assert {e["id"] for e in search(root, tier="private", has_target=True)} == {"barley"}
 
 
-def test_load_catalog_missing_index_uses_packaged_catalog(tmp_path: Path, monkeypatch: Any) -> None:
-    from nirs4all_datasets import index
+def test_search_uses_bundled_snapshot_and_preserves_partial_index(
+    fleet: tuple[Path, dict[str, DatasetDescriptor]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nirs4all_datasets import catalog as catalog_module
+    from nirs4all_datasets.site.model import load_catalog as load_site_catalog
 
-    monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {}})
-    catalog = load_catalog(tmp_path)
-    assert catalog["n_datasets"] == 0
-    assert catalog["datasets"] == []
+    root, _ = fleet
+    build_catalog(root)
+    (root / "catalog" / "withheld.yaml").write_text("- barley\n", encoding="utf-8")
+    monkeypatch.setattr(catalog_module, "_bundled_catalog_file", lambda name: root / "catalog" / name)
+    unrelated = tmp_path / "outside-registry"
+    unrelated.mkdir()
+    entries = {entry["id"]: entry for entry in search(unrelated)}
+    assert entries.keys() == {"wheat", "soil"}
+    assert entries["wheat"]["has_card"] is True
+    assert entries["wheat"]["n_samples"] == 2
+    assert load_catalog(root)["n_datasets"] == 3
+    assert {entry["id"] for entry in search(root)} == {"wheat", "soil"}
+    site_catalog = load_site_catalog(root)
+    assert {view.id for view in site_catalog.datasets} == {"wheat", "soil"}
+    assert site_catalog.summary["n_datasets"] == 2
+
+    custom = unrelated / "custom"
+    (custom / "catalog").mkdir(parents=True)
+    index = json.loads((root / "catalog" / "index.json").read_text(encoding="utf-8"))
+    index["datasets"] = {"barley": index["datasets"]["barley"]}
+    (custom / "catalog" / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    assert [entry["id"] for entry in search(custom)] == ["barley"]
+
+    local = unrelated / "multimodal" / "barley"
+    local.mkdir(parents=True)
+    (local / "card.json").write_text(json.dumps({"id": "barley", "tier": "private"}), encoding="utf-8")
+    assert {entry["id"] for entry in search(unrelated)} == {"wheat", "soil", "barley"}
 
 
 def test_get_card(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
