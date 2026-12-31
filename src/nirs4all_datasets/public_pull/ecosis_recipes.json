@@ -175,8 +175,6 @@
       }
     ],
     "target_columns": {
-      "foreoptic_type": "foreoptic_type",
-      "sample_number": "sample_number",
       "family": "family",
       "genus": "genus",
       "species": "species",
@@ -196,7 +194,9 @@
       "family": "family",
       "latitude": "latitude_of_plot",
       "longitude": "longitude_of_plot",
-      "date": "sampling_date"
+      "date": "sampling_date",
+      "foreoptic_type": "foreoptic_type",
+      "sample_number": "sample_number"
     }
   },
   "ecosis_greater_cape_floristic_region_leaf_spectral_library_reflectance_nirs": {
@@ -204,9 +204,10 @@
     "filename": "GCFRSpectralLibraryEcoSisV3.csv",
     "resource_id": "cb7a912b-174c-48a7-8846-d028947b422d",
     "sample_column": "NewUID",
-    "metadata_columns": {},
+    "metadata_columns": {
+      "Unnamed__0": "Unnamed: 0"
+    },
     "target_columns": {
-      "Unnamed__0": "Unnamed: 0",
       "Genus": "Genus",
       "Species": "Species",
       "FamilyManningGoldblatt": "FamilyManningGoldblatt"
@@ -406,13 +407,14 @@
       }
     ],
     "target_columns": {
-      "Spectra_Group": "Spectra_Group",
-      "Target_Type": "Target_Type",
       "LMA": "LMA",
       "LWC": "LWC",
       "Narea": "Narea"
     },
-    "metadata_columns": {}
+    "metadata_columns": {
+      "Spectra_Group": "Spectra_Group",
+      "Target_Type": "Target_Type"
+    }
   },
   "ecosis_ngee_arctic_2017_leaf_spectral_reflectance_teller_water_reflectance_nirs": {
     "url": "https://data.ecosis.org/dataset/b64174d0-c426-4e90-b9ed-c3afdcb8bb73/resource/d313ca44-f906-4603-8fe8-2d739c2f14f3/download/seward_2017_leaf_spectral_reflectance.csv",
@@ -660,7 +662,12 @@
     "filename": "UW_Greenhouse_Soy_Spectra_noWAVE-2.csv",
     "resource_id": "45af66fa-7a19-4c29-b52d-733b8fc433ff",
     "sample_column": "SAMP_ID",
-    "metadata_columns": {},
+    "metadata_columns": {
+      "SAMP_ID": "SAMP_ID",
+      "MM": "MM",
+      "DD": "DD",
+      "PLANT": "PLANT"
+    },
     "joins": [
       {
         "url": "https://data.ecosis.org/dataset/cdbb6b09-b481-4022-a0da-ad95a8b085d8/resource/a429dffd-0596-4570-b670-e74937be3762/download/uwgreenhousesoyancillary-2.csv",
@@ -676,7 +683,6 @@
       }
     ],
     "target_columns": {
-      "SAMP_ID": "SAMP_ID",
       "pct_CARBON": "pct_CARBON",
       "pct_CELLULOSE": "pct_CELLULOSE",
       "pct_NITROGEN": "pct_NITROGEN",
@@ -685,10 +691,7 @@
       "pct_LIGNIN": "pct_LIGNIN",
       "CHL_a": "CHL_a",
       "CHL_b": "CHL_b",
-      "CAROTENOIDS": "CAROTENOIDS",
-      "MM": "MM",
-      "DD": "DD",
-      "PLANT": "PLANT"
+      "CAROTENOIDS": "CAROTENOIDS"
     }
   },
   "ecosis_seasonal_canopy_spectra_and_traits_blackhawk_island_wi_reflectance_nirs": {
@@ -715,7 +718,10 @@
     "filename": "leaf_spectra.csv",
     "resource_id": "944364af-9869-44ee-b857-377e397e89dc",
     "sample_column": "Sample_ID",
-    "metadata_columns": {},
+    "metadata_columns": {
+      "Tree_ID": "Tree_ID",
+      "Tleaf": "Tleaf"
+    },
     "joins": [
       {
         "url": "https://data.ecosis.org/dataset/50b4415a-4773-409c-9a31-bcb068c07f36/resource/32da0441-fd55-4868-9ede-3c053995e7b9/download/metadata.csv",
@@ -731,25 +737,19 @@
       }
     ],
     "target_columns": {
-      "Tree_ID": "Tree_ID",
       "LMA": "LMA",
       "RWC": "RWC",
       "Nmass": "Nmass",
       "Narea": "Narea",
-      "ChlNDI": "ChlNDI",
-      "PRI": "PRI",
       "Asat": "Asat",
       "gs": "gs",
       "WUEi": "WUEi",
       "CiCa": "CiCa",
-      "Tleaf": "Tleaf",
       "VcmaxT": "VcmaxT",
       "JmaxT": "JmaxT",
       "Vcmax25": "Vcmax25",
       "Jmax25": "Jmax25",
-      "NUE": "NUE",
-      "Modelled_A": "Modelled_A",
-      "g1": "g1"
+      "NUE": "NUE"
     }
   },
   "ecosis_tabletop_leaf_drydowns_to_relate_leaf_spectra_and_leaf_reflectance_nirs": {
@@ -757,9 +757,10 @@
     "filename": "all_data.csv",
     "resource_id": "558572a9-2fd0-40f2-b8e4-21215412931f",
     "sample_column": "sample_id",
-    "metadata_columns": {},
+    "metadata_columns": {
+      "spec_id": "spec_id"
+    },
     "target_columns": {
-      "spec_id": "spec_id",
       "species_binom": "species_binom",
       "lwp_MPa": "lwp(MPa)",
       "lwa_g/cm2": "lwa(g/cm2)",
@@ -802,12 +803,13 @@
     ],
     "target_columns": {
       "USDA_Species_Code": "USDA_Species_Code",
-      "Target_Type": "Target_Type",
       "LMA_gDW_cm2": "LMA_gDW_cm2",
       "N_mass_g_g": "N_mass_g_g",
       "SLA_cm2_g_DW": "SLA_cm2_g_DW"
     },
-    "metadata_columns": {}
+    "metadata_columns": {
+      "Target_Type": "Target_Type"
+    }
   },
   "ecosis_uw_bnl_nasa_hyspiri_california_airborne_campaign_ground_reflectance_nirs": {
     "url": "https://data.ecosis.org/dataset/3c43dcb1-feb3-4a8b-8d34-fb493c2dba2e/resource/2874cc96-3343-4124-bd05-89b8082f78f0/download/uw-bnl_nasa_hyspiri_airborne_campaign_ground_cal_target_spectra_spectral_measurements.csv",
@@ -829,10 +831,10 @@
     "filename": "2024_LakeFireEndmembers.csv",
     "resource_id": "0adc5d32-234b-43d4-8807-7b10130cafd6",
     "sample_column": "date",
-    "metadata_columns": {},
-    "target_columns": {
+    "metadata_columns": {
       "elevation": "elevation"
     },
+    "target_columns": {},
     "filter_notnull": "elevation",
     "child": true
   }

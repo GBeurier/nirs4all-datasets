@@ -385,36 +385,17 @@ fn generate(root: &Path) -> Result<Value> {
         );
         if let Some(recipe) = ecosis.get(id) {
             let mut recipe = object(recipe)?.clone();
-            // The provider file may still label identifiers and covariates as
-            // responses. Preserve their original input names for IO metadata.
-            for field in array(&descriptor["variables"])? {
-                if field["role"] != "metadata" {
-                    continue;
-                }
-                let name = string(&field["name"])?;
-                let Some(column) = recipe
-                    .get_mut("target_columns")
-                    .and_then(Value::as_object_mut)
-                    .and_then(|m| m.shift_remove(name))
-                else {
-                    continue;
-                };
-                if !matches!(
-                    field["semantic_role"].as_str(),
-                    Some("derived" | "provenance")
-                ) {
-                    let mapping = recipe
-                        .get_mut("metadata_columns")
-                        .and_then(Value::as_object_mut)
-                        .ok_or("missing metadata mapping")?;
-                    if mapping
-                        .insert(name.into(), column.clone())
-                        .is_some_and(|prior| prior != column)
+            // Explicit provider mappings are shared by all clients. Detect drift
+            // before a host can select a metadata column as a response.
+            if let Some(targets) = recipe.get("target_columns") {
+                for name in object(targets)?.keys() {
+                    if !array(&descriptor["variables"])?
+                        .iter()
+                        .any(|field| field["name"] == *name && field["role"] == "target")
                     {
-                        return Err(invalid(format!(
-                            "{id}: conflicting provider metadata for {name}"
-                        ))
-                        .into());
+                        return Err(
+                            invalid(format!("{id}: review EcoSIS target mapping {name}")).into(),
+                        );
                     }
                 }
             }
