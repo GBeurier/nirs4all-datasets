@@ -30,8 +30,9 @@ The [native profile](../NATIVE.md) opens verified standard copies for all 332
 public entries. It supports original-to-table preparation for 87 of them.
 The other 245 require separately prepared tables. No data are served by Pages.
 Public curves cover 1,035 source blocks. The 779 PCA views cover 317 public
-entries. The smallest blocks can have too few independent rows for two
-components. Historical qualification manifests identify their original files.
+entries. Of the other 256 blocks, 182 have fewer than three rows. The 74
+remaining dairy blocks each repeat a single standardized spectrum. Their
+458 rows have zero within-block variance. Historical qualification manifests identify their original files.
 The site applies the reviewed variable dictionary and 25 refreshed statistical
 summaries, and identifies the scope of the historical hashes on revised cards.
 
@@ -81,7 +82,8 @@ cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml
 ```
 
 The statistics job requires a matching nirs4all Methods shared library
-(`N4M_LIBRARY_PATH`) and the unchanged local raw files. It uses Methods
+(`N4M_LIBRARY_PATH`) and the unchanged local raw files. Place the 74 dairy X tables listed
+in the statistics register under `$prepared/dairy_carbohydrates_ftir/`. It uses Methods
 summary, centered PCA and Pearson correlation. Only the signed Manitoba
 derivative channels may use a constant translation to avoid extreme dynamic
 range from near-zero roundoff in the centered operations. Spectral summaries

@@ -159,6 +159,9 @@ fn spectra(ctx: &Context, x: &[f64], axis: &[f64], derivative: bool) -> Result<V
         MatrixRef::row_major(&sample, sample.len() / axis.len(), axis.len())?,
         2,
     )?;
+    if !pca.full_moments[0].is_finite() || pca.full_moments[0] <= 0.0 {
+        return Err("PCA requires positive finite variance".into());
+    }
     let ratio = pca
         .eigenvalues
         .iter()
@@ -192,6 +195,69 @@ fn spectra(ctx: &Context, x: &[f64], axis: &[f64], derivative: bool) -> Result<V
         json!({"curve":curve,"score_plot":{"points":points,"explained_variance_ratio":ratio},"pca":{"sample_size":pca.scores.rows,"sampling_stride":stride,"components":2,"explained_variance_ratio":ratio}}),
     )
 }
+// Check the missing dairy projections at native precision. Each block has
+// distinct observation IDs but duplicates one spectrum on its own grid.
+fn verify_dairy_blocks(base: &Path) -> Result<Value> {
+    let id = "dairy_carbohydrates_ftir";
+    let root = Path::new("datasets").join(id);
+    let card = load(root.join("card.json"))?;
+    let manifest = load(root.join("manifest.json"))?;
+    let mut blocks = json!({});
+    for source in card["sources"].as_array().ok_or("Missing source blocks")? {
+        let n = source["n_observations"]
+            .as_u64()
+            .ok_or("Missing row count")? as usize;
+        if n < 3 || source["spectral"]["score_plot"].is_object() {
+            continue;
+        }
+        let key = source["source_id"].as_str().ok_or("Missing source name")?;
+        let name = format!("{key}.csv");
+        let file = manifest["files"]
+            .as_array()
+            .ok_or("Missing manifest")?
+            .iter()
+            .find(|f| f["path"] == format!("raw/{name}"))
+            .ok_or("Unlisted source")?;
+        let digest = file["sha256"].as_str().ok_or("Missing source digest")?;
+        let bytes = verified(&base.join(id).join(&name), digest)?;
+        let mut reader = csv::ReaderBuilder::new()
+            .delimiter(b';')
+            .from_reader(bytes.as_slice());
+        let axis = reader
+            .headers()?
+            .iter()
+            .skip(1)
+            .map(str::parse::<f64>)
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        let mut x = Vec::new();
+        let mut keys = HashSet::new();
+        for row in reader.records() {
+            let row = row?;
+            if row[0].is_empty() || !keys.insert(row[0].to_owned()) {
+                return Err(format!("Duplicate or empty observation in {name}").into());
+            }
+            for value in row.iter().skip(1) {
+                x.push(value.parse::<f64>()?);
+            }
+        }
+        if keys.len() != n
+            || source["n_variables"] != axis.len()
+            || !x.iter().all(|v| v.is_finite())
+        {
+            return Err(format!("Invalid block {name}").into());
+        }
+
+        if axis.is_empty()
+            || x.chunks_exact(axis.len())
+                .any(|row| row != &x[..axis.len()])
+        {
+            return Err(format!("Review the changed spectrum population in {name}").into());
+        }
+        blocks[key] = json!({"pca":{"status":"constant_spectra","rows":n,"source_sha256":digest}});
+    }
+    Ok(json!({"sources":blocks}))
+}
+
 fn main() -> Result<()> {
     let base = PathBuf::from(
         std::env::args_os()
@@ -448,6 +514,7 @@ fn main() -> Result<()> {
         }
         records[id] = json!({"variables":vars,"sources":{},"y_sha256":expected});
     }
+    records["dairy_carbohydrates_ftir"] = verify_dairy_blocks(&base)?;
     fs::write(
         "catalog/display/reviewed-statistics.json",
         serde_json::to_string(&records)? + "\n",

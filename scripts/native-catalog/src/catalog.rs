@@ -7,6 +7,9 @@ use std::{collections::BTreeSet, fs, path::Path};
 pub fn check(root: &Path, index: &Value) -> Result<()> {
     let dir = root.join("catalog/datasets");
     let bank: Value = yaml_serde::from_slice(&fs::read(dir.with_extension("yaml"))?)?;
+    let domains: Value =
+        yaml_serde::from_slice(&fs::read(root.join("catalog/application_domains.yaml"))?)?;
+    let assignments = object(&domains["datasets"])?;
     let entries = object(&index["datasets"])?;
     let names = fs::read_dir(&dir)?
         .map(|entry| Ok(entry?.path()))
@@ -23,6 +26,15 @@ pub fn check(root: &Path, index: &Value) -> Result<()> {
         let id = string(&row["id"])?;
         if !ids.insert(id) || !files.contains(id) || !entries.contains_key(id) {
             return Err(invalid(format!("Unexpected or duplicate entry {id}")).into());
+        }
+        if !assignments.contains_key(id)
+            || assignments[id]["primary"] != row["application_domain"]
+            || !array(&domains["domains"])?.contains(&row["application_domain"])
+        {
+            return Err(invalid(format!(
+                "Missing or inconsistent application domain for {id}"
+            ))
+            .into());
         }
         let entry = &entries[id];
         let descriptor = &entry["descriptor"];
@@ -86,7 +98,8 @@ pub fn check(root: &Path, index: &Value) -> Result<()> {
             return Err(invalid(format!("Catalog row disagrees with {id}")).into());
         }
     }
-    if ids != files
+    if assignments.len() != ids.len()
+        || ids != files
         || entries.len() != ids.len()
         || index["n_datasets"] != ids.len()
         || bank["n_datasets"] != ids.len()

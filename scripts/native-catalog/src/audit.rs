@@ -713,6 +713,17 @@ fn check_signals(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
             }
         }
         let plot = &spectral["score_plot"];
+        if row["tier"] == "public" && observations >= 3 && !truth(&plot["points"]) {
+            let reason = &spectral["pca"];
+            require(
+                reason["status"] == "constant_spectra"
+                    && reason["rows"] == observations
+                    && reason["source_sha256"]
+                        .as_str()
+                        .is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())),
+                "Missing public PCA without a verified constant spectrum block",
+            )?;
+        }
         if truth(&plot["points"]) {
             pca += 1;
             let points = array(&plot["points"])?;

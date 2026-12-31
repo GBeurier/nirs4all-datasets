@@ -2826,6 +2826,14 @@ function ScientificReview({ review, topic }) {
         </Panel>
     );
 }
+function projectionLimit(source) {
+    if (source?.spectral?.pca?.status === "constant_spectra")
+        return "Every row in this block contains the same standardized spectrum. PCA requires variation between spectra.";
+    if (source?.n_observations > 0 && source.n_observations < 3)
+        return "Two centered principal components require at least three observations. This source has " + source.n_observations + ".";
+    return null;
+}
+
 function Overview({ r, d, source, declared, target, targets, sourcePicker, targetPicker }) {
     const meta = d.card,
         sp = source?.spectral || {},
@@ -2892,7 +2900,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                         <Distribution v={target} summary />
                     </Panel>
                 )}
-                {p?.points?.length > 0 && (
+                {(p?.points?.length > 0 || (r.tier === "public" && projectionLimit(source))) && (
                     <Panel
                         title="PCA projection"
                         icon={ChartScatter}
@@ -2903,7 +2911,11 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                         }
                     >
                         <ChartPicker label="PCA source" picker={sourcePicker} axis="X" />
-                        <Projection projection={p} filtered={published && r.tier === "private" && !!p.grid} />
+                        {p?.points?.length ? (
+                            <Projection projection={p} filtered={published && r.tier === "private" && !!p.grid} />
+                        ) : (
+                            <p className="fine" role="status">{projectionLimit(source)}</p>
+                        )}
                     </Panel>
                 )}
                 {hasCorrelations && (
@@ -3028,6 +3040,9 @@ function Signals({ r, d, source: s, declared, target }) {
                     data={{ spacing: sp.spacing, curve: sp.curve, declared }}
                 />
             </Panel>
+            {r.tier === "public" && !p?.points?.length && projectionLimit(s) && (
+                <p className="fine" role="status">{projectionLimit(s)}</p>
+            )}
             {p?.points?.length > 0 && (
                 <Panel title="Principal components" icon={ChartScatter}>
                     <PcaScatter

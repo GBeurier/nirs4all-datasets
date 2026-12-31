@@ -286,7 +286,7 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
     }
     let id = required_text(descriptor, "id")?;
     let fields = list(&descriptor["variables"]);
-    let mut changed = truth(stats) || truth(review);
+    let mut changed = truth(&stats["variables"]) || truth(review);
     let mut numeric = BTreeSet::new();
     let mut targets = Vec::new();
     let mut metadata = Vec::new();
@@ -320,9 +320,22 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
         }
     }
     if !changed {
+        if let Some(sources) = card["sources"].as_array_mut() {
+            for source in sources {
+                let pca = &stats["sources"][required_text(source, "source_id")?]["pca"];
+                if pca["status"] == "constant_spectra" {
+                    if source["n_observations"] != pca["rows"]
+                        || truth(&source["spectral"]["score_plot"])
+                    {
+                        return Err(format!("{id}: PCA population changed").into());
+                    }
+                    source["spectral"]["pca"] = pca.clone();
+                }
+            }
+        }
         return Ok(());
     }
-    if truth(stats) {
+    if truth(&stats["y_sha256"]) {
         let table = if truth(review) {
             &review["replacements"]["Y.csv"]["sha256"]
         } else {

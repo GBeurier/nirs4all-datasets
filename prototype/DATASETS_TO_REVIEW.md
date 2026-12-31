@@ -8,6 +8,15 @@ The Manitoba plot-level edition has its own entry. The Lyonia hold follows the l
 decision, which records a successful reconstruction. Its release requires a review of the
 matching edition. The older acquisition incident below is historical.
 
+**S0452 · dairy carbohydrates** · Check the original workbook extraction for the
+74 blocks with three or more observations and no PCA. In the verified standard
+tables, each of these blocks repeats a single spectrum across its distinct
+observation IDs. Together they account for 458 rows. The block IDs and input
+hashes are recorded under `dairy_carbohydrates_ftir` in
+[reviewed statistics](../catalog/display/reviewed-statistics.json).
+Check whether repeated profiles reflect the original instrument exports or
+the conversion before using these observations as replicates.
+
 ## Original request
 
 30 December 2026 · [December source register](https://github.com/dcornet/nirs4all-datasets_pdf/tree/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/abc) · [Catalog identifiers](../catalog/studies.json)

@@ -116,7 +116,8 @@ table_smoke <- function() {
     ds$dataset_id == id, nrow(x) == 2, is.data.frame(x),
     identical(names(x)[1:5], c("485", "560", "660", "830", "1650")),
     is.na(x[1L, "660"]), x[2L, "660"] == 0.8,
-    identical(x$Treatment, c(1, 3)), identical(x$raw_Treatment, c("Control", "Insecticide")),
+    identical(proof$target_types$Treatment, "categorical"),
+    identical(x$Treatment, c("1", "3")), identical(x$raw_Treatment, c("Control", "Insecticide")),
     identical(x$observation_id, paste0(id, c("_000001", "_000002"))),
     identical(x$sample_id, x$observation_id), identical(x$PLOT, c("1", "2")),
     identical(ds$spec$sources[[1L]]$input, basename(ds$csv)),
@@ -148,7 +149,7 @@ table_smoke <- function() {
   ), file.path(root, "RooftopDCReflectance.csv"))
   b <- n4ds_get(boreal, path = root, output_dir = file.path(root, "boreal"))$data
   stopifnot(identical(b$sample_id, c("101", "101")), !anyDuplicated(b$observation_id),
-            identical(b$Genus, c("2", "2")), identical(b$Individual, c(1, 2)))
+            identical(b$Genus, c("2", "2")), identical(b$Individual, c("1", "2")))
 
   rejected <- function(expr) inherits(try(expr, silent = TRUE), "try-error")
   failed <- file.path(root, "failed")

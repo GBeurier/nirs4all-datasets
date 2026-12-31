@@ -45,6 +45,7 @@ const task = (d) =>
         .sort()
         .join("+") || null;
 const readYaml = (p) => yaml.parse(read(p), { uniqueKeys: true });
+const domains = readYaml("catalog/application_domains.yaml").datasets;
 const changed = new Set(
     execFileSync(
         "git",
@@ -288,9 +289,7 @@ for (const id of [slug, potato]) {
         is_stale: false,
         publishable: true,
         analysis_scope: "Reviewed source summaries",
-        application_domain: film
-            ? "Polymers & manufactured materials"
-            : "Agriculture",
+        application_domain: domains[id].primary,
     };
     bank.set(
         id,
