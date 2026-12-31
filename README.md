@@ -127,7 +127,9 @@ ds.to_nirs4all()                         # a SpectroDataset, to change it before
 ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
-The catalog includes 773 structured datasets and 245 source records. Across the bank, 330 public-origin recipes support local assembly.
+The published catalog includes 772 structured cards and 245 source records, including 18 archive notices.
+Python provides local assembly recipes for 330 public datasets. The [native API](docs/NATIVE.md)
+can request originals for 327 of them and prepare portable tables for 33.
 For the malaria database, provide your own guestbook responses or the files you obtained from Harvard.
 Use `get(id, path=...)` for local preparation, `output="raw"` for original files, or
 `output="standard", out_dir="export"` for versioned CSV, PNG and NPY exports.
