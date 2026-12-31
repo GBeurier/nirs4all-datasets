@@ -5,6 +5,13 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
+## [0.7.0] - 2026-12-31
+
+- Require textual observation keys for standard reference tables. Update 66 table editions and reject unkeyed targets. Apply the reviewed scientific roles, units and exclusions across the original 773 descriptors.
+- Prepare the FTIR-Plastics measurement archive and Manitoba plot-level edition 3 in Rust. Keep disputed labels masked, preserve source-specific axes and expose validation groups.
+- Compute reviewed statistics with nirs4all Methods, generate the landing charts from the displayed catalog and distinguish published results from local evaluations. Link 1,661 reported values on 27 records.
+- Verify both catalog indexes against the descriptor inventory in Rust. Keep private reference inventories outside the public distribution.
+
 ## [0.6.1] - 2026-12-31
 
 - Read verified local standard tables for 330 public datasets across 1,024 sources in Rust, R, Octave, WASM and the optional Python binding. Keep upstream and local digests separate. Report the identity policy, target pairing and differences between declared and observed dimensions.

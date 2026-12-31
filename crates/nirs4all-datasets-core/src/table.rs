@@ -222,7 +222,7 @@ mod tests {
                 assert_eq!(req.route.resources.len(), 2);
             }
         }
-        assert_eq!(counts, (327, 235, 1066));
+        assert_eq!(counts, (329, 237, 1068));
     }
 
     #[test]

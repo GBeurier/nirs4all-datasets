@@ -1,0 +1,186 @@
+{
+  "alignment": {
+    "identity": {
+      "method": "observation",
+      "sample_id_available": false,
+      "source_columns": [],
+      "status": "unavailable"
+    },
+    "n_observation_groups": 6000,
+    "n_observations_total": 6000,
+    "n_samples": null,
+    "sample_id_available": false
+  },
+  "assets": [],
+  "curation": {
+    "identity": {
+      "method": "observation",
+      "sample_id_available": false,
+      "source_columns": [],
+      "status": "unavailable"
+    }
+  },
+  "governance": {
+    "access_policy": "Open measurements at the pinned Zenodo origin.",
+    "anonymization_status": "Public deposit observation codes retained.",
+    "consent_ethics_status": "Industrial polymer specimens.",
+    "license": "CC-BY-4.0",
+    "owner_steward": "Original FTIR-Plastics deposit authors",
+    "permitted_use": "Reuse under CC BY 4.0.",
+    "redistribution_rights": "Reuse under CC BY 4.0 with attribution and identification of changes."
+  },
+  "identity": {
+    "description": "ATR-FTIR percent transmittance for six industrial plastic polymers, with separate native grids for the 4 and 8 cm⁻¹ instrumental resolutions. Each block contains 3,000 published aggregate spectra. Polymer labels are usable where the matching individual instrument export corroborates the aggregate profile.",
+    "domain": "Polymers and microplastics",
+    "id": "zenodo_ftir_plastics",
+    "keywords": [
+      "FTIR",
+      "ATR",
+      "plastics",
+      "polymers",
+      "transmittance"
+    ],
+    "name": "FTIR-Plastics C4 and C8",
+    "tier": "public"
+  },
+  "integrity": {
+    "processing_hash": "49f1882b9942540a29b50d7c026916e5d5b60db48e87a3ed4dc9bf3ff06f19f3"
+  },
+  "protocol_version": "native-1",
+  "provenance": {
+    "contributor": "Octavio Villegas Camacho, Roberto Alejo Eleuterio, Iván Francisco Valencia, Everardo Granda Gutiérrez, Sonia Martínez Gallegos and Javier Illescas",
+    "conversion_status": "partial",
+    "ingest_reader": "nirs4all-datasets-core FTIR-Plastics",
+    "ingest_reader_version": "1.0.0",
+    "raw_sha256": [
+      "c8a5a378efcff70e959cfe7af26d7e7131e2508043ee99675328e582aa7b8dd9"
+    ],
+    "reference_method": "Published polymer labels reconciled by polymer and sample number against individual instrument exports.",
+    "warnings": [
+      "The native wavenumber grids differ. The nominal 4 and 8 cm⁻¹ instrumental resolutions describe the acquisitions.",
+      "Each resolution has seven aggregate profiles that disagree with the keyed instrument export. Six match another export in the same class and one differs at the final coordinate only. All spectra are retained and only the fourteen disputed polymer labels are masked.",
+      "Percent transmittance is preserved as published, including the 5,069,036 C4 and 2,576,694 C8 values above 100%. The export comparison verifies consistency and leaves radiometric accuracy unassessed.",
+      "Keep group_id intact across evaluation partitions. Groups combine exact aggregate profile duplicates within each resolution and homologous source codes across resolutions transitively, as a precaution. Each resolution has 2,046 groups among verified rows. Physical fragment identity is unavailable.",
+      "Exclude source codes and all identity or provenance fields from the predictors. The source observation code embeds the polymer label.",
+      "The paper points to Zenodo record 11176740 for documentation. The data are in record 10736650, with DOI 10.5281/zenodo.10736650."
+    ]
+  },
+  "schema_version": "2.0",
+  "sources": [
+    {
+      "assets": [],
+      "axis_max": 4000.6045,
+      "axis_min": 399.1927,
+      "axis_unit": "cm-1",
+      "instrument_name": "FT/IR-6700 with ATR PRO 4X",
+      "modality": "MIR",
+      "n_observations": 3000,
+      "n_variables": 3736,
+      "name": "C4",
+      "signal_type": "transmittance%",
+      "source_id": "X1",
+      "spectral": {},
+      "vendor": "JASCO",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 4001.5688,
+      "axis_min": 399.1927,
+      "axis_unit": "cm-1",
+      "instrument_name": "FT/IR-6700 with ATR PRO 4X",
+      "modality": "MIR",
+      "n_observations": 3000,
+      "n_variables": 1869,
+      "name": "C8",
+      "signal_type": "transmittance%",
+      "source_id": "X2",
+      "spectral": {},
+      "vendor": "JASCO",
+      "warnings": []
+    }
+  ],
+  "splits": [],
+  "variable_join_key": "observation_id",
+  "variables": [
+    {
+      "classes": [
+        "PET",
+        "HDPE",
+        "PVC",
+        "LDPE",
+        "PP",
+        "PS"
+      ],
+      "name": "polymer",
+      "original_name": "Polymer",
+      "role": "target",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "name": "original_observation_code",
+      "original_name": "IDE",
+      "role": "metadata",
+      "semantic_role": "identifier",
+      "type": "identifier"
+    },
+    {
+      "name": "source_sample_number",
+      "original_name": "Sample",
+      "role": "metadata",
+      "semantic_role": "identifier",
+      "type": "identifier"
+    },
+    {
+      "name": "technique",
+      "original_name": "Technic",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "name": "scan_count",
+      "original_name": "BR",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "name": "resolution_cm_1",
+      "original_name": "RST",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric",
+      "unit": "cm-1"
+    },
+    {
+      "classes": [
+        "match",
+        "conflict"
+      ],
+      "name": "profile_match",
+      "role": "metadata",
+      "semantic_role": "derived",
+      "type": "categorical"
+    },
+    {
+      "name": "group_id",
+      "role": "metadata",
+      "semantic_role": "identifier",
+      "type": "identifier"
+    }
+  ],
+  "versions": {
+    "content": "1.0.0",
+    "schema_protocol": "2.0"
+  },
+  "warnings": [
+    "The native wavenumber grids differ. The nominal 4 and 8 cm⁻¹ instrumental resolutions describe the acquisitions.",
+    "Each resolution has seven aggregate profiles that disagree with the keyed instrument export. Six match another export in the same class and one differs at the final coordinate only. All spectra are retained and only the fourteen disputed polymer labels are masked.",
+    "Percent transmittance is preserved as published, including the 5,069,036 C4 and 2,576,694 C8 values above 100%. The export comparison verifies consistency and leaves radiometric accuracy unassessed.",
+    "Keep group_id intact across evaluation partitions. Groups combine exact aggregate profile duplicates within each resolution and homologous source codes across resolutions transitively, as a precaution. Each resolution has 2,046 groups among verified rows. Physical fragment identity is unavailable.",
+    "Exclude source codes and all identity or provenance fields from the predictors. The source observation code embeds the polymer label.",
+    "The paper points to Zenodo record 11176740 for documentation. The data are in record 10736650, with DOI 10.5281/zenodo.10736650."
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "fileProperty": "cr:fileProperty",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "repeated": "cr:repeated",
+    "sc": "https://schema.org/",
+    "sha256": "sha256",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "citeAs": "Villegas Camacho, Octavio; Alejo Eleuterio, Roberto; Francisco Valencia, Iván; Granda Gutiérrez, Everardo; Martínez Gallegos, Sonia; Illescas, Javier (2024). FTIR-Plastics: a Fourier Transform Infrared Spectroscopy dataset for the six most prevalent industrial plastic polymers. Zenodo. https://doi.org/10.5281/zenodo.10736650",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "description": "ATR-FTIR percent transmittance for six industrial plastic polymers, with separate native grids for the 4 and 8 cm⁻¹ instrumental resolutions. Each block contains 3,000 published aggregate spectra. Polymer labels are usable where the matching individual instrument export corroborates the aggregate profile. Standard CSV profile generated locally by n4ds. The source archive has a separate checksum.",
+  "distribution": [
+    {
+      "@id": "file/X1.csv",
+      "@type": "cr:FileObject",
+      "encodingFormat": "text/csv",
+      "name": "X1.csv",
+      "sha256": "9ccdf9f3b44a4c6cbeb4d97af98b721870624d7bf8449831709b8fcfcc890d29"
+    },
+    {
+      "@id": "file/X2.csv",
+      "@type": "cr:FileObject",
+      "encodingFormat": "text/csv",
+      "name": "X2.csv",
+      "sha256": "f2ec54f9c5815b90636c945434525f366fb971b07d873a3ad87c2a6eb68e5e5a"
+    },
+    {
+      "@id": "file/M.csv",
+      "@type": "cr:FileObject",
+      "encodingFormat": "text/csv",
+      "name": "M.csv",
+      "sha256": "6b80255d495336ef692b6728ddcc3ddd5f56623059e213d07dbcd7245addbfa5"
+    },
+    {
+      "@id": "file/Y.csv",
+      "@type": "cr:FileObject",
+      "encodingFormat": "text/csv",
+      "name": "Y.csv",
+      "sha256": "26489f130cfefa38441493def104fc2523dce1fd673b5f8667cd82dbfb0ddd9e"
+    }
+  ],
+  "keywords": [
+    "FTIR",
+    "ATR",
+    "plastics",
+    "polymers",
+    "transmittance"
+  ],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "name": "FTIR-Plastics C4 and C8",
+  "recordSet": [
+    {
+      "@id": "variables",
+      "@type": "cr:RecordSet",
+      "field": [
+        {
+          "@id": "variables/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Observation identity",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/Y.csv"
+            }
+          }
+        },
+        {
+          "@id": "variables/polymer",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "target",
+          "name": "polymer",
+          "source": {
+            "extract": {
+              "column": "polymer"
+            },
+            "fileObject": {
+              "@id": "file/Y.csv"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "variables/observation_id"
+      },
+      "name": "variables"
+    },
+    {
+      "@id": "metadata",
+      "@type": "cr:RecordSet",
+      "field": [
+        {
+          "@id": "metadata/observation_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "Observation identity",
+          "name": "observation_id",
+          "source": {
+            "extract": {
+              "column": "observation_id"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/original_observation_code",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "metadata",
+          "name": "original_observation_code",
+          "source": {
+            "extract": {
+              "column": "original_observation_code"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/source_sample_number",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "metadata",
+          "name": "source_sample_number",
+          "source": {
+            "extract": {
+              "column": "source_sample_number"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/technique",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "metadata",
+          "name": "technique",
+          "source": {
+            "extract": {
+              "column": "technique"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/scan_count",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "metadata",
+          "name": "scan_count",
+          "source": {
+            "extract": {
+              "column": "scan_count"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/resolution_cm_1",
+          "@type": "cr:Field",
+          "dataType": "sc:Float",
+          "description": "metadata (cm-1)",
+          "name": "resolution_cm_1",
+          "source": {
+            "extract": {
+              "column": "resolution_cm_1"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/profile_match",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "metadata",
+          "name": "profile_match",
+          "source": {
+            "extract": {
+              "column": "profile_match"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        },
+        {
+          "@id": "metadata/group_id",
+          "@type": "cr:Field",
+          "dataType": "sc:Text",
+          "description": "metadata",
+          "name": "group_id",
+          "source": {
+            "extract": {
+              "column": "group_id"
+            },
+            "fileObject": {
+              "@id": "file/M.csv"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "metadata/observation_id"
+      },
+      "name": "metadata"
+    }
+  ],
+  "url": "https://zenodo.org/records/10736650",
+  "version": "1.0.0"
+}

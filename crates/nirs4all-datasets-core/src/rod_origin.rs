@@ -12,12 +12,7 @@ use crate::hash::sha256_hex_bytes;
 use crate::{Error, Result};
 
 const BASE_URL: &str = "https://solsa.crystallography.net/rod/";
-const TARGETS: [&str; 4] = [
-    "mineral_name",
-    "chemical_formula_sum",
-    "compound_source",
-    "rod_database_code",
-];
+const TARGET: &str = "mineral_name";
 
 struct AxisProfile {
     label: &'static str,
@@ -155,8 +150,8 @@ fn assemble(
         .filter(|variable| variable["role"] == "target")
         .filter_map(|variable| variable["name"].as_str())
         .collect();
-    if targets != TARGETS {
-        return Err(invalid("Declared Raman mineral targets changed"));
+    if targets != [TARGET] {
+        return Err(invalid("Expected mineral_name as the sole declared target"));
     }
     let metadata_columns: Vec<_> = variables
         .iter()
@@ -184,7 +179,7 @@ fn assemble(
             .chain(metadata_columns.iter().copied()),
     )
     .map_err(invalid)?;
-    y.write_record(std::iter::once("observation_id").chain(targets))
+    y.write_record(["observation_id", TARGET])
         .map_err(invalid)?;
     let mut common_axis = Vec::new();
     for file in files {
@@ -255,20 +250,22 @@ fn assemble(
                     "spectroscopy_type" => "Raman",
                     "axis_status" => "real_common_axis_subset",
                     "interpolation_applied" => "false",
+                    "compound_source" => field(&record, "chemical_compound_source")?,
+                    "rod_database_code" => sample,
                     name => field(&record, name)?,
                 })
             })
             .collect::<Result<Vec<_>>>()?;
         m.write_record(provenance.into_iter().chain(extra))
             .map_err(invalid)?;
-        y.write_record([
-            observation.as_str(),
-            field(&record, "chemical_name_mineral")?,
-            field(&record, "chemical_formula_sum")?,
-            field(&record, "chemical_compound_source")?,
-            sample,
-        ])
-        .map_err(invalid)?;
+        let mineral = field(&record, "chemical_name_mineral")?;
+        let target = if mineral.trim().eq_ignore_ascii_case("unknown_mineral") {
+            ""
+        } else {
+            mineral
+        };
+        y.write_record([observation.as_str(), target])
+            .map_err(invalid)?;
         let values = signal.values.iter().map(|point| point.to_string());
         x.write_record(std::iter::once(observation).chain(values))
             .map_err(invalid)?;
@@ -318,37 +315,51 @@ mod tests {
     use super::*;
 
     #[test]
-    fn projects_formats_rod_records_with_mineral_targets_and_native_identities() {
+    fn projects_formats_rod_records_with_only_mineral_as_target() {
         let profile = AxisProfile {
             label: "synthetic-axis",
             sha256: "a4b23c908ea257cbd55554c9fbf3267cb369889cc099e2addaf715f8dfec0c13",
         };
         let descriptor = json!({
-            "sources":[{"source_id":"X","axis_unit":"cm-1","n_variables":2,"n_observations":1}],
+            "sources":[{"source_id":"X","axis_unit":"cm-1","n_variables":2,"n_observations":2}],
             "ids":{"sample_id_available":true},
             "variables":[
                 {"name":"mineral_name","role":"target"},
-                {"name":"chemical_formula_sum","role":"target"},
-                {"name":"compound_source","role":"target"},
-                {"name":"rod_database_code","role":"target"},
+                {"name":"chemical_formula_sum","role":"metadata","semantic_role":"provenance"},
+                {"name":"compound_source","role":"metadata","semantic_role":"provenance"},
+                {"name":"rod_database_code","role":"metadata","semantic_role":"identifier"},
                 {"name":"axis_digest","role":"metadata"},
                 {"name":"chemical_name_mineral","role":"metadata"}
             ]
         });
         let file = BrowserFile {
             name: "3500102.rod".into(),
-            bytes: b"data_3500102\n_chemical_name_mineral Corundum\n_chemical_formula_sum 'Al2 O3'\nloop_\n_raman_spectrum.raman_shift\n_raman_spectrum.intensity\n50.5 10\n51.5 20\n".to_vec(),
+            bytes: b"data_3500102\n_chemical_name_mineral Corundum\n_chemical_formula_sum 'Al2 O3'\n_chemical_compound_source Natural\nloop_\n_raman_spectrum.raman_shift\n_raman_spectrum.intensity\n50.5 10\n51.5 20\n".to_vec(),
         };
-        let tables = assemble("sample", &[&file], &descriptor, &profile).unwrap();
+        let unknown = BrowserFile {
+            name: "0000123.rod".into(),
+            bytes: b"data_0000123\n_chemical_name_mineral unknown_mineral\nloop_\n_raman_spectrum.raman_shift\n_raman_spectrum.intensity\n50.5 21\n51.5 11\n".to_vec(),
+        };
+        let files = [&file, &unknown];
+        let tables = assemble("sample", &files, &descriptor, &profile).unwrap();
         assert_eq!(
             tables[0].bytes,
-            b"observation_id;50.5;51.5\nsample_3500102;10;20\n"
+            b"observation_id;50.5;51.5\nsample_3500102;10;20\nsample_0000123;21;11\n"
         );
-        assert_eq!(tables[2].bytes, b"observation_id;mineral_name;chemical_formula_sum;compound_source;rod_database_code\nsample_3500102;Corundum;Al2 O3;;3500102\n");
-        assert!(String::from_utf8_lossy(&tables[1].bytes).contains(";synthetic-axis;Corundum\n"));
+        assert_eq!(
+            tables[1].bytes,
+            b"dataset_id;observation_id;sample_id;source_file;source_url;chemical_formula_sum;compound_source;rod_database_code;axis_digest;chemical_name_mineral\nsample;sample_3500102;3500102;3500102.rod;https://solsa.crystallography.net/rod/;Al2 O3;Natural;3500102;synthetic-axis;Corundum\nsample;sample_0000123;0000123;0000123.rod;https://solsa.crystallography.net/rod/;;;0000123;synthetic-axis;unknown_mineral\n"
+        );
+        assert_eq!(
+            tables[2].bytes,
+            b"observation_id;mineral_name\nsample_3500102;Corundum\nsample_0000123;\n"
+        );
+        let mut obsolete_descriptor = descriptor.clone();
+        obsolete_descriptor["variables"][3]["role"] = json!("target");
+        assert!(assemble("sample", &files, &obsolete_descriptor, &profile).is_err());
         assert!(assemble(
             "sample",
-            &[&file],
+            &files,
             &descriptor,
             &AxisProfile {
                 label: "different-axis",

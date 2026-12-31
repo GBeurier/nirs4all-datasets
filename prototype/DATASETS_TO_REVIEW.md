@@ -1,5 +1,15 @@
 # Dataset review for Denis
 
+## 31 December follow-up
+
+The [edition review](../docs/maintenance/december-2026.md) supersedes the earlier requests below.
+The FTIR measurement archive is linked as S0446. The fourteen disputed labels are masked.
+The Manitoba plot-level edition has its own entry. The Lyonia hold follows the latest curation
+decision, which records a successful reconstruction. Its release requires a review of the
+matching edition. The older acquisition incident below is historical.
+
+## Original request
+
 30 December 2026 · [December source register](https://github.com/dcornet/nirs4all-datasets_pdf/tree/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/abc) · [Catalog identifiers](../catalog/studies.json)
 
 Start with the seven empty source blocks, the five restricted records and the six disagreements on access. S identifiers link to the original provider. For each correction, please give the identifier, source version, evidence locator and decision. For a recovered matrix include the block key, dimensions, axis unit and file digest. Keep raw files and credentials off Git. Different sections can refer to the same record.

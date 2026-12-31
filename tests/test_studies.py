@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import pytest
 from typer.testing import CliRunner
 
-from nirs4all_datasets import get, studies
+from nirs4all_datasets import get, native, studies
 from nirs4all_datasets.cli import app
 from nirs4all_datasets.public_pull import available
 from nirs4all_datasets.retrieval import retrieve
@@ -21,10 +21,12 @@ def test_study_routes_and_evidence():
     rows = studies.search()
     keys = {row["id"] for row in rows}
     assert len(keys) == len(rows) == 776
-    assert len(studies.search(access="open recipe")) == 235
-    assert sum(bool(row["dataset"]) for row in rows) == 531
-    assert sum(bool(row.get("raw_count")) for row in rows) == 185
+    assert len(studies.search(access="open recipe")) == 236
+    assert sum(bool(row["dataset"]) for row in rows) == 532
+    assert sum(bool(row.get("raw_count")) for row in rows) == 186
     assert sum(r["reference"] == "Quantitative" for r in rows) == 149
+    native_recipes = {d["id"] for d in native.catalog()["datasets"] if any(source["status"] == "supported" for source in d["sources"])}
+    assert {"zenodo_ftir_plastics", "potato_manitoba_v3"} <= native_recipes
     for row in rows:
         parsed = urlsplit(row["url"])
         assert parsed.scheme in {"http", "https"} and parsed.hostname and not parsed.username and not parsed.password
@@ -33,7 +35,7 @@ def test_study_routes_and_evidence():
         assert sum(row["axes"].values()) == row["blocks"]
         assert bool(row["dataset"]) == (row["access"] == "Open recipe" or bool(row.get("manifest")))
         if row["dataset"]:
-            assert available(row["dataset"]) == (row["access"] == "Open recipe")
+            assert (available(row["dataset"]) or row["dataset"] in native_recipes) == (row["access"] == "Open recipe")
             assert (ROOT / "datasets" / row["dataset"] / "card.json").is_file()
     assert studies.resolve_study("S0688", ROOT) == "lake_sediment_loi"
     assert studies.search("specim huelva", technique="nir")[0]["id"] == "S0002"

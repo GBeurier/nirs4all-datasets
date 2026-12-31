@@ -9,6 +9,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 mod audit;
+mod catalog;
 mod pages;
 mod projection;
 
@@ -20,6 +21,7 @@ const REGISTRY: &str = "src/nirs4all_datasets/public_pull/registry.json";
 // Static original declarations extracted from the former Python-generated
 // inventory where no existing data file declares the same origin.
 const ORIGINALS: &str = "scripts/native-catalog/originals.json";
+const REVIEWED: &str = "catalog/reviewed-tables.json";
 const OUTPUT: &str = "crates/nirs4all-datasets-core/src/browser_origin_metadata.json";
 const SOIL: &str = "zenodo_neospectra_soil_nir_ccby";
 const BUTTER: &str = "padua_butter_nir";
@@ -309,9 +311,9 @@ fn standard_tables(root: &Path, id: &str, descriptor: &Value) -> Result<Vec<Valu
 
 fn generate(root: &Path) -> Result<Value> {
     let (index, index_bytes) = read(root, INDEX)?;
-    let (curated, _) = read(root, "src/nirs4all_datasets/curation_contracts.json")?;
+    catalog::check(root, &index)?;
     let mut sources = BTreeMap::new();
-    for path in [ECOSIS, MEASURED, OTHER, REGISTRY, ORIGINALS] {
+    for path in [ECOSIS, MEASURED, OTHER, REGISTRY, ORIGINALS, REVIEWED] {
         sources.insert(path, read(root, path)?);
     }
     let ecosis = &sources[ECOSIS].0;
@@ -326,7 +328,14 @@ fn generate(root: &Path) -> Result<Value> {
     let mut standardized = Map::new();
     let mut contracts = Map::new();
     for (id, entry) in object(field(&index, "datasets")?)? {
-        let Some(registration) = registry.get(id) else {
+        let Some(registration) = registry.get(id).or_else(|| {
+            declarations.get(id).filter(|r| {
+                matches!(
+                    r["module"].as_str(),
+                    Some("native_ftir_plastics" | "native_potato_manitoba_v3")
+                )
+            })
+        }) else {
             continue;
         };
         let descriptor = &entry["descriptor"];
@@ -338,7 +347,27 @@ fn generate(root: &Path) -> Result<Value> {
             id.clone(),
             json!({"descriptor": descriptor, "retrieval": retrieval}),
         );
-        standardized.insert(id.clone(), json!(standard_tables(root, id, descriptor)?));
+        let mut tables = standard_tables(root, id, descriptor)?;
+        let revision = &sources[REVIEWED].0[id];
+        if let Some(replacements) = revision.get("replacements") {
+            for (name, item) in object(replacements)? {
+                let Some(table) = tables.iter_mut().find(|t| t["name"] == *name) else {
+                    return Err(invalid(format!("{id}: missing table {name}")).into());
+                };
+                let hash = string(field(item, "sha256")?)?;
+                if !matches!(name.as_str(), "Y.csv" | "M.csv")
+                    || item["prior_sha256"] != table["sha256"]
+                    || hash.len() != 64
+                    || !hash.bytes().all(|b| b.is_ascii_hexdigit())
+                    || item["size_bytes"].as_u64().unwrap_or(0) == 0
+                {
+                    return Err(invalid(format!("{id}: incompatible review for {name}")).into());
+                }
+                table["sha256"] = json!(hash);
+                table["size_bytes"] = item["size_bytes"].clone();
+            }
+        }
+        standardized.insert(id.clone(), json!(tables));
         let (card, _) = read(root, &format!("datasets/{id}/card.json"))?;
         let identity = &card["curation"]["identity"];
         if identity["sample_id_available"] != descriptor["ids"]["sample_id_available"]
@@ -346,42 +375,49 @@ fn generate(root: &Path) -> Result<Value> {
         {
             return Err(invalid(format!("{id}: review the sample identity contract")).into());
         }
-        let curation = format!("catalog/curation/{id}.json");
-        let paired = if root.join(&curation).is_file() {
-            let (review, _) = read(root, &curation)?;
-            review["dataset_id"] == *id
-                && array(&review["mapping"])?.iter().any(|entry| {
-                    entry["operation"] == "assumed_row_pairing_to_Y"
-                        && entry["source_resource"] == "M.csv"
-                        && entry["target_resource"] == "Y.csv"
-                        && entry["original_name"] == "observation_id"
-                        && entry["M_X_order_checked"] == true
-                        && entry["independently_verified_target_ids"] == false
-                })
-        } else {
-            false
-        };
-        let target_fields = &curated["datasets"][id]["fields"]["Y"];
-        let mut categorical = Vec::new();
-        for variable in array(&descriptor["variables"])? {
-            let name = string(&variable["name"])?;
-            if variable["role"] == "target"
-                && variable["type"] == "numeric"
-                && target_fields[name]["statistical_type"] == "categorical"
-            {
-                categorical.push(name);
-            }
-        }
         contracts.insert(
             id.clone(),
             json!({
-                "categorical":categorical,
+                "categorical":[], "target_review":revision["proof"],
                 "identity": identity["method"], "columns": identity["source_columns"],
-                "sample_status": identity["status"], "paired_targets": paired,
+                "sample_status": identity["status"], "paired_targets": false,
             }),
         );
         if let Some(recipe) = ecosis.get(id) {
             let mut recipe = object(recipe)?.clone();
+            // The provider file may still label identifiers and covariates as
+            // responses. Preserve their original input names for IO metadata.
+            for field in array(&descriptor["variables"])? {
+                if field["role"] != "metadata" {
+                    continue;
+                }
+                let name = string(&field["name"])?;
+                let Some(column) = recipe
+                    .get_mut("target_columns")
+                    .and_then(Value::as_object_mut)
+                    .and_then(|m| m.shift_remove(name))
+                else {
+                    continue;
+                };
+                if !matches!(
+                    field["semantic_role"].as_str(),
+                    Some("derived" | "provenance")
+                ) {
+                    let mapping = recipe
+                        .get_mut("metadata_columns")
+                        .and_then(Value::as_object_mut)
+                        .ok_or("missing metadata mapping")?;
+                    if mapping
+                        .insert(name.into(), column.clone())
+                        .is_some_and(|prior| prior != column)
+                    {
+                        return Err(invalid(format!(
+                            "{id}: conflicting provider metadata for {name}"
+                        ))
+                        .into());
+                    }
+                }
+            }
             let mut constants = json!({"ecosis_resource_id": recipe.get("resource_id")});
             if recipe.get("child").is_some_and(|child| child == true) {
                 constants["SpectralRep"] = json!(1);

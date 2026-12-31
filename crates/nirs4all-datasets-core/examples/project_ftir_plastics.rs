@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
+//! Stage the verified Zenodo edition for catalog authoring.
+
+#[cfg(feature = "browser")]
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    use std::{env, fs, path::Path};
+
+    let args: Vec<_> = env::args_os().skip(1).collect();
+    let [archive, out] = args.as_slice() else {
+        return Err("Usage: project_ftir_plastics ARCHIVE NEW_DIRECTORY".into());
+    };
+    let out = Path::new(out);
+    if out.exists() {
+        return Err("Output directory already exists".into());
+    }
+    let parent = out
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let stage = tempfile::tempdir_in(parent)?;
+    for table in nirs4all_datasets_core::project_ftir_plastics(fs::read(archive)?)? {
+        fs::write(stage.path().join(table.name), table.bytes)?;
+    }
+    fs::rename(stage.path(), out)?;
+    Ok(())
+}
+
+#[cfg(not(feature = "browser"))]
+fn main() {
+    eprintln!("project_ftir_plastics requires the browser feature");
+    std::process::exit(2);
+}

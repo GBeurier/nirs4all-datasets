@@ -17,15 +17,19 @@ cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --audit 
 
 The output is `prototype/pages-dist/`. Serve it on loopback with `npx http-server prototype/pages-dist -a 127.0.0.1 -p 18470 -c-1`. With Playwright and Chromium available, run `node prototype/check-browser.cjs http://127.0.0.1:18470/` for the desktop and mobile checks.
 
+The [0.7.0 review](../docs/maintenance/december-2026.md) covers the current edition.
+The historical workstation review below the examples retains its original counts.
+
 ## Try it
 
 | Question | View | What to try |
 | --- | --- | --- |
-| What does the collection cover? | [Home](http://127.0.0.1:18470/) | Inspect the 13 original charts for the 772 structured datasets. Follow a scatter point to its record. The shortcuts also include eligible previews from the 227 active source records. |
+| What does the collection cover? | [Home](http://127.0.0.1:18470/) | Inspect the 13 original charts for the 774 structured datasets. Follow a scatter point to its record. The shortcuts also include eligible previews from the 226 active source records. |
 | Can I use this dataset? | [Huelva citrus leaves](http://127.0.0.1:18470/#/record/huelva_citrus_leaf_nitrogen/Overview) | Compare the reflectance envelope and Dumas nitrogen distribution. Switch the statistic, inspect a channel with arrow keys, expand the plot and open the loading snippet. |
 | How can I find related datasets? | [Catalog](http://127.0.0.1:18470/#/catalog) | Scroll through all matches as cards or a table, filter by domain and task, search for a target or export the filtered metadata to CSV. |
 | How do datasets differ? | [Compare](http://127.0.0.1:18470/#/compare) | Add up to four records from the catalog or search here. Choose a signal source per column and toggle Differences only. Median curves use independent scales. Compare bars within a single row. |
 | How do I read a cube? | [SpectroFood leek](http://127.0.0.1:18470/#/record/S0382/Overview) | Switch between the FX10 and FX17, inspect a band and open Spectra. Each camera has an example scene. The views do not assert pixel or individual correspondence. |
+| Which values did the authors report? | [Tree tissue](http://127.0.0.1:18470/#/record/dryad_tree_tissue_nsc_nir_manual/Literature) | Filter reported values by target and metric, then check the study protocol and table locator. |
 | Which prediction result applies? | [Perten cereals](http://127.0.0.1:18470/#/record/perten_cereals_nir/Results) | Compare the archived treatments for the same year contrast. Inspect the selected dimension, interval, split digest and underlying metric rows. |
 | Do records contradict each other? | [S0054](http://127.0.0.1:18470/#/record/new_dec26_s0054/Sources) | Filter by Conflict. Inspect the subject, statement, source, locator and original assertions. |
 | Which records are inactive? | [Archive](http://127.0.0.1:18470/#/archive) | Follow the CIRAD embargo, inspect a withdrawal or use the primary record linked by a duplicate. |

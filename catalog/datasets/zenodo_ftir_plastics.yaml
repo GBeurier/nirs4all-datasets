@@ -1,0 +1,178 @@
+schema_version: '2.0'
+id: zenodo_ftir_plastics
+name: FTIR-Plastics C4 and C8
+description: >-
+  ATR-FTIR percent transmittance for six industrial plastic polymers, with separate
+  native grids for the 4 and 8 cm⁻¹ instrumental resolutions. Each block contains 3,000
+  published aggregate spectra. Polymer labels are usable where the matching
+  individual instrument export corroborates the aggregate profile.
+domain: Polymers and microplastics
+keywords:
+- FTIR
+- ATR
+- plastics
+- polymers
+- transmittance
+citation: >-
+  Villegas Camacho, Octavio; Alejo Eleuterio, Roberto; Francisco Valencia, Iván;
+  Granda Gutiérrez, Everardo; Martínez Gallegos, Sonia; Illescas, Javier (2024).
+  FTIR-Plastics: a Fourier Transform Infrared Spectroscopy dataset for the six most
+  prevalent industrial plastic polymers. Zenodo. https://doi.org/10.5281/zenodo.10736650
+sources:
+- source_id: X1
+  name: C4
+  vendor: JASCO
+  instrument_name: FT/IR-6700 with ATR PRO 4X
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.1927
+  axis_max: 4000.6045
+  signal_type: transmittance%
+  n_observations: 3000
+  n_variables: 3736
+- source_id: X2
+  name: C8
+  vendor: JASCO
+  instrument_name: FT/IR-6700 with ATR PRO 4X
+  modality: MIR
+  axis_unit: cm-1
+  axis_min: 399.1927
+  axis_max: 4001.5688
+  signal_type: transmittance%
+  n_observations: 3000
+  n_variables: 1869
+variables:
+- name: polymer
+  original_name: Polymer
+  role: target
+  type: categorical
+  classes: [PET, HDPE, PVC, LDPE, PP, PS]
+  semantic_role: experimental_context
+- name: original_observation_code
+  original_name: IDE
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+- name: source_sample_number
+  original_name: Sample
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+- name: technique
+  original_name: Technic
+  role: metadata
+  type: categorical
+  semantic_role: experimental_context
+- name: scan_count
+  original_name: BR
+  role: metadata
+  type: numeric
+  semantic_role: experimental_context
+- name: resolution_cm_1
+  original_name: RST
+  role: metadata
+  type: numeric
+  unit: cm-1
+  semantic_role: experimental_context
+- name: profile_match
+  role: metadata
+  type: categorical
+  classes: [match, conflict]
+  semantic_role: derived
+- name: group_id
+  role: metadata
+  type: identifier
+  semantic_role: identifier
+ids:
+  observation_id: observation_id
+  sample_id: sample_id
+  sample_id_available: false
+alignment_level: sample
+splits: []
+tier: public
+versions:
+  content: 1.0.0
+  schema_protocol: '2.0'
+provenance:
+  contributor: >-
+    Octavio Villegas Camacho, Roberto Alejo Eleuterio, Iván Francisco Valencia,
+    Everardo Granda Gutiérrez, Sonia Martínez Gallegos and Javier Illescas
+  reference_method: Published polymer labels reconciled by polymer and sample number against individual instrument exports.
+  raw_sha256:
+  - c8a5a378efcff70e959cfe7af26d7e7131e2508043ee99675328e582aa7b8dd9
+  ingest_reader: nirs4all-datasets-core FTIR-Plastics
+  ingest_reader_version: 1.0.0
+  conversion_status: partial
+  warnings:
+  - The native wavenumber grids differ. The nominal 4 and 8 cm⁻¹ instrumental resolutions describe the acquisitions.
+  - >-
+    Each resolution has seven aggregate profiles that disagree with the keyed instrument export.
+    Six match another export in the same class and one differs at the final coordinate only.
+    All spectra are retained and only the fourteen disputed polymer labels are masked.
+  - >-
+    Percent transmittance is preserved as published, including the 5,069,036 C4 and
+    2,576,694 C8 values above 100%. The export comparison verifies consistency and leaves
+    radiometric accuracy unassessed.
+  - >-
+    Keep group_id intact across evaluation partitions. Groups combine exact aggregate
+    profile duplicates within each resolution and homologous source codes across resolutions
+    transitively, as a precaution. Each resolution has 2,046 groups among verified rows.
+    Physical fragment identity is unavailable.
+  - Exclude source codes and all identity or provenance fields from the predictors. The source observation code embeds the polymer label.
+  - >-
+    The paper points to Zenodo record 11176740 for documentation. The data are in record
+    10736650, with DOI 10.5281/zenodo.10736650.
+governance:
+  license: CC-BY-4.0
+  owner_steward: Original FTIR-Plastics deposit authors
+  redistribution_rights: Reuse under CC BY 4.0 with attribution and identification of changes.
+  consent_ethics_status: Industrial polymer specimens.
+  anonymization_status: Public deposit observation codes retained.
+  permitted_use: Reuse under CC BY 4.0.
+  access_policy: Open measurements at the pinned Zenodo origin.
+origin_sources:
+- kind: zenodo
+  mode: raw
+  locator: https://zenodo.org/records/10736650
+  access: open
+  license: CC-BY-4.0
+  title: FTIR-Plastics measurement archive
+  expected_files: [FTIR-PLASTIC.zip]
+  notes: The measurement edition has DOI 10.5281/zenodo.10736650.
+publications:
+- doi: 10.1016/j.dib.2024.110612
+  year: 2024
+retrieval:
+  schema_version: '1.0'
+  status: raw_reproducible
+  public_retrievable: true
+  public_redistributable: true
+  canonical_hosted: false
+  routes:
+  - id: public_origin_recipe
+    priority: 1
+    method: raw_retrieve
+    provider: url
+    locator: https://zenodo.org/api/records/10736650/files/FTIR-PLASTIC.zip/content
+    landing_url: https://zenodo.org/records/10736650
+    access: open
+    automated_download_allowed: true
+    redistribution_allowed: true
+    terms_url: https://creativecommons.org/licenses/by/4.0/
+    resources:
+    - id: FTIR-PLASTIC.zip
+      role: archive
+      selector:
+        kind: direct_url
+        value: https://zenodo.org/api/records/10736650/files/FTIR-PLASTIC.zip/content
+      file_name: FTIR-PLASTIC.zip
+      format: zip
+      size: 265006200
+      sha256: c8a5a378efcff70e959cfe7af26d7e7131e2508043ee99675328e582aa7b8dd9
+    canonicalization:
+      engine: rust_recipe
+      recipe_id: zenodo_ftir_plastics
+      recipe_version: 1.0.0
+      expected_layout: nirs4all standard tables
+      expected_files: [X1.csv, X2.csv, M.csv, Y.csv]
+      notes: Use n4ds get with source X1 or X2 to prepare the original archive.

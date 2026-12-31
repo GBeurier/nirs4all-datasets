@@ -614,8 +614,9 @@ fn nested_spectra(
                         "nirs4all_formats::readers::galactic_spc".into(),
                         "galactic-spc".into(),
                         "absorbance".into(),
+                        label.trim_end_matches(|c: char| c.is_ascii_digit()).into(),
                     ],
-                    targets: vec![label.trim_end_matches(|c: char| c.is_ascii_digit()).into()],
+                    targets: vec![],
                     spectrum,
                 }
             }
@@ -654,8 +655,9 @@ fn nested_spectra(
                 "format_reader",
                 "format_name",
                 "signal_type",
+                "sample_group_code",
             ],
-            vec!["sample_group_code"],
+            vec![],
         ),
         Recipe::Herbarium => (
             vec!["source_sample_id", "source_subset", "source_member"],
@@ -863,6 +865,38 @@ mod tests {
             tables[1].bytes,
             b"observation_id;source_sample_id\ndryad_beetle_reflectance_manual_b;b\ndryad_beetle_reflectance_manual_a;a\n"
         );
+    }
+
+    #[test]
+    fn drosophila_preserves_the_group_code_as_metadata() {
+        let id = "dryad_drosophila_spc_nir_manual";
+        // A little-endian Galactic SPC header, one subheader and two f32 bands.
+        let mut spc = [0; 552];
+        spc[1] = 0x4b;
+        spc[3] = 0x80;
+        spc[4..8].copy_from_slice(&2_i32.to_le_bytes());
+        spc[8..16].copy_from_slice(&400_f64.to_le_bytes());
+        spc[16..24].copy_from_slice(&401_f64.to_le_bytes());
+        spc[24..28].copy_from_slice(&1_i32.to_le_bytes());
+        spc[28] = 3; // nm
+        spc[29] = 2; // absorbance
+        spc[544..548].copy_from_slice(&0.25_f32.to_le_bytes());
+        spc[548..552].copy_from_slice(&0.5_f32.to_le_bytes());
+        let spectra = zip(&[("Data/groupA01.spc", &spc), ("Data/groupB01.spc", &spc)]);
+        let package = zip(&[("NIRS.zip", &spectra)]);
+        let mut descriptor = descriptor(400, 401);
+        descriptor["variables"] =
+            json!([{"name":"sample_group_code","role":"metadata","type":"categorical"}]);
+        let files = project(id, &[original(id, package)], &descriptor).unwrap();
+        assert_eq!(
+            files[0].bytes,
+            b"observation_id;400;401\ndrosophila_groupA01;0.25;0.5\ndrosophila_groupB01;0.25;0.5\n"
+        );
+        assert_eq!(
+            files[1].bytes,
+            b"observation_id;source_sample_id;source_folder;source_member;format_reader;format_name;signal_type;sample_group_code\ndrosophila_groupA01;groupA01;Data;Data/groupA01.spc;nirs4all_formats::readers::galactic_spc;galactic-spc;absorbance;groupA\ndrosophila_groupB01;groupB01;Data;Data/groupB01.spc;nirs4all_formats::readers::galactic_spc;galactic-spc;absorbance;groupB\n"
+        );
+        assert_eq!(files.len(), 2);
     }
 
     #[test]

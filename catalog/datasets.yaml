@@ -1,21 +1,21 @@
 schema_version: '2.0'
-n_datasets: 773
+n_datasets: 775
 summary:
-  n_datasets: 773
-  n_with_card: 772
+  n_datasets: 775
+  n_with_card: 774
   n_stale: 0
-  n_publishable: 773
-  n_multi_source: 302
-  n_with_targets: 635
-  n_metadata_only: 138
+  n_publishable: 775
+  n_multi_source: 304
+  n_with_targets: 621
+  n_metadata_only: 154
   n_with_split: 38
   n_degraded: 0
   by_tier:
     private: 442
-    public: 331
+    public: 333
   by_spectro_family:
-    NIR: 320
-    MIR: 179
+    NIR: 321
+    MIR: 180
     Raman: 173
     mixed: 86
     other: 11
@@ -25,30 +25,30 @@ summary:
     ecosis: 58
     ecostress: 57
     Medicine and biology: 53
+    Polymers and microplastics: 41
     Microbiology and bioprocessing: 41
-    Polymers and microplastics: 40
     Polymers & manufactured materials: 39
     Soil science: 39
     Chemistry and biochemistry: 36
     Chemistry: 34
     Plants and forests: 22
     dryad: 21
-    Materials and textiles: 20
     Plant ecology & vegetation: 20
+    Materials and textiles: 20
     Geology & planetary materials: 17
     Pharmaceutical & forensic: 16
     mendeley: 16
     Fuels: 15
     Food and beverages: 14
+    Agriculture: 12
     nirpy: 12
-    Agriculture: 11
     ossl: 11
     rod: 10
     Agriculture and livestock: 9
     timeseries: 9
-    Cultural heritage: 8
-    Geology and minerals: 8
     Water: 8
+    Geology and minerals: 8
+    Cultural heritage: 8
     ucph: 7
     Astrochemistry and astronomy: 5
     Water and environment: 5
@@ -57,14 +57,12 @@ summary:
     recherche: 4
     Pharmaceuticals: 3
     ohpl: 3
-    Remote sensing: 2
     github: 2
     harvard: 2
+    Remote sensing: 2
     openspecy: 2
     plastic: 2
     rruff: 2
-    Zoology: 1
-    agriculture: 1
     canopy: 1
     cartilage: 1
     cgl: 1
@@ -77,37 +75,39 @@ summary:
     figshare: 1
     flanagan: 1
     grapevine: 1
+    Zoology: 1
+    agriculture: 1
     lacustrine sediments: 1
     leaf: 1
     perten: 1
     pharmaceutical: 1
-    plant: 1
     pnnl: 1
     soil: 1
     wiley: 1
+    plant: 1
   by_application_domain:
     Chemistry: 126
-    Polymers & manufactured materials: 115
+    Polymers & manufactured materials: 116
     Plant ecology & vegetation: 111
     Food & beverages: 105
     Geology & planetary materials: 76
     Soil science: 66
     Biomedical: 57
-    Agriculture: 48
+    Agriculture: 49
     Pharmaceutical & forensic: 27
     Fuels: 17
     Water: 14
     Zoology: 11
   by_retrieval_status:
-    raw_reproducible: 417
+    raw_reproducible: 419
     missing_delegate: 205
     manual_only: 147
     blocked_parser: 2
-    documented_only: 1
     token_required: 1
+    documented_only: 1
   license_mix:
     LicenseRef-LocalOnly: 296
-    CC-BY-4.0: 272
+    CC-BY-4.0: 274
     LicenseRef-not-cleared: 146
     CC0-1.0: 32
     CC-BY-SA-4.0: 11
@@ -116,25 +116,25 @@ summary:
     PDDL-1.0: 2
     etalab-2.0: 2
   origin_kinds:
-    url: 758
+    url: 759
     script: 225
-    zenodo: 9
+    zenodo: 10
     dataverse: 8
     figshare: 6
   samples:
     min: 1
-    median: 74
+    median: 73
     max: 789345
-    total: 1481522
-  n_unknown_sample_identity: 294
+    total: 1481582
+  n_unknown_sample_identity: 295
   features:
     min: 4
     median: 2151
     max: 2314250
-    total: 9391766
-  total_sources: 4066
-  total_targets: 3007
-  total_publications: 320
+    total: 9412686
+  total_sources: 4077
+  total_targets: 2635
+  total_publications: 323
 datasets:
 - id: acetylated_pine
   name: Acetylation of Never-Dried Wood via Diffusion-Driven Solvent Exchange
@@ -3486,7 +3486,7 @@ datasets:
   n_targets: 1
   targets:
   - Treatment
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.005666168253718423
@@ -3591,10 +3591,9 @@ datasets:
   - X9
   n_features_total: 7534
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - laser_excitation_nm
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types:
   - unknown
   profile_scores:
@@ -3606,7 +3605,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5415933796793266
     structure_complexity: null
-  n_metadata: 0
+  n_metadata: 1
   has_split: false
   splits: []
   n_samples: null
@@ -3702,9 +3701,8 @@ datasets:
   - X
   n_features_total: 812
   alignment_level: sample
-  n_targets: 12
+  n_targets: 11
   targets:
-  - joint_id
   - bone_type
   - cartilage_thickness
   - instantaneous_modulus
@@ -3728,7 +3726,7 @@ datasets:
     repeatability_risk: 0.03406797983824597
     shape_drift: 0.8820504910298453
     structure_complexity: 0.945170704277568
-  n_metadata: 0
+  n_metadata: 1
   has_split: true
   splits:
   - original
@@ -4185,15 +4183,8 @@ datasets:
   - X2
   n_features_total: 582
   alignment_level: observation
-  n_targets: 14
+  n_targets: 7
   targets:
-  - chembl_id
-  - compound_name
-  - molecular_formula
-  - smiles
-  - inchi
-  - inchikey
-  - compound_class
   - band_gap
   - dipole_moment_total
   - isotropic_polarizability
@@ -4201,7 +4192,7 @@ datasets:
   - lumo
   - electronic_ext
   - heat_capacity
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 1.0
@@ -4212,7 +4203,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.2567760384662941
     structure_complexity: 0.8867903820523861
-  n_metadata: 34
+  n_metadata: 41
   has_split: true
   splits:
   - original
@@ -6813,11 +6804,10 @@ datasets:
   - X
   n_features_total: 83
   alignment_level: sample
-  n_targets: 2
+  n_targets: 1
   targets:
   - Variety
-  - Days in Room Temp
-  task: classification+regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -6828,7 +6818,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 1.0
     structure_complexity: 0.9004142843489557
-  n_metadata: 8
+  n_metadata: 9
   has_split: false
   splits: []
   n_samples: 1139
@@ -7441,7 +7431,7 @@ datasets:
   n_targets: 1
   targets:
   - condition
-  task: regression
+  task: classification
   signal_types:
   - absorbance
   profile_scores:
@@ -7519,10 +7509,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - sample_group_code
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -7533,7 +7522,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5480626339056374
     structure_complexity: 0.8027796994759754
-  n_metadata: 10
+  n_metadata: 11
   has_split: false
   splits: []
   n_samples: 266
@@ -8045,7 +8034,7 @@ datasets:
   n_targets: 1
   targets:
   - infestation_status
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -8435,7 +8424,7 @@ datasets:
   n_targets: 1
   targets:
   - treatment
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.10366028352604299
@@ -8511,9 +8500,8 @@ datasets:
   - X
   n_features_total: 1154
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
-  - TG*10
   - Sugars
   - Starch
   - NSC
@@ -8529,7 +8517,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 13
+  n_metadata: 14
   has_split: false
   splits: []
   n_samples: 180
@@ -8881,21 +8869,14 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 13
+  n_targets: 6
   targets:
   - USDA_Species_Code
-  - Geo_Species_Info
-  - House_Num
-  - Plant_Number
-  - LI6400_Measurement_Temperature_degC
-  - PLSR_Leaf_Temp_degC
-  - Ev
   - Nmass_percent
   - SLA
   - LMA_gDW_m2
   - Narea
   - Vcmax_LI6400_Temperature
-  - Vcmax_PLSR_Temperature
   task: classification+regression
   signal_types: []
   profile_scores:
@@ -8907,7 +8888,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5614234375201973
     structure_complexity: 0.5608361191955163
-  n_metadata: 31
+  n_metadata: 38
   has_split: false
   splits: []
   n_samples: 87
@@ -8986,7 +8967,7 @@ datasets:
   - X
   n_features_total: 2101
   alignment_level: sample
-  n_targets: 11
+  n_targets: 9
   targets:
   - C
   - C_N
@@ -8996,9 +8977,7 @@ datasets:
   - LMA_g_m2
   - Lignin
   - N
-  - NDWI
   - N_spp
-  - PRI
   task: regression
   signal_types:
   - absorbance
@@ -9011,7 +8990,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.9612324145826823
     structure_complexity: 1.0
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 831
@@ -9190,11 +9169,10 @@ datasets:
   - X
   n_features_total: 992
   alignment_level: sample
-  n_targets: 6
+  n_targets: 5
   targets:
   - Genus
   - Species
-  - Sample_Height
   - DBH
   - LMA
   - N
@@ -9209,7 +9187,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.42383425768168664
     structure_complexity: 0.6735842421190855
-  n_metadata: 34
+  n_metadata: 35
   has_split: false
   splits: []
   n_samples: 156
@@ -9364,10 +9342,8 @@ datasets:
   - X
   n_features_total: 351
   alignment_level: sample
-  n_targets: 3
+  n_targets: 1
   targets:
-  - easting
-  - northing
   - lma_g_m2
   task: regression
   signal_types: []
@@ -9380,7 +9356,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.8175176148059576
     structure_complexity: 0.9171679702425228
-  n_metadata: 29
+  n_metadata: 31
   has_split: false
   splits: []
   n_samples: 59
@@ -9530,12 +9506,11 @@ datasets:
   - X_transmittance
   n_features_total: 4002
   alignment_level: sample
-  n_targets: 51
+  n_targets: 50
   targets:
   - species
   - latin.genus
   - latin.species
-  - plant.id
   - growth.form
   - family
   - genus
@@ -9595,7 +9570,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.42119895646131633
     structure_complexity: 0.9493203457434061
-  n_metadata: 30
+  n_metadata: 31
   has_split: false
   splits: []
   n_samples: 1971
@@ -9714,12 +9689,11 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
-  - doy
   - species
   - species_short
-  task: classification+regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -9730,7 +9704,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.769859829424682
     structure_complexity: 0.7067962921843783
-  n_metadata: 41
+  n_metadata: 42
   has_split: false
   splits: []
   n_samples: 1100
@@ -9798,12 +9772,11 @@ datasets:
   - X
   n_features_total: 781
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
   - Genus
   - Species
-  - Individual
-  task: classification+regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -9814,7 +9787,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 33
+  n_metadata: 34
   has_split: false
   splits: []
   n_samples: 2550
@@ -9881,7 +9854,7 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 19
+  n_targets: 14
   targets:
   - N___dm
   - C
@@ -9896,13 +9869,8 @@ datasets:
   - R_mass__g
   - S_mass__g
   - Total_growth__g
-  - NDWI
   - ABG__g
-  - Water_treatment
-  - Room
-  - Temperature
-  - Time
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.007590204840653136
@@ -9913,7 +9881,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6344297711457552
     structure_complexity: 0.960587297891224
-  n_metadata: 33
+  n_metadata: 38
   has_split: false
   splits: []
   n_samples: 735
@@ -9998,10 +9966,8 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 13
+  n_targets: 11
   targets:
-  - Treatment
-  - Temperature
   - Chlorophyll
   - PhiPSII
   - RWC
@@ -10013,7 +9979,7 @@ datasets:
   - Starch
   - TNC
   - Protein
-  task: classification+regression
+  task: regression
   signal_types:
   - absorbance
   profile_scores:
@@ -10025,7 +9991,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.8035064690605717
     structure_complexity: 0.7064895199294985
-  n_metadata: 34
+  n_metadata: 36
   has_split: false
   splits: []
   n_samples: null
@@ -10250,12 +10216,11 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 4
+  n_targets: 3
   targets:
   - SpeciesCode
   - Genus
   - Species
-  - Treatment
   task: classification
   signal_types:
   - absorbance
@@ -10268,7 +10233,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6691421626096464
     structure_complexity: 0.7308459385247161
-  n_metadata: 32
+  n_metadata: 33
   has_split: false
   splits: []
   n_samples: null
@@ -10341,13 +10306,9 @@ datasets:
   - X
   n_features_total: 226
   alignment_level: observation
-  n_targets: 4
-  targets:
-  - Row_No
-  - Individual
-  - DOY
-  - Reading
-  task: classification+regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types:
   - absorbance
   profile_scores:
@@ -10359,7 +10320,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.8030055547490008
-  n_metadata: 93
+  n_metadata: 97
   has_split: false
   splits: []
   n_samples: null
@@ -10427,14 +10388,12 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 16
+  n_targets: 14
   targets:
-  - sample_number
   - family
   - genus
   - species
   - plant_functional_type
-  - part_of_plant
   - young_needle_percent
   - old_needle_percent
   - tree_DBH_cm
@@ -10457,7 +10416,7 @@ datasets:
     repeatability_risk: 0.04432785564985915
     shape_drift: 0.21094587065193693
     structure_complexity: 0.9425922983550109
-  n_metadata: 34
+  n_metadata: 36
   has_split: false
   splits: []
   n_samples: 82
@@ -10725,10 +10684,8 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 14
+  n_targets: 12
   targets:
-  - foreoptic_type
-  - sample_number
   - family
   - genus
   - species
@@ -10753,7 +10710,7 @@ datasets:
     repeatability_risk: 0.43661485712182285
     shape_drift: 0.9517357991371704
     structure_complexity: 1.0
-  n_metadata: 48
+  n_metadata: 50
   has_split: false
   splits: []
   n_samples: 35
@@ -11018,9 +10975,8 @@ datasets:
   - X
   n_features_total: 500
   alignment_level: observation
-  n_targets: 4
+  n_targets: 3
   targets:
-  - Unnamed__0
   - Genus
   - Species
   - FamilyManningGoldblatt
@@ -11036,7 +10992,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 35
+  n_metadata: 36
   has_split: false
   splits: []
   n_samples: null
@@ -11353,11 +11309,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 2
-  targets:
-  - Treatment
-  - Plant_Age
-  task: classification+regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -11368,7 +11322,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5705369150269887
     structure_complexity: 1.0
-  n_metadata: 38
+  n_metadata: 40
   has_split: false
   splits: []
   n_samples: null
@@ -11439,10 +11393,9 @@ datasets:
   - X
   n_features_total: 2001
   alignment_level: sample
-  n_targets: 12
+  n_targets: 11
   targets:
   - species
-  - number
   - latin_genus
   - latin_species
   - solubles
@@ -11465,7 +11418,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.34565923623441397
     structure_complexity: 0.5995013756367188
-  n_metadata: 31
+  n_metadata: 32
   has_split: false
   splits: []
   n_samples: 322
@@ -11643,10 +11596,8 @@ datasets:
   - X
   n_features_total: 2101
   alignment_level: sample
-  n_targets: 13
+  n_targets: 11
   targets:
-  - group
-  - group_aux
   - Chl-a
   - Chl-b
   - Car
@@ -11658,7 +11609,7 @@ datasets:
   - DMC
   - LNC
   - LCC
-  task: classification+regression
+  task: regression
   signal_types:
   - absorbance
   profile_scores:
@@ -11670,7 +11621,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.9570479939916943
     structure_complexity: 0.6506972764796871
-  n_metadata: 36
+  n_metadata: 38
   has_split: false
   splits: []
   n_samples: 190
@@ -11748,9 +11699,8 @@ datasets:
   - X
   n_features_total: 1024
   alignment_level: sample
-  n_targets: 13
+  n_targets: 12
   targets:
-  - alpha
   - ETRmax
   - Ik
   - Fv_Fm
@@ -11774,7 +11724,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7689032029891304
     structure_complexity: 0.9379428321030159
-  n_metadata: 36
+  n_metadata: 37
   has_split: false
   splits: []
   n_samples: 325
@@ -11947,12 +11897,11 @@ datasets:
   - X
   n_features_total: 781
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
   - Genus
   - Species
-  - Individual
-  task: classification+regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -11963,7 +11912,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 33
+  n_metadata: 34
   has_split: false
   splits: []
   n_samples: 3235
@@ -12030,10 +11979,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 46
+  n_targets: 45
   targets:
   - species
-  - pot_size
   - C_pc_dry
   - H_pc_dry
   - N_pc_dry
@@ -12089,7 +12037,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7822251211519214
     structure_complexity: 0.6919033998749846
-  n_metadata: 35
+  n_metadata: 36
   has_split: false
   splits: []
   n_samples: 184
@@ -12333,10 +12281,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 9
+  n_targets: 8
   targets:
   - Species
-  - LMA_QC
   - H2O_perc
   - LDMC_g_g
   - EWT_gDW_cm2
@@ -12355,7 +12302,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6516815554157832
     structure_complexity: 0.7347101299112387
-  n_metadata: 51
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 1382
@@ -12445,14 +12392,12 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 13
+  n_targets: 11
   targets:
   - Species
-  - CN_QC
   - Nmass_perc
   - Cmass_perc
   - CNRatio
-  - LMA_QC
   - H2O_perc
   - LDMC_g_g
   - EWT_gDW_cm2
@@ -12471,7 +12416,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.21193781198442496
     structure_complexity: 0.8808108491483582
-  n_metadata: 52
+  n_metadata: 54
   has_split: false
   splits: []
   n_samples: 765
@@ -12564,14 +12509,12 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
-  - Spectra_Group
-  - Target_Type
   - LMA
   - LWC
   - Narea
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -12582,7 +12525,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 78
+  n_metadata: 80
   has_split: false
   splits: []
   n_samples: 511
@@ -12753,7 +12696,7 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 10
+  n_targets: 9
   targets:
   - USDA_Species_Code
   - C_mass_mg_g
@@ -12764,7 +12707,6 @@ datasets:
   - C_area_g_m2
   - N_area_g_m2
   - CN_ratio
-  - USDA_Species_Code_aux
   task: classification+regression
   signal_types: []
   profile_scores:
@@ -12776,7 +12718,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6994471675344323
     structure_complexity: 0.5748248890121479
-  n_metadata: 46
+  n_metadata: 47
   has_split: false
   splits: []
   n_samples: 199
@@ -12933,7 +12875,7 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 31
+  n_targets: 26
   targets:
   - Cmass_g_g
   - Nmass_g_g
@@ -12942,11 +12884,6 @@ datasets:
   - N_area_g_m2
   - CN_ratio
   - Total_Leaf_Area
-  - A652
-  - A665
-  - A750
-  - A652bc
-  - A665bc
   - Chl_a_L
   - Chl_b_L
   - Chl_a_area_L
@@ -12978,7 +12915,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7006325322188686
     structure_complexity: 0.6884921598983013
-  n_metadata: 35
+  n_metadata: 40
   has_split: false
   splits: []
   n_samples: 69
@@ -13178,18 +13115,17 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 9
+  n_targets: 8
   targets:
   - Leaf_H2O_pc
   - SLA
   - LMA
-  - Overlap_Matching_Type
   - Cmass
   - Nmass
   - CNratio
   - Carea
   - Narea
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -13200,7 +13136,7 @@ datasets:
     repeatability_risk: 0.49621686370341594
     shape_drift: 0.7519772887151359
     structure_complexity: 0.8308896883750977
-  n_metadata: 45
+  n_metadata: 46
   has_split: false
   splits: []
   n_samples: 302
@@ -13467,14 +13403,12 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 16
+  n_targets: 14
   targets:
-  - sample_number
   - family
   - genus
   - species
   - plant_functional_type
-  - part_of_plant
   - young_needle_percent
   - old_needle_percent
   - tree_DBH_cm
@@ -13497,7 +13431,7 @@ datasets:
     repeatability_risk: 0.048652619337543446
     shape_drift: 0.1849428796097052
     structure_complexity: 0.7869558312481898
-  n_metadata: 34
+  n_metadata: 36
   has_split: false
   splits: []
   n_samples: 83
@@ -13586,7 +13520,7 @@ datasets:
   n_targets: 1
   targets:
   - PVY_Strain
-  task: regression
+  task: classification
   signal_types:
   - absorbance
   profile_scores:
@@ -13851,9 +13785,8 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 13
+  n_targets: 9
   targets:
-  - SAMP_ID
   - pct_CARBON
   - pct_CELLULOSE
   - pct_NITROGEN
@@ -13863,10 +13796,7 @@ datasets:
   - CHL_a
   - CHL_b
   - CAROTENOIDS
-  - MM
-  - DD
-  - PLANT
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -13877,7 +13807,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6020772434159939
     structure_complexity: 0.748651466762857
-  n_metadata: 40
+  n_metadata: 44
   has_split: false
   splits: []
   n_samples: null
@@ -13957,14 +13887,11 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 6
+  n_targets: 3
   targets:
-  - Data_Collection_Date
   - Genus
   - Species
-  - Plant_ID
   - E18_SoilTypes
-  - Foliar_Trait_Code
   task: classification
   signal_types: []
   profile_scores:
@@ -13976,7 +13903,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.33184860007272055
     structure_complexity: 0.7494488684437962
-  n_metadata: 46
+  n_metadata: 49
   has_split: false
   splits: []
   n_samples: 987
@@ -14154,28 +14081,22 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 19
+  n_targets: 13
   targets:
-  - Tree_ID
   - LMA
   - RWC
   - Nmass
   - Narea
-  - ChlNDI
-  - PRI
   - Asat
   - gs
   - WUEi
   - CiCa
-  - Tleaf
   - VcmaxT
   - JmaxT
   - Vcmax25
   - Jmax25
   - NUE
-  - Modelled_A
-  - g1
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -14186,7 +14107,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7785421150267906
     structure_complexity: 0.7404256508552285
-  n_metadata: 31
+  n_metadata: 37
   has_split: false
   splits: []
   n_samples: 48
@@ -14270,11 +14191,9 @@ datasets:
   - X
   n_features_total: 781
   alignment_level: observation
-  n_targets: 11
+  n_targets: 9
   targets:
-  - LeafNumber
   - Species
-  - Count
   - LeafArea_cm_2
   - wetWeight_g
   - dryWeight_g
@@ -14295,7 +14214,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.8270784129287251
-  n_metadata: 30
+  n_metadata: 32
   has_split: false
   splits: []
   n_samples: null
@@ -14450,9 +14369,8 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 9
+  n_targets: 8
   targets:
-  - spec_id
   - species_binom
   - lwp_MPa
   - lwa_g/cm2
@@ -14473,7 +14391,7 @@ datasets:
     repeatability_risk: 0.14524877766082978
     shape_drift: 0.841170671520911
     structure_complexity: 0.8388352134421769
-  n_metadata: 27
+  n_metadata: 28
   has_split: false
   splits: []
   n_samples: 48
@@ -14644,10 +14562,9 @@ datasets:
   - X
   n_features_total: 1075
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - Time
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -14658,7 +14575,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.32935635437502164
     structure_complexity: 1.0
-  n_metadata: 43
+  n_metadata: 44
   has_split: false
   splits: []
   n_samples: null
@@ -14732,10 +14649,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 5
+  n_targets: 4
   targets:
   - USDA_Species_Code
-  - Target_Type
   - LMA_gDW_cm2
   - N_mass_g_g
   - SLA_cm2_g_DW
@@ -14750,7 +14666,7 @@ datasets:
     repeatability_risk: 0.18598788040516023
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 121
+  n_metadata: 122
   has_split: false
   splits: []
   n_samples: 2181
@@ -14841,10 +14757,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - Target_Type
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -14855,7 +14770,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6652385455402868
     structure_complexity: 1.0
-  n_metadata: 43
+  n_metadata: 44
   has_split: false
   splits: []
   n_samples: 64
@@ -14928,10 +14843,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - row_id
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types:
   - absorbance
   profile_scores:
@@ -14943,7 +14857,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.8366816266459277
     structure_complexity: 0.8175476371659713
-  n_metadata: 33
+  n_metadata: 34
   has_split: false
   splits: []
   n_samples: 761
@@ -15817,11 +15731,10 @@ datasets:
   - X
   n_features_total: 2752
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
   - material_name
   - class_label
-  - owner
   task: classification
   signal_types: []
   profile_scores:
@@ -15833,7 +15746,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 1.0
     structure_complexity: 0.9428018595900948
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 16
@@ -15907,12 +15820,11 @@ datasets:
   - X
   n_features_total: 2256
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
   task: classification
   signal_types:
   - reflectance%
@@ -15925,7 +15837,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 1.0
     structure_complexity: 0.6305191687271621
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 150
@@ -16001,13 +15913,11 @@ datasets:
   - X
   n_features_total: 2287
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - measurement
-  - owner
   task: classification
   signal_types: []
   profile_scores:
@@ -16019,7 +15929,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.7783747143472488
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 113
@@ -16096,13 +16006,11 @@ datasets:
   - X
   n_features_total: 2287
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
   task: classification
   signal_types: []
   profile_scores:
@@ -16114,7 +16022,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 0.4886169081861963
     structure_complexity: 1.0
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 10
@@ -16192,14 +16100,11 @@ datasets:
   - X
   n_features_total: 2287
   alignment_level: sample
-  n_targets: 6
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
-  - owner
   task: classification
   signal_types:
   - reflectance%
@@ -16212,7 +16117,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 0.4770776562788006
     structure_complexity: 1.0
-  n_metadata: 50
+  n_metadata: 53
   has_split: false
   splits: []
   n_samples: 125
@@ -16290,11 +16195,10 @@ datasets:
   - X
   n_features_total: 2287
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
   - material_name
   - class_label
-  - subclass
   task: classification
   signal_types: []
   profile_scores:
@@ -16306,7 +16210,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5191647568191287
     structure_complexity: null
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 2
@@ -16559,12 +16463,11 @@ datasets:
   - X
   n_features_total: 2101
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
   task: classification
   signal_types:
   - reflectance%
@@ -16577,7 +16480,7 @@ datasets:
     repeatability_risk: 0.9105373219777942
     shape_drift: 0.3278880563087967
     structure_complexity: 0.8096871668004827
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 148
@@ -16653,12 +16556,11 @@ datasets:
   - X
   n_features_total: 826
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
   task: classification
   signal_types:
   - reflectance%
@@ -16671,7 +16573,7 @@ datasets:
     repeatability_risk: 0.9396204858109425
     shape_drift: 0.3207333916700236
     structure_complexity: 0.84513315288158
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 160
@@ -17296,12 +17198,11 @@ datasets:
   - X
   n_features_total: 2231
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - owner
   task: classification
   signal_types: []
   profile_scores:
@@ -17313,7 +17214,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 27
@@ -17752,13 +17653,11 @@ datasets:
   - X
   n_features_total: 2844
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
   task: classification
   signal_types: []
   profile_scores:
@@ -17770,7 +17669,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: null
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 2
@@ -17848,13 +17747,11 @@ datasets:
   - X
   n_features_total: 2844
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
   task: classification
   signal_types:
   - reflectance%
@@ -17867,7 +17764,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 46
@@ -18034,13 +17931,11 @@ datasets:
   - X
   n_features_total: 2844
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
   task: classification
   signal_types: []
   profile_scores:
@@ -18052,7 +17947,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.42520147345650305
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 8
@@ -18222,12 +18117,11 @@ datasets:
   - X
   n_features_total: 2868
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
   task: classification
   signal_types:
   - reflectance%
@@ -18240,7 +18134,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.5458052681072441
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 28
@@ -18404,13 +18298,11 @@ datasets:
   - X
   n_features_total: 2868
   alignment_level: sample
-  n_targets: 5
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
-  - measurement
   task: classification
   signal_types:
   - reflectance%
@@ -18423,7 +18315,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 1.0
     structure_complexity: 0.5121939810265277
-  n_metadata: 50
+  n_metadata: 52
   has_split: false
   splits: []
   n_samples: 39
@@ -19959,11 +19851,10 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 3
+  n_targets: 2
   targets:
   - material_name
   - class_label
-  - owner
   task: classification
   signal_types:
   - reflectance%
@@ -19976,7 +19867,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7339605590730505
     structure_complexity: 0.9589959815517534
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 210
@@ -20153,12 +20044,11 @@ datasets:
   - X
   n_features_total: 965
   alignment_level: sample
-  n_targets: 4
+  n_targets: 3
   targets:
   - material_name
   - class_label
   - subclass
-  - particle_size
   task: classification
   signal_types:
   - reflectance%
@@ -20171,7 +20061,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.477533250239194
-  n_metadata: 50
+  n_metadata: 51
   has_split: false
   splits: []
   n_samples: 4
@@ -20998,13 +20888,12 @@ datasets:
   - X5
   n_features_total: 33657
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - elapsed_hours
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores: null
-  n_metadata: 4
+  n_metadata: 5
   has_split: false
   splits: []
   n_samples: null
@@ -21114,12 +21003,9 @@ datasets:
   - X_scio
   n_features_total: 2968
   alignment_level: sample
-  n_targets: 5
+  n_targets: 2
   targets:
   - component
-  - set
-  - salt_form
-  - matrix
   - color
   task: classification
   signal_types:
@@ -21133,7 +21019,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7371679854906892
     structure_complexity: 0.9664563538653393
-  n_metadata: 24
+  n_metadata: 27
   has_split: false
   splits: []
   n_samples: 599
@@ -21396,11 +21282,9 @@ datasets:
   - X
   n_features_total: 3276
   alignment_level: sample
-  n_targets: 3
+  n_targets: 1
   targets:
   - compound
-  - common_application
-  - solvent_reagent
   task: classification
   signal_types: []
   profile_scores:
@@ -21412,7 +21296,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 0.2959077559346877
     structure_complexity: 1.0
-  n_metadata: 16
+  n_metadata: 18
   has_split: false
   splits: []
   n_samples: 32
@@ -22153,10 +22037,9 @@ datasets:
   - X
   n_features_total: 2116
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - PopID
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -22167,7 +22050,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 14
+  n_metadata: 15
   has_split: false
   splits: []
   n_samples: 51
@@ -22685,7 +22568,7 @@ datasets:
   - X4
   n_features_total: 2759
   alignment_level: sample
-  n_targets: 31
+  n_targets: 19
   targets:
   - LMA
   - WCf
@@ -22698,26 +22581,14 @@ datasets:
   - gbw
   - gtw
   - E_apparent
-  - VPcham
-  - VPref
   - VPleaf
   - VPDleaf
-  - H2O_r
-  - H2O_s
   - H2O_leaf
   - Fs
   - Fm.
   - PhiPS2
   - ETR
-  - rh_s
-  - rh_r
-  - Tref
-  - Tleaf
-  - P_atm
-  - Qamb
-  - G
   - Species_code_grpStrat
-  - Brix
   task: classification+regression
   signal_types:
   - absorbance
@@ -22730,7 +22601,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7950027168085142
     structure_complexity: 0.9018920881665909
-  n_metadata: 7
+  n_metadata: 19
   has_split: true
   splits:
   - original
@@ -23290,10 +23161,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - parasite_load
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -23304,7 +23174,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.40562246280895103
     structure_complexity: 0.8800182513480403
-  n_metadata: 8
+  n_metadata: 9
   has_split: true
   splits:
   - original
@@ -23605,13 +23475,12 @@ datasets:
   - X24
   n_features_total: 56439
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - c_axis_orientation
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores: null
-  n_metadata: 4
+  n_metadata: 5
   has_split: false
   splits: []
   n_samples: null
@@ -27438,10 +27307,8 @@ datasets:
   - X
   n_features_total: 125
   alignment_level: sample
-  n_targets: 3
+  n_targets: 1
   targets:
-  - Production_system
-  - Scan_type
   - Freshness
   task: classification
   signal_types: []
@@ -27454,7 +27321,7 @@ datasets:
     repeatability_risk: 0.9792823300073524
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 16
+  n_metadata: 18
   has_split: false
   splits: []
   n_samples: 153
@@ -28172,10 +28039,9 @@ datasets:
   - X
   n_features_total: 2051
   alignment_level: sample
-  n_targets: 2
+  n_targets: 1
   targets:
   - muscle_class
-  - arm_aspect
   task: classification
   signal_types:
   - absorbance
@@ -28188,7 +28054,7 @@ datasets:
     repeatability_risk: 0.1205782282222084
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 31
+  n_metadata: 32
   has_split: false
   splits: []
   n_samples: 40
@@ -43400,7 +43266,7 @@ datasets:
   n_targets: 1
   targets:
   - labels
-  task: regression
+  task: classification
   signal_types:
   - absorbance
   profile_scores:
@@ -44211,14 +44077,13 @@ datasets:
   - X
   n_features_total: 1983
   alignment_level: observation
-  n_targets: 6
+  n_targets: 5
   targets:
   - material_name
   - compound_name
   - polymer_type
   - class_label
   - plastic_or_not
-  - source_label
   task: classification
   signal_types:
   - absorbance
@@ -44231,7 +44096,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7909079396161127
     structure_complexity: 0.7821907437514434
-  n_metadata: 15
+  n_metadata: 16
   has_split: false
   splits: []
   n_samples: null
@@ -44307,14 +44172,13 @@ datasets:
   - X
   n_features_total: 1983
   alignment_level: observation
-  n_targets: 6
+  n_targets: 5
   targets:
   - material_name
   - compound_name
   - polymer_type
   - class_label
   - plastic_or_not
-  - source_label
   task: classification
   signal_types:
   - absorbance
@@ -44327,7 +44191,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6864266025802426
     structure_complexity: 0.8993239130566398
-  n_metadata: 15
+  n_metadata: 16
   has_split: false
   splits: []
   n_samples: null
@@ -44448,62 +44312,29 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 20
   targets:
-  - acidity_usda_a795_cmolc_kg
-  - aggstb_usda_a1_w_pct
-  - al_dith_usda_a65_w_pct
-  - al_ext_aquaregia_g_kg
   - al_ext_usda_a1056_mg_kg
-  - al_ext_usda_a69_cmolc_kg
-  - al_ox_usda_a59_w_pct
-  - awc_33_1500kPa_usda_c80_w_frac
   - b_ext_mel3_mg_kg
-  - bd_usda_a4_g_cm3
   - c_tot_usda_a622_w_pct
-  - ca_ext_aquaregia_mg_kg
   - ca_ext_usda_a1059_mg_kg
-  - ca_ext_usda_a722_cmolc_kg
-  - caco3_usda_a54_w_pct
-  - cec_usda_a723_cmolc_kg
-  - cf_usda_c236_w_pct
   - clay_tot_usda_a334_w_pct
   - cu_ext_usda_a1063_mg_kg
   - ec_usda_a364_ds_m
-  - efferv_usda_a479_class
-  - fe_dith_usda_a66_w_pct
-  - fe_ext_aquaregia_g_kg
   - fe_ext_usda_a1064_mg_kg
-  - fe_ox_usda_a60_w_pct
-  - k_ext_aquaregia_mg_kg
   - k_ext_usda_a1065_mg_kg
-  - k_ext_usda_a725_cmolc_kg
-  - mg_ext_aquaregia_mg_kg
   - mg_ext_usda_a1066_mg_kg
-  - mg_ext_usda_a724_cmolc_kg
-  - mn_ext_aquaregia_mg_kg
   - mn_ext_usda_a1067_mg_kg
-  - mn_ext_usda_a70_mg_kg
   - n_tot_usda_a623_w_pct
-  - na_ext_aquaregia_mg_kg
   - na_ext_usda_a1068_mg_kg
-  - na_ext_usda_a726_cmolc_kg
   - oc_usda_c729_w_pct
-  - p_ext_aquaregia_mg_kg
   - p_ext_usda_a1070_mg_kg
-  - p_ext_usda_a270_mg_kg
-  - p_ext_usda_a274_mg_kg
-  - ph_cacl2_usda_a481_index
   - ph_h2o_usda_a268_index
   - s_ext_mel3_mg_kg
-  - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
-  - wr_10kPa_usda_a414_w_pct
-  - wr_1500kPa_usda_a417_w_pct
-  - wr_33kPa_usda_a415_w_pct
   - zn_ext_usda_a1073_mg_kg
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 1.0
@@ -44514,7 +44345,7 @@ datasets:
     repeatability_risk: null
     shape_drift: null
     structure_complexity: null
-  n_metadata: 39
+  n_metadata: 72
   has_split: false
   splits: []
   n_samples: 1904
@@ -44728,62 +44559,23 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 14
   targets:
-  - acidity_usda_a795_cmolc_kg
-  - aggstb_usda_a1_w_pct
-  - al_dith_usda_a65_w_pct
   - al_ext_aquaregia_g_kg
-  - al_ext_usda_a1056_mg_kg
-  - al_ext_usda_a69_cmolc_kg
-  - al_ox_usda_a59_w_pct
-  - awc_33_1500kPa_usda_c80_w_frac
-  - b_ext_mel3_mg_kg
-  - bd_usda_a4_g_cm3
   - c_tot_usda_a622_w_pct
   - ca_ext_aquaregia_mg_kg
-  - ca_ext_usda_a1059_mg_kg
-  - ca_ext_usda_a722_cmolc_kg
-  - caco3_usda_a54_w_pct
-  - cec_usda_a723_cmolc_kg
-  - cf_usda_c236_w_pct
   - clay_tot_usda_a334_w_pct
-  - cu_ext_usda_a1063_mg_kg
-  - ec_usda_a364_ds_m
-  - efferv_usda_a479_class
-  - fe_dith_usda_a66_w_pct
   - fe_ext_aquaregia_g_kg
-  - fe_ext_usda_a1064_mg_kg
-  - fe_ox_usda_a60_w_pct
   - k_ext_aquaregia_mg_kg
-  - k_ext_usda_a1065_mg_kg
-  - k_ext_usda_a725_cmolc_kg
   - mg_ext_aquaregia_mg_kg
-  - mg_ext_usda_a1066_mg_kg
-  - mg_ext_usda_a724_cmolc_kg
   - mn_ext_aquaregia_mg_kg
-  - mn_ext_usda_a1067_mg_kg
-  - mn_ext_usda_a70_mg_kg
   - n_tot_usda_a623_w_pct
   - na_ext_aquaregia_mg_kg
-  - na_ext_usda_a1068_mg_kg
-  - na_ext_usda_a726_cmolc_kg
-  - oc_usda_c729_w_pct
   - p_ext_aquaregia_mg_kg
-  - p_ext_usda_a1070_mg_kg
-  - p_ext_usda_a270_mg_kg
-  - p_ext_usda_a274_mg_kg
-  - ph_cacl2_usda_a481_index
   - ph_h2o_usda_a268_index
-  - s_ext_mel3_mg_kg
-  - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
-  - wr_10kPa_usda_a414_w_pct
-  - wr_1500kPa_usda_a417_w_pct
-  - wr_33kPa_usda_a415_w_pct
-  - zn_ext_usda_a1073_mg_kg
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 1.0
@@ -44794,7 +44586,7 @@ datasets:
     repeatability_risk: null
     shape_drift: null
     structure_complexity: null
-  n_metadata: 39
+  n_metadata: 78
   has_split: false
   splits: []
   n_samples: 1578
@@ -44893,62 +44685,36 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 27
   targets:
-  - acidity_usda_a795_cmolc_kg
-  - aggstb_usda_a1_w_pct
-  - al_dith_usda_a65_w_pct
-  - al_ext_aquaregia_g_kg
   - al_ext_usda_a1056_mg_kg
-  - al_ext_usda_a69_cmolc_kg
-  - al_ox_usda_a59_w_pct
-  - awc_33_1500kPa_usda_c80_w_frac
   - b_ext_mel3_mg_kg
   - bd_usda_a4_g_cm3
   - c_tot_usda_a622_w_pct
-  - ca_ext_aquaregia_mg_kg
   - ca_ext_usda_a1059_mg_kg
   - ca_ext_usda_a722_cmolc_kg
-  - caco3_usda_a54_w_pct
   - cec_usda_a723_cmolc_kg
-  - cf_usda_c236_w_pct
   - clay_tot_usda_a334_w_pct
   - cu_ext_usda_a1063_mg_kg
-  - ec_usda_a364_ds_m
-  - efferv_usda_a479_class
-  - fe_dith_usda_a66_w_pct
-  - fe_ext_aquaregia_g_kg
   - fe_ext_usda_a1064_mg_kg
-  - fe_ox_usda_a60_w_pct
-  - k_ext_aquaregia_mg_kg
   - k_ext_usda_a1065_mg_kg
   - k_ext_usda_a725_cmolc_kg
-  - mg_ext_aquaregia_mg_kg
   - mg_ext_usda_a1066_mg_kg
   - mg_ext_usda_a724_cmolc_kg
-  - mn_ext_aquaregia_mg_kg
   - mn_ext_usda_a1067_mg_kg
-  - mn_ext_usda_a70_mg_kg
   - n_tot_usda_a623_w_pct
-  - na_ext_aquaregia_mg_kg
   - na_ext_usda_a1068_mg_kg
   - na_ext_usda_a726_cmolc_kg
-  - oc_usda_c729_w_pct
-  - p_ext_aquaregia_mg_kg
   - p_ext_usda_a1070_mg_kg
   - p_ext_usda_a270_mg_kg
   - p_ext_usda_a274_mg_kg
-  - ph_cacl2_usda_a481_index
   - ph_h2o_usda_a268_index
-  - s_ext_mel3_mg_kg
-  - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
   - wr_10kPa_usda_a414_w_pct
   - wr_1500kPa_usda_a417_w_pct
-  - wr_33kPa_usda_a415_w_pct
   - zn_ext_usda_a1073_mg_kg
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 1.0
@@ -44959,7 +44725,7 @@ datasets:
     repeatability_risk: null
     shape_drift: null
     structure_complexity: null
-  n_metadata: 39
+  n_metadata: 65
   has_split: false
   splits: []
   n_samples: 184
@@ -45071,62 +44837,27 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 18
   targets:
   - acidity_usda_a795_cmolc_kg
-  - aggstb_usda_a1_w_pct
-  - al_dith_usda_a65_w_pct
-  - al_ext_aquaregia_g_kg
-  - al_ext_usda_a1056_mg_kg
   - al_ext_usda_a69_cmolc_kg
-  - al_ox_usda_a59_w_pct
-  - awc_33_1500kPa_usda_c80_w_frac
-  - b_ext_mel3_mg_kg
   - bd_usda_a4_g_cm3
-  - c_tot_usda_a622_w_pct
-  - ca_ext_aquaregia_mg_kg
-  - ca_ext_usda_a1059_mg_kg
   - ca_ext_usda_a722_cmolc_kg
   - caco3_usda_a54_w_pct
   - cec_usda_a723_cmolc_kg
-  - cf_usda_c236_w_pct
   - clay_tot_usda_a334_w_pct
-  - cu_ext_usda_a1063_mg_kg
-  - ec_usda_a364_ds_m
-  - efferv_usda_a479_class
-  - fe_dith_usda_a66_w_pct
-  - fe_ext_aquaregia_g_kg
-  - fe_ext_usda_a1064_mg_kg
-  - fe_ox_usda_a60_w_pct
-  - k_ext_aquaregia_mg_kg
-  - k_ext_usda_a1065_mg_kg
   - k_ext_usda_a725_cmolc_kg
-  - mg_ext_aquaregia_mg_kg
-  - mg_ext_usda_a1066_mg_kg
   - mg_ext_usda_a724_cmolc_kg
-  - mn_ext_aquaregia_mg_kg
-  - mn_ext_usda_a1067_mg_kg
-  - mn_ext_usda_a70_mg_kg
-  - n_tot_usda_a623_w_pct
-  - na_ext_aquaregia_mg_kg
-  - na_ext_usda_a1068_mg_kg
   - na_ext_usda_a726_cmolc_kg
   - oc_usda_c729_w_pct
-  - p_ext_aquaregia_mg_kg
-  - p_ext_usda_a1070_mg_kg
-  - p_ext_usda_a270_mg_kg
-  - p_ext_usda_a274_mg_kg
   - ph_cacl2_usda_a481_index
   - ph_h2o_usda_a268_index
-  - s_ext_mel3_mg_kg
-  - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
   - wr_10kPa_usda_a414_w_pct
   - wr_1500kPa_usda_a417_w_pct
   - wr_33kPa_usda_a415_w_pct
-  - zn_ext_usda_a1073_mg_kg
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -45137,7 +44868,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 0.7249112487635698
-  n_metadata: 39
+  n_metadata: 74
   has_split: false
   splits: []
   n_samples: 3776
@@ -45344,20 +45075,17 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 43
   targets:
   - acidity_usda_a795_cmolc_kg
   - aggstb_usda_a1_w_pct
   - al_dith_usda_a65_w_pct
-  - al_ext_aquaregia_g_kg
   - al_ext_usda_a1056_mg_kg
   - al_ext_usda_a69_cmolc_kg
   - al_ox_usda_a59_w_pct
   - awc_33_1500kPa_usda_c80_w_frac
-  - b_ext_mel3_mg_kg
   - bd_usda_a4_g_cm3
   - c_tot_usda_a622_w_pct
-  - ca_ext_aquaregia_mg_kg
   - ca_ext_usda_a1059_mg_kg
   - ca_ext_usda_a722_cmolc_kg
   - caco3_usda_a54_w_pct
@@ -45368,30 +45096,23 @@ datasets:
   - ec_usda_a364_ds_m
   - efferv_usda_a479_class
   - fe_dith_usda_a66_w_pct
-  - fe_ext_aquaregia_g_kg
   - fe_ext_usda_a1064_mg_kg
   - fe_ox_usda_a60_w_pct
-  - k_ext_aquaregia_mg_kg
   - k_ext_usda_a1065_mg_kg
   - k_ext_usda_a725_cmolc_kg
-  - mg_ext_aquaregia_mg_kg
   - mg_ext_usda_a1066_mg_kg
   - mg_ext_usda_a724_cmolc_kg
-  - mn_ext_aquaregia_mg_kg
   - mn_ext_usda_a1067_mg_kg
   - mn_ext_usda_a70_mg_kg
   - n_tot_usda_a623_w_pct
-  - na_ext_aquaregia_mg_kg
   - na_ext_usda_a1068_mg_kg
   - na_ext_usda_a726_cmolc_kg
   - oc_usda_c729_w_pct
-  - p_ext_aquaregia_mg_kg
   - p_ext_usda_a1070_mg_kg
   - p_ext_usda_a270_mg_kg
   - p_ext_usda_a274_mg_kg
   - ph_cacl2_usda_a481_index
   - ph_h2o_usda_a268_index
-  - s_ext_mel3_mg_kg
   - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
@@ -45410,7 +45131,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: null
-  n_metadata: 39
+  n_metadata: 49
   has_split: false
   splits: []
   n_samples: 85669
@@ -45910,62 +45631,18 @@ datasets:
   - X
   n_features_total: 1076
   alignment_level: sample
-  n_targets: 53
+  n_targets: 9
   targets:
-  - acidity_usda_a795_cmolc_kg
-  - aggstb_usda_a1_w_pct
-  - al_dith_usda_a65_w_pct
-  - al_ext_aquaregia_g_kg
-  - al_ext_usda_a1056_mg_kg
-  - al_ext_usda_a69_cmolc_kg
-  - al_ox_usda_a59_w_pct
-  - awc_33_1500kPa_usda_c80_w_frac
-  - b_ext_mel3_mg_kg
   - bd_usda_a4_g_cm3
   - c_tot_usda_a622_w_pct
-  - ca_ext_aquaregia_mg_kg
-  - ca_ext_usda_a1059_mg_kg
-  - ca_ext_usda_a722_cmolc_kg
-  - caco3_usda_a54_w_pct
-  - cec_usda_a723_cmolc_kg
-  - cf_usda_c236_w_pct
   - clay_tot_usda_a334_w_pct
-  - cu_ext_usda_a1063_mg_kg
   - ec_usda_a364_ds_m
-  - efferv_usda_a479_class
-  - fe_dith_usda_a66_w_pct
-  - fe_ext_aquaregia_g_kg
-  - fe_ext_usda_a1064_mg_kg
-  - fe_ox_usda_a60_w_pct
-  - k_ext_aquaregia_mg_kg
-  - k_ext_usda_a1065_mg_kg
-  - k_ext_usda_a725_cmolc_kg
-  - mg_ext_aquaregia_mg_kg
-  - mg_ext_usda_a1066_mg_kg
-  - mg_ext_usda_a724_cmolc_kg
-  - mn_ext_aquaregia_mg_kg
-  - mn_ext_usda_a1067_mg_kg
-  - mn_ext_usda_a70_mg_kg
   - n_tot_usda_a623_w_pct
-  - na_ext_aquaregia_mg_kg
-  - na_ext_usda_a1068_mg_kg
-  - na_ext_usda_a726_cmolc_kg
   - oc_usda_c729_w_pct
-  - p_ext_aquaregia_mg_kg
-  - p_ext_usda_a1070_mg_kg
-  - p_ext_usda_a270_mg_kg
-  - p_ext_usda_a274_mg_kg
   - ph_cacl2_usda_a481_index
-  - ph_h2o_usda_a268_index
-  - s_ext_mel3_mg_kg
-  - s_tot_usda_a624_w_pct
   - sand_tot_usda_c60_w_pct
   - silt_tot_usda_c62_w_pct
-  - wr_10kPa_usda_a414_w_pct
-  - wr_1500kPa_usda_a417_w_pct
-  - wr_33kPa_usda_a415_w_pct
-  - zn_ext_usda_a1073_mg_kg
-  task: classification+regression
+  task: regression
   signal_types: []
   profile_scores:
     integrity_risk: 1.0
@@ -45976,7 +45653,7 @@ datasets:
     repeatability_risk: null
     shape_drift: null
     structure_complexity: null
-  n_metadata: 39
+  n_metadata: 83
   has_split: false
   splits: []
   n_samples: 259
@@ -48170,11 +47847,9 @@ datasets:
   - X
   n_features_total: 3527
   alignment_level: observation
-  n_targets: 4
+  n_targets: 2
   targets:
   - compound_name
-  - cas_number
-  - formula
   - class_label
   task: classification
   signal_types: []
@@ -48187,7 +47862,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.3479336003659688
     structure_complexity: 1.0
-  n_metadata: 20
+  n_metadata: 22
   has_split: false
   splits: []
   n_samples: null
@@ -48599,6 +48274,61 @@ datasets:
   - pnn_percent
   identity_status: available
   technical_repetitions: null
+  application_domain: Agriculture
+- id: potato_manitoba_v3
+  name: Manitoba Russet Burbank potato plots (Mendeley edition 3)
+  domain: Agriculture
+  tier: public
+  license: CC-BY-4.0
+  content_version: 1.0.0
+  schema_protocol: "2.0"
+  spectro_family: NIR
+  modalities:
+  - VSWIR
+  n_sources: 9
+  source_ids:
+  - X1
+  - X2
+  - X3
+  - X4
+  - X5
+  - X6
+  - X7
+  - X8
+  - X9
+  n_features_total: 15315
+  alignment_level: sample
+  n_targets: 1
+  targets:
+  - PNN_percent
+  task: regression
+  signal_types:
+  - reflectance
+  - auto
+  profile_scores: {}
+  n_metadata: 20
+  has_split: false
+  splits: []
+  n_samples: 60
+  doi: null
+  retrieval_status: raw_reproducible
+  retrieval_public_retrievable: true
+  retrieval_public_redistributable: true
+  retrieval_canonical_hosted: false
+  retrieval_route_count: 1
+  origin_kinds:
+  - url
+  origin_access:
+  - open
+  n_publications: 2
+  card_protocol: native-1
+  content_hash: null
+  processing_hash: 7d158b6cf1f71b8ae17ef7c73e5f36cb792956e55371abba204ab98cb1556337
+  has_card: true
+  has_manifest: true
+  is_stale: false
+  publishable: true
+  analysis_scope: Reviewed source summaries
   application_domain: Agriculture
 - id: powder_blend
   name: In-line acetaminophen powder blending
@@ -49640,15 +49370,11 @@ datasets:
   - X
   n_features_total: 1154
   alignment_level: sample
-  n_targets: 6
+  n_targets: 2
   targets:
   - N content (%DM)
   - C content (%DM)
-  - Tissue
-  - N regime
-  - W regime
-  - Growth condition
-  task: classification+regression
+  task: regression
   signal_types:
   - absorbance
   profile_scores:
@@ -49660,7 +49386,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.9250596153643785
     structure_complexity: 1.0
-  n_metadata: 27
+  n_metadata: 31
   has_split: true
   splits:
   - original
@@ -50343,12 +50069,9 @@ datasets:
   - X
   n_features_total: 1925
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50360,7 +50083,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.20837808801331334
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 17
@@ -50429,12 +50152,9 @@ datasets:
   - X
   n_features_total: 2023
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50446,7 +50166,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.7388578850653207
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 48
@@ -50515,12 +50235,9 @@ datasets:
   - X
   n_features_total: 2478
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50532,7 +50249,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.6327743267919252
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 11
@@ -50599,12 +50316,9 @@ datasets:
   - X
   n_features_total: 2515
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50616,7 +50330,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.08715779339446482
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 15
@@ -50683,12 +50397,9 @@ datasets:
   - X
   n_features_total: 2542
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50700,7 +50411,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 27
@@ -50769,12 +50480,9 @@ datasets:
   - X
   n_features_total: 3071
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50786,7 +50494,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 10
@@ -50855,12 +50563,9 @@ datasets:
   - X
   n_features_total: 3528
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50872,7 +50577,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 17
@@ -50941,12 +50646,9 @@ datasets:
   - X
   n_features_total: 972
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -50958,7 +50660,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 30
@@ -51027,12 +50729,9 @@ datasets:
   - X
   n_features_total: 972
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -51044,7 +50743,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.9771577330736674
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 13
@@ -51113,12 +50812,9 @@ datasets:
   - X
   n_features_total: 977
   alignment_level: sample
-  n_targets: 4
+  n_targets: 1
   targets:
   - mineral_name
-  - chemical_formula_sum
-  - compound_source
-  - rod_database_code
   task: classification
   signal_types: []
   profile_scores:
@@ -51130,7 +50826,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 21
+  n_metadata: 24
   has_split: false
   splits: []
   n_samples: 31
@@ -51199,13 +50895,10 @@ datasets:
   - X
   n_features_total: 1868
   alignment_level: sample
-  n_targets: 5
+  n_targets: 2
   targets:
   - mineral_name
-  - chemistry
   - class_label
-  - rruff_id
-  - sample_name
   task: classification
   signal_types: []
   profile_scores:
@@ -51217,7 +50910,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 0.5860570221647061
     structure_complexity: 1.0
-  n_metadata: 15
+  n_metadata: 18
   has_split: false
   splits: []
   n_samples: 347
@@ -51308,13 +51001,10 @@ datasets:
   - X
   n_features_total: 1340
   alignment_level: sample
-  n_targets: 5
+  n_targets: 2
   targets:
   - mineral_name
-  - chemistry
   - class_label
-  - rruff_id
-  - sample_name
   task: classification
   signal_types: []
   profile_scores:
@@ -51326,7 +51016,7 @@ datasets:
     repeatability_risk: 1.0
     shape_drift: 0.450594552594716
     structure_complexity: 1.0
-  n_metadata: 15
+  n_metadata: 18
   has_split: false
   splits: []
   n_samples: 12
@@ -52191,7 +51881,7 @@ datasets:
   - size_1
   - size_2
   - size_3
-  task: regression
+  task: classification+regression
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -52677,10 +52367,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: observation
-  n_targets: 1
-  targets:
-  - elevation
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -52691,7 +52380,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 33
+  n_metadata: 34
   has_split: false
   splits: []
   n_samples: null
@@ -52869,13 +52558,12 @@ datasets:
   - X4
   n_features_total: 18052
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - native_polymer_level
-  task: regression
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores: null
-  n_metadata: 3
+  n_metadata: 4
   has_split: false
   splits: []
   n_samples: 37
@@ -54787,7 +54475,7 @@ datasets:
   n_targets: 1
   targets:
   - concentration_ethanol
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -54874,7 +54562,7 @@ datasets:
   n_targets: 1
   targets:
   - taux_ethanol
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -54961,7 +54649,7 @@ datasets:
   n_targets: 1
   targets:
   - espece_viande
-  task: regression
+  task: classification
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -55582,12 +55270,9 @@ datasets:
   - X
   n_features_total: 142
   alignment_level: sample
-  n_targets: 3
-  targets:
-  - enzyme_treatment
-  - storage_day
-  - bread_position
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types:
   - absorbance
   profile_scores:
@@ -55599,7 +55284,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 12
+  n_metadata: 15
   has_split: false
   splits: []
   n_samples: 324
@@ -57398,10 +57083,9 @@ datasets:
   - X
   n_features_total: 2151
   alignment_level: sample
-  n_targets: 1
-  targets:
-  - nutrient_treatment
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0002384102802512844
@@ -57412,7 +57096,7 @@ datasets:
     repeatability_risk: 0.17895874886569899
     shape_drift: 0.5966898681740912
     structure_complexity: 1.0
-  n_metadata: 5
+  n_metadata: 6
   has_split: false
   splits: []
   n_samples: 26
@@ -57714,6 +57398,53 @@ datasets:
   identity_status: unavailable
   technical_repetitions: null
   application_domain: Polymers & manufactured materials
+- id: zenodo_ftir_plastics
+  name: FTIR-Plastics C4 and C8
+  domain: Polymers and microplastics
+  tier: public
+  license: CC-BY-4.0
+  content_version: 1.0.0
+  schema_protocol: "2.0"
+  spectro_family: MIR
+  modalities:
+  - MIR
+  n_sources: 2
+  source_ids:
+  - X1
+  - X2
+  n_features_total: 5605
+  alignment_level: sample
+  n_targets: 1
+  targets:
+  - polymer
+  task: classification
+  signal_types:
+  - transmittance%
+  profile_scores: {}
+  n_metadata: 7
+  has_split: false
+  splits: []
+  n_samples: null
+  doi: null
+  retrieval_status: raw_reproducible
+  retrieval_public_retrievable: true
+  retrieval_public_redistributable: true
+  retrieval_canonical_hosted: false
+  retrieval_route_count: 1
+  origin_kinds:
+  - zenodo
+  origin_access:
+  - open
+  n_publications: 1
+  card_protocol: native-1
+  content_hash: null
+  processing_hash: 49f1882b9942540a29b50d7c026916e5d5b60db48e87a3ed4dc9bf3ff06f19f3
+  has_card: true
+  has_manifest: true
+  is_stale: false
+  publishable: true
+  analysis_scope: Reviewed source summaries
+  application_domain: Polymers & manufactured materials
 - id: zenodo_lyonia_petal_transmission_uvvisnir_wave3
   name: Lyonia petals + windows — UV-Vis-NIR transmittance
   domain: plant
@@ -57981,12 +57712,9 @@ datasets:
   - X_absorbance
   n_features_total: 2496
   alignment_level: sample
-  n_targets: 3
-  targets:
-  - treatment
-  - par_condition
-  - day_after_stress
-  task: classification
+  n_targets: 0
+  targets: []
+  task: null
   signal_types: []
   profile_scores:
     integrity_risk: 0.0
@@ -57997,7 +57725,7 @@ datasets:
     repeatability_risk: null
     shape_drift: 1.0
     structure_complexity: 1.0
-  n_metadata: 16
+  n_metadata: 19
   has_split: false
   splits: []
   n_samples: 216

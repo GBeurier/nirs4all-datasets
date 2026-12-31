@@ -143,9 +143,11 @@ ds.to_nirs4all()                         # a SpectroDataset, to change it before
 ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
-The published catalog includes 772 structured cards and 245 source records, including 18 archive notices.
-The [native API](docs/NATIVE.md) opens verified local standardized tables for all 330 public datasets.
-It can request originals for 327 and prepare portable tables directly from the originals for 85.
+The published catalog includes 774 structured cards and 244 source records, including 18 archive notices.
+The [native API](docs/NATIVE.md) opens verified local standardized tables for all 332 public datasets.
+It can request originals for 329 and prepare portable tables directly from the originals for 87.
+The [December review](docs/maintenance/december-2026.md) explains the revised observation keys,
+the FTIR and Manitoba profiles, and the scope of published performance values.
 For the malaria database, provide your own guestbook responses or the files you obtained from Harvard.
 Use `get(id, path=...)` for local preparation, `output="raw"` for original files, or
 `output="standard", out_dir="export"` for versioned CSV, PNG and NPY exports.

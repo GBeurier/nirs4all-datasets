@@ -9,15 +9,15 @@ Installing Core alone does not install these bindings.
 
 ## Check the operation first
 
-Version 0.6.1 embeds 330 registered public datasets. In this snapshot:
+Version 0.7.0 embeds 332 registered public datasets.
 
 | Operation | Declared coverage | What to check |
 | --- | ---: | --- |
-| Discover | 330 datasets | Read the name, license, origin and access policy. |
-| Request originals | 327 datasets | Inspect `original_request`. 307 have direct URLs, 20 use a provider inventory. |
-| Compare with expected digests | 235 datasets | All 1,066 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare author originals | 85 datasets, 94 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
-| Open a verified standard copy | 330 datasets, 1,024 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
+| Discover | 332 datasets | Read the name, license, origin and access policy. |
+| Request originals | 329 datasets | Inspect `original_request`. 309 have direct URLs, 20 use a provider inventory. |
+| Compare with expected digests | 237 datasets | All 1,068 declared files in this subset have expected sizes and SHA-256 values. |
+| Prepare author originals | 87 datasets, 105 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
 The guestbook for the malaria dataset requires manual access. Harvard forage and Fairdata need server-issued
@@ -62,8 +62,9 @@ n4ds get padua_butter_nir --source X1 --path ./standard-tables --out butter-X1
 
 In this example the folder contains `X1.csv`, `M.csv` and `Y.csv`. The loader checks each file
 before joining the selected spectra to metadata and targets by textual observation ID. It preserves
-leading zeroes and source order. Keyless targets require a curated pairing declaration and exact
-agreement between the metadata and spectra keys in order. Check `target_alignment`,
+leading zeroes and source order. Version 0.7.0 rejects keyless targets, including tables with
+matching row counts. Replace older local copies of the revised Y and M files
+as a unit using the hashes returned by the standard plan. Check `target_alignment`,
 `independently_verified_target_ids` and `identity_policy` in the provenance before modelling.
 An observation key used when physical identity is unavailable does not establish sample independence.
 The exported shape follows the measured table. `matches_declared_dimensions` flags disagreements

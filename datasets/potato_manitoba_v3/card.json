@@ -1,0 +1,377 @@
+{
+  "alignment": {
+    "identity": {
+      "method": "column",
+      "sample_id_available": true,
+      "source_columns": [
+        "sample_id"
+      ],
+      "status": "available"
+    },
+    "n_observation_groups": 180,
+    "n_observations_total": 540,
+    "n_samples": 60,
+    "sample_id_available": true
+  },
+  "assets": [],
+  "curation": {
+    "identity": {
+      "method": "column",
+      "sample_id_available": true,
+      "source_columns": [
+        "sample_id"
+      ],
+      "status": "available"
+    }
+  },
+  "governance": {
+    "access_policy": "Open measurements at the pinned Mendeley origin.",
+    "anonymization_status": "Public deposit plot codes retained.",
+    "consent_ethics_status": "Agricultural plot and plant measurements.",
+    "license": "CC-BY-4.0",
+    "owner_steward": "Ehsan Chatraei; Nasem Badreldin",
+    "permitted_use": "Reuse under CC BY 4.0.",
+    "redistribution_rights": "Reuse under CC BY 4.0 with attribution and identification of changes."
+  },
+  "identity": {
+    "description": "The third Mendeley edition contains field canopy, laboratory fresh leaf and dried powder spectra from 60 potato plots. The plot-level projection exposes the deposited full reflectance, retained-band reflectance and segment-wise first derivative for each condition. All three conditions share one petiole nitrate nitrogen assay per plot.",
+    "domain": "Agriculture",
+    "id": "potato_manitoba_v3",
+    "keywords": [
+      "Agriculture",
+      "VSWIR",
+      "potatoes"
+    ],
+    "name": "Manitoba Russet Burbank potato plots (Mendeley edition 3)",
+    "tier": "public"
+  },
+  "integrity": {
+    "processing_hash": "7d158b6cf1f71b8ae17ef7c73e5f36cb792956e55371abba204ab98cb1556337"
+  },
+  "protocol_version": "native-1",
+  "provenance": {
+    "contributor": "Ehsan Chatraei; Nasem Badreldin",
+    "conversion_status": "partial",
+    "ingest_reader": "nirs4all-datasets-core Manitoba potato edition 3",
+    "ingest_reader_version": "1.0.0",
+    "raw_sha256": [
+      "65e52c468cf68e77b47caae980f1033fad1b5e4016c4a501c2ae8705aa075205"
+    ],
+    "reference_method": "Petiole nitrate-N is measured for a 30-petiole composite per plot. Plot ID links each measurement to all spectral conditions and derivative products.",
+    "warnings": [
+      "Edition 3 is a distinct content profile from potato_manitoba, which remains bound to Mendeley edition 2. The full-grid plot-average reflectance and PNN agree by plot between editions. The published first derivative differs.",
+      "Retained wavelengths are 401–1289, 1501–1789 and 2051–2349 nm. Edition 3 applies 11-point quadratic Savitzky–Golay smoothing separately on each interval, normalizes the entire retained spectrum using SNV with population standard deviation, and then takes the Savitzky–Golay first derivative separately on each interval with interpolation at the edges and 1 nm sampling. Filter windows stay within their interval.",
+      "The three spectral products for each condition describe the same observations. Evaluation partitions must keep all rows from each plot together; the nine sources are not independent measurements. The published seasonal nitrogen total and the edition's calculated per-application allocations describe agronomic treatment, not additional analytical assays.",
+      "The plot-level recipe reads only the nine deposited annotated tables and keyed plot/PNN metadata. The archive also contains 2,400 individual laboratory ASD acquisitions, 240 reconstructed set means and 120 full-precision reconstructed laboratory plot means. Those are available in the original archive. Individual field-canopy acquisitions and field set means are unavailable."
+    ]
+  },
+  "schema_version": "2.0",
+  "sources": [
+    {
+      "assets": [],
+      "axis_max": 2500,
+      "axis_min": 350,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 2151,
+      "name": "field_canopy",
+      "signal_type": "reflectance",
+      "source_id": "X1",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2500,
+      "axis_min": 350,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 2151,
+      "name": "lab_fresh_leaf",
+      "signal_type": "reflectance",
+      "source_id": "X2",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2500,
+      "axis_min": 350,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 2151,
+      "name": "lab_powder",
+      "signal_type": "reflectance",
+      "source_id": "X3",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "field_canopy_retained_reflectance",
+      "signal_type": "reflectance",
+      "source_id": "X4",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "lab_fresh_leaf_retained_reflectance",
+      "signal_type": "reflectance",
+      "source_id": "X5",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "lab_powder_retained_reflectance",
+      "signal_type": "reflectance",
+      "source_id": "X6",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "field_canopy_segmentwise_sg_snv_first_derivative",
+      "signal_type": "auto",
+      "source_id": "X7",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "lab_fresh_leaf_segmentwise_sg_snv_first_derivative",
+      "signal_type": "auto",
+      "source_id": "X8",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    },
+    {
+      "assets": [],
+      "axis_max": 2349,
+      "axis_min": 401,
+      "axis_unit": "nm",
+      "instrument_name": "FieldSpec Pro",
+      "modality": "VSWIR",
+      "n_observations": 60,
+      "n_variables": 1477,
+      "name": "lab_powder_segmentwise_sg_snv_first_derivative",
+      "signal_type": "auto",
+      "source_id": "X9",
+      "spectral": {},
+      "vendor": "ASD",
+      "warnings": []
+    }
+  ],
+  "splits": [],
+  "variable_join_key": "observation_id",
+  "variables": [
+    {
+      "derived_from": [],
+      "name": "plot_id",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "plot_num",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "year",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "crop",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "cultivar",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "location_name",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "growth_stage",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "treatment_id",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "block",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "instrument",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "software",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "wavelength_min_nm",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "wavelength_max_nm",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "spectral_interval_nm",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "fertilizer_source",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "N_rate_kg_ha",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "numeric"
+    },
+    {
+      "derived_from": [],
+      "name": "treatment_notes",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "PNN_percent",
+      "role": "target",
+      "semantic_role": "measured_trait",
+      "type": "numeric",
+      "unit": "%"
+    },
+    {
+      "derived_from": [],
+      "name": "original_plot_id",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "pnn_source_file",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    },
+    {
+      "derived_from": [],
+      "name": "sample_type",
+      "role": "metadata",
+      "semantic_role": "experimental_context",
+      "type": "categorical"
+    }
+  ],
+  "versions": {
+    "content": "1.0.0",
+    "schema_protocol": "2.0"
+  },
+  "warnings": [
+    "Edition 3 is a distinct content profile from potato_manitoba, which remains bound to Mendeley edition 2. The full-grid plot-average reflectance and PNN agree by plot between editions. The published first derivative differs.",
+    "Retained wavelengths are 401–1289, 1501–1789 and 2051–2349 nm. Edition 3 applies 11-point quadratic Savitzky–Golay smoothing separately on each interval, normalizes the entire retained spectrum using SNV with population standard deviation, and then takes the Savitzky–Golay first derivative separately on each interval with interpolation at the edges and 1 nm sampling. Filter windows stay within their interval.",
+    "The three spectral products for each condition describe the same observations. Evaluation partitions must keep all rows from each plot together; the nine sources are not independent measurements. The published seasonal nitrogen total and the edition's calculated per-application allocations describe agronomic treatment, not additional analytical assays.",
+    "The plot-level recipe reads only the nine deposited annotated tables and keyed plot/PNN metadata. The archive also contains 2,400 individual laboratory ASD acquisitions, 240 reconstructed set means and 120 full-precision reconstructed laboratory plot means. Those are available in the original archive. Individual field-canopy acquisitions and field set means are unavailable."
+  ]
+}

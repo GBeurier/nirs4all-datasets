@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const expected = "c724aaaafa6a4002230f9d7d9604c6a63a6de9541482aeafa377c987e0b37e79";
+const expected = "7144c17661ad89475686a23a948ecad1224c646b2a72c5aec47c97c813f4569d";
 const receipt = "nirs4all-datasets-wasm.licenses.json";
 const digest = data => createHash("sha256").update(data).digest("hex");
 const isFile = file => fs.statSync(file, { throwIfNoEntry: false })?.isFile();

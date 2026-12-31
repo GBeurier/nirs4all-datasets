@@ -6,7 +6,6 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::Value;
 
-use crate::browser::metadata;
 use crate::{Error, Result};
 
 const OBSERVATION_ID: &str = "observation_id";
@@ -17,26 +16,7 @@ pub(super) fn select(
     x_keys: &[String],
     m: &[Vec<String>],
     y: &[Vec<String>],
-) -> Result<(Vec<Vec<String>>, bool)> {
-    let contract = &metadata()["standard_contracts"][id];
-    project(
-        id,
-        descriptor,
-        x_keys,
-        m,
-        y,
-        contract["paired_targets"] == true,
-    )
-}
-
-fn project(
-    id: &str,
-    descriptor: &Value,
-    x_keys: &[String],
-    m: &[Vec<String>],
-    y: &[Vec<String>],
-    declared_pairing: bool,
-) -> Result<(Vec<Vec<String>>, bool)> {
+) -> Result<Vec<Vec<String>>> {
     let targets: Vec<_> = descriptor["variables"]
         .as_array()
         .ok_or_else(|| refusal(id, "missing variable declarations"))?
@@ -45,31 +25,13 @@ fn project(
         .collect();
     let mut header = vec![OBSERVATION_ID.to_string()];
     if targets.is_empty() {
-        return Ok((vec![header], false));
+        return Ok(vec![header]);
     }
 
     let m_key = column(id, m, OBSERVATION_ID)?;
     let y_key = column(id, y, OBSERVATION_ID)?;
     let m_rows = keyed_rows(id, "M", m, m_key)?;
-    let mut y_rows = keyed_rows(id, "Y", y, y_key)?;
-    let row_pairing = y_key.is_none()
-        && declared_pairing
-        && m_key.is_some_and(|key| {
-            y.len() == m.len()
-                && m.len() == x_keys.len() + 1
-                && m[1..]
-                    .iter()
-                    .zip(x_keys)
-                    .all(|(row, x)| row.get(key) == Some(x))
-        });
-    if row_pairing {
-        y_rows = m[1..]
-            .iter()
-            .zip(&y[1..])
-            .map(|(row, target)| (row[m_key.unwrap()].as_str(), target))
-            .collect();
-    }
-
+    let y_rows = keyed_rows(id, "Y", y, y_key)?;
     let mut projection = Vec::new();
     let mut names = BTreeSet::from([OBSERVATION_ID]);
     let mut uses_m = false;
@@ -85,7 +47,7 @@ fn project(
             ));
         }
         let y_column = target_column(id, y, target, name)?;
-        let location = if let Some(index) = y_column.filter(|_| y_key.is_some() || row_pairing) {
+        let location = if let Some(index) = y_column.filter(|_| y_key.is_some()) {
             uses_y = true;
             (&y_rows, index)
         } else if let Some(index) = target_column(id, m, target, name)?.filter(|_| m_key.is_some())
@@ -93,9 +55,10 @@ fn project(
             uses_m = true;
             (&m_rows, index)
         } else if y_column.is_some() {
-            return Err(refusal(id, format!(
-                "target {name:?} has no observation ID and no verified M/X order under the declared Y/M pairing"
-            )));
+            return Err(refusal(
+                id,
+                format!("target {name:?} has no observation ID in either reference table"),
+            ));
         } else {
             return Err(refusal(
                 id,
@@ -138,7 +101,7 @@ fn project(
         }
         output.push(row);
     }
-    Ok((output, uses_y && row_pairing))
+    Ok(output)
 }
 
 fn target_column(
@@ -316,7 +279,7 @@ fn refusal(id: &str, message: impl std::fmt::Display) -> Error {
 mod tests {
     use serde_json::json;
 
-    use super::project;
+    use super::select;
 
     fn rows<const N: usize>(data: &[[&str; N]]) -> Vec<Vec<String>> {
         data.iter()
@@ -337,9 +300,7 @@ mod tests {
             ["other", "3.5", "chosen", "treatment"],
         ]);
         assert_eq!(
-            project("fixture", &descriptor, &["chosen".into()], &[], &y, false)
-                .unwrap()
-                .0,
+            select("fixture", &descriptor, &["chosen".into()], &[], &y).unwrap(),
             rows(&[
                 ["observation_id", "label", "length_mm"],
                 ["chosen", "treatment", "3.5"],
@@ -349,28 +310,11 @@ mod tests {
     }
 
     #[test]
-    fn keyless_targets_require_both_a_declared_pairing_and_exact_m_x_order() {
-        let descriptor = json!({"variables": [{"name": "y", "role": "target", "type": "numeric"}]});
+    fn keyless_targets_refuse_even_with_identical_m_x_order() {
+        let descriptor = json!({"variables":[{"name":"y","role":"target","type":"numeric"}]});
         let m = rows(&[["observation_id", "other"], ["b", "q"], ["a", "p"]]);
         let y = rows(&[["y"], ["10"], ["20"]]);
-        let keys = ["b".into(), "a".into()];
-        assert!(project("fixture", &descriptor, &keys, &m, &y, false).is_err());
-        assert!(project(
-            "fixture",
-            &descriptor,
-            &["a".into(), "b".into()],
-            &m,
-            &y,
-            true
-        )
-        .is_err());
-        assert!(project("fixture", &descriptor, &["a".into()], &m, &y, true).is_err());
-        assert_eq!(
-            project("fixture", &descriptor, &keys, &m, &y, true)
-                .unwrap()
-                .0,
-            rows(&[["observation_id", "y"], ["a", "20"], ["b", "10"]])
-        );
+        assert!(select("fixture", &descriptor, &["b".into(), "a".into()], &m, &y).is_err());
     }
 
     #[test]
@@ -381,9 +325,7 @@ mod tests {
         let y = rows(&[["class"], ["unknown"], ["unknown"]]);
         let keys = ["one".into()];
         assert_eq!(
-            project("fixture", &descriptor, &keys, &m, &y, false)
-                .unwrap()
-                .0,
+            select("fixture", &descriptor, &keys, &m, &y).unwrap(),
             rows(&[["observation_id", "class"], ["one", "B"], ["two", "A"]])
         );
     }
@@ -402,9 +344,7 @@ mod tests {
         ]);
         let keys = ["a".into(), "b".into(), "c".into()];
         assert_eq!(
-            project("fixture", &descriptor, &keys, &[], &y, false)
-                .unwrap()
-                .0,
+            select("fixture", &descriptor, &keys, &[], &y).unwrap(),
             rows(&[
                 ["observation_id", "y"],
                 ["a", "1023.456789012345"],
@@ -414,7 +354,7 @@ mod tests {
         );
         for malformed in ["<0,1", "3.14", "1.2,0", "inf"] {
             y[1][1] = malformed.into();
-            assert!(project("fixture", &descriptor, &keys, &[], &y, false).is_err());
+            assert!(select("fixture", &descriptor, &keys, &[], &y).is_err());
         }
     }
 
@@ -426,6 +366,6 @@ mod tests {
         ]});
         let m = rows(&[["observation_id", "met"], ["a", "1"]]);
         let y = rows(&[["observation_id", "response"], ["b", "2"]]);
-        assert!(project("fixture", &descriptor, &["a".into()], &m, &y, false).is_err());
+        assert!(select("fixture", &descriptor, &["a".into()], &m, &y).is_err());
     }
 }

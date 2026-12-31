@@ -25,7 +25,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features
-      - name: Check embedded public origin metadata
+      - name: Check descriptors, both catalog indexes and embedded public origins
         run: |
           cargo test --locked --manifest-path scripts/native-catalog/Cargo.toml
           cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
@@ -113,10 +113,6 @@ jobs:
         run: uv run --no-sync mypy --config-file pyproject.toml src
       - name: Validate catalog descriptors
         run: uv run --no-sync python catalog/scripts/validate.py
-      - name: Catalog index is up to date
-        run: |
-          uv run --no-sync python -m nirs4all_datasets.cli catalog --root .
-          git diff --exit-code catalog/datasets.yaml catalog/index.json
       - name: Pytest (no network)
         run: uv run --no-sync python -m pytest -m "not network"
       - name: R build recipes (native, Windows ARM64, WebR)

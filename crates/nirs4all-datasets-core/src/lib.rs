@@ -45,6 +45,8 @@ mod mendeley_origin;
 pub mod model;
 #[cfg(feature = "browser")]
 mod other_origin;
+#[cfg(feature = "browser")]
+pub use other_origin::{project_ftir_plastics, project_potato_manitoba_v3};
 pub mod resolve;
 #[cfg(feature = "browser")]
 mod rod_origin;

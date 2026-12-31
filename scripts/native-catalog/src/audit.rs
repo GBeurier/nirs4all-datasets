@@ -36,6 +36,7 @@ const TABS: &[&str] = &[
     "Access",
     "Results",
     "Evidence",
+    "Literature",
 ];
 const ROOT_FILES: &[&str] = &[
     ".nojekyll",
@@ -238,7 +239,9 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
                 && plan["public_retrievable"] == true
                 && routes.iter().any(|route| {
                     route["id"] == "public_origin_recipe"
-                        && route["method"] == "delegate"
+                        && (route["method"] == "delegate"
+                            || (route["method"] == "raw_retrieve"
+                                && route["canonicalization"]["engine"] == "rust_recipe"))
                         && route["access"] == "open"
                         && route["automated_download_allowed"] == true
                 }),
@@ -271,6 +274,27 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
             && !truth(&descriptor["reproducibility"]["source_script_references"]),
         "Internal artifact fields are exposed",
     )?;
+    if truth(&detail["literature"]) {
+        require(
+            (matches!(row["accessMode"].as_str(), Some("direct" | "external"))
+                || (row["accessMode"] == "private"
+                    && array(&detail["literature"]["papers"])?.iter().all(|p| {
+                        !truth(&p["reported"])
+                            && truth(&p["doi"])
+                            && descriptor["publications"]
+                                .as_array()
+                                .is_some_and(|ds| ds.iter().any(|d| d["doi"] == p["doi"]))
+                    })))
+                && (if truth(descriptor) {
+                    detail["literature"]["content"] == descriptor["versions"]["content"]
+                } else {
+                    detail["literature"]["study"] == row["id"]
+                        && detail["literature"]["origin"] == detail["study"]["url"]
+                })
+                && !array(&detail["literature"]["papers"])?.is_empty(),
+            "Literature requires a scoped binding on a publicly documented record",
+        )?;
+    }
     if row["tier"] == "private" {
         for source in sources {
             let plot = &source["spectral"]["score_plot"];
@@ -660,8 +684,15 @@ fn check_signals(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
                     "Relative curve exposes absolute statistics or invalid percentage",
                 )?;
             } else {
-                let quantiles =
-                    ["q05", "q25", "median", "q75", "q95"].map(|key| array(&curve[key]));
+                let keys: &[&str] = if detail["card"]["protocol_version"] == "native-1"
+                    && curve.get("q05").is_none()
+                    && curve.get("q95").is_none()
+                {
+                    &["q25", "median", "q75"]
+                } else {
+                    &["q05", "q25", "median", "q75", "q95"]
+                };
+                let quantiles = keys.iter().map(|key| array(&curve[*key]));
                 let quantiles = quantiles.into_iter().collect::<Result<Vec<_>>>()?;
                 for index in 0..axis.len() {
                     if quantiles.iter().all(|values| values[index].is_null()) {
@@ -985,7 +1016,7 @@ pub fn audit(site: &Path) -> Result<()> {
     let report = read_json(&data.join("audit.json"))?;
     let landing = read_json(&data.join("landing.json"))?;
     let rows = array(&catalog)?;
-    require(rows.len() == 1017, "Public catalog must have 1017 rows")?;
+    require(rows.len() == 1018, "Public catalog must have 1018 rows")?;
     let mut records = BTreeMap::new();
     let mut by_study = HashMap::new();
     let mut modes: BTreeMap<&str, u64> = BTreeMap::new();
@@ -1007,8 +1038,8 @@ pub fn audit(site: &Path) -> Result<()> {
     require(
         modes
             == BTreeMap::from([
-                ("direct", 329),
-                ("external", 664),
+                ("direct", 331),
+                ("external", 663),
                 ("private", 6),
                 ("archive", 18),
             ])
@@ -1033,9 +1064,11 @@ pub fn audit(site: &Path) -> Result<()> {
     expected.extend(by_study.keys().map(|sid| format!("study/{sid}.html")));
     let mut images = BTreeSet::new();
     let mut features: BTreeMap<String, u64> = BTreeMap::new();
+    let mut reviewed_landing = crate::pages::landing::Landing::default();
     let mut coverage: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
     for (slug, row) in &records {
         let detail = read_json(&data.join(format!("{slug}.json")))?;
+        reviewed_landing.observe(row, &detail);
         let mut check = || -> Result<()> {
             let duplicate = &detail["study"]["duplicate_of"];
             if truth(duplicate) {
@@ -1130,6 +1163,10 @@ pub fn audit(site: &Path) -> Result<()> {
         json!(features) == report["counts"] && json!(coverage) == report["coverage"],
         "Summary counts differ from the records",
     )?;
+    require(
+        reviewed_landing.finish() == landing,
+        "Collection charts differ from the projected records",
+    )?;
     let mut states: BTreeMap<&str, u64> = BTreeMap::new();
     for field in coverage.values() {
         for (state, n) in field {
@@ -1142,8 +1179,8 @@ pub fn audit(site: &Path) -> Result<()> {
                 .iter()
                 .map(|state| states.get(state).copied().unwrap_or_default())
                 .sum::<u64>()
-                == 28461
-            && report["totals"]["documented"] == 28461
+                == 28498
+            && report["totals"]["documented"] == 28498
             && states.get("conflict") == Some(&44)
             && report["totals"]["conflicts"] == 44,
         "Coverage summary totals differ from the publication snapshot",

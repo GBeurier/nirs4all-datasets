@@ -10,12 +10,18 @@ use crate::browser::{metadata, BrowserFile};
 use crate::{Error, Result};
 
 mod audited;
+mod plastics;
+mod potato;
+
+pub use {plastics::project_ftir_plastics, potato::project_potato_manitoba_v3};
 
 const MILK: &str = "zenodo_milk_composition_transmittance_nir";
 const SOIL: &str = "zenodo_western_highveld_soil_nir_mir";
 const TWIN: &str = "zenodo_twinspectra_rdf_nir";
 const SEDIMENT: &str = "lake_sediment_loi";
 const HUELVA: &str = "huelva_citrus_leaf_nitrogen";
+pub(crate) const PLASTICS: &str = "zenodo_ftir_plastics";
+const POTATO_V3: &str = "potato_manitoba_v3";
 
 fn names(id: &str) -> Option<&'static [&'static str]> {
     Some(match id {
@@ -24,6 +30,8 @@ fn names(id: &str) -> Option<&'static [&'static str]> {
         TWIN => &["measurements_2151.csv", "measurements_125.csv"],
         SEDIMENT => &["17646"],
         HUELVA => &["reproducibility_package.zip"],
+        PLASTICS => &[plastics::ARCHIVE],
+        POTATO_V3 => &[potato::ARCHIVE],
         _ => return None,
     })
 }
@@ -75,6 +83,8 @@ pub(crate) fn project(
         (TWIN, [left, right], [a, b]) => twins(id, [(left, a), (right, b)]),
         (SEDIMENT, [file], [source]) => audited::sediment(file, source),
         (HUELVA, [file], [source]) => audited::huelva(file, source, descriptor),
+        (PLASTICS, [file], [_, _]) => plastics::project(file, sources),
+        (POTATO_V3, [file], [_, _, _, _, _, _, _, _, _]) => potato::project(file, sources),
         _ => Err(invalid("Unexpected number of declared sources")),
     }
 }

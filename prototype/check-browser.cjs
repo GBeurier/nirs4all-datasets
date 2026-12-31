@@ -164,6 +164,15 @@ async function smoke(root, browser) {
     const embargo = example(rows, (row) => row.sid === "S0345", "embargo");
     for (const viewport of [desktop, mobile]) {
         await page.setViewportSize(viewport);
+        await record("dryad_tree_tissue_nsc_nir_manual", "Literature");
+        const picker = page.locator('select[id$="-target"]').first();
+        await picker.selectOption({ index: 1 });
+        await page.locator('select[id$="-metric"]').first().selectOption({ index: 1 });
+        await page.locator(".literature-panel tbody tr").first().waitFor();
+        await fits();
+        await record("S0262", "Literature");
+        await page.getByText(/Documented study S0262/).waitFor();
+        await fits();
         await record(butter);
         const source = page.getByLabel("Source", { exact: true });
         const target = page.getByLabel("Target", { exact: true });

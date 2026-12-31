@@ -201,20 +201,10 @@ pub(crate) fn project(
     files: &[BrowserFile],
     mut proof: Value,
 ) -> Result<BrowserPrepared> {
-    let mut descriptor = metadata()["datasets"][id]["descriptor"].clone();
+    let descriptor = metadata()["datasets"][id]["descriptor"].clone();
     let plan = plan(id, source)?;
     let block = &plan["source"];
     let contract = &plan["identity"];
-    for variable in descriptor["variables"].as_array_mut().unwrap() {
-        if variable["role"] == "target"
-            && contract["categorical"]
-                .as_array()
-                .unwrap()
-                .contains(&variable["name"])
-        {
-            variable["type"] = json!("categorical");
-        }
-    }
     let x_bytes = bytes(files, &format!("{source}.csv"))?;
     // X is the fixed UTF-8 semicolon format of the standard, not an arbitrary
     // instrument file. Stream each wide spectrum instead of allocating a String per band.
@@ -264,7 +254,7 @@ pub(crate) fn project(
     } else {
         vec![]
     };
-    let (y, paired) = targets::select(id, &descriptor, &ids, &m, &raw_y)?;
+    let y = targets::select(id, &descriptor, &ids, &m, &raw_y)?;
     let targets: Vec<_> = descriptor["variables"]
         .as_array()
         .unwrap()
@@ -319,6 +309,42 @@ pub(crate) fn project(
         metadata_names.push(name);
         extra.push(index);
     }
+    // Descriptive fields moved out of Y may still live in its source file.
+    // Preserve them as metadata only, without admitting excluded response derivatives.
+    let mut descriptive = Vec::new();
+    if let Some(header) = raw_y.first() {
+        for variable in descriptor["variables"].as_array().unwrap() {
+            if variable["role"] != "metadata"
+                || matches!(
+                    variable["semantic_role"].as_str(),
+                    Some("derived" | "provenance")
+                )
+            {
+                continue;
+            }
+            let label = variable["name"]
+                .as_str()
+                .ok_or_else(|| invalid("missing variable name"))?;
+            if names.contains(label) {
+                continue;
+            }
+            if let Some(col) = header
+                .iter()
+                .position(|k| k == label || Some(k.as_str()) == variable["original_name"].as_str())
+            {
+                if !names.insert(label.to_owned()) {
+                    return Err(invalid("duplicate descriptive field"));
+                }
+                descriptive.push(col);
+                metadata_names.push(label.to_owned());
+            }
+        }
+    }
+    let description_map = if descriptive.is_empty() {
+        Vec::new()
+    } else {
+        align(&keys, &raw_y, "Y.csv metadata")?
+    };
     let mut writer = csv::Writer::from_writer(Vec::new());
     writer
         .write_record(
@@ -347,20 +373,26 @@ pub(crate) fn project(
         }
         writer.write_field(&ids[i]).map_err(invalid)?;
         writer.write_field(&sample[i]).map_err(invalid)?;
+        for &c in &extra {
+            writer.write_field(&m[mapped[i]][c]).map_err(invalid)?;
+        }
         writer
-            .write_record(extra.iter().map(|c| &m[mapped[i]][*c]))
+            .write_record(descriptive.iter().map(|c| &raw_y[description_map[i]][*c]))
             .map_err(invalid)?;
         i += 1;
     }
     let csv = writer.into_inner().map_err(invalid)?;
     let name = format!("{id}-{source}-prepared.csv");
-    let spec = json!({"name":id,"signal_type":block["signal_type"],
+    let mut spec = json!({"name":id,"signal_type":block["signal_type"],
     "sample_index":{"by":"id","key":SAMPLE,"observation_id":OBS},
     "params":{"delimiter":",","has_header":true,"header_unit":block["axis_unit"],"keep_default_na":false,"na_values":[""],"na":{"policy":"ignore"}},
     "sources":[{"id":source,"role":"mixed","input":name,"columns":[
         {"role":"features","select":axis},{"role":"targets","select":target_names},
         {"role":"metadata","select":metadata_names}
     ]}]});
+    if id == crate::other_origin::PLASTICS {
+        spec["sample_index"]["group_id"] = json!("group_id");
+    }
     DatasetSpec::from_value(&spec).map_err(invalid)?;
     proof["identity_policy"] = contract.clone();
     proof["source_id"] = json!(source);
@@ -374,12 +406,18 @@ pub(crate) fn project(
     proof["csv_sha256"] = json!(sha256_hex_bytes(&csv));
     proof["target_alignment"] = json!(if targets.is_empty() {
         "none"
-    } else if paired {
-        "declared-row-pairing"
     } else {
         "observation_id"
     });
-    proof["independently_verified_target_ids"] = json!(!targets.is_empty() && !paired);
+    let independent = contract["target_review"].as_array().is_none_or(|checks| {
+        checks.iter().all(|check| {
+            matches!(
+                check.as_str(),
+                Some("source_id" | "source_index" | "source_spectrum" | "source_verified")
+            )
+        })
+    });
+    proof["independently_verified_target_ids"] = json!(!targets.is_empty() && independent);
     for (field, key) in [("target_types", "type"), ("target_units", "unit")] {
         proof[field] = Value::Object(
             targets
@@ -422,7 +460,7 @@ mod tests {
                 count += 1;
             }
         }
-        assert_eq!((entries.len(), count), (330, 1024));
+        assert_eq!((entries.len(), count), (332, 1035));
     }
 
     fn file(name: &str, data: &str) -> BrowserFile {

@@ -277,6 +277,107 @@ fn project_descriptor(descriptor: &mut Value, access: &str) {
     }
 }
 
+// Display the reviewed role dictionary over the historical, immutable signal
+// qualification. A changed target never inherits a numeric plot or reference
+// metric from another role, keyed edition or class encoding.
+fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Value) -> Result<()> {
+    if !truth(card) || !truth(descriptor) {
+        return Ok(());
+    }
+    let id = required_text(descriptor, "id")?;
+    let fields = list(&descriptor["variables"]);
+    let mut changed = truth(stats) || truth(review);
+    let mut numeric = BTreeSet::new();
+    let mut targets = Vec::new();
+    let mut metadata = Vec::new();
+    for field in fields {
+        let name = required_text(field, "name")?;
+        let original = list(&card["variables"]).iter().find(|x| x["name"] == name);
+        let fresh = list(&stats["variables"]).iter().find(|x| x["name"] == name);
+        let mut v = fresh.or(original).unwrap_or(field).clone();
+        if v["type"] != field["type"] && field["role"] == "target" {
+            return Err(format!("{id}: missing statistics for retyped {name}").into());
+        }
+        changed |= v["role"] != field["role"] || v["unit"] != field["unit"];
+        for k in ["role", "unit", "type", "semantic_role"] {
+            if let Some(value) = field.get(k) {
+                v[k] = value.clone()
+            }
+        }
+        if v["normalization"].is_object() {
+            v["normalization"]["unit"] = field["unit"].clone()
+        }
+        if field["role"] == "target" {
+            if field["type"] == "numeric" {
+                numeric.insert(name);
+            }
+            targets.push(v);
+        } else {
+            if original.is_some_and(|o| o["role"] == "target") {
+                v = field.clone();
+            }
+            metadata.push(v);
+        }
+    }
+    if !changed {
+        return Ok(());
+    }
+    if truth(stats) {
+        let table = if truth(review) {
+            &review["replacements"]["Y.csv"]["sha256"]
+        } else {
+            &Value::Null
+        };
+        if truth(table) && table != &stats["y_sha256"] {
+            return Err(format!("{id}: stale reviewed statistics").into());
+        }
+        card["reviewed_references"] = json!({"engine":"nirs4all-methods","source_sha256":stats["y_sha256"],"edition":"2026-12-31"});
+    }
+    if truth(review) {
+        card["reference_alignment"] = json!({"key":"observation_id","checks":review["proof"]});
+    }
+    if card["protocol_version"] == "native-1" {
+        card["variable_join_key"] = json!("observation_id");
+    }
+    if card["curation"].is_object() {
+        remove(
+            &mut card["curation"],
+            &[
+                "mapping",
+                "views",
+                "variables",
+                "warnings",
+                "source_hashes",
+                "source_values",
+                "contract_sha256",
+            ],
+        );
+    }
+    card["reviewed_edition"] = json!({
+        "date":"2026-12-31", "variables_sha256":edition(&descriptor["variables"])?,
+        "integrity_scope": if card["protocol_version"]=="native-1" {"standard_profile"} else {"historical_qualification"},
+    });
+    targets.extend(metadata);
+    card["variables"] = json!(targets);
+    card["identity"]["description"] = descriptor["description"].clone();
+    if let Some(sources) = card["sources"].as_array_mut() {
+        for source in sources {
+            let patch = &stats["sources"][required_text(source, "source_id")?];
+            let spectral = &mut source["spectral"];
+            if let Some(xy) = spectral.get_mut("xy").and_then(Value::as_array_mut) {
+                xy.retain(|p| p["target"].as_str().is_some_and(|k| numeric.contains(k)));
+            }
+            if truth(patch) {
+                spectral
+                    .as_object_mut()
+                    .ok_or("missing spectral record")?
+                    .extend(select(patch, &["xy", "curve", "pca", "score_plot"]));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn apply_display(slug: &str, card: &mut Value, display: &Value, study: &Value) -> Result<()> {
     if ["blocks", "modes", "images"]
         .iter()
@@ -381,9 +482,12 @@ fn access_info(
 ) -> Value {
     let plan = &index["retrieval"];
     let routes = list(&plan["routes"]);
-    let recipe = routes
-        .iter()
-        .find(|route| route["id"] == "public_origin_recipe" && route["method"] == "delegate");
+    let recipe = routes.iter().find(|route| {
+        route["id"] == "public_origin_recipe"
+            && (route["method"] == "delegate"
+                || (route["method"] == "raw_retrieve"
+                    && route["canonicalization"]["engine"] == "rust_recipe"))
+    });
     let local = index["descriptor"]["tier"] == "public" && available;
     let raw_routes =
         if !truth(&study["dataset"]) && truth(&study["raw_count"]) && study["id"] == entry["id"] {
@@ -553,7 +657,13 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
     let metadata = read(&display_dir.join("coverage.json"))?;
     let displays = read(&display_dir.join("summaries.json"))?;
     let availability = read(&display_dir.join("native.json"))?;
+    let literature = read(&display_dir.join("literature.json"))?;
     let withheld = catalog.join("withheld.yaml");
+    let reviewed = read(&catalog.join("reviewed-tables.json"))?;
+    let stats = read(&display_dir.join("reviewed-statistics.json"))?;
+    let science = read(&display_dir.join("scientific-reviews.json"))?;
+    let nature = read(&display_dir.join("variable-nature.json"))?;
+    let origin_reviews = read(&display_dir.join("origin-reviews.json"))?;
     let held: BTreeSet<String> = if withheld.is_file() {
         yaml_serde::from_str::<Option<_>>(&fs::read_to_string(withheld)?)?.unwrap_or_default()
     } else {
@@ -582,6 +692,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         || object(&displays)?
             .keys()
             .chain(object(&availability)?.keys())
+            .chain(object(&literature)?.keys())
             .any(|id| !records.contains_key(id))
     {
         return Err("refresh the reviewed catalog statistics".into());
@@ -682,6 +793,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         };
 
         apply_display(&slug, &mut card, display, study)?;
+        apply_review(&mut card, &descriptor, &stats[&slug], &reviewed[&slug])?;
         project_card(&mut card, tier, access_mode, &private)?;
         project_descriptor(&mut descriptor, access_mode);
         let mut visual = display["blocks"].clone();
@@ -779,6 +891,37 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         if let Some(native) = native {
             detail["native"] = native.clone();
         }
+        if let Some(note) = science
+            .get(&slug)
+            .or_else(|| sid.and_then(|key| science.get(key)))
+        {
+            detail["scientificReview"] = note.clone();
+        }
+        if let Some(items) = nature["datasets"].get(&slug) {
+            detail["variableNature"] = items.clone();
+        }
+        if let Some(note) = origin_reviews["datasets"].get(&slug) {
+            detail["originUpdate"] = note.clone();
+        }
+        if let Some(reviewed) = literature.get(&slug) {
+            let public_citation = access_mode == "private"
+                && list(&reviewed["papers"]).iter().all(|p| {
+                    !truth(&p["reported"])
+                        && truth(&p["doi"])
+                        && list(&descriptor["publications"])
+                            .iter()
+                            .any(|d| d["doi"] == p["doi"])
+                });
+            if (matches!(access_mode, "direct" | "external") || public_citation)
+                && if truth(resolved) {
+                    reviewed["content"] == resolved["descriptor"]["versions"]["content"]
+                } else {
+                    reviewed["study"] == slug && reviewed["origin"] == study["url"]
+                }
+            {
+                detail["literature"] = reviewed.clone();
+            }
+        }
         write_json(&out.join(format!("{slug}.json")), &detail, &private)?;
         if tier == "public" {
             if truth(&card) {
@@ -789,9 +932,42 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
                 if !fs::symlink_metadata(&source)?.file_type().is_file() {
                     return Err(format!("{slug} Croissant metadata is not a regular file").into());
                 }
-                check_and_write(
+                let mut document = read(&source)?;
+                if truth(&card["reviewed_edition"]) && card["protocol_version"] != "native-1" {
+                    // Preserve the original storage types, joins and Parquet digests.
+                    // A revised projection only updates the scientific dictionary.
+                    document["description"] = json!(format!(
+                        "{} Distribution checksums identify the historical qualification files. The reviewed dictionary describes scientific roles. See the card for reference table revisions.",
+                        descriptor["description"].as_str().unwrap_or_default()
+                    ));
+                    for section in document["recordSet"]
+                        .as_array_mut()
+                        .ok_or("Missing record sets")?
+                    {
+                        if section["@id"] != "variables" {
+                            continue;
+                        }
+                        for field in section["field"].as_array_mut().ok_or("Missing fields")? {
+                            if let Some(v) = list(&descriptor["variables"])
+                                .iter()
+                                .find(|v| v["name"] == field["name"])
+                            {
+                                field["description"] = json!(format!(
+                                    "Reviewed role {}. Statistical type {}.{}",
+                                    required_text(v, "role")?,
+                                    required_text(v, "type")?,
+                                    v["unit"]
+                                        .as_str()
+                                        .map(|u| format!(" Unit {u}."))
+                                        .unwrap_or_default()
+                                ));
+                            }
+                        }
+                    }
+                }
+                write_json(
                     &out.join(format!("{slug}.croissant.json")),
-                    &fs::read(source)?,
+                    &document,
                     &private,
                 )?;
             }

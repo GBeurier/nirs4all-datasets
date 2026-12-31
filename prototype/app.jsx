@@ -51,6 +51,7 @@ import {
 import { ComparisonTable } from "nirs4all-ui/components";
 import { ImagePixels } from "nirs4all-ui/multimodal";
 import { createPortal } from "react-dom";
+import { Literature, LiteraturePreview } from "./literature.jsx";
 
 const $ = (id) => document.getElementById(id);
 const read = async (name) => {
@@ -75,7 +76,7 @@ const viz = "#07867e",
 const name = (r) => r.sid || r.id;
 const href = (r, t = "Overview") => "#/record/" + r.id + "/" + t;
 const go = (path) => (location.hash = path);
-const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results", "Sources", "Access"];
+const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results", "Literature", "Sources", "Access"];
 const compact = (r) => (r.name.length > 55 ? r.name.split(" — ")[0] || r.name : r.name);
 const fieldTitle = (k) => text(k.split(".").slice(1).join(" "));
 const tabName = (t) => (t === "Sources" ? "Sources & notes" : t);
@@ -457,6 +458,17 @@ function Home({ update }) {
                                 {num(audit.counts["Observation count"])} structured datasets report observation rows,
                                 which can include repeat measurements.
                             </p>
+                            {bank.literature?.reported > 0 && (
+                                <details className="landing-literature">
+                                    <summary>Published performance on {num(bank.literature.records)} dataset pages</summary>
+                                    <p>Explore paper-reported values alongside their original targets, units and evaluation protocols.</p>
+                                    <ul>
+                                        {bank.literature.datasets.map(({ id, name, count }) => (
+                                            <li key={id}><a href={href({ id }, "Literature")}>{name}</a> · {num(count)} values</li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            )}
                         </>
                     )}
                     <div className="shortcuts">
@@ -1594,7 +1606,7 @@ function Curve({ source, declared, expanded = false }) {
         c = sp.curve;
     const flatMedian = new Set(c.median.filter(Number.isFinite)).size === 1;
     const [measure, setMeasure] = useState(flatMedian && c.mean ? "mean" : "median"),
-        [band, setBand] = useState("90"),
+        [requestedBand, setBand] = useState("90"),
         [at, setAt] = useState(null);
     const [wide, setWide] = useState(false);
     const descending = c.axis[0] > c.axis.at(-1);
@@ -1614,6 +1626,7 @@ function Curve({ source, declared, expanded = false }) {
     const yLabel = c.relative ? "Relative signal (0–100)" : signal && signal !== "unknown" ? text(signal) : "Signal";
     const width = expanded ? 1000 : 700,
         height = expanded ? 305 : 206;
+    const band = requestedBand === "90" && !(c.q05 && c.q95) ? "50" : requestedBand;
     const range = band === "90" ? ["q05", "q95"] : ["q25", "q75"];
     const lower = c[range[0]],
         upper = c[range[1]];
@@ -1648,7 +1661,7 @@ function Curve({ source, declared, expanded = false }) {
                             label="Envelope"
                             value={band}
                             options={[
-                                ["90", "5–95% range"],
+                                ...(c.q05 && c.q95 ? [["90", "5–95% range"]] : []),
                                 ["50", "25–75% range"],
                                 ["off", "Line only"],
                             ]}
@@ -2799,6 +2812,20 @@ function SourceRecord({ r, d }) {
         </section>
     );
 }
+function ScientificReview({ review, topic }) {
+    const notes = review?.filter((note) => !topic || note.topic === topic) || [];
+    if (!notes.length) return null;
+    return (
+        <Panel title="Data and evaluation precautions" icon={Microscope}>
+            {notes.map(({ title, summary }) => (
+                <section key={title}>
+                    <h4>{title}</h4>
+                    <p>{summary}</p>
+                </section>
+            ))}
+        </Panel>
+    );
+}
 function Overview({ r, d, source, declared, target, targets, sourcePicker, targetPicker }) {
     const meta = d.card,
         sp = source?.spectral || {},
@@ -2809,6 +2836,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
     const shared = r.group && rows.some((x) => x.group === r.group && x.id !== r.id);
     return (
         <>
+            <ScientificReview review={d.scientificReview} />
             {source ? <AxisProfile {...{ r, d, source, declared, sourcePicker }} /> : <SourceRecord r={r} d={d} />}
             {r.declaredChannels != null && r.declaredChannels !== r.totalChannels && (
                 <p className="fine">
@@ -2912,6 +2940,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                     </Panel>
                 )}
                 <EvaluationPreview {...{ r, d, target, source }} />
+                {d.literature && <LiteraturePreview literature={d.literature} link={href(r, "Literature")} />}
                 <Integrity r={r} sp={sp} />
                 <Panel
                     title="Experimental design"
@@ -2957,9 +2986,18 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
 function Signals({ r, d, source: s, declared, target }) {
     const sp = s?.spectral || {},
         p = sp.score_plot;
-    if (!s) return <Structure r={r} d={d} />;
+    const review = <ScientificReview review={d.scientificReview} topic="signals" />;
+    if (!s) {
+        return (
+            <>
+                {review}
+                <Structure r={r} d={d} />
+            </>
+        );
+    }
     return (
         <>
+            {review}
             <Panel icon={Activity} title={s.name || s.source_id} action={<Tag>{s.source_id}</Tag>}>
                 {hasCurve(s) ? (
                     <Curve key={s.source_id} source={s} declared={declared} expanded />
@@ -3026,15 +3064,36 @@ function Signals({ r, d, source: s, declared, target }) {
         </>
     );
 }
-function Variables({ d, target }) {
+const scientificKinds = {
+    adjusted: "Adjusted phenotype",
+    aggregate: "Group aggregate",
+    class: "Class label",
+    computed: "Calculated quantity",
+    condition: "Experimental condition",
+    descriptor: "Descriptive attribute",
+    identifier: "Identifier",
+    measurement: "Measurement",
+    nominal: "Nominal category",
+    numeric_trait: "Quantitative trait",
+    ordinal: "Ordered category",
+    quantitative_reference: "Quantitative reference",
+    spatial_context: "Spatial context",
+    standard: "Reference standard",
+};
+function Variables({ d, r, target }) {
     const all = d.card.variables || [],
         [q, setQ] = useState(""),
         [role, setRole] = useState(""),
         [which, set] = useState(target?.name || all[0]?.name);
     const list = all.filter((v) => (!role || v.role === role) && v.name.toLowerCase().includes(q.toLowerCase())),
         v = list.find((t) => t.name === which) || list[0];
+    const nature = v && d.variableNature?.find((item) => item.name === v.name);
     return (
         <>
+            <ScientificReview review={d.scientificReview} topic="variables" />
+            {published && r.accessMode === "private" && all.length > 0 && (
+                <Notice>The public preview omits individual reference values and class labels for this private record.</Notice>
+            )}
             <div className="split">
                 <Panel title={"Variables · " + all.length} icon={Table2}>
                     <SearchBox value={q} set={setQ} placeholder="Find a variable" />
@@ -3065,6 +3124,7 @@ function Variables({ d, target }) {
                             <KV
                                 pairs={[
                                     ["Type", v.type],
+                                    ["Scientific nature", scientificKinds[nature?.kind]],
                                     ["Unit", v.unit],
                                     ["Denominator", v.denominator && text(v.denominator)],
                                     ["Minimum", num(v.stats?.min)],
@@ -3278,6 +3338,35 @@ function References({ d, r }) {
         </Panel>
     );
 }
+function OriginReview({ review }) {
+    if (!review) return null;
+    const sections = [
+        ["access", "Origin access"],
+        ["terms", "Source terms"],
+        ["editions", "Source editions"],
+        ["visibility", "Catalog access"],
+    ].filter(([key]) => review[key]?.summary);
+    if (!sections.length) return null;
+    return (
+        <Panel title="Origin review" icon={Fingerprint}>
+            {sections.map(([key, title]) => (
+                <section key={key}>
+                    <h4>{title}</h4>
+                    <p>{review[key].summary}</p>
+                    {review[key].links?.length > 0 && (
+                        <div className="references">
+                            {review[key].links.map(({ label, url }) => (
+                                <a className="itemlink" key={url} href={url} target="_blank" rel="noreferrer">
+                                    {label} <ExternalLink />
+                                </a>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            ))}
+        </Panel>
+    );
+}
 function Sources({ d, r, field }) {
     const [original, loaded] = useState(null);
     useEffect(() => {
@@ -3330,6 +3419,7 @@ function Sources({ d, r, field }) {
     return (
         <>
             {published && <References d={d} r={r} />}
+            <OriginReview review={d.originUpdate} />
             <Panel title="Sources & notes" icon={BookOpen} action={<Tag color="blue">Review · {audit.date}</Tag>}>
                 {published ? (
                     <p>
@@ -3516,6 +3606,7 @@ function Results({ d }) {
     );
     return (
         <>
+            <ScientificReview review={d.scientificReview} topic="design" />
             <Panel
                 title="Postharvest evaluations"
                 icon={ChartScatter}
@@ -3646,6 +3737,7 @@ function Design({ d, r }) {
     const related = rows.filter((v) => r.group && v.group === r.group && v !== r);
     return (
         <>
+            <ScientificReview review={d.scientificReview} topic="design" />
             <Panel title="Units and partitions" icon={FlaskConical}>
                 {d.card.identity?.description?.includes("Auto-generated") ? null : (
                     <p>{d.card.identity?.description || d.study.title}</p>
@@ -3707,6 +3799,7 @@ function Access({ r, d }) {
     const card = d.card;
     return (
         <>
+            <OriginReview review={d.originUpdate} />
             <div className="mainGrid">
                 <Panel title="Acquisition" icon={Download} action={<Route row={r} />}>
                     <Command r={r} d={d} />
@@ -3898,13 +3991,17 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
     const tabs = paths.filter(
         (k) =>
             ({
-                Signals: sources.length,
-                Variables: !!(d.card.variables?.length || d.references.length),
+                Signals: Boolean(sources.length || d.scientificReview?.some((note) => note.topic === "signals")),
+                Variables: Boolean(
+                    d.card.variables?.length || d.references.length ||
+                    d.scientificReview?.some((note) => note.topic === "variables"),
+                ),
                 Quality:
                     !d.visualSources &&
                     !!source?.spectral &&
                     Object.values(source.spectral).some((v) => (Array.isArray(v) ? v.length : v != null)),
                 Results: !!d.experiments.manifest?.length,
+                Literature: !!d.literature?.papers.length,
             })[k] ?? true,
     );
     const active = tab === "Evidence" ? "Sources" : tabs.includes(tab) ? tab : "Overview";
@@ -3912,7 +4009,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
         const el = document.querySelector(".tabs [aria-current]");
         if (el) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 16;
     }, [active]);
-    const View = { Overview, Signals, Variables, Quality, Design, Results, Sources, Access }[active];
+    const View = { Overview, Signals, Variables, Quality, Design, Results, Literature, Sources, Access }[active];
     const mainAction = "View access";
     const title = compact(r);
     const description = d.card.identity?.description;
@@ -3997,6 +4094,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                         {tabName(t)}
                         {t === "Variables" && <small>{d.card.variables?.length || d.references.length}</small>}
                         {t === "Results" && <small>{d.experiments.tasks?.length || 0}</small>}
+                        {t === "Literature" && <small>{d.literature.papers.length}</small>}
                         {t === "Sources" && r.conflicts > 0 && (
                             <small>
                                 {r.conflicts} {r.conflicts === 1 ? "conflict" : "conflicts"}
