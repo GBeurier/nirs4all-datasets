@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const expected = "04bfc87e13889a6f44883b7cc6c2ba125f3c81b828ea02c6ea32f00b1f4da429";
+const expected = "207bd11edeb5070c47d46d754b8f6285c2a9f23e50f4fab1370f0b906580361d";
 const receipt = "nirs4all-datasets-wasm.licenses.json";
 const digest = data => createHash("sha256").update(data).digest("hex");
 const isFile = file => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
@@ -30,6 +30,9 @@ function notices(item) {
     }
     for (const name of fs.readdirSync(source)) {
         if (/^(LICENSE|COPYING|NOTICE|UNLICENSE)/i.test(name)) include(source, name);
+    }
+    if (!texts.size && fs.existsSync(path.join(source, "LICENSES"))) {
+        for (const file of fs.readdirSync(path.join(source, "LICENSES"))) include(source, "LICENSES/" + file);
     }
     if (item.name.startsWith("nirs4all-")) {
         const owner = ownerDirectory(item, source);
@@ -59,9 +62,10 @@ function notices(item) {
         "fitsio-pure": ["LICENSE"],
         flatbuffers: ["LICENSE"],
         "hdf5-core": ["LICENSE-APACHE", "LICENSE-MIT"],
+        "netcdf-core": ["LICENSE-APACHE", "LICENSE-MIT"],
     };
     for (const name of extra[item.name] || []) {
-        const file = path.join(root, "bindings/wasm/notices", item.name + "-" + name);
+        const file = path.join(root, "bindings/wasm/notices", (item.name === "netcdf-core" ? "hdf5-core" : item.name) + "-" + name);
         texts.set("upstream/" + name, fs.readFileSync(file));
     }
     if (!texts.size) throw Error("Missing license text for " + item.name);

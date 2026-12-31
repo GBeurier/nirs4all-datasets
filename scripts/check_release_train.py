@@ -71,6 +71,29 @@ def _package_version(lock: dict[str, Any], name: str, *, label: str) -> str:
     return str(versions.pop())
 
 
+def _check_formats_lock(result: CheckResult, label: str, lock: dict[str, Any], direct: str, io_registry: dict[str, str]) -> None:
+    packages = lock["package"]
+    for name in ("nirs4all-formats", "nirs4all-formats-core"):
+        io_owner = name.replace("formats", "io")
+        owners = [entry for entry in packages if entry["name"] == io_owner]
+        expected = [(direct, "path")]
+        if owners:
+            transitive = io_registry[name]
+            expected.append((transitive, "crates.io"))
+            result.expect(
+                f"{label} {io_owner} uses registry {name}",
+                [dep for entry in owners for dep in entry["dependencies"] if dep.split()[0] == name],
+                [f"{name} {transitive}"],
+            )
+        sources = {None: "path", "registry+https://github.com/rust-lang/crates.io-index": "crates.io"}
+        actual = [
+            (entry["version"], sources.get(entry.get("source"), entry.get("source")))
+            for entry in packages
+            if entry["name"] == name
+        ]
+        result.expect(f"{label} {name} versions and sources", sorted(actual), sorted(expected))
+
+
 def minor_range(version: str) -> str:
     """Return a Cargo requirement restricted to one tested minor series."""
     major, minor = (int(part) for part in version.split(".")[:2])
@@ -153,29 +176,24 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
     lock_specs = {
         "Cargo.lock": {
             "nirs4all-datasets-core": workspace_version,
-            "nirs4all-formats": upstream["nirs4all-formats"],
-            "nirs4all-formats-core": upstream["nirs4all-formats"],
             "nirs4all-io": upstream["nirs4all-io"],
             "nirs4all-io-core": upstream["nirs4all-io"],
         },
         "bindings/python/Cargo.lock": {
             "nirs4all-datasets-core": workspace_version,
             "nirs4all-datasets-py": workspace_version,
-            "nirs4all-formats": upstream["nirs4all-formats"],
-            "nirs4all-formats-core": upstream["nirs4all-formats"],
             "nirs4all-io": upstream["nirs4all-io"],
             "nirs4all-io-core": upstream["nirs4all-io"],
         },
         "bindings/wasm/Cargo.lock": {
             "nirs4all-datasets-core": workspace_version,
             "nirs4all-datasets-wasm": workspace_version,
-            "nirs4all-formats": upstream["nirs4all-formats"],
-            "nirs4all-formats-core": upstream["nirs4all-formats"],
             "nirs4all-io-core": upstream["nirs4all-io"],
         },
     }
     for relative, packages in lock_specs.items():
         lock = _toml(root / relative)
+        _check_formats_lock(result, relative, lock, upstream["nirs4all-formats"], contract["io_registry_dependencies"])
         for name, expected in packages.items():
             try:
                 actual = _package_version(lock, name, label=relative)
@@ -183,6 +201,13 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
                 result.errors.append(str(exc))
                 continue
             result.expect(f"{relative} {name}", actual, expected)
+
+    python_manifest = _toml(root / "bindings/python/Cargo.toml")
+    result.expect(
+        "Python binding nirs4all-formats minor range",
+        _dependency_version(python_manifest["dependencies"]["nirs4all-formats"], label="Python binding nirs4all-formats"),
+        minor_range(upstream["nirs4all-formats"]),
+    )
 
     r_manifest = _toml(root / "bindings/r/nirs4alldatasets/src/rust/Cargo.toml")
     r_dependencies = r_manifest["workspace"]["dependencies"]
@@ -214,8 +239,12 @@ def check_crates_io(result: CheckResult, contract: dict[str, Any]) -> None:
         result.errors.append("release/train-v1.toml registries.crates_io must be a list")
         return
     versions = {**contract.get("dependencies", {}), **contract.get("prerequisites", {})}
-    for name in names:
-        version = versions.get(name)
+    for name in ("nirs4all-formats", "nirs4all-io"):
+        if name in versions:
+            versions[f"{name}-core"] = versions[name]
+    registry_targets = [(name, versions.get(name)) for name in names]
+    registry_targets.extend(contract.get("io_registry_dependencies", {}).items())
+    for name, version in dict.fromkeys(registry_targets):
         if not isinstance(version, str):
             result.errors.append(f"release/train-v1.toml registry package {name!r} has no target version")
             continue

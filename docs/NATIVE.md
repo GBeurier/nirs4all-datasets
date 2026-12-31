@@ -9,9 +9,8 @@ Installing Core alone does not install these bindings.
 
 ## Select and replay an installed edition
 
-These commands describe the development checkout. They require the
-[Formats source revision](https://github.com/GBeurier/nirs4all-formats/commit/b639cc6f31b46eb7e29706b7dfd1d4e5b80dbe07)
-listed in [the source train](../release/train-v1.toml).
+Datasets 0.8.0 uses [Formats 0.7.0](https://github.com/GBeurier/nirs4all-formats/releases/tag/v0.7.0)
+and IO 0.8.1. See the [release train](../release/train-v1.toml).
 
 ```sh
 n4ds info padua_butter_nir
@@ -33,6 +32,15 @@ selector cannot retrieve a historical edition missing from this installation.
 it creates a new directory named after the dataset. `--path` supplies files
 offline. When `inputs` lists only `standard_tables`, provide those verified files
 locally. A local-only recipe also requires its authorized inputs.
+When both representations share a local directory, a complete provider inventory takes
+priority. An invalid provider checksum stops preparation. To select the prepared edition
+explicitly, use a separate folder. In WASM, supply exactly one named input set.
+
+The `provider_format` field identifies the input format when the recipe documents it.
+For ChEMBL, the catalog describes 291 calculated modes per source. The historical CSV
+edition has 512 sampled coordinates from 0 to 4,000 cm⁻¹. Its plan keeps both
+`catalog_source` and the effective `source`. The two grids are distinct.
+
 The `signals` view marks the target columns as `ignore` in IO. The CSV still
 contains the original values and must be handled under the same access policy.
 
@@ -61,7 +69,7 @@ Datasets code to regenerate the IO inputs from author files.
 
 ## Check the operation first
 
-The development checkout includes 332 registered public datasets and 442
+Datasets 0.8.0 includes 332 registered public datasets and 442
 local-only datasets. The public catalog lists the former. Use `info ID` for
 either tier. The following counts describe the public subset.
 
@@ -70,7 +78,7 @@ either tier. The following counts describe the public subset.
 | Discover | 332 datasets | Read the name, license, origin and access policy. |
 | Request originals | 329 datasets | Inspect `original_request`. 309 have direct URLs, 20 use a provider inventory. |
 | Compare with expected digests | 245 datasets | All 1,082 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare author originals | 299 datasets, 950 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Prepare author originals | 304 datasets, 968 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
 | Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
@@ -127,7 +135,7 @@ with the source descriptor, listed in the [review register](../prototype/DATASET
 Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
 and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
 Access to standardized copies is independent of the ability to recreate them from the originals.
-The [curated input register](maintenance/curated-inputs-required.csv) lists the 33 public and 213 local-only
+The [curated input register](maintenance/curated-inputs-required.csv) lists the 28 public and 213 local-only
 datasets that still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
 

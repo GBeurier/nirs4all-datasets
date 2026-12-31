@@ -9,7 +9,24 @@ const display = {};
 for (const dataset of datasets) {
   const sources = dataset.sources.filter(s => s.status === "supported").map(s => s.id);
   for (const source of sources) wasm.resolveBrowserPlan(dataset.id, source);
-  display[dataset.id] = { originals: Boolean(dataset.original_request), sources };
+  const info = JSON.parse(wasm.datasetInfo(dataset.id));
+  const formats = {}, editions = {};
+  for (const source of info.sources) {
+    if (source.provider_format) formats[source.id] = source.provider_format;
+    const plan = JSON.parse(wasm.standardPlan(dataset.id, source.id));
+    if (plan.catalog_source) {
+      editions[source.id] = {
+        channels: plan.source.n_variables, unit: plan.source.axis_unit,
+        min: plan.source.axis_min, max: plan.source.axis_max,
+        catalogChannels: plan.catalog_source.n_variables,
+      };
+    }
+  }
+  display[dataset.id] = {
+    originals: Boolean(dataset.original_request), sources,
+    ...(Object.keys(formats).length && { formats }),
+    ...(Object.keys(editions).length && { editions }),
+  };
 }
 const output = path.join(__dirname, "../catalog/display/native.json");
 const content = JSON.stringify(display, null, 2) + "\n";

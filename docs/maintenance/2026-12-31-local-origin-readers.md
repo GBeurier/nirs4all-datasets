@@ -183,8 +183,30 @@ no shared replicate key. The forest floor plan omits the photographic archives.
 The oxygen, irradiated ice and plastic fraction plans request just the selected
 measurement file. The raw inventory remains available separately.
 
-The resulting Rust checkout has 299 public datasets with original-file plans.
-For the other 33, use a verified local edition. Examples include measured
-inputs with workbook colour annotations, WinSpec SPE data, and cross-version
-reference matches that still need validation. The public catalog and the local
-input inventory describe distinct access policies.
+## Instrument files, workbooks and prepared editions in 0.8.0
+
+The final five provider recipes add 18 sources. The storage host assembled all 19,296 rows through IO and compared
+axes, observation IDs, sample IDs, values and supplied variables against
+the curated Parquet references. The comparison used relative tolerance
+1e-6 for float32 measurements and 1e-9 for numeric variables, each with a
+unit absolute scale floor. It did not transfer instrument files.
+
+| Dataset | Sources | Evidence |
+| --- | ---: | --- |
+| Wheat DON | 2 | 408 lots per view, 4,200 bands, censored assay cells and source outlier fills |
+| Excipient Raman | 4 | 75 FT-Raman rows, 75 LF pixel rows, two calibrated grids with 51 and 24 rows |
+| Brazilian soil library | 2 | 16,084 visible and near-IR rows and 1,783 mid-IR rows |
+| Enoki powder | 2 | 75 rows per assay, cross-checked against the two project matrices |
+| AFM polymers | 8 | Four ATR exports and 234 AFM acquisitions. The curated family is present for 154 rows and absent for 84 |
+
+Provider files now cover 304 public datasets and 968 sources. The verified
+CSV route covers all 332 public datasets and 1,035 sources. The 442 local
+datasets have 229 provider plans and 213 prepared-only plans. The
+[curated input register](curated-inputs-required.csv) lists the 28 public
+and 213 local datasets that require an existing prepared edition.
+
+The original prepared-only inventory covered 246 datasets and 1,608 sources.
+All 1,608 produced a table and an IO assembly on local or authorized host
+storage. Five of those datasets now also accept provider files. This is
+a materialization check. It does not imply a fresh download, an independent
+scientific reproduction, or a model fit for every source.

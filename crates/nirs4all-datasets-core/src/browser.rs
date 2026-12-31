@@ -471,6 +471,12 @@ fn projector(id: &str) -> Option<Projector> {
         Some(crate::measured_lab_extra::project)
     } else if crate::measured_produce::supports(id) {
         Some(crate::measured_produce::project)
+    } else if crate::measured_instruments::supports(id) {
+        Some(crate::measured_instruments::project)
+    } else if crate::measured_enoki::supports(id) {
+        Some(crate::measured_enoki::project)
+    } else if crate::measured_grains::supports(id) {
+        Some(crate::measured_grains::project)
     } else if crate::measured_agronomy::supports(id) {
         Some(crate::measured_agronomy::project)
     } else if crate::measured_minerals::supports(id) {

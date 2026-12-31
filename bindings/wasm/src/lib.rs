@@ -123,18 +123,23 @@ pub fn get_selected_table(
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
     // Match the exact set so an author archive containing an unrelated dataset.json
     // cannot accidentally switch input representations.
-    let standard = nirs4all_datasets_core::standard::plan(id, source).is_ok_and(|plan| {
-        plan["resources"].as_array().is_some_and(|resources| {
+    let origin = resolve_browser_plan(id, source);
+    let matches_inventory = |resources: &serde_json::Value| {
+        resources.as_array().is_some_and(|resources| {
             resources.len() == files.len()
                 && resources
                     .iter()
                     .all(|r| files.iter().any(|f| r["name"] == f.name))
         })
-    });
+    };
+    let standard = !origin.as_ref().is_ok_and(|plan| {
+        matches_inventory(&plan["resources"]) || matches_inventory(&plan["extracted_resources"])
+    }) && nirs4all_datasets_core::standard::plan(id, source)
+        .is_ok_and(|plan| matches_inventory(&plan["resources"]));
     let mut prepared = if standard {
         nirs4all_datasets_core::standard::prepare(id, source, &files)
     } else {
-        resolve_browser_plan(id, source).and_then(|plan| prepare_browser_dataset(&plan, &files))
+        origin.and_then(|plan| prepare_browser_dataset(&plan, &files))
     }
     .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let lock = selection::configure(id, &selected, &mut prepared)

@@ -19,6 +19,7 @@ use nirs4all_io_core::{
     },
 };
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::HashSet;
 
 pub(crate) mod canonical;
@@ -31,9 +32,42 @@ fn invalid(message: impl ToString) -> Error {
     Error::InvalidArgument(message.to_string())
 }
 
+/// Return the source geometry of the accepted local standard tables.
+/// Call only for the standard-table input representation.
+pub(crate) fn effective_source<'a>(id: &str, source: &'a Value) -> Cow<'a, Value> {
+    if id != "chembl_ir_raman_multiblock"
+        || !matches!(source["source_id"].as_str(), Some("X1" | "X2"))
+    {
+        return Cow::Borrowed(source);
+    }
+
+    // Both pinned X headers contain 512 coordinates. The historical data
+    // package declares them as wavenumbers in cm-1, also recorded in M.csv.
+    // The exported labels are rounded, so there is no exact constant step.
+    let mut fitted = source.clone();
+    fitted["n_variables"] = json!(512);
+    fitted["axis_unit"] = json!("cm-1");
+    fitted["axis_min"] = json!(0);
+    fitted["axis_max"] = json!(4000);
+    fitted["axis_resolution"] = Value::Null;
+    Cow::Owned(fitted)
+}
+
 /// Declare the exact local resources for one source. The file names and
 /// digests belong to the curated edition, never to its upstream download.
 pub fn plan(id: &str, source: &str) -> Result<Value> {
+    let mut plan = base_plan(id, source)?;
+    if plan["schema"] != PROFILE {
+        return Ok(plan);
+    }
+    if let Cow::Owned(fitted) = effective_source(id, &plan["source"]) {
+        plan["catalog_source"] = plan["source"].clone();
+        plan["source"] = fitted;
+    }
+    Ok(plan)
+}
+
+fn base_plan(id: &str, source: &str) -> Result<Value> {
     if let Some(entry) = crate::browser::local_editions().get(id) {
         let src = entry["descriptor"]["sources"]
             .as_array()
@@ -113,7 +147,9 @@ pub fn prepare(id: &str, source: &str, files: &[BrowserFile]) -> Result<BrowserP
     if plan["schema"] == canonical::PROFILE {
         return canonical::project(id, source, files, proof, &plan);
     }
-    project(id, source, files, proof)
+    let descriptor = crate::browser::local_descriptor(id)
+        .unwrap_or_else(|| &metadata()["datasets"][id]["descriptor"]);
+    project_with_contract(id, source, files, proof, descriptor, &plan)
 }
 
 fn bytes<'a>(files: &'a [BrowserFile], name: &str) -> Result<&'a [u8]> {
@@ -283,7 +319,7 @@ pub(crate) fn project(
 ) -> Result<BrowserPrepared> {
     let descriptor = crate::browser::local_descriptor(id)
         .unwrap_or_else(|| &metadata()["datasets"][id]["descriptor"]);
-    let plan = plan(id, source)?;
+    let plan = base_plan(id, source)?;
     project_with_contract(id, source, files, proof, descriptor, &plan)
 }
 
@@ -546,6 +582,11 @@ pub(crate) fn project_with_contract(
     proof["n_variables"] = json!(axis.len());
     proof["documented_splits"] = descriptor["splits"].clone();
     proof["declared_source"] = block.clone();
+    if let Some(catalog_source) = plan.get("catalog_source") {
+        proof["catalog_source"] = catalog_source.clone();
+        proof["catalog_descriptor"] = descriptor.clone();
+        proof["source_edition"] = json!("historical-fitted-grid");
+    }
     proof["matches_declared_dimensions"] = json!(
         block["n_observations"] == ids.len() as u64 && block["n_variables"] == axis.len() as u64
     );
@@ -583,6 +624,32 @@ pub(crate) fn project_with_contract(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chembl_preserves_distinct_historical_and_original_axis_contracts() {
+        let id = "chembl_ir_raman_multiblock";
+        for source in ["X1", "X2"] {
+            let original = base_plan(id, source).unwrap();
+            let historical = plan(id, source).unwrap();
+            assert_eq!(original["source"]["axis_unit"], "index");
+            assert_eq!(original["source"]["n_variables"], 291);
+            assert!(original.get("catalog_source").is_none());
+            assert_eq!(historical["catalog_source"], original["source"]);
+            assert_eq!(historical["resources"], original["resources"]);
+            let fitted = &historical["source"];
+            assert_eq!(fitted["n_variables"], 512);
+            assert_eq!(fitted["n_observations"], 50_000);
+            assert_eq!(fitted["axis_unit"], "cm-1");
+            assert_eq!(fitted["axis_min"], 0);
+            assert_eq!(fitted["axis_max"], 4_000);
+            assert!(fitted["axis_resolution"].is_null());
+        }
+        let other = json!({"source_id":"X1","n_variables":291,"axis_unit":"index"});
+        assert!(matches!(
+            effective_source("other", &other),
+            Cow::Borrowed(_)
+        ));
+    }
 
     #[test]
     fn each_public_source_has_one_unambiguous_inventory() {

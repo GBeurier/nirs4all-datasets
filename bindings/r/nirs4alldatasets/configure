@@ -250,14 +250,14 @@ echo "nirs4alldatasets configure: CRAN/R-universe self-contained build — vendo
 # minor-level ranges.
 read_dependency_version() {
     dep="$1"
-    python3 - "$REPO/release/train-v1.toml" "$dep" <<'PY'
+    python3 - "$REPO/release/train-v1.toml" "$dep" "${2:-dependencies}" <<'PY'
 import re
 import sys
 
 contract = sys.argv[1]
 dep = sys.argv[2]
 text = open(contract, encoding="utf-8").read()
-section = re.search(r"(?ms)^\[dependencies\]\s*$(.*?)(?=^\[|\Z)", text)
+section = re.search(r"(?ms)^\[" + re.escape(sys.argv[3]) + r"\]\s*$(.*?)(?=^\[|\Z)", text)
 match = section and re.search(
     r"(?m)^\s*" + re.escape(dep) + r'\s*=\s*"([^"]+)"', section.group(1)
 )
@@ -321,6 +321,8 @@ cp "$HEADER_SRC" "$HEADER_DST"
 
 FORMATS_PIN=$(read_dependency_version nirs4all-formats)
 IO_PIN=$(read_dependency_version nirs4all-io)
+IO_FORMATS=$(read_dependency_version nirs4all-formats io_registry_dependencies)
+IO_FORMATS_CORE=$(read_dependency_version nirs4all-formats-core io_registry_dependencies)
 ensure_workspace_repo "nirs4all-formats" "$FORMATS_REPO" "https://github.com/GBeurier/nirs4all-formats.git" "$FORMATS_PIN"
 FORMATS_REPO="$RESOLVED_REPO"
 ensure_workspace_repo "nirs4all-io" "$IO_REPO" "https://github.com/GBeurier/nirs4all-io.git" "$IO_PIN"
@@ -522,18 +524,30 @@ PY
 # package version is nirs4all-datasets' version. Pin the copied package metadata
 # explicitly so dependency requirements such as nirs4all-formats = 0.2.1 keep
 # matching the vendored package.
-python3 - "$VENDORED" "$FORMATS_VERSION" "$IO_VERSION" <<'PY'
+python3 - "$VENDORED" "$FORMATS_VERSION" "$IO_VERSION" "$IO_FORMATS" "$IO_FORMATS_CORE" <<'PY'
 import sys
 from pathlib import Path
 
 vendored = Path(sys.argv[1])
 formats_version = sys.argv[2]
 io_version = sys.argv[3]
+io_formats, io_formats_core = sys.argv[4:]
 
 
 def pin_package(crate: str, version: str, license_: str, repository: str, homepage: str | None = None, readme: str | None = None) -> None:
     path = vendored / crate / "Cargo.toml"
     lines = path.read_text(encoding="utf-8").splitlines()
+    # Keep IO on its own Formats registry series when the source manifests are
+    # moved out of their owning workspaces.
+    io_dependency = {
+        "nirs4all-io": (
+            'nirs4all-formats = { workspace = true, features = ["mat-arrays"] }',
+            f'nirs4all-formats = {{ version = "{io_formats}", default-features = false, features = ["mat-arrays"] }}',
+        ),
+        "nirs4all-io-core": ("nirs4all-formats-core.workspace = true", f'nirs4all-formats-core = "{io_formats_core}"'),
+    }.get(crate)
+    if io_dependency and sum(line.strip() == io_dependency[0] for line in lines) != 1:
+        sys.exit(f"configure: expected one inherited Formats dependency in {path}")
     out: list[str] = []
     for line in lines:
         stripped = line.strip()
@@ -553,6 +567,10 @@ def pin_package(crate: str, version: str, license_: str, repository: str, homepa
         elif stripped == "readme.workspace = true":
             if readme is not None:
                 out.append(f'readme = "{readme}"')
+        elif io_dependency and stripped == io_dependency[0]:
+            out.append(io_dependency[1])
+        elif crate.startswith("nirs4all-formats") and stripped == "sha2.workspace = true":
+            out.append('sha2 = "0.11"')
         else:
             out.append(line)
     path.write_text("\n".join(out) + "\n", encoding="utf-8")

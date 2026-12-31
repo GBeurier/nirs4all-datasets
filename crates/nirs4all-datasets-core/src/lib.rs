@@ -53,15 +53,21 @@ mod measured_dairy;
 #[cfg(feature = "browser")]
 mod measured_ecology;
 #[cfg(feature = "browser")]
+mod measured_enoki;
+#[cfg(feature = "browser")]
 mod measured_environment;
 #[cfg(feature = "browser")]
 mod measured_field;
 #[cfg(feature = "browser")]
 mod measured_food;
 #[cfg(feature = "browser")]
+mod measured_grains;
+#[cfg(feature = "browser")]
 mod measured_growth;
 #[cfg(feature = "browser")]
 mod measured_harvest;
+#[cfg(feature = "browser")]
+mod measured_instruments;
 #[cfg(feature = "browser")]
 mod measured_lab;
 #[cfg(feature = "browser")]

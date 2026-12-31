@@ -61,6 +61,20 @@ fn available_partition(id: &str, name: &str) -> Option<Value> {
     recipes.get(id)?.get(name).cloned()
 }
 
+// Only describe formats established by the recipe for this exact source.
+fn provider_format(id: &str, source: &Value) -> Option<&'static str> {
+    match (id, source["name"].as_str()) {
+        ("excipient_raman", Some("ft_raman")) => Some("Bruker OPUS + SPC"),
+        ("excipient_raman", Some("lf_pixel")) => Some("WinSpec SPE 2.2"),
+        ("excipient_raman", Some("lf_spc_1" | "lf_spc_2")) => Some("SPC"),
+        ("afm_polymers", Some(name)) if name.starts_with("afm_") => Some("Anasys AXZ"),
+        ("afm_polymers", Some(name)) if name.starts_with("atr_") => Some("ATR text export"),
+        ("enoki_powder_absorbance", _) => Some("XLSX + Unscrambler UNSB"),
+        ("bssl_v002" | "wheat_don_nir", _) => Some("XLSX"),
+        _ => None,
+    }
+}
+
 /// Inspect the installed edition without contacting a provider. Documentary
 /// splits are not selectable until the author assignments are available.
 pub fn info(id: &str) -> Result<Value> {
@@ -86,18 +100,10 @@ pub fn info(id: &str) -> Result<Value> {
     if !targets.is_empty() {
         views.push(json!({"id":"signals","index":2}));
     }
-    let sources:Vec<_>=d["sources"].as_array().unwrap().iter().enumerate()
-        .map(|(i,s)| {
-            json!({
-                "index":i+1, "id":s["source_id"],"name":s["name"],"modality":s["modality"],
-                "observations":s["n_observations"],"variables":s["n_variables"],"axis_unit":s["axis_unit"]
-            })
-        })
-        .collect();
     let edition = crate::browser::local_editions().get(id);
     let inputs = if let Some(entry) = edition {
         let mut kinds = vec![];
-        if crate::browser::local_originals(id, sources[0]["id"].as_str().unwrap()) {
+        if crate::browser::local_originals(id, d["sources"][0]["source_id"].as_str().unwrap()) {
             kinds.push("originals");
         }
         kinds.push(if entry["canonical"] == true {
@@ -113,6 +119,25 @@ pub fn info(id: &str) -> Result<Value> {
     } else {
         vec!["standard_tables"]
     };
+    let sources:Vec<_>=d["sources"].as_array().unwrap().iter().enumerate()
+        .map(|(i,s)| {
+            let effective;
+            let s = if inputs == ["standard_tables"] {
+                effective = crate::standard::effective_source(id, s);
+                effective.as_ref()
+            } else {
+                s
+            };
+            let mut source = json!({
+                "index":i+1, "id":s["source_id"],"name":s["name"],"modality":s["modality"],
+                "observations":s["n_observations"],"variables":s["n_variables"],"axis_unit":s["axis_unit"]
+            });
+            if let Some(format) = provider_format(id, s) {
+                source["provider_format"] = json!(format);
+            }
+            source
+        })
+        .collect();
     let mut partitions = Vec::new();
     for split in d["splits"].as_array().into_iter().flatten() {
         let name = split["name"]
@@ -128,7 +153,9 @@ pub fn info(id: &str) -> Result<Value> {
         "access":if local || edition.is_some() {json!("local_only")}else{metadata()["datasets"][id]["retrieval"]["routes"][0]["access"].clone()},
         "versions":[{"id":version,"index":1}],"sources":sources,"views":views,
         "default":{"version":version,"source":sources[0]["id"],"view":"measurements"}});
-    if let Some(url) = crate::browser::local_page(id) {
+    if !local && edition.is_none() {
+        choices["origin"] = json!(crate::browser::origin(&metadata()["datasets"][id]));
+    } else if let Some(url) = crate::browser::local_page(id) {
         choices["origin"] = json!(url);
     }
     if !targets.is_empty() {

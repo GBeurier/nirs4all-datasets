@@ -2,11 +2,16 @@
 # CI and R vendoring check out the exact Rust source train below, and the
 # Cargo lockfiles must resolve those versions. Python extras may require a patch floor.
 schema_version = 1
-release_version = "0.7.0"
+release_version = "0.8.0"
 
 [dependencies]
-nirs4all-formats = "0.6.0"
+nirs4all-formats = "0.7.0"
 nirs4all-io = "0.8.1" # Exact public version required by the registry gate.
+
+[io_registry_dependencies]
+# IO 0.8.1 consumes the published Formats 0.6 line independently.
+nirs4all-formats = "0.6.0"
+nirs4all-formats-core = "0.6.0"
 
 [python_floors]
 nirs4all-io = "0.8.1" # Cohort support for hyperspectral cubes, marker matrices and raw text.
@@ -15,9 +20,4 @@ nirs4all-io = "0.8.1" # Cohort support for hyperspectral cubes, marker matrices 
 # No additional runtime crate is required by the selected IO facade/core.
 
 [registries]
-crates_io = ["nirs4all-formats", "nirs4all-io"]
-
-# Branch builds use the tested Formats readers pending their first package release.
-# Tag builds must use published dependencies.
-[development]
-formats_commit = "b639cc6f31b46eb7e29706b7dfd1d4e5b80dbe07"
+crates_io = ["nirs4all-formats", "nirs4all-formats-core", "nirs4all-io", "nirs4all-io-core"]

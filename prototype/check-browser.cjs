@@ -127,6 +127,13 @@ async function smoke(root, browser) {
     assert.equal(await page.locator(".catalog .pager").count(), 0);
     await fits();
 
+    assert.equal(rows.filter(row => row.inputs?.length).length, 774);
+    const inputFilter = page.getByLabel("Accepted input", {exact: true});
+    for (const kind of ["canonical", "standard_tables", "originals"]) {
+        await inputFilter.selectOption(kind);
+        await count(cardSelector, active.filter(row => row.inputs?.includes(kind)).length);
+    }
+    await inputFilter.selectOption("");
     const switcher = page.locator(".results .switch button");
     await switcher.last().click();
     await count(".catalogGrid tbody tr", active.length);
@@ -287,12 +294,19 @@ async function smoke(root, browser) {
     await page.getByText("JavaScript · WASM", { exact: true }).first().waitFor();
     await fits();
 
-    await record("afm_polymers", "Access");
+    await page.getByLabel("Provider source", { exact: true }).selectOption("X2");
+    await page.getByLabel("Prepared source", { exact: true }).selectOption("X3");
+    await page.getByText(`n4ds get "${butter}" --source "X2" --out ./prepared`, { exact: true }).waitFor();
+    await page.getByText(`n4ds get "${butter}" --source "X3" --path ./standard-tables --out ./prepared`, { exact: true }).waitFor();
+    await record("chembl_ir_raman_multiblock", "Access");
+    await page.getByText("Open a local standardized copy", { exact: true }).click();
+    await page.getByText("The historical table has 512 coordinates", {exact: false}).waitFor();
+    await record("auravle_binary_raman", "Access");
     await page.getByText("The CLI can retrieve the original files.", { exact: false }).waitFor();
-    await page.getByText('n4ds originals "afm_polymers"', { exact: true }).waitFor();
+    await page.getByText('n4ds originals "auravle_binary_raman"', { exact: true }).waitFor();
     assert.equal(await page.getByText("Prepare the provider’s originals", { exact: true }).count(), 0);
     await page.getByText("Open a local standardized copy", { exact: true }).click();
-    await page.getByText('n4ds get "afm_polymers" --source "X1" --path ./standard-tables --out ./prepared', { exact: true }).waitFor();
+    await page.getByText('n4ds get "auravle_binary_raman" --source "X1" --path ./standard-tables --out ./prepared', { exact: true }).waitFor();
     await fits();
 
     await record("apple_bolzano", "Access");

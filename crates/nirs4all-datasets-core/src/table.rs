@@ -85,12 +85,26 @@ pub(crate) fn prepare_source(
             "{id}: supply authorized originals via path for local preparation. See {hint}"
         )));
     }
+    // Prefer a complete provider inventory. Verification failure must surface
+    // even if the same directory also contains an older curated edition.
+    let origin = resolve_browser_plan(id, source_id);
     if let Some(directory) = options.path.as_ref().filter(|d| {
         !crate::delegates::contains(id)
             && d.is_dir()
             && d.join("M.csv").is_file()
             && !source_id.contains(['/', '\\'])
             && d.join(format!("{}.csv", source_id)).is_file()
+            && !origin.as_ref().is_ok_and(|plan| {
+                ["resources", "extracted_resources"].iter().any(|key| {
+                    plan[*key].as_array().is_some_and(|items| {
+                        !items.is_empty()
+                            && items.iter().all(|item| {
+                                !matches!(d.join(item["name"].as_str().unwrap()).symlink_metadata(),
+                                      Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+                            })
+                    })
+                })
+            })
     }) {
         let standard = crate::standard::plan(id, source_id)?;
         let files = standard["resources"]
@@ -108,7 +122,7 @@ pub(crate) fn prepare_source(
             .collect::<Result<Vec<_>>>()?;
         return crate::standard::prepare(id, source_id, &files);
     }
-    let plan = resolve_browser_plan(id, source_id)?;
+    let plan = origin?;
     let mut resources = plan["resources"].as_array().unwrap();
     if let (Some(local), Some(parts)) = (&options.path, plan["extracted_resources"].as_array()) {
         if local.is_dir() && !local.join(resources[0]["name"].as_str().unwrap()).exists()
@@ -293,6 +307,25 @@ mod tests {
         ));
         assert!(!opts.output_dir.exists());
         assert_eq!(http.call_count(), 0);
+    }
+
+    #[test]
+    fn complete_provider_files_take_priority_over_a_curated_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let opts = TableOptions {
+            path: Some(dir.path().into()),
+            ..Default::default()
+        };
+        let name = "Butter database.xlsx";
+        for file in ["M.csv", "X1.csv", "Y.csv", name] {
+            fs::write(dir.path().join(file), b"corrupt").unwrap();
+        }
+        let err = prepare_source(BUTTER, "X1", &opts, &http).unwrap_err();
+        assert!(
+            matches!(err, Error::ChecksumMismatch {name: ref bad, ..} if bad == name),
+            "{err:?}"
+        );
     }
 
     #[test]

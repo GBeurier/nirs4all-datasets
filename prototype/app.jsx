@@ -82,6 +82,12 @@ const fieldTitle = (k) => text(k.split(".").slice(1).join(" "));
 const tabName = (t) => (t === "Sources" ? "Sources & notes" : t);
 const nativeGuide = "https://github.com/GBeurier/nirs4all-datasets/blob/main/docs/NATIVE.md";
 const projectServiceGuide = "https://github.com/GBeurier/nirs4all-datasets/blob/main/docs/PROJECT_SERVICE.md";
+const inputLabels = {
+    originals: "Provider files",
+    standard_tables: "Verified CSV",
+    canonical: "Canonical Parquet",
+};
+const inputSummary = (row) => row.inputs?.map((key) => inputLabels[key]).join(" · ");
 const accessLabels = {
     direct: "Declared recipe",
     external: "External access",
@@ -712,6 +718,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                 <td>{r.lo != null && r.hi != null ? num(r.lo) + " – " + num(r.hi) + " " + r.unit : "—"}</td>
                 <td>
                     {route}
+                    {r.inputs && <small>{inputSummary(r)}</small>}
                     <small>{license}</small>
                 </td>
                 <td>{picker}</td>
@@ -746,6 +753,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                 {r.declaredChannels != null && r.declaredChannels !== r.totalChannels && (
                     <span>{num(r.declaredChannels)} declared</span>
                 )}
+                {r.inputs && <span title="Accepted input">{inputSummary(r)}</span>}
                 {r.modeSummary && <span>Frequency distribution</span>}
                 {r.image && <span>Band explorer</span>}
                 {!r.tier && !r.sources && !r.modeSummary && <span>Source record</span>}
@@ -807,6 +815,7 @@ function exportSelection(list) {
         "correlationCount",
         "accessMode",
         "access",
+        "inputs",
         "localRecipe",
         "recipeVersion",
         "originLicense",
@@ -842,6 +851,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
         q = "",
         material = "",
         local = "",
+        input = "",
         access = "",
         domain = "",
         tech = "",
@@ -899,6 +909,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
         const hits = activeRows.filter(
             (r) =>
                 (!local || r.local === local) &&
+                (!input || r.inputs?.includes(input)) &&
                 (!material || r.material === material) &&
                 (!domain || domain === r.domain) &&
                 (!tier || tier === r.tier) &&
@@ -953,7 +964,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                               ? (b.sources ?? -1) - (a.sources ?? -1)
                               : 0) || a.name.localeCompare(b.name),
         );
-    }, [q, local, material, domain, feature, signals, license, rights, tech, sort, task, signal, tier]);
+    }, [q, local, input, material, domain, feature, signals, license, rights, tech, sort, task, signal, tier]);
     const list = access ? filtered.filter((r) => r.accessMode === access) : filtered;
     const table = layout === "table";
     const entries = list.map((r) => (
@@ -1095,6 +1106,9 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         value={tier}
                         set={(v) => set("tier", v)}
                     />
+                    <h4>Accepted input</h4>
+                    <Select label="Accepted input" options={Object.entries(inputLabels)}
+                        all="All file types" value={input} set={(v) => set("input", v)} />
                     <h4>Spectral curves</h4>
                     <Select
                         label="Spectral curves"
@@ -1422,6 +1436,7 @@ function Compare({ compare, toggle, clear }) {
                         </a>
                     ),
                 ),
+                property("Accepted input", ({ r }) => inputSummary(r)),
                 property("Acquisition", ({ r }) => actions[r.access]),
                 property("Reported source license", ({ r }) => r.originLicense),
                 property("Redistribution", ({ r }) => r.tier),
@@ -2007,13 +2022,16 @@ function TableBindings({ id, source, local }) {
         </>
     );
 }
-function PrepareOriginal({ id, sources, download }) {
-    const source = sources[0];
+function PrepareOriginal({ id, sources, download, formats }) {
+    const [selected, setSelected] = useState(sources[0]);
+    const source = sources.includes(selected) ? selected : sources[0];
     const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
     return (
         <Disclosure title="Prepare the provider’s originals">
+            {sources.length > 1 && <Select label="Provider source" options={sources.map((key) => [key, formats?.[key] ? key + " · " + formats[key] : key])}
+                value={source} set={setSelected} />}
             <p>
-                Supported sources: <b>{sources.join(", ")}</b>. Choose one source per command. The output folder
+                {formats?.[source] && <b>{formats[source]}. </b>}Choose one source per command. The output folder
                 contains a CSV, an IO specification and provenance.
             </p>
             {!download && <CodeExample code={`n4ds origin-plan ${args}`} />}
@@ -2031,8 +2049,10 @@ function PrepareOriginal({ id, sources, download }) {
         </Disclosure>
     );
 }
-function StandardCopy({ id, sources, canonical = false }) {
-    const source = sources[0];
+function StandardCopy({ id, sources, canonical = false, editions }) {
+    const [selected, setSelected] = useState(sources[0]);
+    const source = sources.includes(selected) ? selected : sources[0];
+    const edition = editions?.[source];
     const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
     return (
         <Disclosure title={canonical ? "Open a local canonical edition" : "Open a local standardized copy"}>
@@ -2046,9 +2066,11 @@ function StandardCopy({ id, sources, canonical = false }) {
                 the selected <code>X*.csv</code> table, and <code>Y.csv</code> when declared. The CLI checks each input
                 against the expected SHA-256 for this catalog edition.
             </p>}
-            <p>
-                Available source IDs: <b>{sources.join(", ")}</b>. Use a new output directory.
-            </p>
+            {sources.length > 1 && <Select label="Prepared source" options={sources}
+                value={source} set={setSelected} />}
+            {edition && <p>The historical table has {edition.channels} coordinates from {edition.min} to {edition.max} {edition.unit}.
+                The provider description lists {edition.catalogChannels} modes per source.</p>}
+            <p>Use a new output directory.</p>
             <CodeExample code={`n4ds standard-plan ${args}`} />
             <CodeExample code={`n4ds get ${args} --path ./standard-tables --out ./prepared`} />
             <TableBindings id={id} source={source} local />
@@ -2158,6 +2180,8 @@ function Command({ r, d }) {
                     {nativeSources.length === 0 && " This edition requires the prepared files listed in the plan."}
                 </p>
             )}
+            {r.inputs && <p><b>Accepted input</b> · {inputSummary(r)}. {r.inputs.length > 1 &&
+                "A complete set of provider files takes priority when both editions are in the same folder."}</p>}
             {nativeOriginals && <OriginalFiles id={r.id} />}
             {nativeOriginals && !direct && nativeSources.length === 0 && (
                 <p>Native preparation from the provider’s originals is unavailable for this record.</p>
@@ -2179,8 +2203,8 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
-            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} download={nativeOriginals} />}
-            {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} canonical={canonical} />}
+            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} formats={d.native?.formats} download={nativeOriginals} />}
+            {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} editions={d.native?.editions} canonical={canonical} />}
             {showNative && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>
                     {names.map((file) => (

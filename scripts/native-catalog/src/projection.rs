@@ -584,8 +584,12 @@ fn catalog_entries(bank: &Value, studies: &[Value]) -> Result<Map<String, Value>
 }
 
 fn validated_availability(value: &Value) -> Result<()> {
-    if object(value)?.len() != 2
-        || !value["originals"].is_boolean()
+    if object(value)?.keys().any(|key| {
+        !matches!(
+            key.as_str(),
+            "originals" | "sources" | "formats" | "editions"
+        )
+    }) || !value["originals"].is_boolean()
         || !value["sources"].as_array().is_some_and(|sources| {
             sources
                 .iter()
@@ -892,7 +896,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
             Vec::new()
         };
 
-        let row = catalog_row(
+        let mut row = catalog_row(
             CatalogRow {
                 slug: &slug,
                 entry: &entry,
@@ -920,8 +924,15 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
             "experiments": {}, "limitations": null, "papers": papers, "blocks": [], "science": {},
         });
         if let Some(native) = native {
+            // The public file request is independent of the ability to prepare it.
+            row["inputs"] = if native["sources"] == json!([]) {
+                json!(["standard_tables"])
+            } else {
+                json!(["originals", "standard_tables"])
+            };
             detail["native"] = native.clone();
         } else if let Some(inputs) = local_inputs.get(&slug) {
+            row["inputs"] = inputs.clone();
             detail["localInputs"] = inputs.clone();
         }
         if let Some(note) = science

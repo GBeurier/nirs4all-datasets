@@ -7,9 +7,15 @@ surface is stable in shape but may still change before `1.0`.
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-31
+
+- Offer authorized local input plans for all 774 structured cards. Prepare provider files for 304 public and 229 local-only datasets. The remaining 241 require a verified CSV or Parquet edition.
+- Prepare WinSpec Raman, Anasys AFM-IR, Enoki, wheat DON and Brazilian soil sources through Formats 0.7.0. Keep acquisition axes, censor flags and observation keys.
+- Distinguish the ChEMBL historical grid from its calculated modes and report widths for both grapevine chloride instruments. Filter the catalog by accepted input and select each source in its access examples.
+
 - Inspect installed sources, versions, views and replayable original partitions with `n4ds info`. Resolve default or numbered choices in Rust and verify local replays with `dataset.lock.json`.
 - Expose direct IO assembly of prepared inputs and preserve the source identity on both wood calibration scales. Delegate ENVI options and checked MATLAB decoding to Formats.
-- Change the Rust table options and native selection contract. The first declared source is now the default. The current development checkout requires the matching Formats revision.
+- Change the Rust table options and native selection contract. The first declared source is now the default.
 
 ## [0.7.0] - 2026-12-31
 

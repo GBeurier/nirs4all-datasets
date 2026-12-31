@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize(
     ("ci", "ref", "expected_refs"),
     [
-        (True, "main", ["a" * 40, "v0.2.6"]),
-        (True, "unpinned", ["v0.2.11", "v0.2.6"]),
+        (True, "main", ["v0.2.11", "v0.2.6"]),
         (True, "v0.3.12", ["v0.2.11", "v0.2.6"]),
         (True, "rc/test", ["rc/test", "rc/test"]),
         (True, "rc/datasets-0.6.0", ["v0.2.11", "v0.2.6"]),
@@ -31,9 +30,6 @@ def test_sibling_checkout_selection(tmp_path: Path, ci: bool, ref: str, expected
     (checkout / "release/train-v1.toml").write_text(
         '[dependencies]\nnirs4all-formats = "0.2.11"\nnirs4all-io = "0.2.6" # exact train\n\n[prerequisites]\nnirs4all-io = "9.9.9"\n', encoding="utf-8"
     )
-    if ref != "unpinned":
-        with (checkout / "release/train-v1.toml").open("a", encoding="utf-8") as file:
-            file.write('[development]\nformats_commit = "' + "a" * 40 + '"\n')
     for name, version in (("nirs4all-formats", "0.2.11"), ("nirs4all-io", "0.2.6")):
         repo = tmp_path / name
         (repo / ".git").mkdir(parents=True)

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_tracked_dependency_surfaces_are_consistent() -> None:
     result, _, upstream = release_train.check_tree(ROOT, enforce_contract=False)
     assert result.errors == []
-    assert upstream == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.1"}
+    assert upstream == {"nirs4all-formats": "0.7.0", "nirs4all-io": "0.8.1"}
     assert "pyproject.toml io extra nirs4all-io = >=0.8.1,<0.9" in result.checked
     assert "pyproject.toml project.license = CECILL-2.1 OR AGPL-3.0-or-later" in result.checked
     assert "pyproject.toml commercial license packaging = True" in result.checked
@@ -93,9 +93,27 @@ def test_v1_contract_declares_final_dependency_train() -> None:
     assert result.errors == []
     assert f"release/train-v1.toml release_version = {workspace_version}" in result.checked
     assert contract["release_version"] == workspace_version
-    assert contract["dependencies"] == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.1"}
+    assert contract["dependencies"] == {"nirs4all-formats": "0.7.0", "nirs4all-io": "0.8.1"}
+    assert contract["io_registry_dependencies"] == {"nirs4all-formats": "0.6.0", "nirs4all-formats-core": "0.6.0"}
     assert contract["python_floors"] == {"nirs4all-io": "0.8.1"}
     assert contract["prerequisites"] == {}
+
+
+def test_io_lock_cannot_point_to_direct_formats_series(monkeypatch: Any) -> None:
+    original = release_train._toml
+
+    def changed_lock(path: Path) -> dict[str, Any]:
+        value = original(path)
+        if path == ROOT / "Cargo.lock":
+            io = next(entry for entry in value["package"] if entry["name"] == "nirs4all-io")
+            io["dependencies"] = [
+                "nirs4all-formats 0.7.0" if dep == "nirs4all-formats 0.6.0" else dep for dep in io["dependencies"]
+            ]
+        return value
+
+    monkeypatch.setattr(release_train, "_toml", changed_lock)
+    result, _, _ = release_train.check_tree(ROOT, enforce_contract=False)
+    assert result.errors == ["Cargo.lock nirs4all-io uses registry nirs4all-formats: found ['nirs4all-formats 0.7.0'], expected ['nirs4all-formats 0.6.0']"]
 
 
 def test_registry_probe_uses_target_contract_versions(monkeypatch: Any) -> None:
@@ -118,15 +136,18 @@ def test_registry_probe_uses_target_contract_versions(monkeypatch: Any) -> None:
     monkeypatch.setattr(release_train.urllib.request, "urlopen", urlopen)
     result = release_train.CheckResult()
     contract = {
-        "dependencies": {"nirs4all-io": "0.1.12"},
+        "dependencies": {"nirs4all-formats": "0.7.0", "nirs4all-io": "0.1.12"},
+        "io_registry_dependencies": {"nirs4all-formats": "0.6.0"},
         "prerequisites": {"dag-ml-data": "0.2.10"},
-        "registries": {"crates_io": ["dag-ml-data", "nirs4all-io"]},
+        "registries": {"crates_io": ["dag-ml-data", "nirs4all-io", "nirs4all-formats"]},
     }
     release_train.check_crates_io(result, contract)
     assert result.errors == []
     assert seen == [
         "https://crates.io/api/v1/crates/dag-ml-data/0.2.10",
         "https://crates.io/api/v1/crates/nirs4all-io/0.1.12",
+        "https://crates.io/api/v1/crates/nirs4all-formats/0.7.0",
+        "https://crates.io/api/v1/crates/nirs4all-formats/0.6.0",
     ]
 
 
