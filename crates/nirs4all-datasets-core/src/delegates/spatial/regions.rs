@@ -21,7 +21,9 @@ fn grayscale(archive: &mut Archive<'_>, name: &str) -> Result<([u32; 2], Vec<u8>
             let shape = [image.width(), image.height()];
             let raw = image.into_raw();
             validate(
-                raw.chunks_exact(3)
+                raw.as_chunks::<3>()
+                    .0
+                    .iter()
                     .all(|pixel| pixel[0] == pixel[1] && pixel[1] == pixel[2]),
                 "Expected a grayscale RGB palette",
             )?;
@@ -304,7 +306,7 @@ fn hyperion_sums<T: Copy + Into<f64>>(
         "Unexpected HyRANK band coverage",
     )?;
     let mut sums = [[0.; HYPERION_BANDS]; 15];
-    for (&code, pixel) in codes.iter().zip(values.chunks_exact(HYPERION_BANDS)) {
+    for (&code, pixel) in codes.iter().zip(values.as_chunks::<HYPERION_BANDS>().0) {
         for (total, &value) in sums[code].iter_mut().zip(pixel) {
             *total += value.into();
         }

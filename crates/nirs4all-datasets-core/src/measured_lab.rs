@@ -338,8 +338,7 @@ fn atr_pairs(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>>
             .filter(|row| row[columns[0]].parse::<f64>().is_ok())
             .cloned()
             .collect::<Rows>();
-        for triplet in columns.chunks_exact(3) {
-            let [coordinate, ab, tr] = [triplet[0], triplet[1], triplet[2]];
+        for &[coordinate, ab, tr] in columns.as_chunks::<3>().0 {
             let id = &rows[2][coordinate];
             require(
                 rows[0][coordinate] == "Número de Onda"

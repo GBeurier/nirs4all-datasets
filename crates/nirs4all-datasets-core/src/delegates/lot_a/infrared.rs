@@ -122,8 +122,10 @@ fn literal_spectra(
                     )?;
                     source.read_exact(&mut raw).map_err(invalid)?;
                     let values = raw
-                        .chunks_exact(8)
-                        .map(|bytes| f64::from_le_bytes(bytes.try_into().unwrap()));
+                        .as_chunks::<8>()
+                        .0
+                        .iter()
+                        .map(|bytes| f64::from_le_bytes(*bytes));
                     if selected.contains(&vectors) {
                         let row: Vec<_> = values.collect();
                         check(

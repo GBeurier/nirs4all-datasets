@@ -52,9 +52,9 @@ pub(super) fn sieved(files: &[BrowserFile]) -> Result<Vec<Block>> {
 }
 
 fn utf16(raw: &[u8]) -> Result<String> {
-    let chunks = raw.chunks_exact(2);
+    let (chunks, remainder) = raw.as_chunks::<2>();
     check(
-        chunks.remainder().is_empty() && raw.len() >= 2,
+        remainder.is_empty() && raw.len() >= 2,
         "Invalid UTF-16 table",
     )?;
     let little = match &raw[..2] {
@@ -62,8 +62,7 @@ fn utf16(raw: &[u8]) -> Result<String> {
         [0xfe, 0xff] => false,
         _ => return Err(invalid("Missing UTF-16 byte-order mark")),
     };
-    let chars = chunks.skip(1).map(|pair| {
-        let bytes = [pair[0], pair[1]];
+    let chars = chunks.iter().skip(1).map(|&bytes| {
         if little {
             u16::from_le_bytes(bytes)
         } else {
@@ -341,7 +340,7 @@ pub(super) fn sers(files: &[BrowserFile]) -> Result<Vec<Block>> {
         .filter(|file| original_name(&file.name).ends_with(".txt"))
         .collect();
     check(originals.len() == 117, "Missing SERS original spectra")?;
-    for (label, group_files) in groups.into_iter().zip(originals.chunks_exact(13)) {
+    for (label, group_files) in groups.into_iter().zip(originals.as_chunks::<13>().0) {
         for file in group_files {
             let filename = original_name(&file.name);
             let index = filename

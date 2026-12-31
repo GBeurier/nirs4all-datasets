@@ -116,17 +116,16 @@ fn pairwise<T: Copy + Add<Output = T>>(values: &[T], zero: T) -> T {
     match values.len() {
         0..=7 => values.iter().copied().fold(zero, Add::add),
         8..=128 => {
-            let mut chunks = values.chunks_exact(8);
-            let mut lane = [zero; 8];
-            lane.copy_from_slice(chunks.next().expect("at least one tile"));
-            for chunk in chunks.by_ref() {
+            let (chunks, remainder) = values.as_chunks::<8>();
+            let mut lane = chunks[0];
+            for chunk in &chunks[1..] {
                 for (sum, &value) in lane.iter_mut().zip(chunk) {
                     *sum = *sum + value;
                 }
             }
             let sum = ((lane[0] + lane[1]) + (lane[2] + lane[3]))
                 + ((lane[4] + lane[5]) + (lane[6] + lane[7]));
-            chunks.remainder().iter().copied().fold(sum, Add::add)
+            remainder.iter().copied().fold(sum, Add::add)
         }
         n => {
             let middle = (n / 2) / 8 * 8;

@@ -740,7 +740,7 @@ pub(super) fn rhenium(files: &[BrowserFile]) -> Result<Vec<Block>> {
             "Invalid OPJ column length",
         )?;
         let mut values = Vec::new();
-        for (index, item) in body.chunks_exact(10).enumerate() {
+        for (index, item) in body.as_chunks::<10>().0.iter().enumerate() {
             let kind = u16::from_le_bytes(item[..2].try_into().unwrap());
             let value = f64::from_le_bytes(item[2..].try_into().unwrap());
             check(

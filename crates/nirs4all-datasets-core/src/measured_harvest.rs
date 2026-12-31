@@ -142,7 +142,7 @@ fn roasted(files: &[BrowserFile], d: &Value) -> Result<Vec<BrowserFile>> {
     )?;
     let mut references = HashMap::new();
     // Assays and scans share lots. Individual replicates have no crosswalk.
-    for block in data.chunks_exact(3) {
+    for block in data.as_chunks::<3>().0 {
         let key = block[0][0].clone();
         require(
             !key.is_empty() && block[1..].iter().all(|r| r[0].is_empty()),

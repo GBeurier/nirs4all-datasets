@@ -253,17 +253,12 @@ pub(super) fn munsell(files: &[BrowserFile]) -> Result<Vec<Block>> {
             .strip_prefix("SLIs/")
             .ok_or_else(|| invalid("Missing Munsell page"))?;
         let bytes = member(&mut library, &format!("{base}.sli"))?;
+        let (spectra, remainder) = bytes.as_chunks::<{ BANDS * 4 }>();
         check(
-            rows == names.len()
-                && bytes.chunks_exact(BANDS * 4).len() == rows
-                && bytes.len() % (BANDS * 4) == 0,
+            rows == names.len() && spectra.len() == rows && remainder.is_empty(),
             "Changed Munsell spectral library extent",
         )?;
-        for (index, (label, row)) in names
-            .into_iter()
-            .zip(bytes.chunks_exact(BANDS * 4))
-            .enumerate()
-        {
+        for (index, (label, row)) in names.into_iter().zip(spectra).enumerate() {
             let prefix = format!("{page} ");
             check(
                 label.starts_with(&prefix) && labels.insert(label.to_owned()),
@@ -276,8 +271,10 @@ pub(super) fn munsell(files: &[BrowserFile]) -> Result<Vec<Block>> {
             )?;
             let id = format!("chip_{page}_{}", index + 1);
             let signal = row
-                .chunks_exact(4)
-                .map(|sample| f64::from(f32::from_le_bytes(sample.try_into().unwrap())))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|sample| f64::from(f32::from_le_bytes(*sample)))
                 .collect();
             block.push(
                 signal,

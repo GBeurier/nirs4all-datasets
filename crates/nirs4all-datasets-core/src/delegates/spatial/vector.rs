@@ -553,7 +553,9 @@ fn xps(bytes: &[u8]) -> Result<Report> {
                 }
                 points.extend(
                     coordinates
-                        .chunks_exact(2)
+                        .as_chunks::<2>()
+                        .0
+                        .iter()
                         .map(|xy| [xy[0] + offset[0], xy[1] + offset[1]]),
                 );
             }

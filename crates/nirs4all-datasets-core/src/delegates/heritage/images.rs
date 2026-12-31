@@ -70,7 +70,15 @@ pub(super) fn tighza(files: &[BrowserFile]) -> Result<Vec<Block>> {
         for row in 0..200 {
             let section = numeric_hdf5(&raw, Some(&leading_slice(row, &[320, 800])))?;
             check(finite(&section), "Nonfinite Tighza Raman pixel")?;
-            let averages = band_mean(section.chunks_exact(800), 800)?.0;
+            let averages = band_mean(
+                section
+                    .as_chunks::<800>()
+                    .0
+                    .iter()
+                    .map(|pixel| pixel.as_slice()),
+                800,
+            )?
+            .0;
             grids.push(
                 &axis,
                 averages,
@@ -183,10 +191,12 @@ pub(super) fn cryptogams(files: &[BrowserFile]) -> Result<Vec<Block>> {
         let key = format!("cube_{index:02}");
         for (code, label) in classes {
             let pixels = cube
-                .chunks_exact(224)
+                .as_chunks::<224>()
+                .0
+                .iter()
                 .zip(&mask)
                 .filter(|(_, observed)| **observed == code)
-                .map(|(pixel, _)| pixel);
+                .map(|(pixel, _)| pixel.as_slice());
             let (mean, count) = band_mean(pixels, 224)?;
             if count > 0 {
                 block.push(

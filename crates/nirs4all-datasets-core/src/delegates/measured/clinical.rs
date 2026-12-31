@@ -22,16 +22,16 @@ pub(super) fn bones(files: &[BrowserFile]) -> Result<Vec<Block>> {
     }
     let mut ids = vec![];
     let mut labels = HashMap::new();
-    for i in 0..metadata[0].1.len() {
+    for (i, sample) in metadata[0].1.iter().enumerate() {
         let get = |j: usize| metadata[j].1[i].as_str();
-        if get(0).split('_').next() != Some(get(5)) || get(1) != "a.u." {
+        if sample.split('_').next() != Some(get(5)) || get(1) != "a.u." {
             return Err(invalid("Invalid bone identity"));
         }
         let traits = (get(6), get(7), get(4));
         if labels.insert(get(5), traits).is_some_and(|x| x != traits) {
             return Err(invalid("Conflicting animal metadata"));
         }
-        ids.push(format!("{}_{}", get(2), get(0)));
+        ids.push(format!("{}_{sample}", get(2)));
     }
     let mut x = vec![vec![]; ids.len()];
     let mut axis = vec![];
