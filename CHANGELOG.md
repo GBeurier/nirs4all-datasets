@@ -11,7 +11,8 @@ surface is stable in shape but may still change before `1.0`.
 - Align sources by observation and sample identity, reject ambiguous spectral axes and keep Dataverse keys on authenticated endpoints.
 
 - Add the [native public catalog](docs/NATIVE.md), raw inventories, local verification and source-specific CSV/IO exports. The additive C ABI 0.4.0 exposes catalog, originals and table calls.
-- Prepare declared EcoSIS lookup tables and row filters through the native profile. The public catalog reports portable preparation for 26 datasets across 29 sources.
+- Prepare declared EcoSIS lookup tables and row filters through the native profile. The public catalog reports portable preparation for 33 datasets across 36 sources.
+- Preserve the original sample keys and DON and ZON targets for European maize. Keep unchanged EcoSIS target columns out of redundant metadata selections.
 - Decode Butter workbooks with Formats and align instrument and reference sheets in IO. Share the preparation code across native and browser hosts.
 - Add native CLI routes to Preflight and Core. Allow the catalog host to select shared intrinsic assessments and plot centered development scores.
 

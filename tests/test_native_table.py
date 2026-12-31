@@ -17,7 +17,7 @@ from nirs4all_datasets.public_pull import ecosis
 from nirs4all_datasets.schema import DatasetDescriptor
 
 CANOPY = "canopy_treatment_2009_2016_to_cedar_ecosis"
-UNSUPPORTED = "ecosis_dessain_project_reflectance_spectra_reflectance_nirs"
+UNSUPPORTED = "ecosis_nasa_fft_project_leaf_reflectance_morphology_and_bioche_reflectance_nirs"
 NAME = "e244_multispec_raw_data.csv"
 CSV = (
     b"Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\n"
@@ -42,7 +42,7 @@ def test_catalog_exposes_supported_sources_and_refusals() -> None:
     assert source["status"] == "supported"
     assert source["resources"][0]["name"] == NAME
     unsupported = datasets[UNSUPPORTED]["sources"][0]
-    assert unsupported["status"] == "unsupported" and "output-name collision" in unsupported["reason"]
+    assert unsupported["status"] == "unsupported" and "duplicate_policy" in unsupported["reason"]
 
 
 def test_export_csv_preserves_roles_identity_and_observed_hashes(original: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,7 +150,7 @@ def test_refusals_do_not_fetch_or_overwrite(original: Path, tmp_path: Path) -> N
         native.get("missing-dataset", path=original)
     with pytest.raises(ValueError, match="unknown source"):
         native.get(CANOPY, source_id="unknown", path=original)
-    with pytest.raises(ValueError, match="output-name collision"):
+    with pytest.raises(ValueError, match="duplicate_policy"):
         native.get(UNSUPPORTED, source_id="X", path=original)
     with pytest.raises(ValueError, match=NAME):
         native.export_csv(CANOPY, out, path=tmp_path / "wrong.csv")
@@ -208,7 +208,7 @@ def test_originals_check_local_files_without_preparing(original: Path, tmp_path:
     with pytest.raises(ValueError, match="manual access required at https://doi.org/10.7910/DVN/YD34OX"):
         native.originals("harvard_dataverse_malaria_anopheles_gambiae_nir", path=tmp_path)
     with pytest.raises(ValueError, match="Expected original file"):
-        native.originals("ecosis_cabo_2018_2019_leaf_level_spectra_v2_nirs", path=tmp_path)
+        native.originals("ecosis_nasa_fft_project_leaf_reflectance_morphology_and_bioche_reflectance_nirs", path=tmp_path)
 
 
 def test_core_pipeline_from_original_file(tmp_path: Path) -> None:

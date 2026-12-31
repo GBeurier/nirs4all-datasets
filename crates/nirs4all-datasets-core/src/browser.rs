@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 use nirs4all_io_core::materialize::frame::{Cell, Frame};
 use nirs4all_io_core::materialize::join::join_tables;
-use nirs4all_io_core::materialize::loaders::read_table_bytes;
+use nirs4all_io_core::materialize::loaders::{read_delimited_records, read_table_bytes};
 use nirs4all_io_core::spec::dataset_spec::LoadingParams;
 use nirs4all_io_core::spec::enums::{Cardinality, Coverage};
 use serde::{Deserialize, Serialize};
@@ -93,6 +93,7 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
         "filename",
         "resource_id",
         "sample_column",
+        "unique_sample_observations",
         "metadata_columns",
         "target_columns",
         "target_maps",
@@ -152,6 +153,18 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
     {
         return Some("The descriptor declares sample identity but the recipe names no original sample column".into());
     }
+    if recipe["unique_sample_observations"] == true
+        && (descriptor["ids"]["sample_id_available"] != true
+            || recipe["sample_column"].as_str().is_none()
+            || workbook
+            || !joins(recipe).is_empty()
+            || recipe["filter_notnull"].is_string()
+            || recipe["drop_empty_spectra"] == true)
+    {
+        return Some(
+            "Unique original samples require a single unfiltered physical-sample table".into(),
+        );
+    }
     let mut output_names = HashSet::from(["observation_id", "sample_id"]);
     let target_names = descriptor["variables"]
         .as_array()
@@ -165,7 +178,8 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
                 .as_object()
                 .unwrap()
                 .keys()
-                .map(String::as_str),
+                .map(String::as_str)
+                .filter(|name| !metadata_repeats_target(descriptor, recipe, name)),
         )
         .chain(
             recipe["metadata_constants"]
@@ -180,6 +194,31 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
         }
     }
     None
+}
+
+fn metadata_repeats_target(descriptor: &Value, recipe: &Value, name: &str) -> bool {
+    let target_column = match recipe.get("target_columns") {
+        Some(columns) => columns.get(name).and_then(Value::as_str),
+        None => Some(name),
+    };
+    // Both declarations must identify the same unchanged, same-named cell.
+    // Keep distinct aliases, mapped labels and identity fields subject to
+    // the collision check rather than silently dropping their metadata.
+    target_column == Some(name)
+        && recipe["metadata_columns"][name].as_str() == Some(name)
+        && recipe["target_maps"].get(name).is_none()
+        && recipe["sample_column"].as_str() != Some(name)
+        && !matches!(name, "sample_id" | "observation_id")
+        && descriptor["variables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|variable| variable["role"] == "target" && variable["name"] == name)
+        && recipe["metadata_columns"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .all(|(alias, column)| alias == name || column.as_str() != Some(name))
 }
 
 fn resource(recipe: &Value) -> Value {
@@ -312,6 +351,9 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         proof["identity_policy"] = json!("owner-recipe-generated-observation");
         proof["catalog_declared_ids"] = entry["descriptor"]["ids"].clone();
         proof["catalog_declared_alignment_level"] = entry["descriptor"]["alignment_level"].clone();
+    } else if recipe.unwrap()["unique_sample_observations"] == true {
+        proof["identity_policy"] = json!("one-observation-per-original-sample");
+        proof["recipe_sample_column"] = recipe.unwrap()["sample_column"].clone();
     } else if descriptor["ids"]["sample_id_available"] == false {
         proof["identity_policy"] = json!("descriptor-declares-no-sample-identity");
         proof["recipe_sample_column"] = recipe.unwrap()["sample_column"].clone();
@@ -491,6 +533,16 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         )));
     }
     let recipe = &metadata()["table_recipes"][dataset_id];
+    prepare_declared_table(dataset_id, source_id, plan, recipe, files)
+}
+
+fn prepare_declared_table(
+    dataset_id: &str,
+    source_id: &str,
+    plan: &Value,
+    recipe: &Value,
+    files: &[BrowserFile],
+) -> Result<BrowserPrepared> {
     let declared = plan["resources"].as_array().unwrap();
     let by_name: HashMap<_, _> = files
         .iter()
@@ -553,6 +605,66 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         )
     } else {
         read_original_csv(primary, &params)?
+    };
+    let unique_samples = recipe["unique_sample_observations"] == true;
+    let physical_samples = if unique_samples {
+        let rows = read_delimited_records(&primary.bytes, ',', true, None)
+            .map_err(|error| refuse(error.to_string()))?;
+        let prefix: HashSet<_> = ["metadata_columns", "target_columns"]
+            .into_iter()
+            .flat_map(|role| recipe[role].as_object().unwrap().values())
+            .map(|column| column.as_str().unwrap())
+            .collect();
+        let sample_column = recipe["sample_column"].as_str().unwrap();
+        let sample_index = frame
+            .columns
+            .iter()
+            .take(prefix.len())
+            .position(|column| column.name == sample_column);
+        let prefix_matches = frame
+            .columns
+            .iter()
+            .take(prefix.len())
+            .map(|column| column.name.as_str())
+            .collect::<HashSet<_>>()
+            == prefix;
+        let Some(index) = sample_index else {
+            return Err(refuse(format!(
+                "{dataset_id}: missing original sample column {sample_column:?} in the declared prefix"
+            )));
+        };
+        if !prefix_matches
+            || frame.columns.len()
+                != prefix.len() + source["n_variables"].as_u64().unwrap() as usize
+            || frame.n_rows != source["n_observations"].as_u64().unwrap() as usize
+            || !repeated_headers.is_empty()
+        {
+            return Err(refuse(format!(
+                "{dataset_id}: original table does not match the declared sample and spectral layout"
+            )));
+        }
+        let samples: Vec<_> = rows
+            .into_iter()
+            .skip(1)
+            .map(|row| row.get(index).cloned().unwrap_or_default())
+            .collect();
+        let mut seen = HashSet::new();
+        if samples
+            .iter()
+            .any(|sample| sample.trim().is_empty() || !seen.insert(sample))
+        {
+            return Err(refuse(format!(
+                "{dataset_id}: original sample keys must be nonempty and unique"
+            )));
+        }
+        if samples.len() != frame.n_rows {
+            return Err(refuse(format!(
+                "{dataset_id}: original sample keys and parsed rows have different lengths"
+            )));
+        }
+        Some(samples)
+    } else {
+        None
     };
     let original_rows = frame.n_rows;
     let mut join_audits = Vec::new();
@@ -619,6 +731,13 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
                     .map(|(name, _)| name.as_str())
             })
             .unwrap_or(&column.name);
+        let normalized;
+        let label = if unique_samples && label.contains(',') {
+            normalized = label.replace(',', ".");
+            normalized.as_str()
+        } else {
+            label
+        };
         let Ok(value) = label.parse::<f64>() else {
             continue;
         };
@@ -648,6 +767,19 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             source["n_variables"]
         )));
     }
+    if unique_samples {
+        let coordinates: Vec<_> = axis
+            .iter()
+            .map(|(label, _)| label.parse::<f64>().unwrap())
+            .collect();
+        if !coordinates.windows(2).all(|pair| pair[0] < pair[1])
+            && !coordinates.windows(2).all(|pair| pair[0] > pair[1])
+        {
+            return Err(refuse(format!(
+                "{dataset_id}: original axis must be monotone"
+            )));
+        }
+    }
     if recipe["drop_empty_spectra"] == true {
         let mut mask = vec![false; frame.n_rows];
         for (_, name) in &axis {
@@ -663,6 +795,7 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         )));
     }
     let mut metadata_columns = recipe["metadata_columns"].as_object().unwrap().clone();
+    metadata_columns.retain(|name, _| !metadata_repeats_target(descriptor, recipe, name));
     let mut prefix_aliases = Map::new();
     for column in frame
         .columns
@@ -742,8 +875,8 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
     metadata_names.extend(constants.keys().cloned());
     let mut extra = Vec::new();
     for column in &frame.columns {
-        if recipe["reference_sheet"].is_string() {
-            // The mapping already accounts for the complete reference sheet, including original labels.
+        if recipe["reference_sheet"].is_string() || unique_samples {
+            // These declarations account for the complete reference fields.
             continue;
         }
         // The native soil recipe already projected these to aliased Y/M.
@@ -790,7 +923,9 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         let value = |name: &str| cell_value(&frame.column(name).unwrap().values[row]);
         let width = recipe["observation_id_width"].as_u64().unwrap_or(6) as usize;
         let observation = format!("{dataset_id}_{:0width$}", row + 1);
-        let sample = if descriptor["ids"]["sample_id_available"] == true {
+        let sample = if let Some(samples) = &physical_samples {
+            samples[row].clone()
+        } else if descriptor["ids"]["sample_id_available"] == true {
             let cell = &frame.column(sample_column.unwrap()).unwrap().values[row];
             if cell_value(cell).is_null() {
                 return Err(refuse(format!(
@@ -841,17 +976,21 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             }
             values.push(csv_cell(&mapped));
         }
-        let observation = if recipe["reference_sheet"].is_string() {
+        let observation = if recipe["reference_sheet"].is_string() || unique_samples {
             sample.clone()
         } else {
             observation
         };
         values.extend([observation, sample]);
-        values.extend(
-            metadata_columns
-                .values()
-                .map(|name| csv_cell(&value(name.as_str().unwrap()))),
-        );
+        values.extend(metadata_columns.values().map(|name| {
+            if let Some(samples) = physical_samples
+                .as_ref()
+                .filter(|_| name.as_str() == sample_column)
+            {
+                return samples[row].clone();
+            }
+            csv_cell(&value(name.as_str().unwrap()))
+        }));
         values.extend(constants.values().map(csv_cell));
         values.extend(extra.iter().map(|(_, name)| csv_cell(&value(name))));
         writer
@@ -896,6 +1035,17 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             .map(|v| (v["name"].as_str().unwrap().to_string(), v["type"].clone()))
             .collect(),
     );
+    if unique_samples {
+        provenance["target_units"] = Value::Object(
+            descriptor["variables"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|v| v["role"] == "target" && v["unit"].is_string())
+                .map(|v| (v["name"].as_str().unwrap().to_string(), v["unit"].clone()))
+                .collect(),
+        );
+    }
     Ok(BrowserPrepared {
         files: vec![BrowserFile {
             name: prepared_name,
@@ -914,7 +1064,7 @@ mod tests {
         assemble_in_memory, InMemorySource, SourcePayload,
     };
     use nirs4all_io_core::spec::dataset_spec::DatasetSpec;
-    use std::collections::HashMap;
+    use std::collections::{BTreeMap, HashMap};
 
     const CANOPY: &str = "canopy_treatment_2009_2016_to_cedar_ecosis";
     const CSV: &str = "Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\ne244,Control,-0.0,0.2,,0.4,0.5,1,first\ne244,Insecticide,0.6,0.7,0.8,0.9,1.0,2,second\n";
@@ -1117,27 +1267,107 @@ mod tests {
             }
         }
         assert!(resolve_browser_plan("corn_eigenvector_nir", "X1").is_err());
+        let id = "ecosis_cabo_2018_2019_leaf_level_spectra_v2_nirs";
+        assert!(resolve_browser_plan(id, "X_reflectance")
+            .unwrap_err()
+            .to_string()
+            .contains("one declared spectral source"));
+    }
+
+    #[test]
+    fn identical_original_target_and_metadata_cells_are_exported_only_as_targets() {
         for id in [
             "ecosis_dessain_project_reflectance_spectra_reflectance_nirs",
+            "ecosis_freeze_dried_leaf_spectra_and_measured_traits_from_the_reflectance_nirs",
+            "ecosis_fresh_leaf_spectra_and_measured_traits_from_the_sierra_reflectance_nirs",
             "ecosis_intact_and_ground_leaf_litter_spectra_from_cedar_creek_reflectance_nirs",
+            "ecosis_leaf_spectra_structural_and_biochemical_leaf_traits_of_reflectance_nirs",
+            "ecosis_oven_dried_leaf_spectra_and_measured_traits_from_the_si_reflectance_nirs",
         ] {
-            assert!(resolve_browser_plan(id, "X")
-                .unwrap_err()
-                .to_string()
-                .contains("output-name collision"));
-            let catalogue = browser_catalog();
-            let source = &catalogue["datasets"]
+            assert!(resolve_browser_plan(id, "X").is_ok(), "{id}");
+        }
+
+        let id = "ecosis_dessain_project_reflectance_spectra_reflectance_nirs";
+        let plan = resolve_browser_plan(id, "X").unwrap();
+        let mut columns = BTreeMap::from([
+            ("sample_id".into(), "S-01"),
+            ("latitude".into(), "45"),
+            ("longitude".into(), "3"),
+            ("site".into(), "field"),
+        ]);
+        for variable in plan["descriptor"]["variables"].as_array().unwrap() {
+            if variable["role"] == "target" {
+                let name = variable["name"].as_str().unwrap();
+                let value = if variable["type"] == "numeric" {
+                    "0.25"
+                } else {
+                    "Taxon"
+                };
+                columns.insert(name.to_string(), value);
+            }
+        }
+        let bands: Vec<String> = (400..=2400).map(|band| band.to_string()).collect();
+        let mut csv = csv::Writer::from_writer(Vec::new());
+        csv.write_record(columns.keys().chain(&bands)).unwrap();
+        csv.write_record(columns.values().copied().chain(bands.iter().map(|_| "0.5")))
+            .unwrap();
+        let prepared = prepare_browser_dataset(
+            &plan,
+            &[BrowserFile {
+                name: "Dessain_spectra.csv".into(),
+                bytes: csv.into_inner().unwrap(),
+            }],
+        )
+        .unwrap();
+        let selections = prepared.spec["sources"][0]["columns"].as_array().unwrap();
+        let mut output = csv::Reader::from_reader(&prepared.files[0].bytes[..]);
+        let headers = output.headers().unwrap().clone();
+        let row = output.records().next().unwrap().unwrap();
+        for name in ["family", "genus", "species"] {
+            assert!(selections[1]["select"]
                 .as_array()
                 .unwrap()
-                .iter()
-                .find(|entry| entry["id"] == id)
-                .unwrap()["sources"][0];
-            assert_eq!(source["status"], "unsupported");
-            assert!(source["reason"]
-                .as_str()
-                .unwrap()
-                .contains("output-name collision"));
+                .contains(&json!(name)));
+            assert_eq!(headers.iter().filter(|header| *header == name).count(), 1);
+            let position = headers.iter().position(|header| header == name).unwrap();
+            assert_eq!(&row[position], "Taxon");
+            for index in [0, 2] {
+                let fields = selections[index]["select"].as_array().unwrap();
+                assert!(!fields.contains(&json!(name)));
+                assert!(!fields.contains(&json!(format!("raw_{name}"))));
+            }
         }
+        assert!(selections[2]["select"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("site")));
+    }
+
+    #[test]
+    fn ambiguous_target_and_metadata_collisions_still_refuse_preparation() {
+        let id = "ecosis_dessain_project_reflectance_spectra_reflectance_nirs";
+        let entry = &metadata()["datasets"][id];
+        let recipe = &metadata()["table_recipes"][id];
+        for (field, value) in [
+            ("target_columns", json!({"family": "OTHER"})),
+            ("target_maps", json!({"family": {"F": "family"}})),
+            ("metadata_constants", json!({"family": "F"})),
+            ("sample_column", json!("family")),
+        ] {
+            let mut ambiguous = recipe.clone();
+            ambiguous[field] = value;
+            assert!(
+                reason(entry, Some(&ambiguous))
+                    .unwrap()
+                    .contains("output-name collision"),
+                "{field}"
+            );
+        }
+        let mut aliased = recipe.clone();
+        aliased["metadata_columns"]["family_copy"] = json!("family");
+        assert!(reason(entry, Some(&aliased))
+            .unwrap()
+            .contains("output-name collision"));
     }
 
     #[test]
@@ -1355,5 +1585,125 @@ mod tests {
         )
         .unwrap_err();
         assert!(error.to_string().contains("declared numeric target"));
+    }
+
+    #[test]
+    fn european_maize_preserves_physical_sample_keys_and_declared_targets() {
+        let id = "european_maize_mycotoxins";
+        let plan = resolve_browser_plan(id, "X").unwrap();
+        let recipe = &metadata()["table_recipes"][id];
+        let resources = plan["resources"].as_array().unwrap();
+        assert_eq!(resources.len(), 1);
+        assert_eq!(resources[0]["name"], "data.csv");
+        assert_eq!(resources[0]["size_bytes"], 1064006);
+        assert_eq!(
+            resources[0]["sha256"],
+            "a3a8c291abb7b93b9bd114187646a3a440363386c07a15d95a60f3e1b16e313f"
+        );
+        assert_eq!(
+            plan["provenance"]["identity_policy"],
+            "one-observation-per-original-sample"
+        );
+
+        let fixture = |duplicate_sample, reverse_bands| {
+            let mut writer = csv::Writer::from_writer(Vec::new());
+            let mut axis: Vec<_> = (0..228)
+                .map(|band| format!("{:.1}", 901.8 + (1700.7 - 901.8) * band as f64 / 227.0))
+                .collect();
+            if reverse_bands {
+                axis.swap(1, 2);
+            }
+            writer
+                .write_record(
+                    ["sample", "DON", "ZON"]
+                        .into_iter()
+                        .chain(axis.iter().map(String::as_str)),
+                )
+                .unwrap();
+            for row in 0..259 {
+                let sample = match row {
+                    0 => "0001".to_string(),
+                    1 if duplicate_sample => "0001".to_string(),
+                    _ => format!("{:04}", row + 1),
+                };
+                let don = row.to_string();
+                writer
+                    .write_record(
+                        [sample.as_str(), don.as_str(), "1.25", "0.5", ""]
+                            .into_iter()
+                            .chain(std::iter::repeat_n("0.75", 226)),
+                    )
+                    .unwrap();
+            }
+            BrowserFile {
+                name: "data.csv".into(),
+                bytes: writer.into_inner().unwrap(),
+            }
+        };
+        let project_fixture = |original: BrowserFile| {
+            let mut plan = plan.clone();
+            // Replace only the original-byte pin for the synthetic projection probe.
+            plan["resources"][0]["sha256"] = json!(sha256_hex_bytes(&original.bytes));
+            plan["resources"][0]["size_bytes"] = json!(original.bytes.len());
+            prepare_declared_table(id, "X", &plan, recipe, &[original])
+        };
+        let original = fixture(false, false);
+        assert!(prepare_browser_dataset(&plan, std::slice::from_ref(&original)).is_err());
+        let prepared = project_fixture(original).unwrap();
+        assert_eq!(
+            prepared.provenance["target_units"],
+            json!({"DON": "µg/kg", "ZON": "µg/kg"})
+        );
+        assert_eq!(prepared.spec["params"]["header_unit"], "nm");
+        assert_eq!(prepared.spec["signal_type"], "log(1/R)");
+        assert_eq!(
+            prepared.spec["sources"][0]["columns"][1]["select"],
+            json!(["DON", "ZON"])
+        );
+        assert_eq!(
+            prepared.spec["sources"][0]["columns"][2]["select"],
+            json!(["observation_id", "sample_id", "sample"])
+        );
+        let spec = DatasetSpec::from_value(&prepared.spec).unwrap();
+        let sources = [InMemorySource {
+            name: prepared.files[0].name.clone(),
+            payload: SourcePayload::Bytes(prepared.files[0].bytes.clone()),
+        }];
+        let assembled = assemble_in_memory(&spec, &sources, &HashMap::new(), None).unwrap();
+        let block = &assembled.blocks["train"];
+        assert_eq!((block.x[0].n_rows, block.x[0].n_cols), (259, 228));
+        assert_eq!(block.feature_headers[0].first().unwrap(), "901.8");
+        assert_eq!(block.feature_headers[0].last().unwrap(), "1700.7");
+        assert_eq!(block.x[0].data[0], 0.5);
+        assert!(block.x[0].data[1].is_nan());
+        let targets = block.y.as_ref().unwrap();
+        assert_eq!((targets.n_rows, targets.n_cols), (259, 2));
+        assert_eq!(&targets.data[..4], &[0.0, 1.25, 1.0, 1.25]);
+        let metadata = block.metadata.as_ref().unwrap();
+        let sample_ids = metadata.str_column("sample_id");
+        assert_eq!(sample_ids[0], "0001");
+        assert_eq!(sample_ids[258], "0259");
+        assert_eq!(metadata.str_column("observation_id"), sample_ids);
+        let mut csv = csv::Reader::from_reader(prepared.files[0].bytes.as_slice());
+        let original_sample = csv
+            .headers()
+            .unwrap()
+            .iter()
+            .position(|header| header == "sample")
+            .unwrap();
+        assert_eq!(
+            csv.records()
+                .map(|row| row.unwrap()[original_sample].to_string())
+                .collect::<Vec<_>>(),
+            sample_ids
+        );
+        assert!(project_fixture(fixture(true, false))
+            .unwrap_err()
+            .to_string()
+            .contains("nonempty and unique"));
+        assert!(project_fixture(fixture(false, true))
+            .unwrap_err()
+            .to_string()
+            .contains("axis must be monotone"));
     }
 }

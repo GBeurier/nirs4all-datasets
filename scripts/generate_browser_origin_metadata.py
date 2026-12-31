@@ -98,6 +98,18 @@ def main() -> None:
             "metadata_columns": {v["name"]: names.get(v["name"], v["name"]) for v in variables if v["role"] == "metadata"},
             "target_columns": {v["name"]: names[v["name"]] for v in variables if v["role"] == "target"},
         }
+    maize_id = "european_maize_mycotoxins"
+    if maize_id in manifests:
+        maize = measured[maize_id]
+        [original] = maize["files"]
+        if maize["reader"] != "single" or maize["layout"] != "maize":
+            raise ValueError(f"Original table recipe changed for {maize_id}")
+        recipes[maize_id] = {
+            **original, "resource_id": original["filename"],
+            "sample_column": "sample", "unique_sample_observations": True,
+            "metadata_columns": {"sample": "sample"}, "metadata_constants": {},
+            "target_columns": {"DON": "DON", "ZON": "ZON"},
+        }
     value = {
         "schema": "nirs4all.datasets.browser-origin-metadata.v1",
         "index_sha256": hashlib.sha256(index_path.read_bytes()).hexdigest(),
