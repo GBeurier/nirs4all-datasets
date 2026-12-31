@@ -14,21 +14,20 @@ complete authorized local inventory. Seventy reproduce a partial selection by de
 An observed source count includes repeated acquisitions and is unsuitable for
 estimating the number of independent physical samples.
 
-The native replay used the first declared source from each inventory below 1 GB
-and a selection of additional sources. This cutoff was a local staging decision.
-The 19 larger inventories total 129,757,649,933 bytes and cover 88 sources.
-Their entries marked `not_replayed` have no end-to-end original-file result here.
-The separate check of 3,908 already prepared files cannot verify those original readers.
+Every inventory produced a table for its first declared source. First-source
+comparisons used 61 CSV tables, 62 double-precision Parquet companions and
+33 single-precision Parquet sources. Including 70 further sources, the replay
+covered 226 sources and 611,366,013 measurement cells. No differences remained
+in the compared axes, observation keys or measurements at the tolerances below.
+The other 1,216 sources have no individual value comparison.
 
-All 137 staged inventories produced a table. The first-source comparisons used
-61 CSV tables, 59 double-precision Parquet companions and 17 single-precision
-Parquet sources. Replays of 65 additional sources across 30 of those datasets
-brought the comparison to 202 sources and 214,327,541 measurement cells.
-No differences remained in the compared axes, observation keys or measurements
-at the tolerances below. The other 1,240 sources have no individual value comparison.
-
-For each replay the CLI ran `n4ds get ID --source SOURCE --path DIRECTORY --out NEW_DIRECTORY`.
-The reader checks the named files, byte counts and hashes before decoding.
+For 137 inventories below 1 GB, the CLI ran
+`n4ds get ID --source SOURCE --path DIRECTORY --out NEW_DIRECTORY`
+on 202 sources. The other 19 inventories total 129,757,649,933 bytes and cover
+88 sources. A native Rust probe on the storage host ran
+`resolve_browser_plan` and `prepare_browser_dataset` for 24 of those sources,
+using the original objects in plan order without transferring them. Both paths
+check the named files, byte counts and hashes before decoding.
 The comparison used the reference table for the requested source and retained observation order.
 
 | Register value | Reference for the first source | Numeric comparison |
@@ -36,10 +35,9 @@ The comparison used the reference table for the requested source and retained ob
 | CSV | Semicolon-delimited original edition X table | Absolute or relative tolerance of 1e-10 |
 | Parquet-f64 | Canonical source and its keyed double-precision companion | Absolute or relative tolerance of 1e-10 |
 | Parquet-f32 | Canonical source with single-precision measurements | Absolute or relative tolerance of 1e-6 |
-| not_replayed | Original inventory kept on the source host | No value comparison |
 
 The comparison checked coordinates, observation IDs, missing cells and values.
-Additional sources listed after the first used CSV references. Variable comparisons
+Additional sources used CSV references locally and Parquet on the storage host. Variable comparisons
 used available M/Y or Parquet records joined by observation or sample key.
 A missing variable table supplies no independent metadata check. The plot survey
 field in `rewetspecs` was compared as a JSON object so equivalent numeric spellings
@@ -47,6 +45,17 @@ did not produce false differences. The checks exposed trailing spaces in sample
 keys, Excel error cells, archive ordering and report-specific tick layouts.
 They establish agreement on the recorded projections, without asserting canonical
 file hashes, model accuracy or access rights.
+
+## Reader corrections
+
+The replay exercised ENVI interleave and byte-order declarations, masked
+acquisitions, and both scales of the wood series. The latter preserves separate
+observation and sample identities. Formats reads HDF5 with a user block and
+keeps strict MATLAB decoding by default. In one MATLAB inventory, three of
+1,296 compressed elements contained complete matrices with damaged zlib
+trailers. Independent flate2 and system zlib probes agreed on the expanded bytes.
+The recipe pins the full expanded SHA-256 for each of those three named elements
+only. The replay checked all 432 projected rows.
 
 ## Host checks
 

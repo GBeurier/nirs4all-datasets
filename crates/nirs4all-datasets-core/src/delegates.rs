@@ -40,7 +40,7 @@ fn invalid(message: impl ToString) -> Error {
     Error::InvalidArgument(message.to_string())
 }
 
-fn registry() -> &'static Value {
+pub(crate) fn registry() -> &'static Value {
     static REGISTRY: OnceLock<Value> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         serde_json::from_str(include_str!("delegates/local_recipes.json"))
@@ -54,9 +54,6 @@ fn reader(id: &str) -> Option<Recipe> {
     let short = id.strip_prefix("new_dec26_").unwrap_or(id);
     if id == "new_dec26_s0308" {
         return Some(nist::project);
-    }
-    if wood::supports(id) {
-        return Some(wood::project);
     }
     if lot_a::supports(short) {
         return Some(lot_a::project);
@@ -114,8 +111,9 @@ pub(crate) fn plan(id: &str, source: &str) -> Option<Result<Value>> {
     Some(Ok(
         json!({"schema":PROFILE,"dataset_id":id,"source_id":source,
         "resources":entry["resources"], "source":block,
-        "access":"local_only","scope":entry["scope"],
+        "access":"local_only","scope":entry["scope"], "formats":entry["formats"],
         "provenance":{"profile":PROFILE,"acquisition":"local","representation":"original-source-tables",
+        "dataset_id":id, "dataset_version":entry["version"], "formats":entry["formats"],
         "owner_version":env!("CARGO_PKG_VERSION"),"canonical_identity_claimed":false,"scope":entry["scope"],
         "recipe_sha256":crate::hash::sha256_hex_bytes(&serde_json::to_vec(entry).unwrap())}}),
     ))
@@ -160,6 +158,7 @@ pub(super) fn prepare(
         .unwrap();
     let short = id.strip_prefix("new_dec26_").unwrap_or(id);
     let selected = match short {
+        _ if wood::supports(id) => Some(wood::project_source(files, index)?),
         "mushroom_caps" => Some(mushroom::project_source(files, index)?),
         "s0095" => Some(lot_a::static_ir(files, index)?),
         "s0458" | "s0475" => Some(lot_c::large_source(short, files, index)?),

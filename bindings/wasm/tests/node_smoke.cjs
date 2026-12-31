@@ -77,7 +77,8 @@ assert.throws(() => wasm.prepareBrowserDataset(privatePlan, []), /complete local
 assert.throws(() => wasm.resolveBrowserPlan("rewetspecs", "X1"), /native filesystem/);
 const plan = wasm.resolveBrowserPlan(canopy, "X");
 const original = new TextEncoder().encode("Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\ne244,Control,-0.0,0.2,,0.4,0.5,1,first\ne244,Insecticide,0.6,0.7,0.8,0.9,1.0,2,second\n");
-const prepared = wasm.prepareBrowserDataset(plan, [{name: "e244_multispec_raw_data.csv", bytes: original}]);
+const originals = [{name: "e244_multispec_raw_data.csv", bytes: original}];
+const prepared = wasm.prepareBrowserDataset(plan, originals);
 assert(prepared.files[0].bytes instanceof Uint8Array);
 const table = wasm.getTable(canopy, "X", original);
 assert.deepStrictEqual(table, prepared);
@@ -91,6 +92,40 @@ assert.strictEqual(prepared.provenance.alignment_level, "observation");
 assert.strictEqual(prepared.provenance.downloads[0].sha256, wasm.sha256(original));
 assert.strictEqual(prepared.provenance.downloads[0].integrity, "observed-unpinned");
 assert.throws(() => wasm.resolveBrowserPlan("corn_eigenvector_nir", "X1"));
+
+const choices = JSON.parse(wasm.datasetInfo(canopy));
+assert.strictEqual(choices.schema, "nirs4all.datasets.choices.v1");
+assert.strictEqual(choices.dataset_id, canopy);
+assert.strictEqual(choices.default.source, "X");
+assert.ok(!("partitions" in choices));
+assert.ok(!("partition" in choices.default));
+assert.deepStrictEqual(choices.views.map(view => view.id), ["measurements", "signals"]);
+assert.throws(() => wasm.datasetInfo("no-such-dataset"));
+
+const defaultTable = wasm.getSelectedTable(canopy, "{}", originals);
+assert.deepStrictEqual(defaultTable.spec, prepared.spec);
+assert.deepStrictEqual(defaultTable.lock.selection, choices.default);
+const signalRequest = JSON.stringify({
+  version: choices.versions[0].id,
+  source: "#1",
+  view: "signals",
+});
+const signals = wasm.getSelectedTable(canopy, signalRequest, originals);
+assert.strictEqual(signals.lock.schema, "nirs4all.datasets.lock.v1");
+assert.strictEqual(signals.lock.dataset_id, canopy);
+assert.deepStrictEqual(signals.lock.selection, {...choices.default, view: "signals"});
+assert.deepStrictEqual(signals.provenance.selection, signals.lock.selection);
+assert.deepStrictEqual(signals.files, prepared.files);
+assert.deepStrictEqual(signals.record_sets, prepared.record_sets);
+assert(prepared.spec.sources[0].columns.some(column => column.role === "targets"));
+assert.deepStrictEqual(signals.spec.sources[0].columns,
+  prepared.spec.sources[0].columns.map(column => column.role === "targets" ? {...column, role: "ignore"} : column));
+assert.deepStrictEqual(signals.lock.inputs, [{name: originals[0].name, sha256: wasm.sha256(original)}]);
+assert.strictEqual(signals.lock.csv_sha256, wasm.sha256(signals.files[0].bytes));
+assert.strictEqual(signals.provenance.io_spec_sha256, signals.lock.io_spec_sha256);
+assert.notStrictEqual(signals.lock.io_spec_sha256, defaultTable.lock.io_spec_sha256);
+assert.throws(() => wasm.getSelectedTable(canopy, '{ "source": "#2" }', originals));
+assert.throws(() => wasm.getSelectedTable(canopy, signalRequest, []));
 
 const bridgeIndex = readFileSync(path.join(repoRoot, "tests/goldens/nonpython_bridge/index.json"), "utf8");
 const bridgeExpected = JSON.parse(readFileSync(path.join(repoRoot, "tests/goldens/nonpython_bridge/resolved_contract.json"), "utf8"));

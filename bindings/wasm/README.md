@@ -50,6 +50,34 @@ when the recipe declares separate lookup tables. The
 workbook and joins the selected instrument to the reference sheet by ID.
 See [native public datasets](../../docs/NATIVE.md) for examples and scope.
 
+## Select a dataset view
+
+`datasetInfo(id)` returns JSON with the installed version, sources, views,
+partitions and defaults. Pass optional `version`, `source`, `view` and
+`partition` string selectors in the JSON argument to
+`getSelectedTable(id, selectionJson, files)`. Use a catalog ID or a one-based
+position such as `"#1"`. Use the source ID from `datasetInfo` to resolve the
+original resource names with `resolveBrowserPlan`.
+
+```js
+const id = "canopy_treatment_2009_2016_to_cedar_ecosis";
+const choices = JSON.parse(wasm.datasetInfo(id));
+const selection = { source: choices.default.source, view: "signals" };
+const plan = JSON.parse(wasm.resolveBrowserPlan(id, selection.source));
+const originals = await Promise.all(plan.resources.map(async ({ name }) => ({
+  name, bytes: new Uint8Array(await selectedFiles.get(name).arrayBuffer())
+})));
+const selected = wasm.getSelectedTable(id, JSON.stringify(selection), originals);
+```
+
+The result includes the prepared `files`, `record_sets`, IO `spec` and
+`provenance`, plus `lock` with the resolved catalog IDs and input and output
+fingerprints. Pass the selected spec to IO for assembly. The `signals` view
+assigns target columns the IO role `ignore` while preserving the original values
+in the prepared files. Only replayable partitions appear in the list.
+
+## Preparation profiles
+
 The initial `public-single-table-v1` profile uses the existing owner recipes and
 IO's table reader. It preserves axis aliases, target maps, sample/observation
 identity, missing cells and original metadata. Selected recipes exclude rows missing a value in the declared filter column

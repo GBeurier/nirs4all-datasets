@@ -163,13 +163,25 @@ def test_refusals_do_not_fetch_or_overwrite(original: Path, tmp_path: Path) -> N
     assert original.read_bytes() == CSV.replace(b"Control", b"Unexpected")
 
 
-def test_workbook_requires_a_source_and_checks_the_pinned_original(tmp_path: Path) -> None:
+def test_workbook_defaults_to_first_source_and_checks_the_pinned_original(tmp_path: Path) -> None:
     workbook = tmp_path / "Butter database.xlsx"
     workbook.write_bytes(b"modified")
-    with pytest.raises(ValueError, match="choose source_id from X1, X2, X3, X4"):
+    choices = native.info("padua_butter_nir")
+    assert choices["default"]["source"] == "X1"
+    assert "partitions" not in choices
+    assert "partition" not in choices["default"]
+    with pytest.raises(RuntimeError, match="checksum mismatch"):
         native.get("padua_butter_nir", path=workbook)
     with pytest.raises(RuntimeError, match="checksum mismatch"):
         native.get("padua_butter_nir", source_id="X3", path=workbook)
+
+
+def test_rust_selection_and_locked_replay(original: Path, tmp_path: Path) -> None:
+    table = native.get(CANOPY, source_id="#1", view="signals", path=original)
+    replayed = native.get(CANOPY, locked=table.lock, path=original, output_dir=tmp_path / "replay")
+    assert replayed.lock.read_bytes() == table.lock.read_bytes()
+    assert json.loads(table.lock.read_text())["selection"]["source"] == "X"
+    assert [group["role"] for group in replayed.to_io_spec()["sources"][0]["columns"]] == ["features", "ignore", "metadata"]
 
 
 def test_io_materializes_the_object_and_relocated_spec(original: Path, tmp_path: Path) -> None:

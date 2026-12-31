@@ -166,7 +166,8 @@ enum n4ds_status_t n4ds_originals(struct n4ds_context_t *ctx,
                                   char **out);
 
 // Return the embedded public origin catalog with per-source capabilities.
-// Both reserved arguments must be empty strings.
+// Pass a dataset ID as options for its offline choices, or an empty string for
+// the whole public catalog. The reserved argument must be empty.
 //
 // # Safety
 // All pointers must be valid for the call; out must be writable.

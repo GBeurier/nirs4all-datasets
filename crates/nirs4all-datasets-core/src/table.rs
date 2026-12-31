@@ -33,10 +33,14 @@ fn local_name<'a>(local: &std::path::Path, resource: &'a Value) -> Result<&'a st
 }
 
 /// Inputs for one origin table. Local use performs no network access.
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct TableOptions {
-    pub source_id: String,
+    pub source_id: Option<String>,
+    pub version: Option<String>,
+    pub view: Option<String>,
+    pub partition: Option<String>,
+    pub locked: Option<PathBuf>,
     pub path: Option<PathBuf>,
     pub output_dir: PathBuf,
     #[serde(default)]
@@ -50,6 +54,15 @@ pub fn get_table(
     options: &TableOptions,
     http: &dyn HttpClient,
 ) -> Result<BrowserPrepared> {
+    Ok(crate::selection::prepare_selection(id, options, http)?.0)
+}
+
+pub(crate) fn prepare_source(
+    id: &str,
+    source_id: &str,
+    options: &TableOptions,
+    http: &dyn HttpClient,
+) -> Result<BrowserPrepared> {
     if crate::delegates::contains(id) && options.path.is_none() {
         return Err(Error::NotFetchable(format!(
             "{id}: supply authorized originals via path for local preparation"
@@ -59,10 +72,10 @@ pub fn get_table(
         !crate::delegates::contains(id)
             && d.is_dir()
             && d.join("M.csv").is_file()
-            && !options.source_id.contains(['/', '\\'])
-            && d.join(format!("{}.csv", options.source_id)).is_file()
+            && !source_id.contains(['/', '\\'])
+            && d.join(format!("{}.csv", source_id)).is_file()
     }) {
-        let standard = crate::standard::plan(id, &options.source_id)?;
+        let standard = crate::standard::plan(id, source_id)?;
         let files = standard["resources"]
             .as_array()
             .unwrap()
@@ -76,9 +89,9 @@ pub fn get_table(
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        return crate::standard::prepare(id, &options.source_id, &files);
+        return crate::standard::prepare(id, source_id, &files);
     }
-    let plan = resolve_browser_plan(id, &options.source_id)?;
+    let plan = resolve_browser_plan(id, source_id)?;
     let resources = plan["resources"].as_array().unwrap();
     let mut inputs = Vec::with_capacity(resources.len());
     if let Some(local) = &options.path {
@@ -144,13 +157,15 @@ pub fn export_table(id: &str, options: &TableOptions, http: &dyn HttpClient) -> 
             "output_dir must be a new directory".into(),
         ));
     }
-    let prepared = get_table(id, options, http)?;
+    let (prepared, lock) = crate::selection::prepare_selection(id, options, http)?;
+    let lock_path = dir.join("dataset.lock.json");
     let file = &prepared.files[0];
     let csv = dir.join(&file.name);
     let spec = dir.join("io.json");
     let provenance = dir.join("provenance.json");
     fs::create_dir(dir)?;
     let write = || -> Result<()> {
+        fs::write(&lock_path, serde_json::to_vec_pretty(&lock)?)?;
         fs::write(&csv, &file.bytes)?;
         fs::write(&spec, serde_json::to_vec_pretty(&prepared.spec)?)?;
         fs::write(
@@ -160,13 +175,15 @@ pub fn export_table(id: &str, options: &TableOptions, http: &dyn HttpClient) -> 
         Ok(())
     };
     if let Err(err) = write() {
-        for path in [&csv, &spec, &provenance] {
+        for path in [&csv, &spec, &provenance, &lock_path] {
             let _ = fs::remove_file(path);
         }
         let _ = fs::remove_dir(dir);
         return Err(err);
     }
-    Ok(json!({"dataset_id":id, "csv":csv, "io_spec":spec, "provenance":provenance}))
+    Ok(
+        json!({"dataset_id":id, "csv":csv, "io_spec":spec, "provenance":provenance,"lock":lock_path,"selection":lock["selection"]}),
+    )
 }
 
 #[cfg(test)]
@@ -182,10 +199,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let http = MockHttp::new(|_| panic!("unexpected network request"));
         let mut options = TableOptions {
-            source_id: "X1".into(),
+            source_id: Some("X1".into()),
             path: None,
             output_dir: dir.path().join("export"),
             retrieval: Default::default(),
+            ..Default::default()
         };
         let id = "nir_atr_archive";
         assert!(matches!(
@@ -211,13 +229,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let http = MockHttp::new(|_| MockResponse::status(401));
         let opts = TableOptions {
-            source_id: "X".into(),
+            source_id: Some("X".into()),
             path: None,
             output_dir: dir.path().join("export"),
             retrieval: RetrieveOptions {
                 cache_dir: Some(dir.path().to_string_lossy().into_owned()),
                 ..Default::default()
             },
+            ..Default::default()
         };
         let error = export_table("dryad_guava_leaf_infestation_visnir_manual", &opts, &http)
             .unwrap_err()
@@ -234,10 +253,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let http = MockHttp::new(|_| panic!("unexpected network request"));
         let opts = TableOptions {
-            source_id: "X1".into(),
+            source_id: Some("X1".into()),
             path: Some(dir.path().into()),
             output_dir: dir.path().join("export"),
             retrieval: Default::default(),
+            ..Default::default()
         };
         for file in ["M.csv", "X1.csv", "Y.csv"] {
             fs::write(dir.path().join(file), b"corrupt").unwrap();
@@ -290,13 +310,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let http = MockHttp::new(|_| MockResponse::ok(b"not an XLSX"));
         let opts = TableOptions {
-            source_id: "X1".into(),
+            source_id: Some("X1".into()),
             path: None,
             output_dir: dir.path().join("export"),
             retrieval: RetrieveOptions {
                 cache_dir: Some(dir.path().to_string_lossy().into_owned()),
                 ..Default::default()
             },
+            ..Default::default()
         };
         assert!(export_table(BUTTER, &opts, &http).is_err());
         assert_eq!(http.call_count(), 1);

@@ -7,6 +7,58 @@ R and Octave link the C ABI. JavaScript supplies original bytes and controls sto
 The standalone CLI uses the same Rust libraries. These are separate packages.
 Installing Core alone does not install these bindings.
 
+## Select and replay an installed edition
+
+These commands describe the development checkout. They require the
+[Formats source revision](https://github.com/GBeurier/nirs4all-formats/commit/8ba095f5294328afa263c9e41eaee38ff5a25b11)
+listed in [the source train](../release/train-v1.toml).
+
+```sh
+n4ds info padua_butter_nir
+n4ds get padua_butter_nir
+n4ds get padua_butter_nir --source Aurora --view signals --out aurora
+n4ds get padua_butter_nir --source '#2' --view signals --out aurora-by-number
+n4ds info rocha_ceot_2019
+n4ds get rocha_ceot_2019 --partition original --out pear
+n4ds get rocha_ceot_2019 --locked pear/dataset.lock.json --out replay
+```
+
+`info` is offline. It lists the installed content version, accepted inputs, source IDs,
+views, targets and usable partitions. Each list uses one-based positions. Quote
+`'#2'` in a shell or use `2`. A source ID has precedence over a number or a
+unique instrument name. A plan or lock records the resolved source ID. A version
+selector cannot retrieve a historical edition missing from this installation.
+
+`get` uses the first declared source and the `measurements` view. Without `--out`
+it creates a new directory named after the dataset. `--path` supplies files
+offline. When `inputs` lists only `standard_tables`, provide those verified files
+locally. A local-only recipe also requires its authorized inputs.
+The `signals` view marks the target columns as `ignore` in IO. The CSV still
+contains the original values and must be handled under the same access policy.
+
+A partition is opt-in. The [partition declarations](../crates/nirs4all-datasets-core/src/partitions.json)
+use IO column assignments with explicit labels. Unknown labels fail materialization.
+Rocha's training and test files preserve their membership. The cucurbit
+prediction set maps to IO's prediction block. The herbs retain a distinct
+validation block. Butter has no bundled assignment. Its `info` output omits the entire
+`partitions` field. The default has no `partition` key. Likewise, datasets without
+targets omit both `targets` and the `signals` view.
+A paper citation alone cannot establish sample membership. Pipeline-generated
+folds and random state belong to the run.
+
+`dataset.lock.json` binds the resolved selection, input digests, preparation profile,
+package version, recipe, canonical IO spec and exported CSV. It contains no paths to
+local input directories, tokens or download URLs. Replaying a lock replaces all
+selectors. Supply the original files again for local replay. A mismatch prevents
+export. Keep the lock alongside the run definition and the actual IO identity.
+A lock cannot grant access, recover lost files or reproduce a fitted model on its own.
+
+The portable entry point after acquisition is `io.json` plus its named files.
+Rust callers can consume `BrowserPrepared::assemble()` to invoke IO directly
+on prepared bytes or decoded records. The original-file registry still includes
+Rust projections for nonstandard layouts. Those projections require the matching
+Datasets code to regenerate the IO inputs from author files.
+
 ## Check the operation first
 
 Version 0.7.0 embeds 332 registered public datasets.
@@ -45,7 +97,7 @@ only identifies those bytes. Offline inspection needs declared filenames. Three 
 enumerated at request time.
 
 `get` and `export --format csv` create a new directory under an existing parent. Keep the CSV, relative
-`io.json` and `provenance.json` together. Formats decodes the pinned reference workbook. IO joins each
+`io.json`, `provenance.json` and `dataset.lock.json` together. Formats decodes the pinned reference workbook. IO joins each
 instrument to the reference sheet by ID with complete one-to-one coverage. The declared supplementary
 split is documented, with no row allocation. No train/test assignment is fabricated.
 The CSV and its IO roles represent one source. The historical canonical Parquet layout has its own identity.
@@ -96,7 +148,7 @@ n4ds get soil_ossl13_gpkor_nir --source X --path ./originals --out soil-nir
 * The `plastictrace_raman_standards` and `igrins_k_stellar_atlas` recipes also require
   `dls-reference.json` and `igrins-reference.json`, respectively. These curated annotations
   must come from the authorized edition. Their contents are excluded from the package.
-* Pick an explicit source ID in each host. R uses `n4ds_get`, Octave uses `n4ds_get` and
+* Use a source ID to select a specific acquisition. R uses `n4ds_get`, Octave uses `n4ds_get` and
   the Python binding uses `native.get` with `source_id` and `path`. In WASM, pass the
   JSON string from `resolveBrowserPlan` and the complete named byte arrays in plan order
   to `prepareBrowserDataset`. Use the native build for `rewetspecs`,
@@ -120,13 +172,14 @@ use nirs4all_datasets_core::{table::{get_table, TableOptions}, UreqClient};
 
 fn main() -> nirs4all_datasets_core::Result<()> {
     let opts = TableOptions {
-        source_id: "X1".into(),
+        source_id: Some("X1".into()),
         path: Some("originals".into()),
         output_dir: "export-X1".into(),
-        retrieval: Default::default(),
+        ..Default::default()
     };
     let table = get_table("padua_butter_nir", &opts, &UreqClient::default())?;
     println!("{}", table.spec);
+    let _dataset = table.assemble()?;
     Ok(())
 }
 ```

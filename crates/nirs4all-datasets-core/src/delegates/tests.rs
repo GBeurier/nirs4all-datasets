@@ -20,6 +20,7 @@ fn local_inventory_matches_the_private_edition_and_stays_out_of_public_downloads
     for (id, recipe) in entries {
         assert!(
             id == "mushroom_caps"
+                || wood::supports(id)
                 || reader(id).is_some()
                 || (id == "rewetspecs"
                     && cfg!(any(not(feature = "net"), target_os = "emscripten"))),
@@ -30,6 +31,7 @@ fn local_inventory_matches_the_private_edition_and_stays_out_of_public_downloads
         let item = &index["datasets"][id];
         assert_eq!(item["tier"], "private", "{id}");
         let descriptor = &item["descriptor"];
+        assert_eq!(descriptor["versions"]["content"], recipe["version"]);
         assert_eq!(descriptor["splits"], json!([]));
         assert_eq!(
             descriptor["ids"]["sample_id_available"], recipe["ids"]["sample_id_available"],
@@ -152,4 +154,26 @@ fn masked_values_and_exact_identity_survive_the_io_projection() {
     assert_eq!(&rows[0][column("560")], "");
     assert_eq!(&rows[0][column("moisture")], "");
     assert_eq!(&rows[1][column("moisture")], "20");
+}
+
+#[test]
+fn plans_distinguish_inventory_recipe_and_source() {
+    let a = resolve_browser_plan("beehive_panels", "X1").unwrap();
+    let b = resolve_browser_plan("beehive_panels", "X4").unwrap();
+    assert_ne!(a["source_id"], b["source_id"]);
+    assert_eq!(
+        a["provenance"]["dataset_version"],
+        b["provenance"]["dataset_version"]
+    );
+    assert_eq!(
+        a["provenance"]["recipe_sha256"],
+        b["provenance"]["recipe_sha256"]
+    );
+    assert_eq!(a["formats"]["envi"]["allow_bil_envi_alias"], true);
+    for (_, entry) in registry().as_object().unwrap() {
+        if let Some(envi) = entry["formats"].get("envi") {
+            let _: nirs4all_formats::EnviSceneOptions =
+                serde_json::from_value(envi.clone()).unwrap();
+        }
+    }
 }

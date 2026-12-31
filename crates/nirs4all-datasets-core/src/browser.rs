@@ -18,6 +18,7 @@ use serde_json::{json, Map, Value};
 use crate::error::{Error, Result};
 use crate::hash::sha256_hex_bytes;
 
+mod assemble;
 mod ecosis;
 
 const METADATA: &str = include_str!("browser_origin_metadata.json");
@@ -343,6 +344,16 @@ pub(crate) fn origin(entry: &Value) -> String {
     } else {
         locator.into()
     }
+}
+
+/// Whether the installed edition can prepare author files for this public ID.
+pub(crate) fn supports_originals(id: &str) -> bool {
+    original_adapter(id).is_some()
+        || reason(
+            &metadata()["datasets"][id],
+            metadata()["table_recipes"].get(id),
+        )
+        .is_none()
 }
 
 /// Public metadata and explicit per-source applicability, embedded by the owner.
@@ -1550,16 +1561,8 @@ mod tests {
     #[test]
     fn canopy_preserves_declared_axes_treatment_identity_masks_and_metadata_through_io() {
         let prepared = prepare(CSV.as_bytes()).unwrap();
-        let spec = DatasetSpec::from_value(&prepared.spec).unwrap();
-        let files = prepared
-            .files
-            .iter()
-            .map(|file| InMemorySource {
-                name: file.name.clone(),
-                payload: SourcePayload::Bytes(file.bytes.clone()),
-            })
-            .collect::<Vec<_>>();
-        let assembled = assemble_in_memory(&spec, &files, &HashMap::new(), None).unwrap();
+        let provenance = prepared.provenance.clone();
+        let assembled = prepared.assemble().unwrap();
         let block = &assembled.blocks["train"];
         assert_eq!(block.x[0].n_rows, 2);
         assert_eq!(
@@ -1580,17 +1583,14 @@ mod tests {
             ["Control", "Insecticide"]
         );
         assert_eq!(metadata.numeric_column_f64("PLOT"), [1.0, 2.0]);
-        assert_eq!(prepared.provenance["ids"]["sample_id_available"], false);
-        assert_eq!(prepared.provenance["alignment_level"], "observation");
+        assert_eq!(provenance["ids"]["sample_id_available"], false);
+        assert_eq!(provenance["alignment_level"], "observation");
         assert_eq!(
-            prepared.provenance["identity_policy"],
+            provenance["identity_policy"],
             "descriptor-declares-no-sample-identity"
         );
-        assert_eq!(prepared.provenance["recipe_sample_column"], "Experiment");
-        assert_eq!(
-            prepared.provenance["downloads"][0]["integrity"],
-            "observed-unpinned"
-        );
+        assert_eq!(provenance["recipe_sample_column"], "Experiment");
+        assert_eq!(provenance["downloads"][0]["integrity"], "observed-unpinned");
     }
 
     #[test]

@@ -14,6 +14,7 @@ use nirs4all_datasets_core::browser::{
 };
 use nirs4all_datasets_core::hash::sha256_hex_bytes;
 use nirs4all_datasets_core::resolve_json;
+use nirs4all_datasets_core::selection::{self, Selection};
 
 /// The core's version string.
 #[wasm_bindgen(js_name = abiVersion)]
@@ -40,6 +41,14 @@ pub fn sha256(bytes: &[u8]) -> String {
 #[wasm_bindgen(js_name = browserCatalog)]
 pub fn browser_catalog_json() -> String {
     browser_catalog().to_string()
+}
+
+/// Return the installed dataset's source, view, partition and version choices as JSON.
+#[wasm_bindgen(js_name = datasetInfo)]
+pub fn dataset_info(id: &str) -> Result<String, JsValue> {
+    selection::info(id)
+        .map(|value| value.to_string())
+        .map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
 /// Resolve one source to its owner plan; no network request is made.
@@ -93,6 +102,38 @@ pub fn get_table(dataset_id: &str, source_id: &str, bytes: &[u8]) -> Result<JsVa
     let prepared = prepare_browser_dataset(&plan, &[file])
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
     to_js(prepared)
+}
+
+/// Prepare the selected source from named original resources and return its lock.
+#[wasm_bindgen(js_name = getSelectedTable)]
+pub fn get_selected_table(
+    id: &str,
+    selection_json: &str,
+    files: JsValue,
+) -> Result<JsValue, JsValue> {
+    let request = serde_json::from_str::<Selection>(selection_json)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let selected =
+        selection::resolve(id, &request).map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let source = selected
+        .source
+        .as_deref()
+        .ok_or_else(|| JsValue::from_str("The dataset selection has no source"))?;
+    let plan =
+        resolve_browser_plan(id, source).map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let files: Vec<BrowserFile> = serde_wasm_bindgen::from_value(files)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let mut prepared = prepare_browser_dataset(&plan, &files)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let lock = selection::configure(id, &selected, &mut prepared)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let output = to_js(prepared)?;
+    js_sys::Reflect::set(
+        &output,
+        &"lock".into(),
+        &js_sys::JSON::parse(&lock.to_string())?,
+    )?;
+    Ok(output)
 }
 
 fn to_js(prepared: nirs4all_datasets_core::browser::BrowserPrepared) -> Result<JsValue, JsValue> {

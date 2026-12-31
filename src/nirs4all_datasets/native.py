@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from nirs4all_datasets import _n4ds
 
-__all__ = ["NativeTable", "catalog", "originals", "get", "export_csv"]
+__all__ = ["NativeTable", "catalog", "info", "originals", "get", "export_csv"]
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,7 @@ class NativeTable:
     csv: Path
     io_spec: Path
     provenance: Path
+    lock: Path
 
     def to_io_spec(self) -> dict[str, Any]:
         """Return a fresh IO DatasetSpec with an absolute input for the current host."""
@@ -38,18 +39,10 @@ def catalog() -> dict[str, Any]:
     return result
 
 
-@cache
-def _source_ids() -> dict[str, tuple[str, ...]]:
-    return {entry["id"]: tuple(source["id"] for source in entry["sources"]) for entry in catalog()["datasets"]}
-
-
-def _single_source(dataset_id: str) -> str:
-    sources = _source_ids()[dataset_id]
-    if not sources:
-        raise ValueError(f"{dataset_id}: no declared spectral source")
-    if len(sources) > 1:
-        raise ValueError(f"{dataset_id}: choose source_id from {', '.join(sources)}")
-    return sources[0]
+def info(dataset_id: str) -> dict[str, Any]:
+    """Return installed versions, sources, views and partitions without downloading."""
+    result: dict[str, Any] = json.loads(_n4ds.dataset_info(dataset_id))
+    return result
 
 
 @cache
@@ -62,6 +55,10 @@ def get(
     dataset_id: str,
     *,
     source_id: str | None = None,
+    version: str | None = None,
+    view: str | None = None,
+    partition: str | None = None,
+    locked: str | Path | None = None,
     path: str | Path | None = None,
     output_dir: str | Path | None = None,
     cache_dir: str | Path | None = None,
@@ -71,8 +68,12 @@ def get(
     """Prepare a supported public origin table with the shared Rust recipe.
 
     Args:
-        dataset_id: Public id from ``catalog()["datasets"]``.
-        source_id: Declared source id. Required if several sources are available.
+        dataset_id: Catalog id from ``catalog()["datasets"]``.
+        source_id: Source id, unique name or one-based selector. Defaults to the first declared source.
+        version: Installed content version or one-based selector.
+        view: A declared IO view, such as measurements or signals.
+        partition: A verified partition name or one-based selector. Defaults to no split.
+        locked: Replay an exported dataset.lock.json instead of specifying selectors.
         path: Original file with its published filename or a directory containing it.
             Supplying a path disables network access. Otherwise Rust uses the origin cache
             and fetches missing originals from the author's URL.
@@ -92,6 +93,10 @@ def get(
         dataset_id,
         output_dir,
         source_id=source_id,
+        version=version,
+        view=view,
+        partition=partition,
+        locked=locked,
         path=path,
         cache_dir=cache_dir,
         timeout_secs=timeout_secs,
@@ -104,16 +109,27 @@ def export_csv(
     output_dir: str | Path,
     *,
     source_id: str | None = None,
+    version: str | None = None,
+    view: str | None = None,
+    partition: str | None = None,
+    locked: str | Path | None = None,
     path: str | Path | None = None,
     cache_dir: str | Path | None = None,
     timeout_secs: int | None = None,
     max_total_bytes: int | None = None,
 ) -> NativeTable:
-    """Write the CSV, io.json and provenance.json to a new directory. See :func:`get` for options."""
+    """Write the CSV, IO specification, provenance and lock to a new directory. See :func:`get` for options."""
     opts = _options(path, cache_dir, timeout_secs, max_total_bytes)
-    opts.update(source_id=_single_source(dataset_id) if source_id is None else source_id, output_dir=str(Path(output_dir).expanduser().absolute()))
+    opts.update(
+        source_id=source_id,
+        version=version,
+        view=view,
+        partition=partition,
+        locked=str(Path(locked).expanduser()) if locked is not None else None,
+        output_dir=str(Path(output_dir).expanduser().absolute()),
+    )
     files = json.loads(_n4ds.export_table(dataset_id, json.dumps(opts)))
-    return NativeTable(files["dataset_id"], Path(files["csv"]), Path(files["io_spec"]), Path(files["provenance"]))
+    return NativeTable(files["dataset_id"], Path(files["csv"]), Path(files["io_spec"]), Path(files["provenance"]), Path(files["lock"]))
 
 
 def _options(path: str | Path | None, cache_dir: str | Path | None, timeout_secs: int | None, max_total_bytes: int | None) -> dict[str, Any]:

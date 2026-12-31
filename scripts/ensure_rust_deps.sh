@@ -69,12 +69,18 @@ checkout_ref_if_needed() {
     local ref="$2"
     local pinned_version="$3"
     local selected_ref=""
+    local formats_commit=""
+    if [[ "${dest##*/}" == nirs4all-formats && "${CI:-}" == true && "${ref}" != v[0-9]* && "${ref}" != rc/* ]]; then
+        formats_commit=$(awk -F '"' '/^formats_commit = / {print $2}' "${ROOT}/release/train-v1.toml")
+    fi
     # Standalone dataset candidates use the same published reader versions as the final tag.
-    if [[ "${ref}" == rc/* && "${ref}" != rc/datasets-* ]]; then
+    if [[ -n "${formats_commit}" ]]; then
+        [[ "${formats_commit}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Formats commit" >&2; return 2; }
+        selected_ref="${formats_commit}"
+    elif [[ "${ref}" == rc/* && "${ref}" != rc/datasets-* ]]; then
         selected_ref="${ref}"
     elif [[ "${ref}" == v[0-9]* || "${CI:-}" == true ]]; then
-        # All CI builds use the declared dependency tags, not moving sibling main.
-        # An rc/* integration ref above remains the explicit exception.
+        # Release builds use the declared dependency tags.
         selected_ref="v${pinned_version}"
     else
         return 0

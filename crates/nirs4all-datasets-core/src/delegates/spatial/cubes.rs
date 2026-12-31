@@ -14,60 +14,16 @@ struct Cube<'a> {
 }
 
 impl<'a> Cube<'a> {
-    fn new(
-        header: &[u8],
-        binary: &'a [u8],
-        name: &str,
-        interleave: &str,
-        data_type: &str,
-    ) -> Result<Self> {
-        let header_text = String::from_utf8_lossy(header);
-        let fields: HashMap<_, _> = header_text
-            .lines()
-            .filter_map(|line| {
-                let (key, value) = line.split_once('=')?;
-                Some((
-                    key.trim().to_ascii_lowercase(),
-                    value.trim().to_ascii_lowercase(),
-                ))
-            })
-            .collect();
-        let correct =
-            |name: &str, value: &str| fields.get(name).is_some_and(|field| field == value);
-        validate(
-            correct("interleave", interleave)
-                && correct("data type", data_type)
-                && correct("header offset", "0")
-                && fields.get("byte order").is_none_or(|value| value == "0"),
-            "Unexpected ENVI cube layout",
-        )?;
-        // Venere labels this otherwise standard BIL layout simply "ENVI".
-        // Admit the reviewed alias before handing the cube to the Formats decoder.
-        let normalized;
-        let header = if name == "venere.raw" && correct("file type", "envi") {
-            normalized = header_text
-                .lines()
-                .map(|line| {
-                    if line
-                        .split_once('=')
-                        .is_some_and(|(key, _)| key.trim().eq_ignore_ascii_case("file type"))
-                    {
-                        "file type = ENVI Standard"
-                    } else {
-                        line
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join("\n");
-            normalized.as_bytes()
-        } else {
-            header
-        };
-        let scene = EnviScene::new(
+    fn new(header: &[u8], binary: &'a [u8], name: &str, recipe: &str) -> Result<Self> {
+        let options =
+            serde_json::from_value(super::super::registry()[recipe]["formats"]["envi"].clone())
+                .map_err(invalid)?;
+        let scene = EnviScene::new_with_options(
             Path::new(&format!("{name}.hdr")),
             header,
             Path::new(name),
             Cursor::new(binary),
+            &options,
         )
         .map_err(invalid)?;
         let axis = scene
@@ -77,14 +33,7 @@ impl<'a> Cube<'a> {
             .clone()
             .ok_or_else(|| invalid("Missing ENVI wavelength axis"))?;
         let shape = scene.shape();
-        let expected = shape.iter().try_fold(
-            if data_type == "12" { 2_usize } else { 4 },
-            |size, value| size.checked_mul(*value),
-        );
-        validate(
-            expected == Some(binary.len()) && axis.len() == shape[2],
-            "Incorrect ENVI binary extent",
-        )?;
+        validate(axis.len() == shape[2], "Incorrect ENVI axis length")?;
         Ok(Self { scene, axis, shape })
     }
 
@@ -132,8 +81,8 @@ fn line_means(line: &[f64], bands: usize) -> Vec<f64> {
     means
 }
 
-fn panel(header: &[u8], data: &[u8], name: &str, device: &str) -> Result<Block> {
-    let mut cube = Cube::new(header, data, name, "bil", "12")?;
+fn panel(header: &[u8], data: &[u8], name: &str, device: &str, recipe: &str) -> Result<Block> {
+    let mut cube = Cube::new(header, data, name, recipe)?;
     let bands = cube.shape[2];
     let mut rows = Vec::new();
     cube.windows(|line, raw| {
@@ -177,7 +126,7 @@ pub(super) fn beehive(files: &[BrowserFile]) -> Result<Vec<Block>> {
             )?;
             let header = member(&mut zip, &format!("{}.hdr", &raw[..raw.len() - 4]))?;
             let data = member(&mut zip, raw)?;
-            panel(&header, &data, raw, device)
+            panel(&header, &data, raw, device, "beehive_panels")
         })
         .collect()
 }
@@ -191,14 +140,20 @@ pub(super) fn venere(files: &[BrowserFile]) -> Result<Vec<Block>> {
         .iter()
         .find(|file| file.name == "venere.hdr")
         .ok_or_else(|| invalid("Missing Venere header"))?;
-    Ok(vec![panel(&hdr.bytes, &raw.bytes, &raw.name, "venere")?])
+    Ok(vec![panel(
+        &hdr.bytes,
+        &raw.bytes,
+        &raw.name,
+        "venere",
+        "venere_lines",
+    )?])
 }
 
 pub(super) fn micro(files: &[BrowserFile]) -> Result<Vec<Block>> {
     let mut zip = archive(&files[0].bytes)?;
     let header = member(&mut zip, "microplastic.hdr")?;
     let raw = member(&mut zip, "microplastic.dat")?;
-    let mut cube = Cube::new(&header, &raw, "microplastic.dat", "bsq", "4")?;
+    let mut cube = Cube::new(&header, &raw, "microplastic.dat", "microplastic_scene")?;
     let [rows, columns, bands] = cube.shape;
     validate(
         (rows, columns) == (276, 295),
@@ -300,7 +255,7 @@ pub(super) fn masks(files: &[BrowserFile]) -> Result<Vec<Block>> {
                     .ok_or_else(|| invalid("Missing polymer scene cube"))?;
                 validate(selected.next().is_none(), "Multiple polymer scene cubes")?;
                 let data = member(&mut zip, raw)?;
-                let mut cube = Cube::new(&header, &data, raw, "bsq", "12")?;
+                let mut cube = Cube::new(&header, &data, raw, "mwir_plastic_masks")?;
                 let [height, width, bands] = cube.shape;
                 validate(
                     shape == &[height, width],
@@ -398,7 +353,7 @@ pub(super) fn ingots(files: &[BrowserFile]) -> Result<Vec<Block>> {
         let header = member(&mut zip, &format!("{root}.hdr"))?;
         let raw_name = format!("{root}.raw");
         let raw = member(&mut zip, &raw_name)?;
-        let mut cube = Cube::new(&header, &raw, &raw_name, "bil", "12")?;
+        let mut cube = Cube::new(&header, &raw, &raw_name, "silicon_ingot_scans")?;
         validate(
             cube.shape == [666, 640, 512]
                 && cube
@@ -448,6 +403,22 @@ pub(super) fn ingots(files: &[BrowserFile]) -> Result<Vec<Block>> {
         &["observation_id", "sample_id", "acquisition", "scan_line"],
         &[],
     )?])
+}
+
+fn stone_arrays(name: &str, bytes: &[u8]) -> Result<Vec<FileArray>> {
+    let pins =
+        &super::super::registry()["porous_stone_saturation"]["formats"]["mat5_expanded_sha256"];
+    if let Some(pin) = pins.get(name) {
+        let digest = pin
+            .as_str()
+            .ok_or_else(|| invalid("Invalid MATLAB digest"))?;
+        let mut sha = [0; 32];
+        hex::decode_to_slice(digest, &mut sha).map_err(invalid)?;
+        return Ok(nirs4all_formats::read_pinned_mat5(bytes, u64::MAX, sha)
+            .map_err(invalid)?
+            .arrays);
+    }
+    array(name, bytes)
 }
 
 pub(super) fn stones(files: &[BrowserFile]) -> Result<Vec<Block>> {
@@ -511,7 +482,7 @@ pub(super) fn stones(files: &[BrowserFile]) -> Result<Vec<Block>> {
             .get(&key)
             .ok_or_else(|| invalid("Missing stone image map"))?;
         let (size, material, repetition, state) = key;
-        let mut arrays = array(&name, &member(&mut zip, &name)?)?;
+        let mut arrays = stone_arrays(&name, &member(&mut zip, &name)?)?;
         let cube = arrays
             .iter()
             .position(|value| value.name == "data")
@@ -531,7 +502,7 @@ pub(super) fn stones(files: &[BrowserFile]) -> Result<Vec<Block>> {
         } else {
             validate(axis == wavelength, "Inconsistent stone image wavelengths")?;
         }
-        let masks = array(mask_name, &member(&mut zip, mask_name)?)?;
+        let masks = stone_arrays(mask_name, &member(&mut zip, mask_name)?)?;
         validate(masks.len() == 1, "Expected one stone mask array")?;
         let map_shape = masks[0].shape == cube.shape[..2];
         let raw = numbers(cube.values.map_err(invalid)?)?;

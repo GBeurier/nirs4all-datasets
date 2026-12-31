@@ -15,6 +15,8 @@ results to datasets with a supported source preparation.
 
 ```matlab
 addpath('bindings/matlab');
+pear = n4ds_info('rocha_ceot_2019');
+disp(pear.partitions);
 catalog = n4ds_table_catalog('canopy', true);
 disp({catalog.datasets.id});
 
@@ -27,42 +29,50 @@ Calling `n4ds_table_catalog()` includes every entry in this public catalog.
 Check `sources.status` and `sources.reason` for unsupported preparations.
 Rust enforces source eligibility even when given a local file.
 
-Use the original filename declared by the source. Passing a local file or
-its parent directory as the fourth argument keeps the operation offline.
-An empty source ID selects `X`. The output directory must be new and its
-parent must already exist.
+Use the original filename declared by the source. Set `path` to a local
+file or its parent directory for offline preparation. The optional
+`source_id`, `version`, `view` and `partition` fields accept catalog names
+or one-based choices such as `'#1'`. Use `n4ds info <id>` to see the choices
+and their order. Omitting `source_id` selects the first catalog source.
+The output directory must be new and its parent must already exist.
 
 ```matlab
 original = fullfile('downloads', 'e244_multispec_raw_data.csv');
-[csv_path, result] = n4ds_export_csv(id, 'X', 'canopy-local', original);
+opts = struct('output_dir', 'canopy-local', 'path', original, 'source_id', '#1');
+[csv_path, result] = n4ds_export_csv(id, opts);
 spec = jsondecode(fileread(result.io_spec));
 proof = jsondecode(fileread(result.provenance));
 disp(csv_path);
 disp(proof.downloads.sha256);
+disp(result.selection);
 ```
 
-Omit the fourth argument or pass `''` for retrieval from the original provider.
-The optional fifth argument accepts a retrieval struct with `cache_dir`,
-`timeout_secs` and `max_total_bytes`.
+Omit `path` for retrieval from the original provider. The optional
+`retrieval` struct accepts `cache_dir`, `timeout_secs` and
+`max_total_bytes`. The positional call
+`n4ds_get(id, source_id, output_dir, path, retrieval)` is also available.
 
 ```matlab
 limits = struct('timeout_secs', 120, 'max_total_bytes', 50000000);
-result = n4ds_get(id, 'X', 'canopy-online', '', limits);
+online = n4ds_get(id, struct('output_dir', 'canopy-online', 'retrieval', limits));
+replay = n4ds_get(id, struct('output_dir', 'canopy-replayed', ...
+  'path', original, 'locked', result.lock));
 ```
 
-Both helpers write the same three files. `n4ds_get` returns the paths in
-`result.csv`, `result.io_spec` and `result.provenance`. `n4ds_export_csv`
-also provides the CSV path as its first output. Keep the CSV, `io.json`
-and `provenance.json` together when moving the directory. IO resolves the
-CSV filename relative to the spec. The spec records feature, target and
-metadata roles, axis units and observation and sample identity. The
-provenance records acquisition mode, recipe identity, target mappings and
-the observed SHA-256 of the original. An `observed-unpinned` hash identifies
-the bytes read on this run. The profile makes no canonical equivalence claim.
+Both helpers write the CSV, `io.json`, `provenance.json` and
+`dataset.lock.json`. The corresponding result fields are `csv`, `io_spec`,
+`provenance` and `lock`, alongside the resolved `selection`.
+`n4ds_export_csv` also returns the CSV path as its first output. Supply
+the lock path instead of selectors to replay the same selection and input
+digests. Keep the four files together when moving the directory. IO
+resolves the CSV filename relative to the spec and applies the declared
+column roles, including `ignore` for targets excluded by the chosen view.
+The provenance records acquisition mode, recipe identity, target mappings
+and the observed SHA-256 of the original.
 
 The low-level MEX calls `n4ds('table_catalog')` and
 `n4ds('get_table', id, options_json)` return JSON text. The latter requires
-`source_id` and `output_dir`, with optional `path` and `retrieval`.
+`output_dir` and accepts the selector, lock and retrieval options above.
 
 ## Resolve and verify a canonical cache
 

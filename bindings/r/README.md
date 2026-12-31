@@ -19,14 +19,16 @@ has a reason. The recipe rejects an unsupported source before acquisition.
 library(nirs4alldatasets)
 id <- "canopy_treatment_2009_2016_to_cedar_ecosis"
 entries <- n4ds_catalog()$datasets
+n4ds_info("rocha_ceot_2019")$partitions
 entry <- entries[[match(id, vapply(entries, `[[`, character(1), "id"))]]
 source <- entry$sources[[1]]
 stopifnot(source$status == "supported")
 source$resources[[1]]$name
 
 # Read a local copy of e244_multispec_raw_data.csv without network access.
-ds <- n4ds_get(id, source_id = source$id, path = "~/Downloads")
+ds <- n4ds_get(id, source_id = "#1", path = "~/Downloads")
 head(ds$data)
+ds$selection
 ds$spec$sources[[1]]$columns
 ds$proof$downloads[[1]]$sha256
 
@@ -42,23 +44,34 @@ missing originals from the provider. The optional `cache_dir`, `timeout_secs`
 and `max_total_bytes` settings control retrieval. The byte limit applies to
 downloads. It does not bound working memory or the space needed for preparation.
 
+The optional `source_id`, `version`, `view` and `partition` arguments accept
+catalog names or one-based choices such as `"#1"`. Use `n4ds info <id>` to see
+the choices and their order. Omitting `source_id` selects the first catalog
+source. Replay an export with `locked = ds$lock` in place of the selectors.
+Supply the original file path again for a local replay.
+
 ```r
 # Export directly from the origin to a new directory without loading an R data frame.
 files <- n4ds_export_csv(id, "canopy-export", max_total_bytes = 1024^3)
 files$csv
 files$io_spec
 files$provenance
+files$lock
+files$selection
 ```
 
-The returned paths point to the CSV, `io.json` and `provenance.json`. Keep the
-three files together when moving them. The IO file references its neighboring
-CSV by filename and declares each column's role. `n4ds_get()` uses a temporary
-directory by default. Pass a new `output_dir` for persistent files. Both calls
-refuse to overwrite an existing directory.
+The returned paths point to the CSV, `io.json`, `provenance.json` and
+`dataset.lock.json`. Keep the four files together when moving them. The IO
+file references its neighboring CSV by filename and declares each column's
+role. `n4ds_get()` uses a temporary directory by default. Pass a new
+`output_dir` for persistent files. Both calls refuse to overwrite an
+existing directory.
 
 In `ds$data`, wavelength labels stay unchanged, empty fields become `NA`, and
-metadata, identifiers and categorical targets stay character vectors. Repeated
-sample identifiers are allowed. Consult `ds$proof$ids$sample_id_available` before
+metadata, identifiers and categorical targets stay character vectors. A view
+such as `"signals"` omits columns declared ignored from `ds$data` and keeps
+their ignore roles in `io.json`. Repeated sample identifiers are allowed.
+Consult `ds$proof$ids$sample_id_available` before
 grouping samples. When identity is unavailable the native recipe uses an
 observation key for each row. `ds$proof$downloads` records observed SHA-256
 hashes of the originals. The `observed-unpinned` label means the recipe has no

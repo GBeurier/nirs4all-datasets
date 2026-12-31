@@ -5,8 +5,9 @@
  *   n4ds('fetch',         resolved_json[, opts_json]) -> char (fetch status)
  *   n4ds('retrieve_raw',  request_json[, opts_json]) -> char (raw retrieval status)
  *   n4ds('prepare_raw',   request_json[, opts_json]) -> char (raw preparation status)
+ *   n4ds('info', dataset_id)                      -> char (installed choices)
  *   n4ds('table_catalog')                           -> char (public origin metadata)
- *   n4ds('get_table',     dataset_id, opts_json)    -> char (CSV, IO spec and provenance paths)
+ *   n4ds('get_table',     dataset_id, opts_json)    -> char (selected CSV, IO spec, provenance and lock)
  *   n4ds('verify_cached', resolved_json, dir)        -> char (verify report)
  *   n4ds('abi_version')                              -> char
  *
@@ -69,6 +70,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             mexErrMsgIdAndTxt("n4ds:arg", "table_catalog takes no arguments");
         }
         st = n4ds_table_catalog(ctx, "", "", &out);
+    } else if (strcmp(cmd, "info") == 0) {
+        if (nrhs != 2 || a1 == NULL) {
+            n4ds_context_destroy(ctx);
+            mexErrMsgIdAndTxt("n4ds:arg", "info requires a dataset ID");
+        }
+        st = n4ds_table_catalog(ctx, a1, "", &out);
     } else if (strcmp(cmd, "get_table") == 0 || strcmp(cmd, "originals") == 0) {
         if (nrhs != 3 || a1 == NULL || a2 == NULL) {
             n4ds_context_destroy(ctx);

@@ -5,8 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Add;
 
 use hdf5_reader::{
-    reference::read_object_references, Dataset, Datatype, Hdf5File, ReferenceType, SliceInfo,
-    SliceInfoElem,
+    reference::read_object_references, Dataset, Datatype, ReferenceType, SliceInfo, SliceInfoElem,
 };
 
 use super::{invalid, Block, BrowserFile, Column, Result};
@@ -240,7 +239,7 @@ fn region(dataset: &Dataset) -> Result<Region> {
     Ok(output)
 }
 
-pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
+pub(super) fn project_source(files: &[BrowserFile], index: usize) -> Result<Block> {
     let [reference, first, second] = files else {
         return Err(invalid(
             "Expected the wood reference and both MATLAB originals",
@@ -252,23 +251,22 @@ pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
     let samples = targets(reference)?;
     let mut seen = HashSet::new();
     let mut groups = HashSet::new();
-    let mut blocks: Vec<_> = ["reflectance", "unscaled"]
-        .into_iter()
-        .map(|name| Block {
-            name: format!("S0046/{name}"),
-            axis: (0..BANDS).map(|value| value as f64).collect(),
-            x: Vec::new(),
-            metadata: COLUMNS
-                .into_iter()
-                .chain(["scale"])
-                .map(|name| (name.into(), Vec::new()))
-                .collect::<Vec<Column>>(),
-            targets: vec![("mass_loss_percent".into(), Vec::new())],
-        })
-        .collect();
+    let name = ["reflectance", "unscaled"][index];
+    let mut block = Block {
+        name: format!("S0046/{name}"),
+        axis: (0..BANDS).map(|value| value as f64).collect(),
+        x: Vec::new(),
+        metadata: COLUMNS
+            .into_iter()
+            .chain(["scale"])
+            .map(|name| (name.into(), Vec::new()))
+            .collect::<Vec<Column>>(),
+        targets: vec![("mass_loss_percent".into(), Vec::new())],
+    };
+    let mut counts = [0usize; 2];
     for file in [first, second] {
         let fungus = file.name.trim_end_matches(".mat");
-        let archive = Hdf5File::from_bytes(&file.bytes).map_err(invalid)?;
+        let archive = nirs4all_formats::open_hdf5_bytes(&file.bytes).map_err(invalid)?;
         let original = archive.dataset("dataset").map_err(invalid)?;
         let [2, width] = original.shape() else {
             return Err(invalid("Incorrect MATLAB cell array shape"));
@@ -320,11 +318,15 @@ pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
             let cube = datasets
                 .get(&cube)
                 .ok_or_else(|| invalid("Missing referenced wood cube"))?;
-            let data = region(cube)?;
             let unscaled = id
                 .strip_prefix("HF_CP")
                 .and_then(|value| value.parse::<u8>().ok())
                 .is_some_and(|value| (78..=84).contains(&value));
+            counts[usize::from(unscaled)] += 1;
+            if usize::from(unscaled) != index {
+                continue;
+            }
+            let data = region(cube)?;
             if (unscaled && !data.integer)
                 || (!unscaled && !data.means.iter().all(|&value| value > 0. && value < 2.))
             {
@@ -333,7 +335,7 @@ pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
                 ));
             }
             let fields = [
-                id.clone(),
+                format!("X{}:{id}", index + 1),
                 id,
                 raw.clone(),
                 file.name.clone(),
@@ -348,7 +350,6 @@ pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
                     "reflectance".into()
                 },
             ];
-            let block = &mut blocks[usize::from(unscaled)];
             block.x.push(data.means);
             for ((_, column), value) in block.metadata.iter_mut().zip(fields) {
                 column.push(value);
@@ -356,8 +357,8 @@ pub(super) fn project(_id: &str, files: &[BrowserFile]) -> Result<Vec<Block>> {
             block.targets[0].1.push(sample.mass_loss.clone());
         }
     }
-    if seen.len() != 70 || groups.len() != 10 || blocks[0].x.len() != 63 || blocks[1].x.len() != 7 {
+    if seen.len() != 70 || groups.len() != 10 || counts != [63, 7] {
         return Err(invalid("Unexpected wood calibration partition"));
     }
-    Ok(blocks)
+    Ok(block)
 }

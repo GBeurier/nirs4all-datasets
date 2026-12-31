@@ -14,6 +14,10 @@ the multi-instrument Butter example and exact operation coverage.
 from nirs4all_datasets import native
 
 dataset_id = "canopy_treatment_2009_2016_to_cedar_ecosis"
+choices = native.info(dataset_id)
+print(choices["default"])
+if "partitions" in choices:
+    print(choices["partitions"])
 catalog = native.catalog()
 entry = next(item for item in catalog["datasets"] if item["id"] == dataset_id)
 for source in entry["sources"]:
@@ -23,8 +27,10 @@ for source in entry["sources"]:
 ```
 
 A public catalog entry can have an unsupported recipe. Check the source status
-before choosing a recipe. Each export prepares one source. For workbooks
-with several sources, choose one explicitly with `source_id`. Unsupported
+before choosing a recipe. Each export prepares one source. The first declared
+source is the default. Choose a different one by ID, name or one-based position
+with `source_id`. The selectors `version`, `view` and `partition` accept a name or
+one-based position from `native.info()`. Unsupported
 sources and unknown categories raise an error before writing any prepared data.
 
 ## Use a table
@@ -49,7 +55,7 @@ and cached files can be larger. Preparation reads the original into memory.
 
 `get` uses temporary output until the Python process exits unless you pass
 `output_dir`. Both calls require an explicit destination to be a new directory
-under an existing parent. Keep the three output files together when moving them.
+under an existing parent. Keep the four output files together when moving them.
 
 * The CSV contains spectral columns, mapped targets, identifiers and metadata.
 * `io.json` declares column roles, units and identity with a relative CSV path.
@@ -59,6 +65,8 @@ under an existing parent. Keep the three output files together when moving them.
   `verified` indicates that the original matches a pinned SHA-256. For
   `observed-unpinned`, the digest identifies the received bytes and the
   recipe supplies no expected checksum for independent verification.
+* `dataset.lock.json` binds the selection and input and output digests. Pass
+  `locked=saved.lock` instead of selectors to replay with the same files.
 
 With the `[io]` extra, load either the object or the portable declaration.
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
 use super::*;
-use hdf5_reader::{Dataset, Datatype, Hdf5File, SliceInfo, SliceInfoElem};
+use hdf5_reader::{Dataset, Datatype, SliceInfo, SliceInfoElem};
 
 fn numeric_hdf5(dataset: &Dataset, slice: Option<&SliceInfo>) -> Result<Vec<f64>> {
     macro_rules! read {
@@ -59,7 +59,7 @@ pub(super) fn tighza(files: &[BrowserFile]) -> Result<Vec<Block>> {
     count(files, 5)?;
     let mut grids = Grids::default();
     for (file, duration) in files.iter().zip([100, 10, 25, 50, 5]) {
-        let source = Hdf5File::from_bytes(&file.bytes).map_err(invalid)?;
+        let source = nirs4all_formats::open_hdf5_bytes(&file.bytes).map_err(invalid)?;
         let raw = source.dataset("raw_spectra").map_err(invalid)?;
         let wav = source.dataset("raman_shift").map_err(invalid)?;
         check(
@@ -139,7 +139,7 @@ pub(super) fn cryptogams(files: &[BrowserFile]) -> Result<Vec<Block>> {
         "Truncated cryptogam HDF5 archive member",
     )?;
     temp.flush().map_err(invalid)?;
-    let source = Hdf5File::open(temp.path()).map_err(invalid)?;
+    let source = hdf5_reader::Hdf5File::open(temp.path()).map_err(invalid)?;
     let classes = [
         (1.0, "Chlorolichen"),
         (2.0, "Cyanolichen"),

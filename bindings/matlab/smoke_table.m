@@ -2,6 +2,10 @@
 function smoke_table()
   % Check the Rust public table profile through MEX with a synthetic local file.
   id = 'canopy_treatment_2009_2016_to_cedar_ecosis';
+  butter = n4ds_info('padua_butter_nir');
+  pear = n4ds_info('rocha_ceot_2019');
+  assert(~isfield(butter, 'partitions') && ~isfield(butter.default, 'partition'));
+  assert(strcmp(pear.partitions(1).id, 'original'));
   catalog = n4ds_table_catalog(upper(id), true);
   assert(strcmp(catalog.schema, 'nirs4all.datasets.public-origin-catalog.v1'));
   assert(numel(catalog.datasets) == 1 && strcmp(catalog.datasets.id, id));
@@ -33,6 +37,8 @@ function smoke_table()
   dest = fullfile(root, 'export one');
   [csv_path, result] = n4ds_export_csv(id, '', dest, original);
   assert(strcmp(result.csv, csv_path) && strcmp(result.dataset_id, id));
+  assert(exist(result.lock, 'file') == 2 && strcmp(result.selection.source, 'X'));
+  assert(strcmp(result.selection.view, 'measurements') && ~isfield(result.selection, 'partition'));
   spec = jsondecode(fileread(result.io_spec));
   assert(strcmp(fullfile(dest, spec.sources.input), csv_path));
   assert(strcmp(spec.sources.id, 'X'));
@@ -49,12 +55,28 @@ function smoke_table()
   assert(strcmp(provenance.downloads.integrity, 'observed-unpinned'));
   assert(length(provenance.downloads.sha256) == 64 && ~provenance.canonical_identity_claimed);
 
-  second = n4ds_get(id, 'X', fullfile(root, 'second'), root, struct('timeout_secs', 30));
-  assert(strcmp(fileread(second.csv), csv));
+  options = struct('output_dir', fullfile(root, 'second'), 'path', root, ...
+    'source_id', '#1', 'version', '#1', 'view', '#1', ...
+    'retrieval', struct('timeout_secs', 30));
+  second = n4ds_get(id, options);
+  assert(strcmp(fileread(second.csv), csv) && isequal(second.selection, result.selection));
+  replay = n4ds_get(id, struct('output_dir', fullfile(root, 'replay'), ...
+    'path', original, 'locked', result.lock));
+  assert(strcmp(fileread(replay.lock), fileread(result.lock)) && strcmp(fileread(replay.csv), csv));
+
+  signals = n4ds_get(id, struct('output_dir', fullfile(root, 'signals'), ...
+    'path', original, 'view', 'signals'));
+  signal_spec = jsondecode(fileread(signals.io_spec));
+  groups = signal_spec.sources.columns;
+  assert(strcmp(signals.selection.view, 'signals') && ~any(strcmp({groups.role}, 'targets')));
+  ignored = groups(strcmp({groups.role}, 'ignore'));
+  assert(isscalar(ignored) && any(strcmp(ignored.select, 'Treatment')));
   expect_rejection(@() n4ds_get(id, 'X', dest, original));
   assert(strcmp(fileread(csv_path), csv), 'existing export must remain intact');
   bad = fullfile(root, 'bad');
   expect_rejection(@() n4ds_get(id, 'unknown', bad, original));
+  expect_rejection(@() n4ds_get(id, struct('output_dir', bad, 'path', original, ...
+    'source_id', '#1', 'locked', result.lock)));
   expect_rejection(@() n4ds_get(id, 'X', bad, csv_path));
   expect_rejection(@() n4ds_get(unsupported, 'X', bad, root));
   assert(~exist(bad, 'dir'), 'failed export left a directory');

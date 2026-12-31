@@ -5,9 +5,12 @@
 \alias{n4ds_originals}
 \alias{n4ds_export_csv}
 \alias{n4ds_catalog}
+\alias{n4ds_info}
 \title{Browse and prepare public datasets}
 \usage{
 n4ds_catalog()
+
+n4ds_info(dataset_id)
 
 n4ds_originals(dataset_id, path = NULL, cache_dir = NULL,
   timeout_secs = NULL, max_total_bytes = NULL)
@@ -15,33 +18,51 @@ n4ds_originals(dataset_id, path = NULL, cache_dir = NULL,
 n4ds_export_csv(
   dataset_id,
   output_dir,
-  source_id = "X",
+  source_id = NULL,
   path = NULL,
   cache_dir = NULL,
   timeout_secs = NULL,
-  max_total_bytes = NULL
+  max_total_bytes = NULL,
+  version = NULL,
+  view = NULL,
+  partition = NULL,
+  locked = NULL
 )
 
 n4ds_get(
   dataset_id,
-  source_id = "X",
+  source_id = NULL,
   path = NULL,
   output_dir = tempfile("n4ds-"),
   cache_dir = NULL,
   timeout_secs = NULL,
-  max_total_bytes = NULL
+  max_total_bytes = NULL,
+  version = NULL,
+  view = NULL,
+  partition = NULL,
+  locked = NULL
 )
 }
 \arguments{
 \item{dataset_id}{Public catalog identifier as a character scalar.}
 
-\item{source_id}{Declared source identifier as a character scalar.}
+\item{source_id}{Source name, ID, or one-based choice such as \code{"#1"}.
+NULL selects the first source in the catalog.}
+
+\item{version}{Dataset version name or one-based choice such as \code{"#1"}.}
+
+\item{view}{Dataset view name or one-based choice such as \code{"#1"}.}
+
+\item{partition}{Partition name or one-based choice such as \code{"#1"}.}
+
+\item{locked}{Path to an exported \code{dataset.lock.json}. Supply this instead
+of source, version, view and partition selectors.}
 
 \item{path}{Original file with its declared name, or the directory containing
 it. A supplied path uses local files only. NULL requests origin retrieval.}
 
 \item{output_dir}{New directory under an existing parent. For \code{n4ds_get()}
-the default lasts for the R session. Keep all three files together.}
+the default lasts for the R session. Keep the four files together.}
 
 \item{cache_dir}{Optional path for the native retrieval cache.}
 
@@ -50,20 +71,25 @@ the default lasts for the R session. Keep all three files together.}
 \item{max_total_bytes}{Optional positive whole number limiting downloaded bytes.}
 }
 \value{
+\code{n4ds_info()} returns the installed choices and defaults for one dataset.
+A partition list is present only for replayable assignments.
 \code{n4ds_originals()} returns resource paths, checksums and separate ok and verified flags.
 \code{n4ds_catalog()} returns a list with schema, datasets and provenance.
-\code{n4ds_export_csv()} returns dataset_id and paths csv, io_spec and provenance.
+\code{n4ds_export_csv()} returns dataset_id, the resolved selection, and paths
+csv, io_spec, provenance and lock.
 \code{n4ds_get()} adds the data frame data, parsed IO specification spec and
 parsed provenance proof. Identifiers, metadata and categorical targets
-remain character vectors. Empty fields become NA. The download hash records
-observed origin bytes. It does not certify canonical identity.
+remain character vectors. Empty fields become NA. Columns declared ignored
+by the selected view are omitted from data. The download hash records
+observed origin bytes.
 }
 \description{
 \code{n4ds_catalog()} returns embedded public metadata offline. Inspect each
 source's \code{status}, \code{reason} and \code{resources} before choosing a supported source.
 \code{n4ds_export_csv()} invokes the source's Rust recipe and writes
-the CSV, relative IO specification and provenance together. \code{n4ds_get()}
-additionally reads the prepared table and both JSON documents into R.
+the CSV, relative IO specification, provenance and dataset lock together.
+\code{n4ds_get()} additionally reads the prepared table, IO specification and
+provenance into R.
 }
 \examples{
 catalog <- n4ds_catalog()

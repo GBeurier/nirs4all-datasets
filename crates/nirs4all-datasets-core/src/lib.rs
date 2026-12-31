@@ -53,6 +53,8 @@ pub mod resolve;
 #[cfg(feature = "browser")]
 mod rod_origin;
 #[cfg(feature = "browser")]
+pub mod selection;
+#[cfg(feature = "browser")]
 pub mod standard;
 
 // The native surface: filesystem cache + downloading + offline verify. Gated behind

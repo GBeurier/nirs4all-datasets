@@ -3,6 +3,11 @@
 # the package (see bindings/r/build_and_test.sh).
 library(nirs4alldatasets)
 
+butter <- n4ds_info("padua_butter_nir")
+pear <- n4ds_info("rocha_ceot_2019")
+stopifnot(!"partitions" %in% names(butter), !"partition" %in% names(butter$default),
+          pear$partitions[[1]]$id == "original")
+
 index <- paste0(
   '{"schema":"1.0","n_datasets":1,"datasets":{"demo":{',
   '"tier":"public",',
@@ -114,6 +119,8 @@ table_smoke <- function() {
   download <- proof$downloads[[1L]]
   stopifnot(
     ds$dataset_id == id, nrow(x) == 2, is.data.frame(x),
+    file.exists(ds$lock), ds$selection$source == "X",
+    ds$selection$view == "measurements", is.null(ds$selection$partition),
     identical(names(x)[1:5], c("485", "560", "660", "830", "1650")),
     is.na(x[1L, "660"]), x[2L, "660"] == 0.8,
     identical(proof$target_types$Treatment, "categorical"),
@@ -128,9 +135,11 @@ table_smoke <- function() {
     grepl("^[0-9a-f]{64}$", proof$csv_sha256)
   )
   # Direct file input and folder input produce the same prepared bytes.
-  export <- n4ds_export_csv(id, file.path(root, "portable"), path = original)
+  export <- n4ds_export_csv(id, file.path(root, "portable"), path = original,
+                            source_id = "#1", version = "#1", view = "#1")
   stopifnot(
     file.exists(export$csv), file.exists(export$io_spec), file.exists(export$provenance),
+    file.exists(export$lock), identical(export$selection, ds$selection),
     is.null(export[["data"]]), identical(readLines(export$csv), readLines(ds$csv)),
     identical(jsonlite::fromJSON(export$provenance, simplifyVector = FALSE), proof)
   )
@@ -138,6 +147,20 @@ table_smoke <- function() {
   stopifnot(file.rename(dirname(export$csv), moved))
   spec <- jsonlite::fromJSON(file.path(moved, "io.json"), simplifyVector = FALSE)
   stopifnot(identical(spec, ds$spec), file.exists(file.path(moved, spec$sources[[1L]]$input)))
+  moved_lock <- file.path(moved, "dataset.lock.json")
+  replay <- n4ds_get(id, path = original, output_dir = file.path(root, "replay"),
+                     locked = moved_lock)
+  stopifnot(identical(replay$selection, ds$selection), identical(replay$data, x),
+            identical(readBin(replay$lock, "raw", file.size(replay$lock)),
+                      readBin(moved_lock, "raw", file.size(moved_lock))))
+
+  signals <- n4ds_get(id, path = root, output_dir = file.path(root, "signals"), view = "signals")
+  columns <- signals$spec$sources[[1L]]$columns
+  stopifnot(signals$selection$view == "signals", !("Treatment" %in% names(signals$data)),
+            identical(signals$data$raw_Treatment, x$raw_Treatment),
+            any(vapply(columns, function(group) {
+              group$role == "ignore" && "Treatment" %in% group$select
+            }, logical(1))))
 
   # A repeated numeric-looking sample key and categorical codes stay character.
   boreal <- "ecosis_canopy_spectra_of_boreal_tree_species_from_alberta_pott_reflectance_nirs"
@@ -159,6 +182,7 @@ table_smoke <- function() {
     rejected(n4ds_get(c(id, id), path = root, output_dir = failed)),
     rejected(n4ds_get(id, path = NA_character_, output_dir = failed)),
     rejected(n4ds_get(id, source_id = "missing", path = root, output_dir = failed)),
+    rejected(n4ds_get(id, source_id = "#1", path = root, output_dir = failed, locked = ds$lock)),
     rejected(n4ds_get(id, path = root, output_dir = failed, max_total_bytes = 0.5)),
     rejected(n4ds_get(id, path = ds$csv, output_dir = failed)),
     rejected(n4ds_get(unsupported$id, unsupported$sources[[1L]]$id, root, failed))

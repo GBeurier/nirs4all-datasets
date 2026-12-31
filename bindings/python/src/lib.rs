@@ -91,6 +91,14 @@ fn browser_catalog(py: Python<'_>) -> PyResult<String> {
     })
 }
 
+/// Inspect named selectors offline, including only replayable partitions.
+#[pyfunction]
+fn dataset_info(dataset_id: &str) -> PyResult<String> {
+    nirs4all_datasets_core::selection::info(dataset_id)
+        .map(|v| v.to_string())
+        .map_err(to_pyerr)
+}
+
 /// Acquire and prepare one original table. Return the paths to its CSV and sidecars.
 #[pyfunction]
 fn export_table(py: Python<'_>, dataset_id: &str, opts_json: &str) -> PyResult<String> {
@@ -153,6 +161,7 @@ fn _n4ds(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(retrieve_raw, m)?)?;
     m.add_function(wrap_pyfunction!(prepare_raw, m)?)?;
     m.add_function(wrap_pyfunction!(browser_catalog, m)?)?;
+    m.add_function(wrap_pyfunction!(dataset_info, m)?)?;
     m.add_function(wrap_pyfunction!(export_table, m)?)?;
     m.add_function(wrap_pyfunction!(originals, m)?)?;
     m.add_function(wrap_pyfunction!(verify_cached, m)?)?;

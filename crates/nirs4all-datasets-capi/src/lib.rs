@@ -421,7 +421,8 @@ unsafe fn catalog_call(
 }
 
 /// Return the embedded public origin catalog with per-source capabilities.
-/// Both reserved arguments must be empty strings.
+/// Pass a dataset ID as options for its offline choices, or an empty string for
+/// the whole public catalog. The reserved argument must be empty.
 ///
 /// # Safety
 /// All pointers must be valid for the call; out must be writable.
@@ -432,18 +433,15 @@ pub unsafe extern "C" fn n4ds_table_catalog(
     reserved: *const c_char,
     out: *mut *mut c_char,
 ) -> n4ds_status_t {
-    clear_error(ctx);
-    if out.is_null() {
-        set_error(ctx, "out pointer is null");
-        return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
-    }
-    *out = std::ptr::null_mut();
-    let result = if cstr(options) == Some("") && cstr(reserved) == Some("") {
-        Ok(nirs4all_datasets_core::browser::browser_catalog().to_string())
-    } else {
-        Err(Error::InvalidArgument(
-            "table_catalog requires empty options".into(),
-        ))
-    };
-    finish(ctx, out, result)
+    catalog_call(ctx, options, reserved, out, |dataset_id, reserved| {
+        if !reserved.is_empty() {
+            return Err(Error::InvalidArgument(
+                "Expected empty reserved argument".into(),
+            ));
+        }
+        if dataset_id.is_empty() {
+            return Ok(nirs4all_datasets_core::browser::browser_catalog().to_string());
+        }
+        Ok(nirs4all_datasets_core::selection::info(dataset_id)?.to_string())
+    })
 }
