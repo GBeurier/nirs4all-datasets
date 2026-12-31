@@ -79,7 +79,7 @@ profile records `canonical_identity_claimed` as false.
 
 Check the public metadata projection in the installed project environment with
 `cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check` from the root.
-After building, `python3 scripts/stage_wasm_package.py bindings/wasm/pkg-web`
+After building, `node scripts/stage_wasm_package.cjs bindings/wasm/pkg-web`
 stages the exact locked Rust license closure. The release workflow does the same
 for `pkg-node` before packing; generated legal files are part of the distribution.
 

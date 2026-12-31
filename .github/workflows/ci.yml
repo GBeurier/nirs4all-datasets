@@ -74,14 +74,14 @@ jobs:
       - name: Check published native capabilities
         run: node scripts/display_native.cjs --check
       - name: Stage the locked WASM license closure
-        run: python3 scripts/stage_wasm_package.py bindings/wasm/pkg-node
+        run: node scripts/stage_wasm_package.cjs bindings/wasm/pkg-node
       - name: npm pack dry-run
         working-directory: bindings/wasm/pkg-node
         run: npm pack --dry-run
       - name: Build browser WASM package
         run: wasm-pack build bindings/wasm --release --target web --out-dir pkg-web --scope nirs4all
       - name: Stage the browser WASM license closure
-        run: python3 scripts/stage_wasm_package.py bindings/wasm/pkg-web
+        run: node scripts/stage_wasm_package.cjs bindings/wasm/pkg-web
 
   python:
     name: Python green gate
