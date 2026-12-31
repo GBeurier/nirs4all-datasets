@@ -103,7 +103,7 @@ async function smoke(root, browser) {
     await count(".viz-card", 13);
     assert.equal(await page.locator(".kpis b").first().innerText(), number.format(rows.filter((row) => row.tier).length));
     assert.equal(
-        await page.locator(".kpis div", { hasText: "declared recipes" }).locator("b").innerText(),
+        await page.locator(".kpis div", { hasText: "direct imports" }).locator("b").innerText(),
         number.format(rows.filter((row) => row.accessMode === "direct").length),
     );
     assert.equal(
@@ -301,6 +301,9 @@ async function smoke(root, browser) {
     await record("chembl_ir_raman_multiblock", "Access");
     await page.getByText("Open a local standardized copy", { exact: true }).click();
     await page.getByText("The historical table has 512 coordinates", {exact: false}).waitFor();
+    for (const id of ["auravle_binary_raman", "fairdata_bovine_knee_ligament_nir_manual", "harvard_dataverse_forage_quality_visnir_manual"]) {
+        assert.equal(rows.find(row => row.id === id).accessMode, "external");
+    }
     await record("auravle_binary_raman", "Access");
     await page.getByText("The CLI can retrieve the original files.", { exact: false }).waitFor();
     await page.getByText('n4ds originals "auravle_binary_raman"', { exact: true }).waitFor();

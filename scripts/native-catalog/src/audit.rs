@@ -188,8 +188,10 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
             access == "Recipe"
                 && row["tier"] == "public"
                 && row["localRecipe"] == true
+                && detail["native"]["originals"] == true
+                && !optional_array(&detail["native"]["sources"])?.is_empty()
                 && truth(&row["recipeVersion"]),
-            "Direct access requires a public versioned recipe",
+            "Direct access requires a public request and a supported source recipe",
         )?,
         "archive" => require(
             ["Duplicate", "Embargo", "Withdrawn"].contains(&access) && !truth(&row["localRecipe"]),
@@ -1049,8 +1051,8 @@ pub fn audit(site: &Path) -> Result<()> {
     require(
         modes
             == BTreeMap::from([
-                ("direct", 331),
-                ("external", 663),
+                ("direct", 304),
+                ("external", 690),
                 ("private", 6),
                 ("archive", 18),
             ])

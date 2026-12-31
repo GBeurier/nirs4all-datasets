@@ -235,7 +235,7 @@ impl Landing {
             (self.sample_sizes.iter().sum(), "reported sample IDs"),
             (self.sources, "spectral sources"),
             (self.collections.len() as u64, "source collections"),
-            (self.recipes, "declared recipes"),
+            (self.recipes, "direct imports"),
             (
                 self.tiers.get("public").copied().unwrap_or_default(),
                 "public datasets",

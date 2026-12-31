@@ -491,7 +491,7 @@ fn access_info(
     index: &Value,
     study: &Value,
     review: &Value,
-    available: bool,
+    native: Option<&Value>,
 ) -> Value {
     let plan = &index["retrieval"];
     let routes = list(&plan["routes"]);
@@ -501,7 +501,11 @@ fn access_info(
                 || (route["method"] == "raw_retrieve"
                     && route["canonicalization"]["engine"] == "rust_recipe"))
     });
-    let local = index["descriptor"]["tier"] == "public" && available;
+    let local = index["descriptor"]["tier"] == "public" && native.is_some();
+    let direct = local
+        && native.is_some_and(|capabilities| {
+            capabilities["originals"] == true && !list(&capabilities["sources"]).is_empty()
+        });
     let raw_routes =
         if !truth(&study["dataset"]) && truth(&study["raw_count"]) && study["id"] == entry["id"] {
             std::slice::from_ref(&study["route"])
@@ -523,7 +527,7 @@ fn access_info(
     } else if study_access == "Request access" {
         ("external", "Request")
     } else if let Some(route) = recipe {
-        if local
+        if direct
             && plan["status"] == "raw_reproducible"
             && truth(&plan["public_retrievable"])
             && route["access"] == "open"
@@ -803,7 +807,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         {
             return Err(format!("{slug} has an anonymized descriptor or card").into());
         }
-        let access = access_info(&entry, resolved, study, review, native.is_some());
+        let access = access_info(&entry, resolved, study, review, native);
         let access_mode = required_text(&access, "accessMode")?;
         let tier = if truth(resolved) {
             &entry["tier"]

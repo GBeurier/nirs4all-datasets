@@ -89,14 +89,14 @@ const inputLabels = {
 };
 const inputSummary = (row) => row.inputs?.map((key) => inputLabels[key]).join(" · ");
 const accessLabels = {
-    direct: "Declared recipe",
+    direct: "Get & prepare",
     external: "External access",
     private: "Private records",
     archive: "Archived",
 };
 const accessColors = { direct: "teal", external: "amber", private: "blue", archive: "gray" };
 const actions = {
-    Recipe: "Declared recipe",
+    Recipe: "Get & prepare",
     Files: "Original files",
     Provider: "Provider page",
     Request: "By request",
@@ -405,7 +405,7 @@ function Home({ update }) {
         if (published) {
             if (label === "total samples") return [value, "reported sample IDs"];
             if (label === "reproducible routes")
-                return [num(rows.filter((r) => r.accessMode === "direct").length), "declared recipes"];
+                return [num(rows.filter((r) => r.accessMode === "direct").length), "direct imports"];
             if (label === "open redistribution") return [value, "public datasets"];
         }
         return [value, label];
@@ -531,7 +531,7 @@ function Home({ update }) {
                         the applicable terms and the steps for loading data on your computer.
                     </p>
                     <a className="btn primary" href="#/catalog" onClick={() => update({ access: "direct" })}>
-                        Explore declared recipes <ArrowRight />
+                        Explore direct imports <ArrowRight />
                     </a>
                 </div>
             </section>
@@ -2117,7 +2117,6 @@ function Command({ r, d }) {
             ].filter(Boolean),
         ),
     ];
-    const direct = r.accessMode === "direct";
     const original = r.access === "Files";
     const showNative = r.accessMode !== "archive" && r.accessMode !== "private";
     const nativeOriginals = showNative && d.native?.originals === true;
@@ -2132,11 +2131,7 @@ function Command({ r, d }) {
             <p>
                 {
                     {
-                        Recipe: nativeSources.length
-                            ? "Use the provider’s original files to prepare a selected source with the Rust CLI or a binding."
-                            : nativeOriginals
-                              ? "The CLI can retrieve the original files. To open this dataset, supply a verified local copy of the standardized tables."
-                              : "Request the files from the provider. The CLI opens a verified local copy of the standardized tables.",
+                        Recipe: "The CLI retrieves the provider’s files and prepares the selected source.",
                         Files: "Selected original files are listed in the acquisition plan.",
                         Embargo:
                             "Reported embargo through " +
@@ -2147,14 +2142,17 @@ function Command({ r, d }) {
                         Withdrawn: "The provider withdrew this version.",
                         Request: "Request access from the provider. The provider reviews and approves requests.",
                         Token: "Service access requires a project token with permission for this dataset.",
-                        Provider:
-                            r.accessMode === "private"
-                                ? "The source has usage restrictions. Ask the provider about access."
+                        Provider: r.accessMode === "private"
+                            ? "The source has usage restrictions. Ask the provider about access."
+                            : nativeOriginals
+                              ? "The CLI can retrieve the original files. To open this dataset, supply a verified local copy of the standardized tables."
+                              : showNative && r.tier === "public"
+                                ? "Request the files from the provider. The CLI opens a verified local copy of the standardized tables."
                                 : "Check the provider’s page for availability, the application procedure and download terms.",
                     }[r.access]
                 }
             </p>
-            {(original || direct) && (
+            {(original || nativeOriginals) && (
                 <Notice flag={large}>
                     {large && <b>Large download · </b>}
                     {size ? (
@@ -2183,9 +2181,6 @@ function Command({ r, d }) {
             {r.inputs && <p><b>Accepted input</b> · {inputSummary(r)}. {r.inputs.length > 1 &&
                 "A complete set of provider files takes priority when both editions are in the same folder."}</p>}
             {nativeOriginals && <OriginalFiles id={r.id} />}
-            {nativeOriginals && !direct && nativeSources.length === 0 && (
-                <p>Native preparation from the provider’s originals is unavailable for this record.</p>
-            )}
             <div className="actions">
                 {url && (
                     <a className="btn" target="_blank" rel="noreferrer" href={url}>
