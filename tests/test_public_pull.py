@@ -86,10 +86,11 @@ def test_archive_cannot_escape_staging(tmp_path: Path) -> None:
     assert not (tmp_path / "outside.csv").exists()
 
 
-def test_listing_without_checkout_uses_packaged_index(tmp_path: Path, monkeypatch: Any) -> None:
+def test_listing_without_catalog_snapshot_uses_packaged_index(tmp_path: Path, monkeypatch: Any) -> None:
     from nirs4all_datasets import index
 
     desc = _descriptor()
+    monkeypatch.setattr(catalog, "_bundled_catalog_file", lambda name: tmp_path / "package" / name)
     monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {desc.id: {"descriptor": desc.model_dump(mode="json"), "tier": "public"}}})
     assert [x["id"] for x in catalog.search(tmp_path)] == [desc.id]
 
