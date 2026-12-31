@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sPAHOz7iDoPi/+JzAfG0t196GU2qeaFd/x72jGgRCbw=' 'sha256-SThQL99m3XFg+Vs0NvkXyPmg0fknKj+6b7PJfDGsLmg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading guide - nirs4all-datasets</title>
+<meta name="description" content="Understand dataset access, PCA plots, property metrics and heuristic diagnostic scores.">
+<meta name="theme-color" content="#0d9488">
+<link rel="canonical" href="https://datasets.nirs4all.org/guide.html">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="https://datasets.nirs4all.org/sitemap.xml">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="icon" type="image/x-icon" href="brand/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="brand/icon.svg">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://datasets.nirs4all.org/guide.html">
+<meta property="og:title" content="Reading guide - nirs4all-datasets">
+<meta property="og:description" content="Understand dataset access, PCA plots, property metrics and heuristic diagnostic scores.">
+<meta property="og:image" content="https://datasets.nirs4all.org/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://datasets.nirs4all.org/brand/og.png">
+
+<link rel="stylesheet" href="style.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --teal:    #0d9488;
+  --teal-d:  #0f766e;
+  --teal-l:  #2dd4bf;
+  --cyan:    #06b6d4;
+  --cyan-d:  #0891b2;
+  --indigo:  #4f46e5;
+  --indigo-d:#4338ca;
+  --green:   #10b981;
+  --amber:   #d97706;
+
+  --paper:    #faf7f0;
+  --paper-2:  #f3efe5;
+  --bg:       #ffffff;
+  --bg-alt:   #f5f7fa;
+  --bg-grid:  #f7f5ef;
+  --bg-code:  #0b1220;
+  --surface:  #ffffff;
+  --border:   #e2e8f0;
+  --border-warm: #e8e2d3;
+  --text:     #0f172a;
+  --text-2:   #475569;
+  --text-3:   #64748b;
+
+  --shadow:   0 4px 16px -4px rgba(17,24,39,0.08), 0 2px 4px -2px rgba(17,24,39,0.04);
+  --shadow-lg: 0 20px 40px -12px rgba(17,24,39,0.10);
+  --shadow-warm: 0 18px 38px -14px rgba(120,85,30,0.16), 0 3px 8px -4px rgba(120,85,30,0.10);
+  --radius:   16px;
+  --radius-sm: 10px;
+
+  --font:    'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --display: 'IBM Plex Sans', 'Inter', -apple-system, system-ui, sans-serif;
+  --mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+
+  /* tier accents (authored) */
+  --tier-public:     #10b981;
+  --tier-private:    #d97706;
+  --tier-anonymized: #4f46e5;
+}
+
+body {
+  font-family: var(--font); background: var(--bg); color: var(--text);
+  line-height: 1.7; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--teal); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--teal-d); }
+img { max-width: 100%; display: block; }
+code, pre { font-family: var(--mono); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 96px 0; position: relative; }
+.section-tight { padding: 64px 0; }
+.section-alt { background: var(--bg-alt); }
+
+.section-paper {
+  background: var(--paper);
+  background-image:
+    linear-gradient(rgba(20,50,48,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20,50,48,0.035) 1px, transparent 1px);
+  background-size: 52px 52px;
+  border-top: 1px solid var(--border-warm);
+  border-bottom: 1px solid var(--border-warm);
+}
+.section-paper::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(13,148,136,0.08), transparent 70%);
+}
+
+.section-aurora {
+  background: #fcfdff; position: relative; overflow: hidden;
+  border-top: 1px solid var(--border);
+}
+.section-aurora::before {
+  content: ''; position: absolute; inset: -20%; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 40% 35% at 15% 20%, rgba(13,148,136,0.22), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 85% 30%, rgba(6,182,212,0.18), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 50% 95%, rgba(16,185,129,0.14), transparent 72%),
+    radial-gradient(ellipse 25% 25% at 90% 85%, rgba(217,119,6,0.12), transparent 75%);
+  filter: blur(20px);
+}
+.section-aurora .container { position: relative; z-index: 1; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px; font-family: var(--font);
+  font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--teal-d); margin-bottom: 18px;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+.eyebrow-wrap { text-align: center; }
+.eyebrow-wrap .eyebrow { justify-content: center; }
+.section-title {
+  font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 600;
+  text-align: center; margin-bottom: 16px; letter-spacing: -.018em; line-height: 1.12;
+}
+.section-title em {
+  font-style: italic; font-weight: 500;
+  background: linear-gradient(120deg, var(--teal-d) 0%, var(--cyan) 60%, var(--green) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.section-sub {
+  color: var(--text-2); text-align: center; max-width: 680px; margin: 0 auto 56px;
+  font-size: 1.05rem; line-height: 1.8;
+}
+
+/* ── Navigation (glassmorphic) ──────────────────────────────────── */
+#nav {
+  position: sticky; top: 0; left: 0; right: 0; z-index: 100;
+  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255,255,255,0.82);
+  border-bottom: 1px solid rgba(15,23,42,0.06);
+}
+.nav-inner { display: flex; align-items: center; gap: 8px; height: 62px; }
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--display); font-weight: 600; font-size: 1.12rem; color: var(--text); margin-right: auto;
+}
+.nav-logo .mark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--cyan-d) 100%);
+  box-shadow: 0 4px 12px -3px rgba(13,148,136,.5);
+}
+.nav-logo b { font-weight: 700; }
+.nav-logo span { color: var(--text-3); font-weight: 500; font-family: var(--mono); font-size: .72rem; }
+.nav-links { display: flex; gap: 2px; align-items: center; }
+.nav-links a { padding: 7px 14px; border-radius: 8px; color: var(--text-2); font-size: .88rem; font-weight: 500; transition: all .2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(15,23,42,0.05); }
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: var(--radius-sm);
+  font-weight: 600; font-size: .9rem; cursor: pointer; transition: all .2s; border: none; font-family: var(--font);
+}
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal-d); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(13,148,136,.35); }
+.btn-outline { background: rgba(255,255,255,.7); color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--teal); background: rgba(13,148,136,.05); }
+
+/* ── Hero (LIGHT) ───────────────────────────────────────────────── */
+#hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 55% at 85% 10%, rgba(13,148,136,0.14), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 12% 90%, rgba(6,182,212,0.16), transparent 72%),
+    radial-gradient(ellipse 45% 40% at 50% 100%, rgba(16,185,129,0.10), transparent 75%),
+    linear-gradient(180deg, #fbf9f3 0%, #f6f3ea 40%, #eef6f5 100%);
+  min-height: 72vh; display: flex; align-items: center; overflow: hidden; isolation: isolate;
+}
+.hero-dots {
+  position: absolute; inset: 0; z-index: 0; opacity: .6;
+  background-image: radial-gradient(rgba(20,50,48,0.09) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 90%);
+}
+.hero-grain {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .25; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 .35 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+}
+.hero-spectra { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: calc(100% - 48px); max-width: 1200px; height: 40%; z-index: 1; pointer-events: none; }
+.spectrum-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wave-dot { fill: currentColor; filter: drop-shadow(0 0 6px currentColor); }
+.wave-connector { fill: none; stroke-dasharray: 1.5 4; stroke-linecap: round; mix-blend-mode: multiply; }
+
+.hero-content { position: relative; z-index: 20; text-align: center; padding: 80px 0 64px; isolation: isolate; }
+.hero-content > * { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.85); border: 1px solid rgba(13,148,136,0.18);
+  border-radius: 100px; padding: 6px 18px; font-size: .78rem; color: var(--text-2); margin-bottom: 28px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px -10px rgba(13,148,136,0.25); font-weight: 500; letter-spacing: .02em;
+}
+.hero-badge .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; box-shadow: 0 0 0 3px rgba(16,185,129,0.18); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.hero-tagline {
+  font-family: var(--display); font-size: clamp(1.9rem, 5.2vw, 3.2rem); font-weight: 600;
+  color: var(--text); margin-bottom: 14px; letter-spacing: -.025em; line-height: 1.05;
+}
+.hero-tagline em {
+  font-style: italic; font-weight: 500;
+  background: linear-gradient(120deg, var(--teal-d) 0%, var(--cyan) 55%, var(--green) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { font-size: clamp(.98rem, 2.2vw, 1.14rem); color: var(--text-2); max-width: 640px; margin: 0 auto 28px; line-height: 1.7; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 12px; position: relative; z-index: 12; }
+.btn-pip {
+  display: inline-flex; align-items: center; gap: 10px; background: rgba(11,18,32,0.92);
+  border: 1px solid rgba(15,23,42,0.9); border-radius: var(--radius-sm); padding: 12px 20px; font-size: .88rem;
+  cursor: pointer; transition: all .2s; color: rgba(255,255,255,0.95); font-family: var(--font);
+  box-shadow: 0 10px 26px -10px rgba(11,18,32,0.5);
+}
+.btn-pip:hover { border-color: var(--teal); transform: translateY(-1px); box-shadow: 0 14px 32px -10px rgba(13,148,136,.5); }
+.btn-pip code { color: #5eead4; font-size: .88rem; font-weight: 500; }
+
+/* ── KPI strip ─────────────────────────────────────────────────── */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 8px 0; }
+.kpi {
+  background: rgba(255,255,255,0.78); border: 1px solid var(--border-warm); border-radius: 14px;
+  padding: 18px 20px; text-align: center; backdrop-filter: blur(8px);
+  box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.kpi::after { content: ''; position: absolute; right: -13px; top: -13px; width: 48px; height: 48px; border-radius: 50%; background: var(--accent, var(--teal)); opacity: .07; }
+.kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.kpi-v {
+  font-family: var(--display); font-size: 1.85rem; font-weight: 700; line-height: 1;
+  background: linear-gradient(120deg, var(--teal-d), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.kpi-l { font-size: .72rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; margin-top: 8px; font-weight: 600; }
+
+/* ── Dataviz grid ──────────────────────────────────────────────── */
+.viz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 760px) { .viz-grid { grid-template-columns: 1fr; } }
+.viz-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 22px 18px; box-shadow: var(--shadow); transition: box-shadow .2s, transform .2s;
+}
+.viz-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.viz-card.wide { grid-column: 1 / -1; }
+.viz-h { font-family: var(--display); font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; }
+.viz-sub { font-size: .8rem; color: var(--text-3); margin-bottom: 16px; }
+.viz-card svg { width: 100%; height: auto; display: block; }
+.viz-canvas { width: 100%; }
+/* charts size their own viewBox to the display width; numbers are tabular monospace */
+svg text { font-family: var(--font); }
+svg text.numt { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+svg .barm, svg .seg, svg .pt { transition: opacity .15s, filter .15s; }
+svg .barm:hover, svg .seg:hover, svg .pt:hover { opacity: .86; filter: drop-shadow(0 2px 4px rgba(15,23,42,.16)); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 14px; font-size: .78rem; color: var(--text-2); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* ── How-to-load code block ─────────────────────────────────────── */
+.codeblock {
+  background: var(--bg-code); border-radius: var(--radius); padding: 22px 24px; overflow-x: auto;
+  box-shadow: var(--shadow-lg); position: relative;
+}
+.codeblock pre { margin: 0; font-size: .86rem; line-height: 1.7; color: #e2e8f0; }
+.codeblock .c { color: #64748b; }
+.codeblock .k { color: #5eead4; }
+.codeblock .s { color: #fbbf24; }
+.codeblock .topbar { display: flex; gap: 7px; margin-bottom: 14px; }
+.codeblock .topbar i { width: 11px; height: 11px; border-radius: 50%; background: #334155; }
+
+/* ── Catalog page (table + cards + filters) ─────────────────────── */
+.controls {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 22px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow);
+}
+.controls input, .controls select {
+  font: inherit; font-size: .88rem; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
+  background: #fff; color: var(--text);
+}
+.controls input[type=search] { min-width: 260px; flex: 1; }
+.controls input:focus, .controls select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,.14); }
+.controls .btn-reset { font: inherit; font-size: .85rem; padding: 9px 16px; border: 1px solid var(--border); border-radius: 9px; background: #fff; cursor: pointer; color: var(--text-2); }
+.controls .btn-reset:hover { border-color: var(--teal); color: var(--teal-d); }
+.controls .count { color: var(--text-3); font-size: .85rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.ds-card {
+  display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s, border-color .2s; position: relative; overflow: hidden;
+}
+.ds-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tier, var(--teal));
+}
+.ds-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--teal-l); }
+.ds-card h3 { font-family: var(--display); font-size: 1.06rem; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+.ds-card h3 a { color: var(--text); }
+.ds-card h3 a:hover { color: var(--teal-d); }
+.ds-preview-fallback[hidden], .ds-preview-host[hidden] { display: none; }
+.ds-card .ds-preview .n4ui-b-card-title { font-size: .76rem; color: var(--teal-d); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.ds-card .ds-domain { font-size: .76rem; color: var(--teal-d); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-bottom: 12px; }
+.ds-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 10px 0 14px; font-size: .82rem; }
+.ds-meta div { color: var(--text-3); }
+.ds-meta b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ds-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+/* ── Task / signal-type glyphs on cards + the catalog legend ── */
+.ds-icons { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 12px; }
+.ds-ic { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; padding: 3px 9px 3px 7px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--bg-alt); white-space: nowrap; }
+.ds-ic svg { width: 15px; height: 15px; }
+.ds-ic i { font-style: normal; }
+.ds-ic.task { color: var(--teal-d); border-color: rgba(15,118,110,.28); background: rgba(15,118,110,.07); }
+.ds-ic.signal { color: #9c5b6a; border-color: rgba(156,91,106,.28); background: rgba(156,91,106,.07); }
+.icon-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 22px;
+  padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); font-size: .8rem; color: var(--text-2); }
+.icon-legend .leg-title { font-family: var(--display); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; }
+.leg-item { display: inline-flex; align-items: center; gap: 6px; }
+.leg-ic { display: inline-flex; }
+.leg-ic svg { width: 16px; height: 16px; }
+.leg-ic.task { color: var(--teal-d); }
+.leg-ic.signal { color: #9c5b6a; }
+
+/* ── Tier / status badges ──────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 11px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .01em; border: 1px solid transparent;
+}
+.badge .b-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.tier-public { color: #047857; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.3); }
+.badge.tier-private { color: #b45309; background: rgba(217,119,6,.12); border-color: rgba(217,119,6,.3); }
+.badge.tier-anonymized { color: #4338ca; background: rgba(79,70,229,.12); border-color: rgba(79,70,229,.3); }
+.badge.neutral { color: var(--text-2); background: var(--bg-alt); border-color: var(--border); }
+.badge.warn { color: #b45309; background: rgba(217,119,6,.1); border-color: rgba(217,119,6,.3); }
+.badge.info { color: var(--cyan-d); background: rgba(6,182,212,.1); border-color: rgba(6,182,212,.28); }
+
+.hidden { display: none !important; }
+.empty { padding: 48px; text-align: center; color: var(--text-3); }
+
+/* ── Dataset detail page ───────────────────────────────────────── */
+.ds-hero { padding: 56px 0 28px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--text-3); margin-bottom: 18px; }
+.back:hover { color: var(--teal-d); }
+.ds-title { font-family: var(--display); font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+.ds-sub { color: var(--text-2); max-width: 72ch; margin: 12px 0 0; }
+.ds-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; }
+.kw { display: inline-block; background: rgba(13,148,136,.08); color: var(--teal-d); border-radius: 6px; padding: 2px 10px; font-size: .76rem; }
+.tier-note {
+  display: flex; gap: 12px; align-items: flex-start; margin: 22px 0 0; padding: 14px 18px; border-radius: 12px;
+  border: 1px solid; font-size: .88rem; line-height: 1.55;
+}
+.tier-note.private { background: rgba(217,119,6,.07); border-color: rgba(217,119,6,.28); color: #92500a; }
+.tier-note.anonymized { background: rgba(79,70,229,.07); border-color: rgba(79,70,229,.26); color: #3730a3; }
+.tier-note .ico { font-size: 1.1rem; line-height: 1.3; }
+
+.panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.panel.wide { grid-column: 1 / -1; }
+.panel > h2 {
+  font-family: var(--display); font-size: 1.04rem; font-weight: 600; padding: 16px 20px;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+}
+.panel-body { padding: 18px 20px; }
+
+table.kv, table.data { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .87rem; }
+table.kv caption, table.data caption {
+  text-align: left; font-family: var(--display); font-weight: 600; padding: 14px 18px;
+  border-bottom: 1px solid var(--border); color: var(--text);
+}
+table.kv th, table.kv td, table.data th, table.data td { text-align: left; padding: 8px 18px; border-top: 1px solid var(--border); vertical-align: top; }
+table.kv tr:first-child th, table.kv tr:first-child td { border-top: none; }
+table.kv th { color: var(--text-3); font-weight: 600; width: 40%; }
+/* keep long values (DOIs, descriptions, numbers) inside the key/value table */
+table.kv td { word-break: break-word; overflow-wrap: anywhere; }
+table.data thead th { background: var(--bg-alt); color: var(--text-3); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; border-top: none; position: sticky; top: 0; }
+table.data tbody tr:hover { background: var(--bg-alt); }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.data tbody th { color: var(--text-2); font-weight: 600; }
+table.data td { overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.table-scroll table.data { min-width: 720px; }
+.table-scroll table.data thead th:first-child, .table-scroll table.data tbody th:first-child, .table-scroll table.data tbody td:first-child {
+  position: sticky; left: 0; z-index: 2; background: inherit;
+}
+.table-scroll table.data thead th:first-child { z-index: 3; background: var(--bg-alt); }
+
+/* ── Charts: enlarge on click ── */
+.chart { cursor: zoom-in; position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart::after {
+  content: "⤢"; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px;
+  display: grid; place-items: center; border-radius: 6px; background: rgba(255,255,255,.9);
+  border: 1px solid var(--border); color: var(--text-3); font-size: .82rem; opacity: 0; transition: opacity .15s;
+}
+.chart:hover::after, .chart:focus::after { opacity: 1; }
+.panel-intro, .chart-reading figcaption p { color: var(--text-2); font-size: .86rem; line-height: 1.65; margin: 0 0 16px; }
+.chart-reading { margin: 12px 0 20px; min-width: 0; }
+.chart-reading h4 { margin: 0 0 8px; font-size: .95rem; }
+.chart-values { margin: 8px 0; font-size: .8rem; }
+.chart-values summary { cursor: pointer; padding: 8px 0; color: var(--teal-d); }
+.guide-links { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: center; }
+.metric-help { display: inline; font-weight: 400; text-transform: none; letter-spacing: normal; }
+details.metric-help > summary { display: inline-grid; place-items: center; cursor: pointer; border: 1px solid var(--border); border-radius: 50%; min-width: 24px; min-height: 24px; padding: 0; text-align: center; font-size: .78rem; color: var(--teal-d); list-style: none; }
+details.metric-help > summary::-webkit-details-marker { display: none; }
+.metric-help[open] { display: block; }
+.metric-help[open] > span { display: block; background: var(--bg-alt); padding: 10px; margin: 6px 0; border-left: 3px solid var(--teal); font-size: .875rem; line-height: 1.6; width: min(36ch, calc(100vw - 80px)); white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.metric-help summary:focus-visible, .chart:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+body:has(.help-dialog[open]) { overflow: hidden; }
+.help-dialog {
+  position: fixed; inset: 0; margin: auto; width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden;
+  font-size: 1rem; line-height: 1.7; text-align: left; white-space: normal; overflow-wrap: anywhere;
+}
+.help-dialog[open] { display: flex; flex-direction: column; }
+.help-dialog::backdrop { background: rgba(15,23,42,.5); }
+.help-dialog-header { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.help-dialog-header h2 { flex: 1; min-width: 0; font: 600 1.3rem/1.35 var(--display); }
+.help-dialog-close { flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-alt); color: var(--text); font: inherit; font-size: 1.4rem; cursor: pointer; }
+.help-dialog-body { padding: 20px 24px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.help-documentation { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+.help-documentation > summary { cursor: pointer; color: var(--teal-d); font-weight: 600; }
+.help-documentation h3 { font: 600 1.1rem/1.4 var(--display); margin: 20px 0 10px; }
+.help-documentation p { margin: 0 0 12px; }
+.help-dialog-footer { padding: 14px 24px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.help-dialog :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (max-width: 460px) {
+  .help-dialog-header, .help-dialog-body { padding: 16px; }
+  .help-dialog-footer { padding: 12px 16px; }
+}
+
+/* ── Dataset-page: spectral source cards + per-variable cards ── */
+.source-card {
+  background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; margin-bottom: 18px;
+}
+.source-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.source-head h3 { font-family: var(--display); font-size: 1.05rem; margin: 0; }
+.src-meta { font-size: .76rem; color: var(--text-3); font-family: var(--mono); }
+.source-coverage { margin-bottom: 16px; }
+.source-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.source-tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.source-tabs > label { cursor: pointer; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-2); font-size: .84rem; font-weight: 600; }
+.source-tabs > label:hover { border-color: var(--teal); color: var(--text); }
+.source-tabs > input:checked + label { background: var(--teal); border-color: var(--teal); color: #fff; }
+.source-tabs > input:focus-visible + label { outline: 2px solid var(--teal); outline-offset: 2px; }
+.source-tab-panels { flex-basis: 100%; min-width: 0; margin-top: 10px; }
+.source-tab-panel { display: none; }
+.chart-spectra { background: linear-gradient(180deg, #fff, #fbfdff); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-bottom: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.85); }
+
+.explorer-grid { display: grid; grid-template-columns: minmax(300px, 520px) minmax(300px, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.explorer-grid > div { min-width: 0; }
+@media (max-width: 860px) { .explorer-grid { grid-template-columns: 1fr; } }
+.profile-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.profile-summary div { border: 1px solid var(--border); border-radius: 10px; background: linear-gradient(180deg, #fff, var(--bg-alt)); padding: 10px 12px; min-width: 0; }
+.profile-summary span { display: block; color: var(--text-3); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-bottom: 4px; }
+.profile-summary b { display: block; color: var(--text); font-family: var(--mono); font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .profile-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .profile-summary { grid-template-columns: 1fr; } }
+.profile-radar, .diag-chart, .pca-score-chart, .xy-corr-chart { background: linear-gradient(180deg, #fff, #fbfdff); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.85); }
+.diagnostic-scroll { max-width: 100%; overflow-x: auto; padding: 4px; }
+.diagnostic-scroll .diag-chart { min-width: 520px; }
+.diagnostic-scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.source-viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; margin-top: 14px; }
+.diag-table { min-width: 820px; }
+.diag-table th:first-child { min-width: 190px; }
+.diag-table th small { display: block; color: var(--text-3); font-family: var(--mono); font-size: .7rem; font-weight: 500; margin-top: 2px; }
+.diag-table td:nth-child(2), .diag-table td:nth-child(3) { white-space: nowrap; }
+.diag-table td:last-child { min-width: 260px; }
+.metric-ref { min-width: 1080px; }
+.metric-ref td:first-child { font-weight: 600; color: var(--text-2); min-width: 150px; }
+.metric-ref code { color: var(--teal-d); background: rgba(13,148,136,.07); border: 1px solid rgba(13,148,136,.18); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+.metric-scores { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 4px 14px 14px; }
+.metric-scores > summary { cursor: pointer; font-family: var(--display); font-size: .92rem; font-weight: 600; padding: 10px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.metric-scores > summary span { font-size: .7rem; font-family: var(--mono); background: var(--bg-alt); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
+.metric-scores > summary em { font-style: normal; font-family: var(--mono); font-size: .72rem; color: var(--text-3); margin-left: auto; }
+.metric-score-table table.data { min-width: 1120px; }
+.metric-score-table td:first-child { min-width: 150px; font-weight: 600; color: var(--text-2); }
+.metric-score-table code { color: var(--teal-d); background: rgba(13,148,136,.07); border: 1px solid rgba(13,148,136,.18); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+.metric-score-table td small, .formula-cell small { display: block; color: var(--text-3); font-size: .72rem; line-height: 1.35; margin-top: 3px; }
+.metric-score-table tbody tr { background: #fff; }
+.metric-score-table tbody tr:nth-child(odd) { background: #fcfdff; }
+.metric-score-table td:nth-child(3), .metric-score-table td:nth-child(4) { font-variant-numeric: tabular-nums; }
+.formula-cell { min-width: 260px; color: var(--text-2); }
+.formula-cell span { font-family: var(--mono); font-size: .76rem; color: var(--text); }
+.score-col { text-align: right; white-space: nowrap; }
+.score-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 23px; border-radius: 999px; border: 1px solid var(--border); font-family: var(--mono); font-size: .74rem; font-weight: 600; }
+.score-low { color: #0f766e; background: rgba(15,118,110,.08); border-color: rgba(15,118,110,.20); }
+.score-mid { color: #9a5b00; background: rgba(217,119,6,.10); border-color: rgba(217,119,6,.24); }
+.score-high { color: #9f1239; background: rgba(159,18,57,.09); border-color: rgba(159,18,57,.22); }
+.score-na { color: var(--text-3); background: var(--bg-alt); }
+.metric-score-table tbody tr.score-row-high { background: rgba(159,18,57,.035); }
+.metric-score-table tbody tr.score-row-mid { background: rgba(217,119,6,.035); }
+.metric-score-table tbody tr.score-row-low { background: rgba(15,118,110,.025); }
+.reference-guidance, .tech-guidance { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); padding: 4px 14px 12px; }
+.reference-guidance:first-child, .tech-guidance:first-child { margin-top: 0; }
+.reference-guidance summary, .tech-guidance summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: .92rem; padding: 10px 0; color: var(--text); display: flex; align-items: center; gap: 10px; }
+.reference-guidance summary span { font-size: .7rem; font-family: var(--mono); background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
+.xy-panel { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 4px 14px 14px; }
+.xy-panel summary { cursor: pointer; font-family: var(--display); font-size: .92rem; font-weight: 600; padding: 10px 0; display: flex; align-items: center; gap: 10px; }
+.xy-panel summary span { font-size: .7rem; font-family: var(--mono); background: var(--bg-alt); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
+.xy-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.xy-table { margin-top: 6px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.stat-grid > * { min-width: 0; }
+.stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px; position: relative; overflow: hidden; }
+.stat-card::after { content: ''; position: absolute; right: -13px; top: -13px; width: 48px; height: 48px; border-radius: 50%; background: var(--accent, var(--teal)); opacity: .06; }
+.stat-card h4 { font-family: var(--display); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); margin: 0 0 8px; }
+table.stat-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+table.stat-table th { text-align: left; font-weight: 500; color: var(--text-2); padding: 3px 0; vertical-align: top; }
+table.stat-table td { text-align: right; font-family: var(--mono); color: var(--text); padding: 3px 0 3px 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 460px) { table.stat-table td { white-space: normal; overflow-wrap: anywhere; } }
+
+.var-group { font-family: var(--display); font-size: 1rem; margin: 24px 0 12px; display: flex; align-items: center; gap: 10px; }
+.var-group span { font-size: .7rem; font-family: var(--mono); background: var(--bg-alt); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
+.var-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.var-card { background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.var-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.var-card-head h4 { margin: 0; font-family: var(--display); font-size: .92rem; word-break: break-word; }
+.var-tag { font-size: .66rem; color: var(--text-3); font-family: var(--mono); white-space: nowrap; }
+.var-chart { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
+.var-card .stat-table { font-size: .8rem; }
+
+.const-meta { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); padding: 2px 16px; }
+.const-meta summary { cursor: pointer; font-family: var(--display); font-size: .9rem; padding: 10px 0; display: flex; align-items: center; gap: 10px; }
+.const-meta summary span { font-size: .7rem; font-family: var(--mono); background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; color: var(--text-2); }
+.const-meta ul { list-style: none; padding: 2px 0 14px; columns: 2; column-gap: 30px; }
+@media (max-width: 640px) { .const-meta ul { columns: 1; } }
+.const-meta li { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px dotted var(--border); break-inside: avoid; font-size: .84rem; }
+.const-meta li span { color: var(--text-2); word-break: break-word; }
+.const-meta li b { font-family: var(--mono); font-weight: 500; color: var(--text); text-align: right; }
+
+/* ── Lightbox (chart zoom popup) ── */
+.lightbox { position: fixed; inset: 0; z-index: 999; display: none; place-items: center; background: rgba(8,15,26,.72); backdrop-filter: blur(3px); padding: 5vh 5vw; }
+.lightbox.open { display: grid; }
+.lightbox .lb-panel { background: #fff; border-radius: 18px; padding: 26px 28px; max-width: 1120px; width: 100%; max-height: 90vh; overflow: auto; box-shadow: var(--shadow-lg); }
+.lightbox .lb-panel svg { width: 100%; height: auto; }
+.lightbox .lb-close { position: absolute; top: 18px; right: 26px; font-size: 2rem; color: #fff; cursor: pointer; line-height: 1; }
+
+.dl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dl-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px;
+  border: 1px solid var(--border); background: #fff; font-size: .84rem; font-weight: 600; color: var(--text);
+}
+.dl-btn:hover { border-color: var(--teal); color: var(--teal-d); background: rgba(13,148,136,.04); }
+.dl-note { font-size: .84rem; color: var(--text-3); }
+
+/* ── Footer ────────────────────────────────────────────────────── */
+footer { background: radial-gradient(ellipse 120% 80% at 50% -10%, #10233a 0%, #0b1626 60%, #070e1a 100%); color: rgba(255,255,255,0.7); padding: 56px 0 40px; }
+footer .container { display: flex; flex-wrap: wrap; gap: 28px; justify-content: space-between; align-items: flex-start; }
+footer a { color: var(--teal-l); }
+footer a:hover { color: #fff; }
+footer .f-brand { font-family: var(--display); font-weight: 600; font-size: 1.15rem; color: #fff; margin-bottom: 8px; }
+footer .f-meta { font-size: .82rem; line-height: 1.8; max-width: 42ch; }
+footer .f-links { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; }
+footer .f-note { width: 100%; border-top: 1px solid rgba(255,255,255,.08); margin-top: 32px; padding-top: 20px; font-size: .76rem; color: rgba(255,255,255,.45); }
+
+/* Wide / tall charts bake their labels at a desktop size; on a phone, letting them shrink to fit makes
+   the text illegible. Instead the widest charts scroll horizontally (keeping a legible minimum), and the
+   tap-to-zoom lightbox opens any chart large enough to pan. */
+@media (max-width: 720px) {
+  .viz-card.wide .viz-canvas, .chart-spectra { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .viz-card.wide .viz-canvas svg { min-width: 600px; }
+  .chart-spectra svg { min-width: 560px; }
+  .lightbox { padding: 3vh 3vw; }
+  .lightbox .lb-panel { padding: 16px 18px; }
+  .lightbox .lb-panel svg { min-width: 520px; }
+}
+
+@media (max-width: 640px) {
+  .nav-logo { white-space: nowrap; gap: 3px; font-size: .96rem; }
+  .nav-logo span:not(.mark), .nav-links a:not(.active) { display: none; }
+  .ds-meta { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+
+<nav id="nav"><div class="container nav-inner">
+  <a class="nav-logo" href="index.html"><span class="mark"></span>&nbsp;<b>nirs4all</b>-datasets&nbsp;<span>v2.0</span></a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a href="catalog.html">Catalog</a>
+    <a href="studies.html">Studies</a>
+    <a href="guide.html" class="active">Reading guide</a>
+    <a href="https://nirs4all.org" target="_blank" rel="noopener">nirs4all.org</a>
+    <a href="https://github.com/GBeurier/nirs4all-datasets" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+
+<section class="section section-paper" style="padding-top:84px"><div class="container">
+  <div class="eyebrow-wrap"><span class="eyebrow">Reading guide</span></div><h2 class="section-title">Understand the <em>dataset cards</em></h2><p class="section-sub">What each section answers, how to interpret the charts, and what the scores can and cannot tell you.</p>
+  <nav class="guide-links" aria-label="Guide sections"><a href="#access">Access and rights</a><a href="#pca">Why PCA?</a><a href="#scores">Scores and missing evidence</a><a href="#glossary">Metric glossary</a></nav>
+</div></section>
+<section class="section"><div class="container"><div class="panel-grid">
+  <section class="panel wide" id="access"><h2>Access and rights are separate</h2><div class="panel-body">
+<p>Start with provenance and governance at the top of a card. Provenance links to the original resources and publications. Governance records the license, redistribution conditions and content identity.</p>
+    <p><strong>Open source access</strong> means an open original-source route is recorded. <strong>Restricted redistribution</strong> is the display label for the catalog's private tier: rights are restricted or not cleared for redistribution. It does not mean that the original source is necessarily private.</p>
+    <p><strong>Raw reproducible</strong> identifies a retrieval route. <strong>Assembly incomplete</strong> means raw resources can be available while dataset-specific conversion is missing. The loading example uses <code>retrieve(id, prepare=False)</code> for these raw downloads; it returns resource metadata rather than X/Y arrays. A complete original-source recipe uses <code>get(id)</code>. Two Harvard datasets require explicit guestbook answers.</p>
+    <p><strong>Authorization required</strong> means no open automatic route is recorded. If your project hosts this dataset, use its platform URL and project token. A Dataverse token works only once the canonical data have a configured hosted DOI. <strong>Manual access</strong> requires the original provider's documented steps. Availability labels describe the catalog routes, not a fresh live check of every URL.</p>
+</div></section><section class="panel wide" id="pca"><h2>Why is PCA on a dataset card?</h2><div class="panel-body">
+<p>Spectra have many correlated wavelengths. Principal component analysis (PCA) compresses their variation into a few orthogonal directions, called principal components (PCs). It is an exploratory summary of X, calculated without using the target Y.</p>
+    <p><strong>The score plot</strong> places each plotted observation on PC1 and PC2. Nearby dots have similar projections; groups can reveal batches, instruments or natural subpopulations. Axis percentages show explained spectral variance. Large sources are sampled to at most 800 observations. Similar positions in two dimensions do not guarantee similar full spectra; an isolated dot does not prove an acquisition fault.</p>
+    <p><strong>The scree plot</strong> reports spectral variance per component, helping you see whether variation is concentrated in a few dimensions. It is not explained target variance or predictive accuracy. The scree projection and score-plot projection may use different row samples; their percentages need not match.</p>
+    <p><strong>Q / SPE</strong> measures residual variation outside the retained PCA subspace. <strong>Hotelling T²</strong> measures an observation's scaled distance within that subspace; <strong>Mahalanobis H</strong> summarizes PCA-space distance. The displayed p95/median ratios compare the distribution's upper tail with its center, without an absolute rejection threshold.</p>
+    <p>Historical profiles replace missing cells with column medians before PCA, center channels, and use bounded row/component counts. Loadings and distances depend on signal units and preprocessing. Compare compatible sources and inspect the original spectra before acting.</p>
+</div></section><section class="panel wide" id="scores"><h2>Scores, evidence and missing values</h2><div class="panel-body">
+<p>Read measured values first. An alert score maps selected metrics to a heuristic 0–1 scale. The display bands are weak below 0.42, medium from 0.42 to below 0.72, and strong from 0.72. They are not universally validated pass/fail thresholds.</p>
+    <p>The radar's center is 0 and its outer ring is 1: outward means a stronger anomaly or heterogeneity signal for that axis. Its table gives values rounded to two decimals and explains each axis. Missing axes are left blank; partial profiles have no filled polygon. The mean profile score averages only available axes and is not an overall quality grade.</p>
+    <p>Diagnostic bars rank possible explanations from heuristic signatures. A score of 0.78 does not mean a 78% causal probability. Evidence coverage is the proportion of required signals available, not confidence in the cause. A dash or “unavailable” means the quantity could not be computed; zero is an actual recorded value.</p>
+    <p>RMS (root mean square distance) and SAM (Spectral Angle Mapper, in radians) use this dataset's mean spectrum as their reference. They do not compare with an independently acquired white or dark reference. Repeated IDs require a documented protocol before within-ID spread can be called technical repeatability.</p>
+    <p>X–Y plots show Pearson correlation within this dataset. They identify linear associations; they are not cross-validated predictions and do not establish causal relationships. Targets, metadata, observation counts and physical sample counts have different meanings.</p>
+</div></section>
+  <section class="panel wide" id="glossary"><h2>Metric glossary</h2><div class="panel-body">
+    <p>The same explanations appear beside values through the question-mark controls. Activate a control with touch, Enter or Space to read its explanation and documentation in a window that fits your screen. p95 means the 95th percentile; SD means standard deviation; CV means coefficient of variation.</p>
+    <div class="table-scroll"><table class="data"><caption>Source and variable statistics</caption><thead><tr><th>Metric</th><th>Meaning and limitations</th></tr></thead><tbody><tr><th scope="row">Wavelengths</th><td>Number of spectral channels. A channel can represent wavelength, wavenumber or another feature axis.</td></tr><tr><th scope="row">Axis range</th><td>Lowest and highest recorded spectral-axis coordinates, in the stated unit.</td></tr><tr><th scope="row">Mean spacing</th><td>Average difference between adjacent spectral-axis coordinates; compare only within the same unit.</td></tr><tr><th scope="row">Grid</th><td>Uniform means adjacent axis spacings are approximately equal. An irregular grid may need care when applying derivatives.</td></tr><tr><th scope="row">Observations</th><td>Exported spectral rows in this source, including repeated measurements when present.</td></tr><tr><th scope="row">Value range</th><td>Minimum and maximum recorded spectral values, in the original signal representation.</td></tr><tr><th scope="row">Mean range</th><td>Minimum and maximum of the mean spectrum across spectral channels.</td></tr><tr><th scope="row">Mean level</th><td>Average signal over observations and channels. The historical key mean_reflectance may also store other signal representations.</td></tr><tr><th scope="row">Area</th><td>Trapezoidal integral of the mean spectrum over the sorted recorded axis; its unit is signal multiplied by axis unit.</td></tr><tr><th scope="row">PTP</th><td>Peak-to-peak: maximum minus minimum of the mean spectrum. Low values indicate little variation along the mean spectrum.</td></tr><tr><th scope="row">Noise RMS</th><td>Historical roughness sigma proxy from robust second differences. Narrow genuine bands can also raise it; this is not repeat-measured instrument noise.</td></tr><tr><th scope="row">Roughness S/N proxy</th><td>Average absolute signal divided by the roughness proxy. Higher means smoother signal relative to its amplitude, not certified instrument SNR.</td></tr><tr><th scope="row">Roughness S/N proxy dB</th><td>20 log10 of the roughness signal-to-noise proxy. Units are decibels; compare only compatible signal representations.</td></tr><tr><th scope="row">Dynamic range</th><td>Maximum minus minimum of the mean spectrum. Its magnitude depends on the signal representation.</td></tr><tr><th scope="row">Smoothness</th><td>Mean per-spectrum RMS of second differences, in signal units. Smaller values indicate smoother spectra under this protocol.</td></tr><tr><th scope="row">Saturated</th><td>Fraction at the observed global maximum; a heuristic indicator, not a comparison with known detector limits.</td></tr><tr><th scope="row">X-outliers</th><td>Spectra beyond the 97.5% chi-square cutoff of a robust Mahalanobis distance (MCD) on at most 20 principal components. This is not a count of confirmed outliers. Regular Gaussian data would give about 2.5% on several thousand rows, but about 30% on 100 rows or fewer. Groups and skewed variation also raise it. Do not discard spectra from this count.</td></tr><tr><th scope="row">NaN ratio</th><td>Missing spectral cells divided by all spectral cells, displayed as a percentage.</td></tr><tr><th scope="row">Inf count</th><td>Number of positive or negative infinite spectral values; investigate invalid calculations or export.</td></tr><tr><th scope="row">Zero ratio</th><td>Exactly zero spectral cells divided by all cells. Zero can be a valid measurement and is not automatically missing.</td></tr><tr><th scope="row">Spike count</th><td>Local narrow peaks flagged by the second-difference heuristic; real sharp spectral bands may also be flagged.</td></tr><tr><th scope="row">Spike rate</th><td>Fraction of tested second-difference positions flagged as spikes, displayed as a percentage.</td></tr><tr><th scope="row">Jump count</th><td>Adjacent-channel changes flagged by the first-difference heuristic, potentially including detector joins.</td></tr><tr><th scope="row">Jump rate</th><td>Fraction of tested adjacent-channel differences flagged as jumps, displayed as a percentage.</td></tr><tr><th scope="row">Clip fraction</th><td>Fraction of finite cells near the observed global minimum or maximum; inspect detector limits before concluding saturation.</td></tr><tr><th scope="row">Baseline slope</th><td>Linear slope fitted to the mean spectrum over an axis normalized to 0–1. It describes total baseline change, not change per physical axis unit.</td></tr><tr><th scope="row">Curvature RMS</th><td>Median per-spectrum RMS of second differences, summarizing curvature and high-frequency variation.</td></tr><tr><th scope="row">D1 RMS</th><td>Median per-spectrum RMS of adjacent-channel first differences; reflects both real spectral structure and artefacts.</td></tr><tr><th scope="row">RMS to mean</th><td>Root mean square distance to this dataset&#x27;s mean spectrum, in signal units.</td></tr><tr><th scope="row">RMS p95</th><td>95th percentile of distances to the mean spectrum: 95% of observations have a distance at or below this value.</td></tr><tr><th scope="row">SAM to mean</th><td>Spectral Angle Mapper: angle to the mean spectrum, in radians. Smaller angles indicate more similar shapes.</td></tr><tr><th scope="row">SAM p95</th><td>95th percentile of spectral angles to the dataset mean, in radians. It is less sensitive to overall amplitude than RMS.</td></tr><tr><th scope="row">Affine offset p95</th><td>95th percentile of absolute fitted offsets when matching each spectrum to the dataset mean.</td></tr><tr><th scope="row">Affine gain p95 Δ</th><td>95th percentile of the absolute gain deviation from 1 in the fit to the mean spectrum.</td></tr><tr><th scope="row">Affine residual p95</th><td>95th percentile of residual RMS after gain and offset correction to the mean spectrum.</td></tr><tr><th scope="row">Xcorr lag p95</th><td>95th percentile of the absolute cross-correlation shift relative to the mean spectrum, in spectral channels.</td></tr><tr><th scope="row">PCA Q p95/median</th><td>Q (squared prediction error) is variation left outside the retained PCA subspace. The displayed ratio compares its 95th percentile with its median.</td></tr><tr><th scope="row">Hotelling T2 p95/median</th><td>Hotelling T² measures distance within the retained PCA subspace, scaled by component variance. Ratio of the 95th percentile to the median.</td></tr><tr><th scope="row">Mahalanobis H p95/median</th><td>Distance from the PCA-score center after variance scaling. Ratio of the 95th percentile to the median; large values identify relatively extreme spectra.</td></tr><tr><th scope="row">Repeat groups</th><td>Number of IDs with several observations. Source documentation is needed to decide whether these are technical repeats, positions or time points.</td></tr><tr><th scope="row">RMS intra-ID</th><td>Within-ID root mean square deviation from the group&#x27;s mean spectrum, in signal units.</td></tr><tr><th scope="row">SAM intra-ID</th><td>Within-ID spectral angle to the group&#x27;s mean spectrum, in radians.</td></tr><tr><th scope="row">CV intra-ID</th><td>Within-ID coefficient of variation: standard deviation relative to absolute mean; unstable near zero signal.</td></tr><tr><th scope="row">Effective rank</th><td>Entropy-based summary of the variance distribution across components. Larger values indicate variation spread across more dimensions.</td></tr><tr><th scope="row">PCs → 95% var</th><td>Number of principal components needed to explain 95% of spectral variance, when reached by the computed projection.</td></tr><tr><th scope="row">PCs → 99% var</th><td>Number of principal components needed to explain 99% of spectral variance, when reached by the computed projection.</td></tr><tr><th scope="row">Top-10 cum. var</th><td>Fraction of spectral variance explained by up to the first ten computed principal components, displayed as a percentage.</td></tr><tr><th scope="row">n / missing</th><td>Recorded observation count and number of missing values for this variable.</td></tr><tr><th scope="row">Mean ± SD</th><td>Arithmetic mean and standard deviation in the variable&#x27;s stated unit.</td></tr><tr><th scope="row">Median</th><td>50th percentile: half the non-missing values lie at or below it.</td></tr><tr><th scope="row">Range</th><td>Smallest and largest recorded non-missing values.</td></tr><tr><th scope="row">CV</th><td>Coefficient of variation: standard deviation divided by absolute mean; unstable when the mean is near zero.</td></tr><tr><th scope="row">Skew / kurtosis</th><td>Distribution asymmetry and excess kurtosis. A Gaussian distribution has skewness 0 and excess kurtosis 0.</td></tr><tr><th scope="row">Normal?</th><td>Descriptive normality-test result. A non-normal target is not automatically a defective variable.</td></tr><tr><th scope="row">Classes</th><td>Number of distinct recorded category values.</td></tr><tr><th scope="row">Entropy (norm.)</th><td>Normalized Shannon entropy, from 0 for one dominant class to 1 for equal class frequencies.</td></tr><tr><th scope="row">Balance (entropy)</th><td>Normalized Shannon entropy, from 0 for one dominant class to 1 for equal class frequencies.</td></tr><tr><th scope="row">Top class</th><td>Most frequent recorded category and its observation count.</td></tr><tr><th scope="row">Imbalance ratio</th><td>Largest class count divided by smallest class count; 1 indicates equal counts.</td></tr><tr><th scope="row">Minority</th><td>Fraction of observations in the least frequent class.</td></tr></tbody></table></div>
+  </div></section>
+  <section class="panel wide"><h2>Metric interpretation reference</h2><div class="panel-body"><p class="panel-intro">Definitions, formulas and possible explanations for the reported values. A possible cause requires verification against acquisition records. <a href="guide.html">Reading guide</a></p><details class="reference-guidance"><summary>Metric catalog <span>30</span></summary><p class="panel-intro">Look up each measured quantity, its calculation and the heuristic alert mapping before interpreting a high or low value.</p><div class="table-scroll"><table class="data metric-ref"><thead><tr><th>Family</th><th>Metric</th><th>What it measures</th><th>Higher values suggest</th><th>Lower values suggest</th><th>Possible causes</th><th>Calculation / score</th></tr></thead><tbody><tr><td>Data integrity</td><td><code>Invalid/masked cell count (owner report)</code></td><td>Null or masked cells in the evaluated population</td><td>To investigate</td><td>Complete according to the declared mask</td><td>Missing data or validity mask; not evidence of an acquisition cause</td><td class="formula-cell"><span>Native Preflight count of cells unavailable under x/null and valid_mask; denominator stays in native_metric.denominators.n_cells. Not legacy NaN ratio.</span><small></small></td></tr><tr><td>Data integrity</td><td><code>NaN ratio</code></td><td>Missing data</td><td>Corrupted spectrum</td><td>Full spectrum</td><td>Acquisition/export error</td><td class="formula-cell"><span>count(isnan(X)) / X.size</span><small>alert = min(1, nan_ratio / 0.05)</small></td></tr><tr><td>Data integrity</td><td><code>Inf count</code></td><td>Infinite values</td><td>Corruption</td><td>Normal</td><td>Invalid calculations</td><td class="formula-cell"><span>count(isinf(X))</span><small>alert = min(1, inf_count / 1)</small></td></tr><tr><td>Data integrity</td><td><code>Zero ratio</code></td><td>Null columns or cells</td><td>Truncated spectrum</td><td>Normal</td><td>Export, saturation</td><td class="formula-cell"><span>count(X == 0) / count(finite X)</span><small>alert = min(1, zero_ratio / 0.05)</small></td></tr><tr><td>Overall amplitude</td><td><code>Mean reflectance</code></td><td>Average level</td><td>Too light / background visible</td><td>Too dark</td><td>Background, geometry</td><td class="formula-cell"><span>mean(X finite)</span><small>alert reuses baseline/shape drift because absolute reflectance ranges are technology-dependent</small></td></tr><tr><td>Overall amplitude</td><td><code>Area under curve</code></td><td>Overall intensity</td><td>Illumination difference</td><td>Normal</td><td>Probe distance</td><td class="formula-cell"><span>trapezoid(mean_spectrum, spectral_axis)</span><small>alert reuses baseline/shape drift because area scale depends on axis and units</small></td></tr><tr><td>Overall amplitude</td><td><code>Peak-to-peak (PTP)</code></td><td>Dynamic range</td><td>Strong variability</td><td>Flat spectrum</td><td>Saturation</td><td class="formula-cell"><span>max(mean_spectrum) - min(mean_spectrum)</span><small>alert increases when dynamic range is abnormally flat</small></td></tr><tr><td>Overall amplitude</td><td><code>Variance</code></td><td>Spectral variability</td><td>Normal or heterogeneous</td><td>Flat spectrum</td><td>Bad contact</td><td class="formula-cell"><span>var(X finite)</span><small>alert increases when variance/dynamic range is abnormally flat</small></td></tr><tr><td>Noise</td><td><code>Roughness sigma proxy</code></td><td>High frequency noise</td><td>Noisy</td><td>Stable</td><td>Lamp, detector</td><td class="formula-cell"><span>median MAD(second derivative) * 1.4826 / sqrt(6)</span><small>alert = noise_rms / signal_scale, saturated at 5%</small></td></tr><tr><td>Noise</td><td><code>Roughness S/N proxy</code></td><td>Signal quality</td><td>Good signal</td><td>Bad signal</td><td>Acquisition</td><td class="formula-cell"><span>mean(abs(X)) / noise_rms</span><small>alert decreases with SNR dB; &gt;=40 dB is treated as low alert</small></td></tr><tr><td>Noise</td><td><code>Bandwise roughness S/N proxy</code></td><td>Localized noise</td><td>Reliable zone</td><td>Problem area</td><td>Detector</td><td class="formula-cell"><span>min(abs(mean_spectrum) / local second-derivative noise)</span><small>alert decreases with worst-band SNR dB; &gt;=35 dB is treated as low alert</small></td></tr><tr><td>Local artifacts</td><td><code>Spike count</code></td><td>Narrow peaks</td><td>Artifacts</td><td>Clean spectrum</td><td>Cosmic rays, splice</td><td class="formula-cell"><span>count robust outliers in second derivative</span><small>alert follows spike_rate, saturated at 1%</small></td></tr><tr><td>Local artifacts</td><td><code>Spike rate</code></td><td>Peak density</td><td>Suspicious spectrum</td><td>Normal</td><td>Interpolation</td><td class="formula-cell"><span>spike_count / (n_samples * (n_features - 2))</span><small>alert = min(1, spike_rate / 0.01)</small></td></tr><tr><td>Local artifacts</td><td><code>Jump count</code></td><td>Discontinuities</td><td>Detector connection</td><td>Continuous</td><td>Splice</td><td class="formula-cell"><span>count robust outliers in first derivative</span><small>alert follows jump_rate, saturated at 1%</small></td></tr><tr><td>Local artifacts</td><td><code>Jump rate</code></td><td>Jump frequency</td><td>Spectral problem</td><td>Normal</td><td>Calibration</td><td class="formula-cell"><span>jump_count / (n_samples * (n_features - 1))</span><small>alert = min(1, jump_rate / 0.01)</small></td></tr><tr><td>Local artifacts</td><td><code>Clip fraction</code></td><td>Saturation</td><td>Clipping</td><td>Normal</td><td>Detector saturated</td><td class="formula-cell"><span>fraction of finite cells equal to repeated min/max extrema</span><small>alert = min(1, clip_fraction / 0.01)</small></td></tr><tr><td>Spectral form</td><td><code>Baseline slope</code></td><td>Overall slope</td><td>Drift</td><td>Stable</td><td>Illumination</td><td class="formula-cell"><span>linear slope of mean_spectrum over normalized axis</span><small>alert = abs(slope / signal_scale), saturated at 0.5</small></td></tr><tr><td>Spectral form</td><td><code>Curvature RMS</code></td><td>Curvature</td><td>Unusual shape</td><td>Smooth</td><td>Background, splice</td><td class="formula-cell"><span>median RMS(second derivative per spectrum)</span><small>alert = curvature_rms / signal_scale, saturated at 1%</small></td></tr><tr><td>Spectral form</td><td><code>D1 RMS</code></td><td>Local variability</td><td>Structured spectrum</td><td>Flat</td><td>Biology or artifact</td><td class="formula-cell"><span>median RMS(first derivative per spectrum)</span><small>alert = d1_rms / signal_scale, saturated at 5%</small></td></tr><tr><td>Multivariate outliers</td><td><code>PCA Q (SPE)</code></td><td>Not explained by PCA</td><td>Atypical spectrum</td><td>Compliant</td><td>Artifact, mixture</td><td class="formula-cell"><span>p95(Q/SPE residual) / median(Q/SPE residual)</span><small>alert = min(1, pca_q_ratio / 8)</small></td></tr><tr><td>Multivariate outliers</td><td><code>Hotelling T²</code></td><td>Extreme in PCA</td><td>Extreme but consistent</td><td>Central</td><td>Natural variability</td><td class="formula-cell"><span>p95(Hotelling T2) / median(Hotelling T2)</span><small>alert = min(1, hotelling_t2_ratio / 8)</small></td></tr><tr><td>Multivariate outliers</td><td><code>Mahalanobis H</code></td><td>Distance to cloud</td><td>Global outlier</td><td>Normal population</td><td>Different domain</td><td class="formula-cell"><span>p95(sqrt(T2)) / median(sqrt(T2))</span><small>alert = min(1, mahalanobis_h_ratio / 4)</small></td></tr><tr><td>Comparison to average spectrum</td><td><code>RMS to mean spectrum</code></td><td>Average distance</td><td>Different spectrum</td><td>Typical</td><td>Domain shift</td><td class="formula-cell"><span>p95 RMS distance to dataset mean spectrum</span><small>alert = RMS_p95 / signal_scale, saturated at 25%</small></td></tr><tr><td>Comparison to average spectrum</td><td><code>Spectral Angle Mapper (SAM)</code></td><td>Difference in shape</td><td>Different shape</td><td>Similar</td><td>Background, geometry</td><td class="formula-cell"><span>p95 spectral angle to dataset mean spectrum</span><small>alert = min(1, SAM_p95 / 0.35 rad)</small></td></tr><tr><td>Repeatability</td><td><code>RMS intra-ID</code></td><td>Reproducibility</td><td>Poor repeatability</td><td>Stable</td><td>Positioning</td><td class="formula-cell"><span>median RMS distance to repeated-sample centroid</span><small>alert = RMS_intra_ID / signal_scale, saturated at 10%</small></td></tr><tr><td>Repeatability</td><td><code>SAM intra-ID</code></td><td>Shape variation</td><td>Unstable</td><td>Stable</td><td>Acquisition</td><td class="formula-cell"><span>median SAM to repeated-sample centroid</span><small>alert = min(1, SAM_intra_ID / 0.15 rad)</small></td></tr><tr><td>Repeatability</td><td><code>CV intra-ID</code></td><td>Internal variability</td><td>Bad control</td><td>Stable</td><td>Operator</td><td class="formula-cell"><span>median within-ID band CV</span><small>alert = min(1, CV_intra_ID / 0.25)</small></td></tr><tr><td>Structure of the dataset</td><td><code>PCA score density</code></td><td>Clusters</td><td>Subpopulations</td><td>Homogeneous</td><td>Different batches</td><td class="formula-cell"><span>1 / median kNN distance in PCA score space</span><small>alert follows density_cv/profile structure complexity, not raw density alone</small></td></tr><tr><td>Structure of the dataset</td><td><code>kNN distance ratio (not LOF)</code></td><td>Local anomaly</td><td>Isolated spectrum</td><td>Normal population</td><td>Rare cases</td><td class="formula-cell"><span>p95(mean kNN distance / median population mean kNN distance) in PCA-score space; not LOF</span><small>alert = min(1, max(0, kNN_distance_ratio_p95 - 1) / 2)</small></td></tr><tr><td>Structure of the dataset</td><td><code>Isolation Forest score</code></td><td>Global anomaly</td><td>Atypical spectrum</td><td>Normal</td><td>Various causes</td><td class="formula-cell"><span>p95 IsolationForest anomaly score on PCA scores</span><small>alert follows structure complexity; raw score is implementation-dependent</small></td></tr></tbody></table></div></details><details class="tech-guidance"><summary>Technology-specific extensions</summary><p class="panel-intro">Find measurement-specific checks and acquisition context that can help interpret a source&#x27;s spectral patterns.</p><div class="table-scroll"><table class="data"><thead><tr><th>Technology</th><th>Adaptations / metrics</th><th>Target anomalies</th><th>Practical guidance</th></tr></thead><tbody><tr><td>UV-Vis 300-1000 nm</td><td>Baseline, overall slope, drift at edges 300-350 and 900-1000; metrics by zones</td><td>Stray light, bad white, saturation, weak signal at the ends</td><td>The edges are often unstable; also calculate edge/middle scores.</td></tr><tr><td>UV-Vis 300-1000 nm</td><td>Saturation / clipping near max absorbance or max reflectance</td><td>Signal clipped</td><td>Very important if strong absorption.</td></tr><tr><td>UV-Vis 300-1000 nm</td><td>Red-edge, peak position, band ratios for vegetation</td><td>Biological shift or optical artifact</td><td>Helps distinguish real change from acquisition problem.</td></tr><tr><td>UV-Vis 300-1000 nm</td><td>Smoothness / roughness index</td><td>High frequency noise</td><td>Often more informative than the SNR alone.</td></tr><tr><td>MIR / ATR-FTIR</td><td>ATR contact quality index: overall intensity, total area, depth of key bands</td><td>Poor crystal-sample contact</td><td>Crucial: many anomalies come from the ATR contact.</td></tr><tr><td>MIR / ATR-FTIR</td><td>CO2 / H2O atmospheric bands</td><td>Bad atmospheric correction</td><td>Frequent spurious peaks.</td></tr><tr><td>MIR / ATR-FTIR</td><td>Baseline curvature / rubber-band residual</td><td>Diffusion, contact, baseline drift</td><td>Very useful before PCA.</td></tr><tr><td>MIR / ATR-FTIR</td><td>Peak position shift</td><td>Bad spectral alignment/calibration</td><td>Important in FTIR because small shifts count.</td></tr><tr><td>MIR / ATR-FTIR</td><td>Band area ratios on known bands</td><td>Chemically incoherent spectrum</td><td>To be adapted by matrix: polysaccharides, proteins, lipids, etc.</td></tr><tr><td>HS-MS</td><td>Total Ion Current (TIC), Base Peak Intensity (BPI)</td><td>Weak injection, unstable ionization</td><td>MS equivalent of the global spectral level.</td></tr><tr><td>HS-MS</td><td>Number of peaks detected</td><td>Poor or too noisy spectrum</td><td>Too little = bad signal; too much = noise/contamination.</td></tr><tr><td>HS-MS</td><td>Mass accuracy / m/z drift</td><td>Mass calibration problem</td><td>Fundamental in HRMS.</td></tr><tr><td>HS-MS</td><td>Retention time drift if LC/GC-MS</td><td>Chromatographic drift</td><td>Monitor on standards/QC pools.</td></tr><tr><td>HS-MS</td><td>Blank contamination score</td><td>Contaminants / carry-over</td><td>Compare samples vs blanks.</td></tr><tr><td>HS-MS</td><td>Internal standard CV</td><td>Instrumental variability</td><td>Very robust if standards available.</td></tr><tr><td>HS-MS</td><td>Missingness by feature</td><td>Detection instability</td><td>Crucial for filtering variables.</td></tr><tr><td>With repetitions</td><td>Intra-sample RMS</td><td>Overall repeatability</td><td>Applicable to all technologies.</td></tr><tr><td>With repetitions</td><td>SAM / intra-sample correlation</td><td>Shape repeatability</td><td>Very useful for spectra.</td></tr><tr><td>With repetitions</td><td>Intra-sample CV per band / feature</td><td>Local repeatability</td><td>Detects unstable areas.</td></tr><tr><td>With repetitions</td><td>ICC or variance components</td><td>Share of sample vs. technical variance</td><td>Very useful if several repetitions per sample.</td></tr><tr><td>With repetitions</td><td>Distance to intra-ID centroid</td><td>Aberrant repetition</td><td>Allows you to flag the bad repetition rather than the entire sample.</td></tr></tbody></table></div></details><details class="tech-guidance"><summary>Bug-hunting / supervised audits</summary><p class="panel-intro">Review suggested follow-up methods for suspected data issues and whether their results are available in this explorer.</p><div class="table-scroll"><table class="data"><thead><tr><th>Potential issue family</th><th>Suggested methods</th><th>What it detects</th><th>Explorer availability</th></tr></thead><tbody><tr><td>Global spectral shift</td><td>Inter-dataset average spectrum correlation, DTW, cross-correlation, comparison of peak positions</td><td>Wavelength shift, misalignment, different interpolation</td><td>Partially calculated: cross-correlation lag and dispersion of peak positions vs. average spectrum.</td></tr><tr><td>Baseline / offset / gain</td><td>Regression each spectrum vs average spectrum: x = a + b ref + residual; followed by a, b, residual RMS</td><td>Additive offset, multiplicative effect, baseline drift</td><td>Calculated in reference.affine_*.</td></tr><tr><td>Row mixing / X-M-Y mismatch</td><td>Index check, row hash, ID duplication, intra-ID spectral distance, inconsistent labels</td><td>Mixed up rows, misaligned metadata, Y assigned to wrong spectrum</td><td>Partially covered by intra-ID repeatability; checks index/hash to add to the canonical pipeline.</td></tr><tr><td>Information leak / poorly split repetitions</td><td>GroupKFold by sample_id vs StratifiedKFold random; auditing partitions by sample_id</td><td>Artificially good performance due to repetitions</td><td>Requires splits and benchmark model; not calculated by the descriptive card.</td></tr><tr><td>Label bugs</td><td>Close samples in X but different Y, confident learning, systematic FP/FN errors</td><td>Inverted Y, input errors, ambiguous classes</td><td>Requires Y and/or model; recommended for supervised explorer.</td></tr><tr><td>Hidden subdomains</td><td>PCA/UMAP/t-SNE + unsupervised clustering + association with dataset/Y/date/operator</td><td>Batches, campaigns, probes, backgrounds not provided</td><td>Partially calculated by PCA and distance ratio kNN (not LOF); UMAP/t-SNE outside the static card.</td></tr><tr><td>Unknown localized artifacts</td><td>Wavelength x dataset map: mean difference, variance difference, KS per wavelength</td><td>Unanticipated anomalous spectral regions</td><td>To be calculated at the bank level when several datasets share a spectral axis.</td></tr><tr><td>Instrumental breaks</td><td>Discontinuities in derivatives, changepoint detection</td><td>Splice, detector connection, local jump not provided</td><td>Calculated by jump/spike rates; more advanced changepoint to add.</td></tr><tr><td>Spectral mixing/contamination</td><td>NMF / unmixing / reconstruction by convex hull</td><td>External component: background, plastic, soil</td><td>Not calculated automatically; requires component assumptions or large library.</td></tr><tr><td>Unstable but predictive features</td><td>Model importance vs. QC instability by variable</td><td>Model that learns an artifact rather than a biological signal</td><td>Requires supervised model; recommended for benchmark reporting.</td></tr></tbody></table></div></details></div></section>
+</div></div></section>
+
+<footer><div class="container">
+  <div>
+    <div class="f-brand">nirs4all-datasets</div>
+    <p class="f-meta">A citable, reproducible bank of <strong>raw</strong> NIRS reference datasets.
+    Bytes live at their licensed origin / on Dataverse (DOI-pinned, checksum-verified); this catalog
+    serves only descriptors, metrics, and identity cards.</p>
+  </div>
+  <div class="f-links">
+    <a href="index.html">Overview</a>
+    <a href="catalog.html">Catalog</a>
+    <a href="https://github.com/GBeurier/nirs4all-datasets" target="_blank" rel="noopener">Source &amp; issues</a>
+    <a href="https://nirs4all.org" target="_blank" rel="noopener">nirs4all ecosystem</a>
+  </div>
+  <p class="f-note">Built with the nirs4all-datasets static-site generator — pure rendering over committed
+  artifacts. Each dataset retains its own license; cite the dataset DOI and its origin publications.</p>
+</div></footer>
+
+
+
+<div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged chart" aria-hidden="true"><button type="button" class="lb-close" aria-label="Close enlarged chart">×</button><div class="lb-panel"></div></div>
+<script>(function(){var lb=document.getElementById('lb'),p=lb.querySelector('.lb-panel'),b=lb.querySelector('.lb-close'),origin;
+function close(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');p.innerHTML='';if(origin)origin.focus();}
+function open(c){var s=c.querySelector('svg');if(!s)return;origin=c;p.innerHTML=s.outerHTML;lb.classList.add('open');lb.setAttribute('aria-hidden','false');b.focus();}
+document.addEventListener('click',function(e){var c=e.target.closest('.chart');if(c){open(c);return;}if(e.target===lb||e.target.closest('.lb-close'))close();});
+document.addEventListener('keydown',function(e){
+  if(lb.classList.contains('open')){if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){e.preventDefault();b.focus();}return;}
+  var c=e.target.closest('.chart');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(c);}
+});})();</script>
+<dialog id="metric-help-dialog" class="help-dialog" aria-labelledby="metric-help-title" aria-describedby="metric-help-description">
+  <header class="help-dialog-header"><h2 id="metric-help-title"></h2><button type="button" class="help-dialog-close" aria-label="Close help" autofocus>×</button></header>
+  <div class="help-dialog-body">
+    <p id="metric-help-description"></p>
+    <details class="help-documentation"><summary>Read the documentation</summary><section><h3>Access and rights are separate</h3>
+<p>Start with provenance and governance at the top of a card. Provenance links to the original resources and publications. Governance records the license, redistribution conditions and content identity.</p>
+    <p><strong>Open source access</strong> means an open original-source route is recorded. <strong>Restricted redistribution</strong> is the display label for the catalog's private tier: rights are restricted or not cleared for redistribution. It does not mean that the original source is necessarily private.</p>
+    <p><strong>Raw reproducible</strong> identifies a retrieval route. <strong>Assembly incomplete</strong> means raw resources can be available while dataset-specific conversion is missing. The loading example uses <code>retrieve(id, prepare=False)</code> for these raw downloads; it returns resource metadata rather than X/Y arrays. A complete original-source recipe uses <code>get(id)</code>. Two Harvard datasets require explicit guestbook answers.</p>
+    <p><strong>Authorization required</strong> means no open automatic route is recorded. If your project hosts this dataset, use its platform URL and project token. A Dataverse token works only once the canonical data have a configured hosted DOI. <strong>Manual access</strong> requires the original provider's documented steps. Availability labels describe the catalog routes, not a fresh live check of every URL.</p>
+</section><section><h3>Why is PCA on a dataset card?</h3>
+<p>Spectra have many correlated wavelengths. Principal component analysis (PCA) compresses their variation into a few orthogonal directions, called principal components (PCs). It is an exploratory summary of X, calculated without using the target Y.</p>
+    <p><strong>The score plot</strong> places each plotted observation on PC1 and PC2. Nearby dots have similar projections; groups can reveal batches, instruments or natural subpopulations. Axis percentages show explained spectral variance. Large sources are sampled to at most 800 observations. Similar positions in two dimensions do not guarantee similar full spectra; an isolated dot does not prove an acquisition fault.</p>
+    <p><strong>The scree plot</strong> reports spectral variance per component, helping you see whether variation is concentrated in a few dimensions. It is not explained target variance or predictive accuracy. The scree projection and score-plot projection may use different row samples; their percentages need not match.</p>
+    <p><strong>Q / SPE</strong> measures residual variation outside the retained PCA subspace. <strong>Hotelling T²</strong> measures an observation's scaled distance within that subspace; <strong>Mahalanobis H</strong> summarizes PCA-space distance. The displayed p95/median ratios compare the distribution's upper tail with its center, without an absolute rejection threshold.</p>
+    <p>Historical profiles replace missing cells with column medians before PCA, center channels, and use bounded row/component counts. Loadings and distances depend on signal units and preprocessing. Compare compatible sources and inspect the original spectra before acting.</p>
+</section><section><h3>Scores, evidence and missing values</h3>
+<p>Read measured values first. An alert score maps selected metrics to a heuristic 0–1 scale. The display bands are weak below 0.42, medium from 0.42 to below 0.72, and strong from 0.72. They are not universally validated pass/fail thresholds.</p>
+    <p>The radar's center is 0 and its outer ring is 1: outward means a stronger anomaly or heterogeneity signal for that axis. Its table gives values rounded to two decimals and explains each axis. Missing axes are left blank; partial profiles have no filled polygon. The mean profile score averages only available axes and is not an overall quality grade.</p>
+    <p>Diagnostic bars rank possible explanations from heuristic signatures. A score of 0.78 does not mean a 78% causal probability. Evidence coverage is the proportion of required signals available, not confidence in the cause. A dash or “unavailable” means the quantity could not be computed; zero is an actual recorded value.</p>
+    <p>RMS (root mean square distance) and SAM (Spectral Angle Mapper, in radians) use this dataset's mean spectrum as their reference. They do not compare with an independently acquired white or dark reference. Repeated IDs require a documented protocol before within-ID spread can be called technical repeatability.</p>
+    <p>X–Y plots show Pearson correlation within this dataset. They identify linear associations; they are not cross-validated predictions and do not establish causal relationships. Targets, metadata, observation counts and physical sample counts have different meanings.</p>
+</section></details>
+  </div>
+  <div class="help-dialog-footer"><a href="guide.html">Open the full reading guide</a></div>
+</dialog>
+<script>(function(){
+var dialog=document.getElementById('metric-help-dialog');
+if(!dialog||typeof dialog.showModal!=='function')return;
+var title=dialog.querySelector('#metric-help-title'),description=dialog.querySelector('#metric-help-description'),
+    body=dialog.querySelector('.help-dialog-body'),docs=dialog.querySelector('.help-documentation'),origin;
+document.querySelectorAll('.metric-help > summary').forEach(function(trigger){
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls',dialog.id);
+});
+document.addEventListener('click',function(e){
+  var trigger=e.target.closest('.metric-help > summary');
+  if(trigger){
+    e.preventDefault();origin=trigger;
+    title.textContent=trigger.parentElement.dataset.label;
+    description.textContent=trigger.parentElement.querySelector('span').textContent;
+    docs.open=false;dialog.showModal();body.scrollTop=0;return;
+  }
+  if(e.target.closest('.help-dialog-close'))dialog.close();
+  if(e.target===dialog){
+    var rect=dialog.getBoundingClientRect();
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+  }
+});
+dialog.addEventListener('close',function(){if(origin)origin.focus({preventScroll:true});});
+})();</script>
+
+</body>
+</html>

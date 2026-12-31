@@ -37,6 +37,38 @@ pub(crate) fn original_path(local: &Path, name: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// Preserve the provider error and point to the official page for manual access.
+pub(crate) fn request_files(
+    request: &RetrieveRequest,
+    opts: &RetrieveOptions,
+    http: &dyn HttpClient,
+) -> Result<RetrieveResult> {
+    let guidance = || {
+        let entry = &crate::browser::metadata()["datasets"][&request.dataset_id];
+        let page = crate::browser::origin(entry);
+        let local = if request.route.resources.is_empty() {
+            ""
+        } else {
+            " Supply an authorized copy via path for offline preparation."
+        };
+        format!(". Check provider access at {page}.{local}")
+    };
+    let mut result = retrieve_raw(request, opts, http).map_err(|error| match error {
+        Error::Http(message) => Error::Http(format!("{message}{}", guidance())),
+        error => error,
+    })?;
+    for status in &mut result.resources {
+        if let Some(reason) = status
+            .reason
+            .as_mut()
+            .filter(|reason| reason.starts_with("http: "))
+        {
+            reason.push_str(&guidance());
+        }
+    }
+    Ok(result)
+}
+
 /// Return per-resource paths and observed hashes. Verification requires a pinned
 /// digest for every file. An unknown provider inventory cannot be checked offline.
 pub fn originals(
@@ -46,7 +78,7 @@ pub fn originals(
 ) -> Result<RetrieveResult> {
     let req: RetrieveRequest = serde_json::from_value(original_request(id)?)?;
     let Some(local) = &opts.path else {
-        return retrieve_raw(&req, &opts.retrieval, http);
+        return request_files(&req, &opts.retrieval, http);
     };
     if req.route.resources.is_empty() {
         return Err(Error::NotFetchable(format!(

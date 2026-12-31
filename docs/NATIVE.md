@@ -9,14 +9,15 @@ Installing Core alone does not install these bindings.
 
 ## Check the operation first
 
-Version 0.6.0 embeds 330 registered public datasets. In this snapshot:
+Version 0.6.1 embeds 330 registered public datasets. In this snapshot:
 
 | Operation | Declared coverage | What to check |
 | --- | ---: | --- |
 | Discover | 330 datasets | Read the name, license, origin and access policy. |
 | Request originals | 327 datasets | Inspect `original_request`. 307 have direct URLs, 20 use a provider inventory. |
 | Compare with expected digests | 235 datasets | All 1,066 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare a portable table | 33 datasets, 36 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Prepare author originals | 85 datasets, 94 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Open a verified standard copy | 330 datasets, 1,024 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
 The guestbook for the malaria dataset requires manual access. Harvard forage and Fairdata need server-issued
@@ -34,7 +35,7 @@ n4ds originals padua_butter_nir --path ./originals
 n4ds get padua_butter_nir --source X1 --path ./originals --out butter-X1
 ```
 
-For a joined table, supply a directory containing every named CSV. Sixteen source plans join two to four original files using IO. The provenance records matched and unmatched observations for each lookup table.
+For a joined table, supply a directory containing every named CSV. Selected source plans join two to four original files using IO. The provenance records matched and unmatched observations for each lookup table.
 
 For Butter the original must be named `Butter database.xlsx`. A local path disables network access.
 Omit it to use the native cache and the author's origin. Set `--max-total-bytes` to control transfers.
@@ -48,6 +49,31 @@ enumerated at request time.
 instrument to the reference sheet by ID with complete one-to-one coverage. The declared supplementary
 split is documented, with no row allocation. No train/test assignment is fabricated.
 The CSV and its IO roles represent one source. The historical canonical Parquet layout has its own identity.
+
+## Open a local standardized copy
+
+The catalog lists the edition's expected input names, byte lengths and SHA-256 digests.
+It contains no payloads. Obtain the files separately under their original terms.
+
+```sh
+n4ds standard-plan padua_butter_nir --source X1
+n4ds get padua_butter_nir --source X1 --path ./standard-tables --out butter-X1
+```
+
+In this example the folder contains `X1.csv`, `M.csv` and `Y.csv`. The loader checks each file
+before joining the selected spectra to metadata and targets by textual observation ID. It preserves
+leading zeroes and source order. Keyless targets require a curated pairing declaration and exact
+agreement between the metadata and spectra keys in order. Check `target_alignment`,
+`independently_verified_target_ids` and `identity_policy` in the provenance before modelling.
+An observation key used when physical identity is unavailable does not establish sample independence.
+The exported shape follows the measured table. `matches_declared_dimensions` flags disagreements
+with the source descriptor, listed in the [review register](../prototype/DATASETS_TO_REVIEW.md).
+
+Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
+and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
+Access to standardized copies is independent of the ability to recreate them from the originals.
+245 public datasets still require a separately prepared copy for this Rust table workflow.
+There is no automatic call into a Python recipe.
 
 ## Use the same source from each host
 
@@ -106,7 +132,7 @@ Install the owner executables separately. Point `N4M_LIBRARY_PATH` to the Method
 The following commands run locally without Python.
 
 ```sh
-n4ds qualify --spec butter-X1/io.json --preflight n4pf > intrinsic.json
+n4ds qualify --spec butter-X1/io.json --preflight n4pf --card-out butter-card.json > intrinsic.json
 n4ds run --spec prepared/io.json --recipe steps.json --core nirs4all-core-archive \
   --run-id experiment-01 --random-state 42 > result.json
 ```
@@ -118,13 +144,19 @@ the spec and input hashes, IO warnings and the complete Preflight report. Inspec
 protocol, population and each metric's availability. A partial exploratory report can contain valid
 measurements alongside unavailable analyses.
 
+The optional `--card-out` argument creates a new local `nirs4all.datasets.qualification-card.v1`
+file. It retains the training population, partitions, source axes, Preflight assessments, status and
+report digest. It refuses to overwrite an existing file. Local qualification does not replace the
+reviewed historical summaries on public Pages. The [public build](../prototype/README.md#public-pages-build)
+projects the versioned cards, checks the landing chart edition, and audits the output using Rust.
+
 The second command requires an IO dataset and a compatible Core JSON pipeline selected by the caller.
 It passes the recipe through unchanged. Core delegates scheduling and scoring to DAG-ML and operators to
 Methods. It returns the native pipeline result. The synthetic classification example in
 [the integration test](../tests/test_native_table.py) exercises fold predictions. No predictive
 benchmark or ranking is assigned to an arbitrary dataset.
 
-## Generate a catalog card
+## Historical canonical catalog workflow
 
 ```sh
 export NIRS4ALL_DATASETS_CLI=/path/to/n4ds
@@ -150,6 +182,6 @@ card and manifest digests, and the selected series in `qualification_provenance.
 Native evidence retains its own population, protocol and unavailability reasons. Existing published
 cards stay on their recorded protocols until individually regenerated and checked.
 
-Regenerate the embedded inventory with the project environment using
-`python scripts/generate_browser_origin_metadata.py`. The generator records the public recipe declarations
+Regenerate the embedded inventory with the standalone Rust tool using
+`cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml --`. The generator records the public recipe declarations
 through an offline collector. Check drift with `--check`. The artifact contains metadata only.

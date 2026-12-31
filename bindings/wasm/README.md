@@ -25,7 +25,23 @@ per-source applicability. `resolveBrowserPlan(id, sourceId)` names the original
 resources for a supported source. The host downloads only those resources, then
 passes `{name, bytes: Uint8Array}` inputs to `prepareBrowserDataset(planJson, files)`.
 Pass its `files`, `record_sets` and unchanged `spec` to IO's `assembleDataset`.
-No network, filesystem, inference, numerical method or upload is executed here.
+The host controls network access, storage and upload. For a provider inventory such as Mendeley,
+resolve the exact filenames at the versioned provider locator or use local originals. A resource
+with a null URL has no direct download link.
+
+An alternative local input is a reviewed set of standard tables. Inspect the resource names,
+sizes and digests before selecting files. The Rust owner verifies them again during preparation.
+
+```js
+const id = "padua_butter_nir";
+const plan = JSON.parse(wasm.standardPlan(id, "X1"));
+const files = await Promise.all(plan.resources.map(async ({ name }) => ({
+  name, bytes: new Uint8Array(await selectedFiles.get(name).arrayBuffer())
+})));
+const prepared = wasm.prepareStandardTables(id, "X1", files);
+```
+
+Here `selectedFiles` is a host-provided map of names to browser File objects.
 
 `getTable(id, sourceId, bytes)` combines resolution and preparation for a single
 original. Use `prepareBrowserDataset` with every named resource from the plan
@@ -41,9 +57,10 @@ or rows missing every spectral value. The `public-joined-table-v1`
 profile uses IO to join one spectral table to its declared UTF-8 CSV lookups
 by key with many-to-one cardinality. It retains spectral row order and reports
 lookup coverage in provenance. The recipe controls whether unmatched
-observations are allowed. Multisource recipes, duplicate-record aggregation,
-other lookup encodings, archives and native partition projections carry
-explicit unsupported reasons. CORS and provider reachability depend on the
+observations are allowed. Select one source at a time. Named recipes also cover
+EcoSIS duplicate groups, native Raman grids, measured CSV files, Dryad archives and
+Mendeley workbooks. The catalog gives an explicit reason for unsupported origin
+preparation. CORS and provider reachability depend on the
 individual origin.
 
 Supported routes include selected EcoSIS recipes and the
@@ -61,7 +78,7 @@ checksums apply only to the historical canonical files. The original-source
 profile records `canonical_identity_claimed` as false.
 
 Check the public metadata projection in the installed project environment with
-`python scripts/generate_browser_origin_metadata.py --check` from the root.
+`cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check` from the root.
 After building, `python3 scripts/stage_wasm_package.py bindings/wasm/pkg-web`
 stages the exact locked Rust license closure. The release workflow does the same
 for `pkg-node` before packing; generated legal files are part of the distribution.

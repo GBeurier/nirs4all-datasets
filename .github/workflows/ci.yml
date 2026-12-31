@@ -25,6 +25,10 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features
+      - name: Check embedded public origin metadata
+        run: |
+          cargo test --locked --manifest-path scripts/native-catalog/Cargo.toml
+          cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
       - name: Build core (no default features)
         run: cargo build -p nirs4all-datasets-core --no-default-features
 
@@ -103,8 +107,6 @@ jobs:
         run: |
           uv venv --clear
           uv pip install --no-sources -e ".[dev,io]"
-      - name: Check embedded public origin metadata
-        run: uv run --no-sync python scripts/generate_browser_origin_metadata.py --check
       - name: Ruff
         run: uv run --no-sync ruff check .
       - name: Mypy

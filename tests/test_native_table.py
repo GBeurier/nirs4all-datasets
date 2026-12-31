@@ -17,7 +17,7 @@ from nirs4all_datasets.public_pull import ecosis
 from nirs4all_datasets.schema import DatasetDescriptor
 
 CANOPY = "canopy_treatment_2009_2016_to_cedar_ecosis"
-UNSUPPORTED = "ecosis_nasa_fft_project_leaf_reflectance_morphology_and_bioche_reflectance_nirs"
+UNSUPPORTED = "beverage_stains"
 NAME = "e244_multispec_raw_data.csv"
 CSV = (
     b"Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\n"
@@ -42,7 +42,7 @@ def test_catalog_exposes_supported_sources_and_refusals() -> None:
     assert source["status"] == "supported"
     assert source["resources"][0]["name"] == NAME
     unsupported = datasets[UNSUPPORTED]["sources"][0]
-    assert unsupported["status"] == "unsupported" and "duplicate_policy" in unsupported["reason"]
+    assert unsupported["status"] == "unsupported" and "not implemented" in unsupported["reason"]
 
 
 def test_export_csv_preserves_roles_identity_and_observed_hashes(original: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,7 +150,7 @@ def test_refusals_do_not_fetch_or_overwrite(original: Path, tmp_path: Path) -> N
         native.get("missing-dataset", path=original)
     with pytest.raises(ValueError, match="unknown source"):
         native.get(CANOPY, source_id="unknown", path=original)
-    with pytest.raises(ValueError, match="duplicate_policy"):
+    with pytest.raises(ValueError, match="not implemented"):
         native.get(UNSUPPORTED, source_id="X", path=original)
     with pytest.raises(ValueError, match=NAME):
         native.export_csv(CANOPY, out, path=tmp_path / "wrong.csv")

@@ -60,6 +60,12 @@ assert(catalog.datasets.every(item => item.tier === "public"));
 const butter = catalog.datasets.find(item => item.id === "padua_butter_nir");
 assert.strictEqual(butter.sources.filter(s => s.status === "supported").length, 4);
 assert.strictEqual(butter.original_request.route.resources[0].sha256.length, 64);
+const local = JSON.parse(wasm.standardPlan(butter.id, "X2"));
+assert.deepStrictEqual(local.resources.map(file => file.name).sort(), ["M.csv", "X2.csv", "Y.csv"]);
+assert(local.resources.every(file => file.size_bytes > 0 && file.sha256.length === 64));
+assert.throws(() => wasm.prepareStandardTables(butter.id, "X2",
+  local.resources.map(file => ({name: file.name, bytes: new Uint8Array([0])}))), /checksum mismatch/);
+assert.throws(() => wasm.standardPlan(butter.id, "other"), /unknown source/);
 assert.throws(() => wasm.getTable(butter.id, "X2", new Uint8Array([0])), /checksum mismatch/);
 const manual = catalog.datasets.find(item => item.access === "manual");
 assert.strictEqual(manual.original_request, null);

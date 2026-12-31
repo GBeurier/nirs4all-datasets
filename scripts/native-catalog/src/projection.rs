@@ -1,0 +1,1041 @@
+// SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
+//! Public Pages data assembled from the versioned registry and reviewed display metadata.
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    fs,
+    path::Path,
+};
+
+use regex::Regex;
+use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const SPECTRAL: &[&str] = &["curve", "score_plot", "xy"];
+
+fn read(path: &Path) -> Result<Value> {
+    let bytes = fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(serde_json::from_slice(&bytes).map_err(|error| format!("{}: {error}", path.display()))?)
+}
+
+fn object(value: &Value) -> Result<&Map<String, Value>> {
+    value
+        .as_object()
+        .ok_or_else(|| "expected a JSON object".into())
+}
+
+fn list(value: &Value) -> &[Value] {
+    value.as_array().map(Vec::as_slice).unwrap_or_default()
+}
+
+fn items(value: &Value) -> impl Iterator<Item = (&String, &Value)> {
+    value.as_object().into_iter().flatten()
+}
+
+fn truth(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(flag) => *flag,
+        Value::Number(number) => number.as_f64() != Some(0.0),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(values) => !values.is_empty(),
+        Value::Object(values) => !values.is_empty(),
+    }
+}
+
+fn first<'a>(left: &'a Value, right: &'a Value) -> &'a Value {
+    if truth(left) {
+        left
+    } else {
+        right
+    }
+}
+
+fn required_text<'a>(value: &'a Value, field: &str) -> Result<&'a str> {
+    value[field]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| format!("missing {field}").into())
+}
+
+fn integer(value: &Value) -> Result<u64> {
+    value
+        .as_u64()
+        .or_else(|| value.as_str().and_then(|s| s.parse().ok()))
+        .ok_or_else(|| format!("expected a nonnegative integer, got {value}").into())
+}
+
+fn select(value: &Value, fields: &[&str]) -> Map<String, Value> {
+    fields
+        .iter()
+        .filter_map(|&key| value.get(key).map(|field| (key.to_owned(), field.clone())))
+        .collect()
+}
+
+fn remove(value: &mut Value, fields: &[&str]) {
+    if let Some(fields_map) = value.as_object_mut() {
+        for field in fields {
+            fields_map.shift_remove(*field);
+        }
+    }
+}
+
+fn sha(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+// Reviewed edition digests use sorted keys and Python's compact JSON float
+// spelling. Output JSON keeps source order because it drives UI ordering.
+fn canonical_json(value: &Value, out: &mut String) -> Result<()> {
+    match value {
+        Value::Object(object) => {
+            out.push('{');
+            for (index, (key, value)) in object
+                .iter()
+                .collect::<BTreeMap<_, _>>()
+                .into_iter()
+                .enumerate()
+            {
+                if index != 0 {
+                    out.push(',');
+                }
+                out.push_str(&serde_json::to_string(key)?);
+                out.push(':');
+                canonical_json(value, out)?;
+            }
+            out.push('}');
+        }
+        Value::Array(values) => {
+            out.push('[');
+            for (index, value) in values.iter().enumerate() {
+                if index != 0 {
+                    out.push(',');
+                }
+                canonical_json(value, out)?;
+            }
+            out.push(']');
+        }
+        Value::Number(number) if number.is_f64() => {
+            let text = number.to_string();
+            if let Some((mantissa, exponent)) = text.split_once('e') {
+                let exponent: i32 = exponent.parse()?;
+                out.push_str(&format!("{mantissa}e{exponent:+03}"));
+            } else if let Some(digits) = text
+                .strip_prefix("0.0000")
+                .filter(|digits| digits.starts_with(|digit: char| matches!(digit, '1'..='9')))
+            {
+                write_small_float(out, "", digits);
+            } else if let Some(digits) = text
+                .strip_prefix("-0.0000")
+                .filter(|digits| digits.starts_with(|digit: char| matches!(digit, '1'..='9')))
+            {
+                write_small_float(out, "-", digits);
+            } else {
+                out.push_str(&text);
+            }
+        }
+        value => out.push_str(&serde_json::to_string(value)?),
+    }
+    Ok(())
+}
+
+fn write_small_float(out: &mut String, sign: &str, digits: &str) {
+    let (leading, trailing) = digits.split_at(1);
+    out.push_str(sign);
+    out.push_str(leading);
+    if !trailing.is_empty() {
+        out.push('.');
+        out.push_str(trailing);
+    }
+    out.push_str("e-05");
+}
+
+fn edition(value: &Value) -> Result<String> {
+    let mut text = String::new();
+    canonical_json(value, &mut text)?;
+    Ok(sha(text.as_bytes()))
+}
+
+fn check_and_write(path: &Path, bytes: &[u8], private: &Regex) -> Result<()> {
+    if private.is_match(std::str::from_utf8(bytes)?) {
+        return Err(format!("check public metadata in {}", path.display()).into());
+    }
+    fs::write(path, bytes)?;
+    Ok(())
+}
+
+fn write_json(path: &Path, value: &Value, private: &Regex) -> Result<()> {
+    check_and_write(path, &serde_json::to_vec(value)?, private)
+}
+
+fn project_statistics(spectral: &mut Value, tier: &Value, access: &str) {
+    let scores = &spectral["score_plot"];
+    if truth(scores) && (tier == "private" || access == "private") {
+        let mut aggregate = select(scores, &["explained_variance_ratio"]);
+        if access != "private" && scores["grid"] == 32 && scores["projected"].is_i64() {
+            let cells = list(&scores["points"])
+                .iter()
+                .filter(|cell| cell["count"].as_i64().is_some_and(|count| count > 1))
+                .map(|cell| Value::Object(select(cell, &["x", "y", "count"])))
+                .collect::<Vec<_>>();
+            if !cells.is_empty() {
+                aggregate.insert("grid".into(), scores["grid"].clone());
+                aggregate.insert("projected".into(), scores["projected"].clone());
+                aggregate.insert("points".into(), json!(cells));
+            }
+        }
+        spectral["score_plot"] = Value::Object(aggregate);
+    }
+    if access == "private" {
+        if let Some(profile) = spectral.get_mut("profile") {
+            remove(profile, &["diagnostics"]);
+        }
+        if truth(&spectral["curve"]) {
+            spectral["curve"] = Value::Object(select(
+                &spectral["curve"],
+                &[
+                    "axis",
+                    "mean",
+                    "median",
+                    "q05",
+                    "q25",
+                    "q75",
+                    "q95",
+                    "relative",
+                    "nativeAxis",
+                ],
+            ));
+        }
+    }
+}
+
+fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -> Result<()> {
+    if let Some(sources) = card.get_mut("sources").and_then(Value::as_array_mut) {
+        for source in sources {
+            if truth(&source["spectral"]) {
+                project_statistics(&mut source["spectral"], tier, access);
+            }
+            if access == "private" {
+                remove(source, &["assets", "warnings"]);
+            }
+        }
+    }
+    if access == "private" {
+        remove(
+            card,
+            &["curation", "variable_join_key", "assets", "warnings"],
+        );
+        if let Some(alignment) = card.get_mut("alignment") {
+            remove(
+                alignment,
+                &["identity", "repetition_semantics", "source_coverage"],
+            );
+        }
+    }
+    if let Some(variables) = card.get_mut("variables").and_then(Value::as_array_mut) {
+        for variable in variables {
+            if access == "private" {
+                remove(
+                    variable,
+                    &[
+                        "assets",
+                        "classes",
+                        "class_stats",
+                        "normalization",
+                        "warnings",
+                    ],
+                );
+            }
+            if let Some(stats) = variable.get_mut("stats") {
+                if access == "private"
+                    || private.is_match(&serde_json::to_string(&stats["top_classes"])?)
+                {
+                    remove(stats, &["top_classes"]);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn project_descriptor(descriptor: &mut Value, access: &str) {
+    if let Some(reproducibility) = descriptor.get_mut("reproducibility") {
+        remove(reproducibility, &["source_script_references"]);
+    }
+    if access == "private" {
+        remove(descriptor, &["ids"]);
+        if let Some(variables) = descriptor
+            .get_mut("variables")
+            .and_then(Value::as_array_mut)
+        {
+            for variable in variables {
+                remove(variable, &["classes"]);
+            }
+        }
+    }
+}
+
+fn apply_display(slug: &str, card: &mut Value, display: &Value, study: &Value) -> Result<()> {
+    if ["blocks", "modes", "images"]
+        .iter()
+        .any(|key| display.get(key).is_some())
+        && (!truth(study) || display["study"] != edition(study)?)
+    {
+        return Err(format!("review display summaries for the new study edition of {slug}").into());
+    }
+    if display.get("blocks").is_some() && truth(card) {
+        return Err(format!("{slug} has a new card; review the selected blocks").into());
+    }
+    if let Some(digest) = display.get("card") {
+        if *digest != edition(card)? {
+            return Err(
+                format!("refresh display summaries for the new card edition of {slug}").into(),
+            );
+        }
+        for (id, patch) in items(&display["sources"]) {
+            let sources = card["sources"]
+                .as_array_mut()
+                .ok_or("missing card sources")?;
+            let source = sources
+                .iter_mut()
+                .find(|source| source["source_id"] == id.as_str())
+                .ok_or_else(|| format!("{slug} display refers to unknown source {id}"))?;
+            source["spectral"]
+                .as_object_mut()
+                .ok_or("missing spectral metadata")?
+                .extend(select(patch, SPECTRAL));
+        }
+        for (name, histogram) in items(&display["targets"]) {
+            let variables = card["variables"]
+                .as_array_mut()
+                .ok_or("missing card variables")?;
+            let target = variables
+                .iter_mut()
+                .find(|variable| variable["role"] == "target" && variable["name"] == name.as_str())
+                .ok_or_else(|| format!("{slug} display refers to unknown target {name}"))?;
+            target["histogram"] = histogram.clone();
+        }
+    }
+    Ok(())
+}
+
+fn copy_images(
+    root: &Path,
+    out: &Path,
+    slug: &str,
+    display: &Value,
+    sources: &[Value],
+) -> Result<()> {
+    let images = object(&display["images"])?;
+    let manifest = object(&display["image_files"])?;
+    let mut seen = BTreeSet::new();
+    for (index, (id, image)) in images.iter().enumerate() {
+        if !sources
+            .iter()
+            .any(|source| source["source_id"] == id.as_str())
+        {
+            return Err(format!("{slug} has an unbound preview").into());
+        }
+        let paths = std::iter::once(&image["composite"])
+            .chain(image["planes"].as_array().ok_or("missing preview planes")?);
+        for (panel, path) in paths.enumerate() {
+            let name = format!("{slug}-scene-{index}-{panel}.png");
+            if path != &format!("data/{name}") {
+                return Err(format!("{slug} has an unexpected preview path").into());
+            }
+            let image_path = root.join("catalog/display/images").join(&name);
+            if !fs::symlink_metadata(&image_path)?.file_type().is_file() {
+                return Err(format!("{slug} preview is not a regular file").into());
+            }
+            let bytes = fs::read(image_path)?;
+            let valid_png = bytes.len() >= 33
+                && bytes.starts_with(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR")
+                && [16, 20].iter().all(|index| {
+                    let dimension =
+                        u32::from_be_bytes(bytes[*index..index + 4].try_into().unwrap());
+                    (1..=200).contains(&dimension)
+                })
+                && bytes[24] == 8
+                && matches!(bytes[25], 4 | 6);
+            if !valid_png || manifest.get(&name).and_then(Value::as_str) != Some(&sha(&bytes)) {
+                return Err(format!("{slug} has an unexpected preview for {name}").into());
+            }
+            fs::write(out.join(&name), bytes)?;
+            seen.insert(name);
+        }
+    }
+    if seen.len() != manifest.len() {
+        return Err(format!("{slug} has an inconsistent preview manifest").into());
+    }
+    Ok(())
+}
+
+fn access_info(
+    entry: &Value,
+    index: &Value,
+    study: &Value,
+    review: &Value,
+    available: bool,
+) -> Value {
+    let plan = &index["retrieval"];
+    let routes = list(&plan["routes"]);
+    let recipe = routes
+        .iter()
+        .find(|route| route["id"] == "public_origin_recipe" && route["method"] == "delegate");
+    let local = index["descriptor"]["tier"] == "public" && available;
+    let raw_routes =
+        if !truth(&study["dataset"]) && truth(&study["raw_count"]) && study["id"] == entry["id"] {
+            std::slice::from_ref(&study["route"])
+        } else {
+            routes
+        };
+    let open = raw_routes.iter().any(|route| {
+        route["method"] == "raw_retrieve"
+            && route.get("access").is_none_or(|value| value == "open")
+            && route.get("automated_download_allowed").is_none_or(truth)
+    });
+    let study_access = entry["access"].as_str().unwrap_or_default();
+    let (mode, action) = if matches!(study_access, "Duplicate" | "Embargo" | "Withdrawn") {
+        ("archive", study_access)
+    } else if plan["status"] == "token_required" {
+        ("private", "Token")
+    } else if review["originReview"] == "restricted" {
+        ("private", "Provider")
+    } else if study_access == "Request access" {
+        ("external", "Request")
+    } else if let Some(route) = recipe {
+        if local
+            && plan["status"] == "raw_reproducible"
+            && truth(&plan["public_retrievable"])
+            && route["access"] == "open"
+            && truth(&route["automated_download_allowed"])
+        {
+            ("direct", "Recipe")
+        } else if plan["status"] == "manual_only" {
+            ("external", "Guestbook")
+        } else {
+            ("external", "Provider")
+        }
+    } else if !local && open {
+        ("external", "Files")
+    } else {
+        ("external", "Provider")
+    };
+    json!({
+        "access": action, "accessMode": mode, "localRecipe": local && matches!(mode, "direct" | "external"),
+        "recipeVersion": recipe.map(|route| &route["canonicalization"]["recipe_version"]),
+    })
+}
+
+fn catalog_entries(bank: &Value, studies: &[Value]) -> Result<Map<String, Value>> {
+    let mut entries = Map::new();
+    for entry in bank["datasets"]
+        .as_array()
+        .ok_or("missing catalog entries")?
+    {
+        let slug = required_text(entry, "id")?;
+        if entries.insert(slug.into(), entry.clone()).is_some() {
+            return Err(format!("duplicate catalog identifier {slug}").into());
+        }
+    }
+    for study in studies {
+        let sid = required_text(study, "id")?;
+        let slug = study["dataset"].as_str().unwrap_or_default();
+        let entry = if slug.is_empty() {
+            if entries.contains_key(sid) {
+                continue;
+            }
+            entries.entry(sid.to_owned()).or_insert_with(|| json!({
+                "id": sid, "name": study["title"], "tier": "private",
+                "domain": study["domain"], "spectro_family": study["technique"],
+                "n_sources": if truth(&study["blocks"]) { &study["blocks"] } else { &Value::Null },
+            }))
+        } else if let Some(entry) = entries.get_mut(slug) {
+            if entry["tier"] == "anonymized" {
+                continue;
+            }
+            entry
+        } else {
+            continue;
+        };
+        entry["study_id"] = study["id"].clone();
+        entry["access"] = study["access"].clone();
+    }
+    Ok(entries)
+}
+
+fn validated_availability(value: &Value) -> Result<()> {
+    if object(value)?.len() != 2
+        || !value["originals"].is_boolean()
+        || !value["sources"].as_array().is_some_and(|sources| {
+            sources
+                .iter()
+                .all(|source| source.as_str().is_some_and(|s| !s.is_empty()))
+        })
+    {
+        return Err("invalid native availability".into());
+    }
+    Ok(())
+}
+
+fn image_credit(
+    tier: &Value,
+    access: &str,
+    study: &Value,
+    descriptor: &Value,
+    review: &Value,
+) -> Result<Value> {
+    let declared = first(
+        &study["source_license"],
+        &descriptor["governance"]["license"],
+    );
+    let url = study["url"].as_str().unwrap_or_default();
+    let host = url
+        .split_once("://")
+        .filter(|(scheme, _)| matches!(*scheme, "http" | "https"))
+        .map(|(_, rest)| rest.split(['/', '?', '#']).next().unwrap_or_default())
+        .filter(|host| !host.is_empty() && !host.contains(['@', ' ']));
+    if tier == "private"
+        || access == "private"
+        || review["originLicense"] != "CC-BY-4.0"
+        || declared != "CC-BY-4.0"
+        || !truth(&study["title"])
+        || host.is_none()
+    {
+        return Err("unauthorized spatial preview".into());
+    }
+    Ok(json!({"title":study["title"], "url":study["url"]}))
+}
+
+fn signal_status(
+    blocks: &[Value],
+    visible: usize,
+    descriptor: &Value,
+    selected: bool,
+) -> &'static str {
+    if selected {
+        "Selected blocks"
+    } else if blocks.is_empty() {
+        if truth(descriptor) {
+            "Descriptor only"
+        } else {
+            "Source record"
+        }
+    } else if visible == blocks.len() {
+        "All sources"
+    } else if visible != 0 {
+        "Some sources"
+    } else if blocks.iter().all(|block| {
+        block["spectral"]["profile"]["integrity"]["finite_ratio"].as_f64() == Some(0.0)
+    }) {
+        "No finite signal"
+    } else {
+        "No curve in review"
+    }
+}
+
+pub fn project(root: &Path, out: &Path) -> Result<()> {
+    fs::create_dir_all(out)?;
+    if !fs::symlink_metadata(out)?.file_type().is_dir() || fs::read_dir(out)?.next().is_some() {
+        return Err("public data destination must be an empty directory".into());
+    }
+    let private = Regex::new(
+        r"(?i)[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|mailto:|/(?:home|Users|mnt)/|[A-Za-z]:\\\\|\.claims\.gz",
+    )?;
+    let identifier = Regex::new(r"\A[A-Za-z0-9_-]+\z")?;
+    let catalog = root.join("catalog");
+    let display_dir = catalog.join("display");
+    let registry = read(&catalog.join("studies.json"))?;
+    let bank: Value = yaml_serde::from_str(&fs::read_to_string(catalog.join("datasets.yaml"))?)?;
+    let index = read(&catalog.join("index.json"))?;
+    let metadata = read(&display_dir.join("coverage.json"))?;
+    let displays = read(&display_dir.join("summaries.json"))?;
+    let availability = read(&display_dir.join("native.json"))?;
+    let withheld = catalog.join("withheld.yaml");
+    let held: BTreeSet<String> = if withheld.is_file() {
+        yaml_serde::from_str::<Option<_>>(&fs::read_to_string(withheld)?)?.unwrap_or_default()
+    } else {
+        BTreeSet::new()
+    };
+    let measured = read(&root.join("src/nirs4all_datasets/public_pull/measured.json"))?;
+    let metric_inventory = read(&root.join("src/nirs4all_datasets/qualify/metric_inventory.json"))?;
+    let help: Value = serde_json::from_str(include_str!("../metric-help.json"))?;
+    let study_rows = registry["studies"].as_array().ok_or("missing studies")?;
+    let mut studies = BTreeMap::new();
+    for study in study_rows {
+        let sid = required_text(study, "id")?;
+        if !identifier.is_match(sid) || studies.insert(sid, study).is_some() {
+            return Err(format!("invalid or duplicate study identifier {sid}").into());
+        }
+    }
+
+    let entries = catalog_entries(&bank, study_rows)?;
+    let records = object(&metadata["records"])?;
+    if metadata["date"] != registry["as_of"]
+        || entries
+            .keys()
+            .filter(|id| !held.contains(*id))
+            .collect::<BTreeSet<_>>()
+            != records.keys().collect::<BTreeSet<_>>()
+        || object(&displays)?
+            .keys()
+            .chain(object(&availability)?.keys())
+            .any(|id| !records.contains_key(id))
+    {
+        return Err("refresh the reviewed catalog statistics".into());
+    }
+    let fields = object(&metadata["fields"])?;
+    let mut coverage_by_field = Map::new();
+    let mut counts = Map::new();
+    let mut historical = 0;
+    let mut gained = 0;
+    let mut added = 0;
+    let mut conflicts = 0;
+    let mut documented = 0;
+    let mut rows = Vec::new();
+    let mut seen_studies = BTreeSet::new();
+
+    for (slug, entry) in entries {
+        if held.contains(&slug) {
+            if truth(&entry["has_card"]) {
+                return Err(format!("{slug} has a new card; reassess the catalog hold").into());
+            }
+            continue;
+        }
+        if !identifier.is_match(&slug) || matches!(slug.as_str(), "audit" | "catalog" | "landing") {
+            return Err(format!("invalid public record identifier {slug}").into());
+        }
+        if !matches!(entry["tier"].as_str(), Some("public" | "private"))
+            || truth(&entry["is_stale"])
+        {
+            return Err(format!("{slug} has an unsupported tier or stale catalog metadata").into());
+        }
+        let sid = entry["study_id"].as_str();
+        let null = Value::Null;
+        let study = if let Some(sid) = sid {
+            if !seen_studies.insert(sid.to_owned()) {
+                return Err(format!("duplicate public study identifier {sid}").into());
+            }
+            studies.get(sid).copied().ok_or("missing study binding")?
+        } else {
+            historical += 1;
+            &null
+        };
+        let empty = json!({});
+        let study = if study.is_null() { &empty } else { study };
+        let review = &records[&slug];
+        let info = &review["review"];
+        let display = &displays[&slug];
+        let resolved = &index["datasets"][&slug];
+        let native = availability.get(&slug);
+        if let Some(native) = native {
+            validated_availability(native)?;
+        }
+
+        let datasets = root.join("datasets").join(&slug);
+        let mut card = if truth(&entry["has_card"]) {
+            let path = datasets.join("card.json");
+            if !fs::symlink_metadata(&path)?.file_type().is_file() {
+                return Err(format!("{slug} card is not a regular file").into());
+            }
+            read(&path)?
+        } else {
+            json!({})
+        };
+        let mut descriptor = resolved["descriptor"].clone();
+        if truth(&descriptor)
+            && !truth(&card)
+            && descriptor["reproducibility"]["qualification_status"] != "not_run"
+        {
+            return Err(format!("{slug} has no qualification card or documented reason").into());
+        }
+        if descriptor["tier"] == "anonymized"
+            || card["identity"]["tier"] == "anonymized"
+            || card["governance"]["tier"] == "anonymized"
+        {
+            return Err(format!("{slug} has an anonymized descriptor or card").into());
+        }
+        let access = access_info(&entry, resolved, study, review, native.is_some());
+        let access_mode = required_text(&access, "accessMode")?;
+        let tier = if truth(resolved) {
+            &entry["tier"]
+        } else {
+            &null
+        };
+        let original_sources = list(&card["sources"]);
+        let declared_channels = &entry["n_features_total"];
+        let total_channels = if !original_sources.is_empty()
+            && original_sources
+                .iter()
+                .all(|source| !source["n_variables"].is_null())
+        {
+            json!(original_sources
+                .iter()
+                .map(|source| integer(&source["n_variables"]))
+                .collect::<Result<Vec<_>>>()?
+                .into_iter()
+                .sum::<u64>())
+        } else {
+            declared_channels.clone()
+        };
+
+        apply_display(&slug, &mut card, display, study)?;
+        project_card(&mut card, tier, access_mode, &private)?;
+        project_descriptor(&mut descriptor, access_mode);
+        let mut visual = display["blocks"].clone();
+        let selected = truth(&visual) && !truth(&card);
+        if let Some(sources) = visual.as_array_mut() {
+            for source in sources {
+                project_statistics(&mut source["spectral"], tier, access_mode);
+            }
+        }
+        let sources = if selected {
+            list(&visual)
+        } else {
+            list(&card["sources"])
+        };
+        let modes = &display["modes"];
+        let (images, credit) = if display.get("images").is_some() {
+            let credit = image_credit(tier, access_mode, study, &descriptor, review)?;
+            copy_images(root, out, &slug, display, sources)?;
+            (&display["images"], credit)
+        } else {
+            (&empty, null.clone())
+        };
+
+        let mut covered = Map::new();
+        let mut conflict_fields = Vec::new();
+        let mut gained_field = false;
+        for field in fields.keys() {
+            let state = review["coverage"].get(field).unwrap_or(&Value::Null);
+            let state = state.as_str().unwrap_or("not_extracted");
+            covered.insert(field.clone(), json!(state));
+            let distribution = coverage_by_field
+                .entry(field.clone())
+                .or_insert_with(|| json!({}));
+            increment(
+                distribution
+                    .as_object_mut()
+                    .ok_or("invalid coverage distribution")?,
+                state,
+            );
+            match state {
+                "conflict" => {
+                    conflicts += 1;
+                    conflict_fields.push(field);
+                }
+                "added" => {
+                    gained_field = true;
+                    added += 1;
+                    documented += 1;
+                }
+                "prior" | "revisited" => documented += 1,
+                _ => {}
+            }
+        }
+        gained += usize::from(gained_field);
+
+        let papers = &first(&study["review"], &registry["historical"][&slug])["papers"];
+        if papers.is_null() {
+            return Err(format!("{slug} has no documentary papers field").into());
+        }
+        let recipes = if entry["tier"] == "public" {
+            list(&measured[&slug]["files"]).iter().map(|file| json!({
+                "file_name": file["filename"], "size": file["size"], "sha256": file["sha256"],
+            })).collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+
+        let row = catalog_row(
+            CatalogRow {
+                slug: &slug,
+                entry: &entry,
+                card: &card,
+                descriptor: &descriptor,
+                study,
+                review,
+                access: &access,
+                tier,
+                total_channels: &total_channels,
+                sources,
+                selected,
+                modes,
+                images,
+                credit,
+                conflict_fields: &conflict_fields,
+            },
+            &mut counts,
+        )?;
+        let mut detail = json!({
+            "card": card, "supplement": truth(display) && !truth(modes), "modes": modes,
+            "images": images, "visualSources": if selected { &visual } else { &null },
+            "descriptor": descriptor, "retrieval": resolved["retrieval"], "recipeFiles": recipes,
+            "study": study, "review": info, "references": [], "coverage": covered, "facts": {},
+            "experiments": {}, "limitations": null, "papers": papers, "blocks": [], "science": {},
+        });
+        if let Some(native) = native {
+            detail["native"] = native.clone();
+        }
+        write_json(&out.join(format!("{slug}.json")), &detail, &private)?;
+        if tier == "public" {
+            if truth(&card) {
+                write_json(&out.join(format!("{slug}.card.json")), &card, &private)?;
+            }
+            let source = datasets.join("croissant.json");
+            if source.is_file() {
+                if !fs::symlink_metadata(&source)?.file_type().is_file() {
+                    return Err(format!("{slug} Croissant metadata is not a regular file").into());
+                }
+                check_and_write(
+                    &out.join(format!("{slug}.croissant.json")),
+                    &fs::read(source)?,
+                    &private,
+                )?;
+            }
+        }
+        rows.push(row);
+    }
+    write_json(&out.join("catalog.json"), &json!(rows), &private)?;
+    write_json(
+        &out.join("audit.json"),
+        &json!({
+            "totals": {"historical": historical, "recent": studies.len(), "conflicts": conflicts,
+                "documented": documented, "added": added, "gained": gained, "registry": metadata["registry"], "tasks": 0},
+            "inventory": null, "fields": fields, "coverage": coverage_by_field, "counts": counts,
+            "metrics": metric_inventory["metrics"], "help": help,
+            "date": registry["as_of"], "public": true, "policy": null,
+        }),
+        &private,
+    )?;
+    Ok(())
+}
+
+fn increment(counts: &mut Map<String, Value>, key: &str) {
+    let number = counts.entry(key.to_owned()).or_insert(json!(0));
+    *number = json!(number.as_u64().unwrap_or_default() + 1);
+}
+
+struct CatalogRow<'a> {
+    slug: &'a str,
+    entry: &'a Value,
+    card: &'a Value,
+    descriptor: &'a Value,
+    study: &'a Value,
+    review: &'a Value,
+    access: &'a Value,
+    tier: &'a Value,
+    total_channels: &'a Value,
+    sources: &'a [Value],
+    selected: bool,
+    modes: &'a Value,
+    images: &'a Value,
+    credit: Value,
+    conflict_fields: &'a [&'a String],
+}
+
+fn catalog_row(input: CatalogRow<'_>, counts: &mut Map<String, Value>) -> Result<Value> {
+    let CatalogRow {
+        slug,
+        entry,
+        card,
+        descriptor,
+        study,
+        review,
+        access,
+        tier,
+        total_channels,
+        sources,
+        selected,
+        modes,
+        images,
+        credit,
+        conflict_fields,
+    } = input;
+    let info = &review["review"];
+    let profiled = sources
+        .iter()
+        .filter(|source| {
+            list(&source["spectral"]["curve"]["median"])
+                .iter()
+                .any(|value| !value.is_null())
+        })
+        .collect::<Vec<_>>();
+    let variables = list(&card["variables"]);
+    let histograms = variables
+        .iter()
+        .filter(|v| v["role"] == "target" && truth(&v["histogram"]))
+        .count();
+    let pca = sources
+        .iter()
+        .filter(|s| truth(&s["spectral"]["score_plot"]["points"]))
+        .count();
+    let correlations = sources
+        .iter()
+        .map(|s| list(&s["spectral"]["xy"]).len())
+        .sum::<usize>();
+    let conflicts = integer(&info["conflicts"])?;
+    let features = [
+        ("Spatial image", truth(images)),
+        (
+            "Observation count",
+            truth(&card["alignment"]["n_observations_total"]),
+        ),
+        ("Structured descriptor", !tier.is_null()),
+        ("Identity card", truth(card)),
+        ("Sample count", !entry["n_samples"].is_null()),
+        ("At least one target", truth(&entry["n_targets"])),
+        ("Supplied split", truth(&entry["has_split"])),
+        ("Quantile curve", !profiled.is_empty()),
+        ("Calculated modes", truth(modes)),
+        ("Target histogram", histograms != 0),
+        (
+            "Spectral profile",
+            sources.iter().any(|s| truth(&s["spectral"]["profile"])),
+        ),
+        ("PCA scores", pca != 0),
+        ("Channel correlations", correlations != 0),
+        ("Documentary conflict", conflicts != 0),
+        ("Multiple sources", sources.len() > 1),
+    ]
+    .into_iter()
+    .filter_map(|(name, available)| available.then_some(name))
+    .collect::<Vec<_>>();
+    for label in &features {
+        increment(counts, label);
+    }
+
+    let null = Value::Null;
+    let descriptor_sources = list(&descriptor["sources"]);
+    let available = if sources.is_empty() {
+        descriptor_sources
+    } else {
+        sources
+    };
+    let source = profiled
+        .first()
+        .copied()
+        .or_else(|| available.first())
+        .unwrap_or(&null);
+    let observations = if selected {
+        &null
+    } else if truth(card) {
+        &card["alignment"]["n_observations_total"]
+    } else if available.len() == 1 {
+        &source["n_observations"]
+    } else {
+        &null
+    };
+    let preview = if profiled.is_empty() {
+        &null
+    } else {
+        &source["spectral"]["curve"]
+    };
+    let licenses = list(&descriptor["origin_sources"])
+        .iter()
+        .filter_map(|origin| origin["license"].as_str())
+        .filter(|license| !license.is_empty())
+        .collect::<BTreeSet<_>>();
+    let sole_license = if licenses.len() == 1 {
+        json!(licenses.first())
+    } else {
+        null.clone()
+    };
+    let (image_source, image) = items(images)
+        .next()
+        .map_or((None, &null), |(id, image)| (Some(id), image));
+    let mut modalities = study["modalities"]
+        .as_array()
+        .cloned()
+        .unwrap_or_else(|| vec![json!("spectroscopy")]);
+    if truth(images) && !modalities.contains(&json!("hyperspectral")) {
+        modalities.push(json!("hyperspectral"));
+    }
+    if !truth(images)
+        && descriptor_sources
+            .iter()
+            .any(|source| source["modality"] == "hyperspectral")
+    {
+        modalities.push(json!("hyperspectral spectra"));
+    }
+    let mut signal_types = descriptor_sources
+        .iter()
+        .filter_map(|s| s["signal_type"].as_str())
+        .filter(|s| !matches!(*s, "auto" | "unknown"))
+        .collect::<BTreeSet<_>>();
+    if signal_types.is_empty() {
+        signal_types = list(&study["signals"])
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+    }
+    let scope = if truth(modes) {
+        json!("Calculated modes")
+    } else if selected {
+        json!("Selected blocks")
+    } else if truth(&entry["analysis_scope"]) {
+        entry["analysis_scope"].clone()
+    } else if truth(card) {
+        let version = &card["protocol_version"];
+        let version = version
+            .as_str()
+            .map_or_else(|| version.to_string(), str::to_owned);
+        json!(format!("Protocol {version}"))
+    } else if truth(descriptor) {
+        json!("Descriptor only")
+    } else {
+        null.clone()
+    };
+    let search = [
+        study["url"].as_str().unwrap_or_default(),
+        entry["doi"].as_str().unwrap_or_default(),
+    ]
+    .into_iter()
+    .chain(list(&study["devices"]).iter().filter_map(Value::as_str))
+    .chain(
+        list(&card["identity"]["keywords"])
+            .iter()
+            .filter_map(Value::as_str),
+    )
+    .collect::<Vec<_>>()
+    .join(" ");
+
+    let mut row = select(review, &["matrixRows", "cubeCount", "bandCounts"]);
+    // Keep the large row as several groups to avoid an excessively deep macro expansion.
+    row.extend(object(&json!({
+        "id": slug, "productIDs": review["productIDs"], "reportedDevices": review["reportedDevices"],
+        "referenceVariables": first(&review["referenceVariables"], &null),
+        "documents": integer(&info["documents"])?,
+        "imageSource": image_source, "image": image["composite"], "imageCredit": credit, "imageShape": image["shape"],
+        "cropped": image_source.is_some() && list(&image["window"]).get(2..) != list(&image["shape"]).get(..2),
+        "modeSummary": if truth(modes) {json!({"structures": modes["structures"], "count": modes["count"],
+            "bins": modes["columns"]["frequency"]["histogram"]["counts"]})} else {null.clone()},
+        "sid": entry["study_id"], "name": entry["name"],
+        "domain": first(&entry["application_domain"], &entry["domain"]),
+        "collection": if truth(descriptor) { &entry["domain"] } else { &null },
+        "family": if truth(descriptor) { &entry["spectro_family"] } else { &null },
+        "totalChannels": total_channels, "declaredChannels": entry["n_features_total"],
+        "signalTypes": signal_types, "catalogLicense": entry["license"],
+        "technique": first(&study["technique"], &entry["spectro_family"]), "modalities": modalities,
+    }))?.clone());
+    row.extend(object(&json!({
+        "n": entry["n_samples"], "obs": observations, "sources": entry["n_sources"],
+        "channels": source["n_variables"], "unit": source["axis_unit"], "lo": source["axis_min"],
+        "hi": source["axis_max"], "instrument": source["instrument_name"],
+        "previewSource": if truth(preview) { &source["source_id"] } else { &null },
+        "signalStatus": signal_status(sources, profiled.len(), descriptor, selected),
+        "curveCount": profiled.len(), "pcaCount": pca, "histogramCount": histograms, "correlationCount": correlations,
+        "targets": entry["targets"], "targetCount": entry["n_targets"], "task": entry["task"],
+        "tier": tier, "covered": integer(&info["combined"])?, "conflicts": conflicts,
+        "conflictFields": conflict_fields, "features": features,
+        "originLicense": first(&review["originLicense"], first(&study["source_license"], &sole_license)),
+        "originReview": review["originReview"], "scope": scope, "local": null,
+        "material": first(&study["representation"], &json!("Historical")),
+        "group": study["group"], "version": entry["content_version"], "search": search,
+        "preview": [preview["axis"], preview["median"]],
+    }))?.clone());
+    row.extend(object(access)?.clone());
+    Ok(Value::Object(row))
+}

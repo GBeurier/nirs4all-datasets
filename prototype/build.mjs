@@ -13,7 +13,7 @@ const out = pages ? "pages-dist" : "out";
 if (pages) {
     const audit = JSON.parse(readFileSync(join(out, "data", "audit.json"), "utf8"));
     if (audit.public !== true || !existsSync(join(out, ".nojekyll"))) {
-        throw new Error("Generate the public Pages projection with pages.py first");
+        throw new Error("Generate the public Pages projection with the native catalog generator first");
     }
 } else {
     mkdirSync(out, { recursive: true });

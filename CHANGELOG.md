@@ -5,6 +5,13 @@ All notable changes to **nirs4all-datasets** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the public
 surface is stable in shape but may still change before `1.0`.
 
+## [0.6.1] - 2026-12-31
+
+- Read verified local standard tables for 330 public datasets across 1,024 sources in Rust, R, Octave, WASM and the optional Python binding. Keep upstream and local digests separate. Report the identity policy, target pairing and differences between declared and observed dimensions.
+- Expand original-file preparation from 33 to 85 datasets across 94 sources. Add named EcoSIS, Dryad, Mendeley, Raman and measured table recipes. Return the provider page on HTTP failure.
+- Write local qualification cards with `n4ds qualify --card-out`, using IO and Preflight. Preserve the protocols of the historical public edition.
+- Generate the embedded inventory, Pages projection and static audit in Rust. Exercise desktop and mobile layouts with Playwright for JavaScript. Document separate original, offline and private access paths.
+
 ## [0.6.0] - 2026-12-31
 
 - Publish the continuous catalog with 999 active records, 18 archive notices, linked target and instrument selectors, comparisons and licensed hyperspectral illustrations. Keep private review materials out of the Pages artifact.

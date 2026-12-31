@@ -1,0 +1,466 @@
+// SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
+//! Read reviewed X/M/Y tables. These are a separate input representation from
+//! author originals. Never redirect an origin request to a mirror.
+
+use crate::{
+    browser::{metadata, BrowserFile, BrowserPrepared},
+    hash::sha256_hex_bytes,
+    Error, Result,
+};
+use nirs4all_io_core::{
+    materialize::{
+        frame::{Column, Frame},
+        join::join_tables,
+        loaders::read_delimited_records,
+    },
+    spec::{
+        dataset_spec::DatasetSpec,
+        enums::{Cardinality, Coverage},
+    },
+};
+use serde_json::{json, Value};
+use std::collections::HashSet;
+
+mod targets;
+const OBS: &str = "observation_id";
+const SAMPLE: &str = "sample_id";
+const PROFILE: &str = "nirs4all.datasets.standard-tables.v1";
+
+fn invalid(message: impl ToString) -> Error {
+    Error::InvalidArgument(message.to_string())
+}
+
+/// Declare the exact local resources for one source. The file names and
+/// digests belong to the curated edition, never to its upstream download.
+pub fn plan(id: &str, source: &str) -> Result<Value> {
+    let entry = metadata()["datasets"]
+        .get(id)
+        .ok_or_else(|| Error::UnknownDataset(id.into()))?;
+    let block = entry["descriptor"]["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["source_id"] == source)
+        .ok_or_else(|| invalid(format!("{id}: unknown source {source:?}")))?;
+    let table = format!("{source}.csv");
+    let resources: Vec<_> = metadata()["standard_tables"][id]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["name"] == table || f["name"] == "M.csv" || f["name"] == "Y.csv")
+        .collect();
+    Ok(
+        json!({"schema":PROFILE, "dataset_id":id, "source_id":source,
+        "resources":resources, "source":block,
+        "identity":metadata()["standard_contracts"][id]}),
+    )
+}
+
+/// Verify a local standardized copy before reading any scientific values.
+pub fn prepare(id: &str, source: &str, files: &[BrowserFile]) -> Result<BrowserPrepared> {
+    let plan = plan(id, source)?;
+    let expected = plan["resources"].as_array().unwrap();
+    let mut verified = Vec::new();
+    if files.len() != expected.len() {
+        return Err(invalid("Expected exactly the declared standard tables"));
+    }
+    for item in expected {
+        let name = item["name"].as_str().unwrap();
+        let data = bytes(files, name)?;
+        let digest = sha256_hex_bytes(data);
+        if item["sha256"] != digest || item["size_bytes"] != data.len() as u64 {
+            return Err(Error::ChecksumMismatch {
+                name: name.into(),
+                expected: item["sha256"].as_str().unwrap().into(),
+                actual: digest,
+            });
+        }
+        verified.push(json!({"name":name,"sha256":digest,"size_bytes":data.len(),"integrity":"verified","expected_sha256":digest}));
+    }
+    let proof = json!({"profile":PROFILE, "acquisition":"local", "representation":"standard-tables",
+        "owner_version":env!("CARGO_PKG_VERSION"), "canonical_identity_claimed":false,
+        "index_sha256":metadata()["index_sha256"],"downloads":verified});
+    project(id, source, files, proof)
+}
+
+fn bytes<'a>(files: &'a [BrowserFile], name: &str) -> Result<&'a [u8]> {
+    files
+        .iter()
+        .find(|f| f.name == name)
+        .map(|f| f.bytes.as_slice())
+        .ok_or_else(|| invalid(format!("Missing required table {name}")))
+}
+
+fn records(files: &[BrowserFile], name: &str) -> Result<Vec<Vec<String>>> {
+    let rows = read_delimited_records(bytes(files, name)?, ';', true, None).map_err(invalid)?;
+    let header = rows
+        .first()
+        .ok_or_else(|| invalid(format!("{name}: empty table")))?;
+    let names: HashSet<_> = header.iter().collect();
+    if header.is_empty()
+        || names.len() != header.len()
+        || rows.iter().any(|r| r.len() != header.len())
+    {
+        return Err(invalid(format!(
+            "{name}: invalid width or duplicate column names"
+        )));
+    }
+    Ok(rows)
+}
+
+fn position(header: &[String], key: &str) -> Result<usize> {
+    header
+        .iter()
+        .position(|h| h == key)
+        .ok_or_else(|| invalid(format!("Missing column {key:?}")))
+}
+
+// Keep keys as text, including leading zeroes. Joining only row references
+// avoids copying wide tables into the join and preserves original cell tokens.
+fn align(keys: &Frame, table: &[Vec<String>], name: &str) -> Result<Vec<usize>> {
+    let col = position(&table[0], OBS)?;
+    if table[1..].iter().any(|row| row[col].trim().is_empty()) {
+        return Err(invalid(format!("{name}: empty observation key")));
+    }
+    let right = Frame::from_columns(
+        vec![
+            Column::text(OBS, table[1..].iter().map(|r| Some(r[col].clone()))),
+            Column::text("row_ref", (1..table.len()).map(|i| Some(i.to_string()))),
+        ],
+        "",
+    );
+    let on = [OBS.to_string()];
+    let (joined, _) = join_tables(
+        keys,
+        &right,
+        &on,
+        &on,
+        Cardinality::OneToOne,
+        Coverage::Complete,
+        "spectra",
+        name,
+    )
+    .map_err(invalid)?;
+    joined
+        .column("row_ref")
+        .unwrap()
+        .values
+        .iter()
+        .map(|cell| cell.to_str_scalar().parse::<usize>().map_err(invalid))
+        .collect()
+}
+
+fn samples(
+    contract: &Value,
+    rows: &[Vec<String>],
+    indices: &[usize],
+    ids: &[String],
+) -> Result<Vec<String>> {
+    let status = contract["sample_status"].as_str().unwrap();
+    if status == "unavailable" {
+        return Ok(ids.to_owned());
+    }
+    let columns = contract["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| position(&rows[0], c.as_str().unwrap()))
+        .collect::<Result<Vec<_>>>()?;
+    let mut missing = HashSet::new();
+    let mut observed = HashSet::new();
+    let mut result = Vec::with_capacity(ids.len());
+    for (index, id) in indices.iter().zip(ids) {
+        let parts: Vec<_> = columns.iter().map(|&c| rows[*index][c].trim()).collect();
+        if parts.iter().any(|v| v.is_empty()) {
+            if status != "partial" {
+                return Err(invalid("Incomplete sample identity"));
+            }
+            missing.insert(id);
+            result.push(id.clone());
+            continue;
+        }
+        let sample = match (contract["identity"].as_str(), parts.as_slice()) {
+            (Some("column"), [key]) => key.to_string(),
+            (Some("composite"), [_, _, ..]) => serde_json::to_string(&parts)?,
+            _ => return Err(invalid("Unsupported sample identity contract")),
+        };
+        observed.insert(sample.clone());
+        result.push(sample);
+    }
+    if missing.iter().any(|k| observed.contains(*k)) {
+        return Err(invalid("Missing identity aliases an observed sample"));
+    }
+    Ok(result)
+}
+
+/// Translate an already verified source. Original-file adapters can produce
+/// equivalent keyed tables without claiming a match to historical CSV bytes.
+pub(crate) fn project(
+    id: &str,
+    source: &str,
+    files: &[BrowserFile],
+    mut proof: Value,
+) -> Result<BrowserPrepared> {
+    let mut descriptor = metadata()["datasets"][id]["descriptor"].clone();
+    let plan = plan(id, source)?;
+    let block = &plan["source"];
+    let contract = &plan["identity"];
+    for variable in descriptor["variables"].as_array_mut().unwrap() {
+        if variable["role"] == "target"
+            && contract["categorical"]
+                .as_array()
+                .unwrap()
+                .contains(&variable["name"])
+        {
+            variable["type"] = json!("categorical");
+        }
+    }
+    let x_bytes = bytes(files, &format!("{source}.csv"))?;
+    // X is the fixed UTF-8 semicolon format of the standard, not an arbitrary
+    // instrument file. Stream each wide spectrum instead of allocating a String per band.
+    let reader = || {
+        csv::ReaderBuilder::new()
+            .delimiter(b';')
+            .from_reader(x_bytes)
+    };
+    let mut x = reader();
+    let header = x.headers().map_err(invalid)?.clone();
+    if header.get(0) != Some(OBS) || header.len() < 2 {
+        return Err(invalid("Missing observation key or spectral columns"));
+    }
+    let axis: Vec<_> = header.iter().skip(1).collect();
+    let mut unique = HashSet::new();
+    for &label in &axis {
+        let coordinate = label.parse::<f64>().map_err(invalid)?;
+        if !coordinate.is_finite()
+            || !unique.insert(if coordinate == 0.0 {
+                0
+            } else {
+                coordinate.to_bits()
+            })
+        {
+            return Err(invalid(format!(
+                "{id}/{source}: nonfinite or repeated axis coordinate"
+            )));
+        }
+    }
+    let mut ids = Vec::new();
+    let mut row = csv::StringRecord::new();
+    while x.read_record(&mut row).map_err(invalid)? {
+        if row[0].trim().is_empty() {
+            return Err(invalid("Missing observation identity"));
+        }
+        ids.push(row[0].to_owned());
+    }
+    if ids.is_empty() {
+        return Err(invalid("Empty spectral table"));
+    }
+    let keys = Frame::from_columns(vec![Column::text(OBS, ids.iter().cloned().map(Some))], "");
+    let m = records(files, "M.csv")?;
+    let mapped = align(&keys, &m, "M.csv")?;
+    let sample = samples(contract, &m, &mapped, &ids)?;
+    let raw_y = if files.iter().any(|f| f.name == "Y.csv") {
+        records(files, "Y.csv")?
+    } else {
+        vec![]
+    };
+    let (y, paired) = targets::select(id, &descriptor, &ids, &m, &raw_y)?;
+    let targets: Vec<_> = descriptor["variables"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|v| v["role"] == "target")
+        .collect();
+    let target_names: Vec<_> = targets
+        .iter()
+        .map(|v| v["name"].as_str().unwrap())
+        .collect();
+    let matched = if !target_names.is_empty() {
+        if y.is_empty()
+            || y[0]
+                .iter()
+                .map(String::as_str)
+                .ne(std::iter::once(OBS).chain(target_names.iter().copied()))
+            || y.iter().any(|r| r.len() != target_names.len() + 1)
+        {
+            return Err(invalid("Targets differ from declared roles"));
+        }
+        align(&keys, &y, "Y.csv")?
+    } else {
+        Vec::new()
+    };
+    let mut names: HashSet<String> = axis
+        .iter()
+        .chain(&target_names)
+        .map(|v| v.to_string())
+        .collect();
+    if names.len() != axis.len() + target_names.len()
+        || !names.insert(OBS.into())
+        || !names.insert(SAMPLE.into())
+    {
+        return Err(invalid(
+            "A target name conflicts with the feature axis or an identity",
+        ));
+    }
+    let mut metadata_names = vec![OBS.to_owned(), SAMPLE.to_owned()];
+    let mut extra = Vec::new();
+    for (index, label) in m[0].iter().enumerate() {
+        if label == OBS
+            || (label == SAMPLE
+                && contract["sample_status"] == "available"
+                && contract["columns"] == json!([SAMPLE]))
+        {
+            continue;
+        }
+        let mut name = label.clone();
+        while !names.insert(name.clone()) {
+            name = format!("raw_{name}");
+        }
+        metadata_names.push(name);
+        extra.push(index);
+    }
+    let mut writer = csv::Writer::from_writer(Vec::new());
+    writer
+        .write_record(
+            axis.iter()
+                .chain(&target_names)
+                .copied()
+                .chain(metadata_names.iter().map(String::as_str)),
+        )
+        .map_err(invalid)?;
+    let mut x = reader();
+    let mut i = 0;
+    while x.read_record(&mut row).map_err(invalid)? {
+        for v in row.iter().skip(1) {
+            if !v.is_empty() && !v.parse::<f64>().is_ok_and(f64::is_finite) {
+                return Err(invalid(format!(
+                    "{id}/{source}: invalid spectral value at observation {}",
+                    i + 1
+                )));
+            }
+            writer.write_field(v).map_err(invalid)?;
+        }
+        if !matched.is_empty() {
+            for v in &y[matched[i]][1..] {
+                writer.write_field(v).map_err(invalid)?;
+            }
+        }
+        writer.write_field(&ids[i]).map_err(invalid)?;
+        writer.write_field(&sample[i]).map_err(invalid)?;
+        writer
+            .write_record(extra.iter().map(|c| &m[mapped[i]][*c]))
+            .map_err(invalid)?;
+        i += 1;
+    }
+    let csv = writer.into_inner().map_err(invalid)?;
+    let name = format!("{id}-{source}-prepared.csv");
+    let spec = json!({"name":id,"signal_type":block["signal_type"],
+    "sample_index":{"by":"id","key":SAMPLE,"observation_id":OBS},
+    "params":{"delimiter":",","has_header":true,"header_unit":block["axis_unit"],"keep_default_na":false,"na_values":[""],"na":{"policy":"ignore"}},
+    "sources":[{"id":source,"role":"mixed","input":name,"columns":[
+        {"role":"features","select":axis},{"role":"targets","select":target_names},
+        {"role":"metadata","select":metadata_names}
+    ]}]});
+    DatasetSpec::from_value(&spec).map_err(invalid)?;
+    proof["identity_policy"] = contract.clone();
+    proof["source_id"] = json!(source);
+    proof["n_observations"] = json!(ids.len());
+    proof["n_variables"] = json!(axis.len());
+    proof["documented_splits"] = descriptor["splits"].clone();
+    proof["declared_source"] = block.clone();
+    proof["matches_declared_dimensions"] = json!(
+        block["n_observations"] == ids.len() as u64 && block["n_variables"] == axis.len() as u64
+    );
+    proof["csv_sha256"] = json!(sha256_hex_bytes(&csv));
+    proof["target_alignment"] = json!(if targets.is_empty() {
+        "none"
+    } else if paired {
+        "declared-row-pairing"
+    } else {
+        "observation_id"
+    });
+    proof["independently_verified_target_ids"] = json!(!targets.is_empty() && !paired);
+    for (field, key) in [("target_types", "type"), ("target_units", "unit")] {
+        proof[field] = Value::Object(
+            targets
+                .iter()
+                .map(|v| (v["name"].as_str().unwrap().to_owned(), v[key].clone()))
+                .collect(),
+        );
+    }
+    Ok(BrowserPrepared {
+        files: vec![BrowserFile { name, bytes: csv }],
+        record_sets: vec![],
+        spec,
+        provenance: proof,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_public_source_has_one_unambiguous_inventory() {
+        let entries = metadata()["datasets"].as_object().unwrap();
+        let mut count = 0;
+        for (id, entry) in entries {
+            for source in entry["descriptor"]["sources"].as_array().unwrap() {
+                let key = source["source_id"].as_str().unwrap();
+                let plan = plan(id, key).unwrap();
+                let resources = plan["resources"].as_array().unwrap();
+                let names: HashSet<_> = resources
+                    .iter()
+                    .map(|r| r["name"].as_str().unwrap())
+                    .collect();
+                assert_eq!(names.len(), resources.len());
+                assert!(names.contains("M.csv") && names.contains(format!("{key}.csv").as_str()));
+                assert!(resources
+                    .iter()
+                    .all(|r| r["size_bytes"].as_u64().unwrap() > 0
+                        && hex::decode(r["sha256"].as_str().unwrap()).unwrap().len() == 32));
+                count += 1;
+            }
+        }
+        assert_eq!((entries.len(), count), (330, 1024));
+    }
+
+    fn file(name: &str, data: &str) -> BrowserFile {
+        BrowserFile {
+            name: name.into(),
+            bytes: data.as_bytes().to_vec(),
+        }
+    }
+
+    #[test]
+    fn standard_tables_join_by_exact_text_and_keep_observation_order() {
+        let mut files = [
+            file("X.csv", "observation_id;500;501\n01;0.3;\n1;0.4;0.5\n"),
+            file(
+                "M.csv",
+                "observation_id;sample_id;batch\n1;005;b\n01;007;a\n",
+            ),
+            file("Y.csv", "observation_id;thickness_cm\n1;3\n01;2\n"),
+        ];
+        let run = |files: &[BrowserFile]| project("aerosol_deposition", "X", files, json!({}));
+        let table = run(&files).unwrap();
+        let out = String::from_utf8(table.files[0].bytes.clone()).unwrap();
+        assert_eq!(out,"500,501,thickness_cm,observation_id,sample_id,batch\n0.3,,2,01,007,a\n0.4,0.5,3,1,005,b\n");
+        assert_eq!(table.provenance["target_alignment"], "observation_id");
+        assert!(prepare("aerosol_deposition", "X", &files).is_err());
+        files[1] = file("M.csv", "observation_id;sample_id\n1;005\n1;007\n");
+        assert!(run(&files).is_err());
+    }
+
+    #[test]
+    fn partial_identity_cannot_alias_a_known_sample() {
+        let contract =
+            json!({"sample_status":"partial","identity":"column","columns":["sample_id"]});
+        let rows = vec![vec![SAMPLE.into()], vec!["001".into()], vec!["".into()]];
+        assert_eq!(
+            samples(&contract, &rows, &[1, 2], &["a".into(), "b".into()]).unwrap(),
+            ["001", "b"]
+        );
+        assert!(samples(&contract, &rows, &[1, 2], &["a".into(), "001".into()]).is_err());
+    }
+}

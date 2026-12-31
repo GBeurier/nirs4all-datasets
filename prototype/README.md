@@ -6,16 +6,16 @@ This is a local design review for datasets.nirs4all.org. Keep the existing landi
 
 The Pages build uses versioned catalog metadata, qualification cards and reviewed summaries. The private review counts and local examples below describe the workstation edition. The public catalog shows field status and definitions, published references and eligible spatial illustrations. Restricted access records show aggregate summaries, and partially released PCA projections omit cells containing one spectrum.
 
-From the repository root, use the package environment and a fresh destination:
+From the repository root, use Rust, Node.js and a fresh destination:
 
 ```bash
-PYTHONPATH=src python prototype/pages.py
+cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --pages prototype/pages-dist
 npm --prefix prototype ci
 npm --prefix prototype run build:pages
-python prototype/check_public.py
+cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --audit prototype/pages-dist
 ```
 
-The output is `prototype/pages-dist/`. To exercise the public interface, serve that directory with `python -m http.server 18470 --bind 127.0.0.1 --directory prototype/pages-dist` and run `python prototype/check_public.py --url http://127.0.0.1:18470` in an environment with Playwright and Chromium.
+The output is `prototype/pages-dist/`. Serve it on loopback with `npx http-server prototype/pages-dist -a 127.0.0.1 -p 18470 -c-1`. With Playwright and Chromium available, run `node prototype/check-browser.cjs http://127.0.0.1:18470/` for the desktop and mobile checks.
 
 ## Try it
 

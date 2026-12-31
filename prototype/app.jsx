@@ -79,15 +79,17 @@ const paths = ["Overview", "Signals", "Variables", "Quality", "Design", "Results
 const compact = (r) => (r.name.length > 55 ? r.name.split(" — ")[0] || r.name : r.name);
 const fieldTitle = (k) => text(k.split(".").slice(1).join(" "));
 const tabName = (t) => (t === "Sources" ? "Sources & notes" : t);
+const nativeGuide = "https://github.com/GBeurier/nirs4all-datasets/blob/main/docs/NATIVE.md";
+const projectServiceGuide = "https://github.com/GBeurier/nirs4all-datasets/blob/main/docs/PROJECT_SERVICE.md";
 const accessLabels = {
-    direct: "Direct access",
+    direct: "Declared recipe",
     external: "External access",
     private: "Private records",
     archive: "Archived",
 };
 const accessColors = { direct: "teal", external: "amber", private: "blue", archive: "gray" };
 const actions = {
-    Recipe: "Automatic recipe",
+    Recipe: "Declared recipe",
     Files: "Original files",
     Provider: "Provider page",
     Request: "By request",
@@ -396,7 +398,7 @@ function Home({ update }) {
         if (published) {
             if (label === "total samples") return [value, "reported sample IDs"];
             if (label === "reproducible routes")
-                return [num(rows.filter((r) => r.accessMode === "direct").length), "direct recipes"];
+                return [num(rows.filter((r) => r.accessMode === "direct").length), "declared recipes"];
             if (label === "open redistribution") return [value, "public datasets"];
         }
         return [value, label];
@@ -427,9 +429,9 @@ function Home({ update }) {
                         <a className="btn primary" href="#/catalog" onClick={() => update({})}>
                             Browse the catalog <ArrowRight />
                         </a>
-                        <Copy value="pip install nirs4all-datasets">
-                            <code>pip install nirs4all-datasets</code>
-                        </Copy>
+                        <a className="btn" href={nativeGuide} target="_blank" rel="noreferrer">
+                            Use the Rust CLI <ExternalLink />
+                        </a>
                     </div>
                 </div>
             </section>
@@ -511,7 +513,7 @@ function Home({ update }) {
                         the applicable terms and the steps for loading data on your computer.
                     </p>
                     <a className="btn primary" href="#/catalog" onClick={() => update({ access: "direct" })}>
-                        Explore direct access <ArrowRight />
+                        Explore declared recipes <ArrowRight />
                     </a>
                 </div>
             </section>
@@ -1063,7 +1065,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                             ? "Profiles of restricted sources and project records. No dataset files are served here."
                             : access === "external"
                               ? "Follow the provider instructions. Some records offer original files only."
-                              : "Direct access means the library can fetch and prepare the original files automatically."}
+                              : "Open a record’s Access tab to see which originals and preparation steps are supported."}
                     </p>
                     <h4>Record type</h4>
                     <Select
@@ -1946,38 +1948,91 @@ function CodeExample({ code }) {
         </div>
     );
 }
-function PythonExample({ id, options = "", files = false, setup = "", result = "data" }) {
-    const code = `import nirs4all_datasets as bank\n\n${setup}${files ? "files" : result} = bank.get(${JSON.stringify(id)}${options})`;
-    return <CodeExample code={code} />;
-}
-function NativeHelp({ r, native }) {
-    const source = native?.sources?.[0];
-    if (!source && !native?.originals) return null;
-    if (!source)
-        return (
-            <p className="fine">
-                Rust, R, Python and Octave support native retrieval of original files for this record. Preparing the
-                table requires a separate step.
-            </p>
-        );
-    const args = JSON.stringify(r.id) + ", source_id=" + JSON.stringify(source);
+function OriginalFiles({ id }) {
+    const arg = JSON.stringify(id);
     return (
-        <Disclosure title="Native table · R and Python">
+        <>
+            <h4>Original files with the Rust CLI</h4>
+            <CodeExample code={`n4ds originals ${arg}`} />
             <p>
-                The shared Rust recipe for source <code>{source}</code> prepares a CSV, an IO specification and
-                provenance from the provider’s original table. This view may differ from the full Python recipe.
+                Read the returned paths and check <code>verified</code> for agreement with pinned checksums.
             </p>
-            <p>Use a Datasets build that includes the native table recipe for this source.</p>
+            <Disclosure title="Get originals in R or Octave">
+                <h4>R</h4>
+                <CodeExample code={`library(nirs4alldatasets)\n\nfiles <- n4ds_originals(${arg})`} />
+                <h4>Octave</h4>
+                <CodeExample code={`files = n4ds_originals(${arg});`} />
+            </Disclosure>
+        </>
+    );
+}
+function TableBindings({ id, source, local }) {
+    const args = JSON.stringify(id) + ", " + JSON.stringify(source);
+    const rPath = local ? ', path = "./standard-tables"' : "";
+    const octavePath = local ? ', "./standard-tables"' : "";
+    return (
+        <>
             <h4>R</h4>
-            <CodeExample code={`library(nirs4alldatasets)\n\nds <- n4ds_get(${args})\nhead(ds$data)\nds$io_spec`} />
+            <CodeExample code={`library(nirs4alldatasets)\n\nds <- n4ds_get(${args}${rPath})\nhead(ds$data)\nds$io_spec`} />
             <p>
                 With the nirs4all R package, use <code>nirs4all::nirs4all_dataset(ds$io_spec)</code>.
             </p>
-            <h4>Python</h4>
-            <CodeExample code={`from nirs4all_datasets import native\n\nds = native.get(${args})\nprint(ds.io_spec)`} />
-            <p className="fine">
-                For an offline import, add the <code>path</code> argument with the original file or its folder.
+            <h4>Octave</h4>
+            <CodeExample code={`ds = n4ds_get(${args}, "./prepared"${octavePath});\ndisp(ds.io_spec);`} />
+            <h4>JavaScript · WASM</h4>
+            <p>
+                With <code>@nirs4all/datasets-wasm</code> initialized as <code>wasm</code>, read the plan and supply its
+                named files as <code>{"{name, bytes: Uint8Array}"}</code> entries in <code>files</code>.
             </p>
+            <CodeExample
+                code={
+                    local
+                        ? `const plan = JSON.parse(wasm.standardPlan(${args}));\n// Load the local files listed in plan.resources.\nconst ds = wasm.prepareStandardTables(${args}, files);`
+                        : `const plan = wasm.resolveBrowserPlan(${args});\n// Load every named file listed in JSON.parse(plan).resources.\nconst ds = wasm.prepareBrowserDataset(plan, files);`
+                }
+            />
+        </>
+    );
+}
+function PrepareOriginal({ id, sources, download }) {
+    const source = sources[0];
+    const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
+    return (
+        <Disclosure title="Prepare the provider’s originals">
+            <p>
+                Supported sources: <b>{sources.join(", ")}</b>. Choose one source per command. The output folder
+                contains a CSV, an IO specification and provenance.
+            </p>
+            {download && <CodeExample code={`n4ds get ${args} --out ./prepared`} />}
+            <p>Keep the provider’s filenames together and use <code>--path</code> for offline preparation.</p>
+            <CodeExample code={`n4ds get ${args} --path ./originals --out ./prepared`} />
+            {download ? (
+                <TableBindings id={id} source={source} />
+            ) : (
+                <p>
+                    See the <a href={nativeGuide} target="_blank" rel="noreferrer">native Datasets examples</a> for
+                    offline imports in R, Octave and JavaScript.
+                </p>
+            )}
+        </Disclosure>
+    );
+}
+function StandardCopy({ id, sources }) {
+    const source = sources[0];
+    const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
+    return (
+        <Disclosure title="Open a local standardized copy">
+            <p>
+                If you already have this dataset’s standardized tables, point to the folder containing <code>M.csv</code>,
+                the selected <code>X*.csv</code> table, and <code>Y.csv</code> when declared. The CLI checks each input
+                against the expected SHA-256 for this catalog edition.
+            </p>
+            <p>
+                Available source IDs: <b>{sources.join(", ")}</b>. Use a new output directory.
+            </p>
+            <CodeExample code={`n4ds standard-plan ${args}`} />
+            <CodeExample code={`n4ds get ${args} --path ./standard-tables --out ./prepared`} />
+            <TableBindings id={id} source={source} local />
         </Disclosure>
     );
 }
@@ -2023,14 +2078,18 @@ function Command({ r, d }) {
     ];
     const direct = r.accessMode === "direct";
     const original = r.access === "Files";
+    const showNative = r.accessMode !== "archive" && r.accessMode !== "private";
+    const nativeOriginals = showNative && d.native?.originals === true;
+    const nativeSources = showNative ? d.native?.sources || [] : [];
+    const standardSources = showNative && r.tier === "public" ? (d.descriptor?.sources || []).map((s) => s.source_id) : [];
     const large = size >= 1024 ** 3;
     return (
         <>
             <p>
                 {
                     {
-                        Recipe: "The library downloads the original files from the provider, prepares them and opens the dataset locally.",
-                        Files: "The library can retrieve selected original files. The reviewed transformation may require additional steps.",
+                        Recipe: "This record describes a reproducible preparation route from the provider’s original files.",
+                        Files: "Selected original files are listed in the acquisition plan.",
                         Embargo:
                             "Reported embargo through " +
                             d.study.embargo +
@@ -2062,20 +2121,15 @@ function Command({ r, d }) {
                     Check available storage before downloading. Unpacking and conversion require additional space.
                 </Notice>
             )}
-            {published && (direct || original) && (
-                <h4>{direct ? "Python · full preparation" : "Python · original files"}</h4>
-            )}
-            {direct && (
+            {(nativeOriginals || nativeSources.length > 0 || standardSources.length > 0) && (
                 <p>
-                    With Python 3.11 or later, use <code>pip install "nirs4all-datasets[io]"</code> for the preparation
-                    examples. The extra includes the Formats and IO readers used by some recipes.
+                    <a href={nativeGuide} target="_blank" rel="noreferrer">Set up the Rust CLI and bindings</a>.
                 </p>
             )}
-            {original && (
-                <p>With Python 3.11 or later, run <code>pip install nirs4all-datasets</code>.</p>
+            {nativeOriginals && <OriginalFiles id={r.id} />}
+            {(nativeOriginals || direct) && nativeSources.length === 0 && (
+                <p>Native preparation from the provider’s originals is unavailable for this record.</p>
             )}
-            {direct && <PythonExample id={r.id} options=", concat=False" />}
-            {original && <PythonExample id={r.id} options={', output="raw"'} files />}
             <div className="actions">
                 {url && (
                     <a className="btn" target="_blank" rel="noreferrer" href={url}>
@@ -2093,8 +2147,9 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
-            {published && (original || direct) && <NativeHelp r={r} native={d.native} />}
-            {r.accessMode !== "archive" && r.accessMode !== "private" && names.length > 0 && (
+            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} download={nativeOriginals} />}
+            {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} />}
+            {showNative && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>
                     {names.map((file) => (
                         <p key={file}>
@@ -2103,57 +2158,7 @@ function Command({ r, d }) {
                     ))}
                 </Disclosure>
             )}
-            {direct && (
-                <Disclosure title="Other output formats">
-                    <p>Keep the original files without running the preparation recipe.</p>
-                    <PythonExample id={r.id} options={', output="raw"'} files />
-                    <p>Export prepared tables and their metadata to a new directory.</p>
-                    <PythonExample id={r.id} options={', output="standard", out_dir="./export"'} result="folder" />
-                    <p>
-                        To use <code>output="nirs4all"</code>, install <code>nirs4all-datasets[io,nirs4all]</code>.
-                        Select an individual source with <code>source=</code> when the sources cannot be aligned.
-                    </p>
-                </Disclosure>
-            )}
             {d.recipeFiles?.length > 0 && <Disclosure title="Original file checksums" data={d.recipeFiles} />}
-            {(direct || r.accessMode === "external") && (
-                <Disclosure title="Already have the files?">
-                    {r.localRecipe ? (
-                        <>
-                            <p>
-                                Install <code>nirs4all-datasets[io]</code> and keep the provider’s filenames. Point to
-                                your download folder so the same recipe can check and prepare the local originals.
-                            </p>
-                            <PythonExample id={r.id} options={', path="/path/to/downloads", concat=False'} />
-                        </>
-                    ) : (
-                        <>
-                            {r.tier && (
-                                <>
-                                    <p>
-                                        For a standardized bundle for this dataset ID, select the folder containing{" "}
-                                        <code>dataset_card.json</code> and the matching data files.
-                                    </p>
-                                    <PythonExample id={r.id} options={', path="/path/to/bundle", concat=False'} />
-                                </>
-                            )}
-                            <p>
-                                For native files, install <code>nirs4all-datasets[io]</code> and save your{" "}
-                                <code>nirs4all-io</code> specification as{" "}
-                                <code>spec.json</code>. Each source needs a relative file path in its <code>input</code>{" "}
-                                field. Specify the actual roles, units and sample keys for your files.
-                            </p>
-                            <PythonExample
-                                id={r.id}
-                                setup={
-                                    'import json\nfrom pathlib import Path\n\nspec = json.loads(Path("spec.json").read_text())\n'
-                                }
-                                options={', path="/path/to/files", io_spec=spec, output="io"'}
-                            />
-                        </>
-                    )}
-                </Disclosure>
-            )}
         </>
     );
 }
@@ -3720,13 +3725,37 @@ function Access({ r, d }) {
                         />
                     )}
                     {r.access === "Token" && (
-                        <Disclosure title="Project client template">
+                        <Disclosure title="Read an authorized project record">
                             <p>
-                                If your project hosts this dataset, ask the administrator for the platform base URL,
-                                project record code, record digest and a token with datasets.read permission. Set the
-                                environment variables below. Use a token file readable only by your account.
+                                If your project hosts this dataset, ask the administrator for the HTTPS Datasets service
+                                URL, the immutable record SHA-256, and a project token with <code>datasets.read</code>{" "}
+                                permission. Set <code>DATASETS_SERVICE_URL</code> to the full service URL without a
+                                trailing slash and <code>DATASETS_RECORD_ID</code> to the record digest.
                             </p>
-                            <CodeExample code={'import os\nimport nirs4all_datasets as bank\n\nrecord = bank.get(\n    os.environ["DATASETS_RECORD_CODE"],\n    server_url=os.environ["DATASETS_PLATFORM_URL"],\n    token_file=os.environ["DATASETS_TOKEN_FILE"],\n    record_id=os.environ["DATASETS_RECORD_ID"],\n)'} />
+                            <p>
+                                Set <code>DATASETS_AUTH_HEADER_FILE</code> to the path of a mode <code>0600</code> file
+                                containing a single <code>Authorization: Bearer …</code> header with your token.
+                                Run the command in a new private directory.
+                            </p>
+                            <CodeExample
+                                code={[
+                                    "(",
+                                    "  umask 077",
+                                    '  status=$(curl --disable --silent --show-error --fail \\',
+                                    "    --no-location --proto '=https' --noproxy '*' \\",
+                                    '    --header "@${DATASETS_AUTH_HEADER_FILE:?}" \\',
+                                    "    --write-out '%{http_code}' --output project-record.json \\",
+                                    '    "${DATASETS_SERVICE_URL:?}/v1/records/${DATASETS_RECORD_ID:?}") &&',
+                                    '  [ "$status" = 200 ]',
+                                    ")",
+                                ].join("\n")}
+                            />
+                            <p>
+                                A successful response saves the record’s descriptor and file inventory as{" "}
+                                <code>project-record.json</code>. See the{" "}
+                                <a href={projectServiceGuide} target="_blank" rel="noreferrer">project service documentation</a>{" "}
+                                for the separate file retrieval route and SHA-256 verification.
+                            </p>
                         </Disclosure>
                     )}
                     {d.retrieval && <Disclosure title="Acquisition plan and file checksums" data={d.retrieval} />}
@@ -3884,7 +3913,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
         if (el) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 16;
     }, [active]);
     const View = { Overview, Signals, Variables, Quality, Design, Results, Sources, Access }[active];
-    const mainAction = r.accessMode === "direct" ? "Get dataset" : "View access";
+    const mainAction = "View access";
     const title = compact(r);
     const description = d.card.identity?.description;
     const subtitle = r.name !== title ? r.name.slice(title.length + 3) : null;
@@ -3942,7 +3971,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                 <div className="actions">
                     <CompareButton r={r} compare={compare} toggle={toggle} />
                     <button className="btn primary" onClick={() => setAction(true)}>
-                        {r.accessMode === "direct" ? <ArrowDownToLine /> : <Info />}
+                        {d.native?.originals ? <ArrowDownToLine /> : <Info />}
                         {mainAction}
                     </button>
                 </div>

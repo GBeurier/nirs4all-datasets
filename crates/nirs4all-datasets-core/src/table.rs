@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use crate::browser::{
     original_request, prepare_browser_dataset, resolve_browser_plan, BrowserFile, BrowserPrepared,
 };
-use crate::{retrieve_raw, Error, HttpClient, Result, RetrieveOptions};
+use crate::{Error, HttpClient, Result, RetrieveOptions};
 
 /// Inputs for one public origin table. Local use performs no network access.
 #[derive(Deserialize)]
@@ -30,6 +30,28 @@ pub fn get_table(
     options: &TableOptions,
     http: &dyn HttpClient,
 ) -> Result<BrowserPrepared> {
+    if let Some(directory) = options.path.as_ref().filter(|d| {
+        d.is_dir()
+            && d.join("M.csv").is_file()
+            && !options.source_id.contains(['/', '\\'])
+            && d.join(format!("{}.csv", options.source_id)).is_file()
+    }) {
+        let standard = crate::standard::plan(id, &options.source_id)?;
+        let files = standard["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|file| {
+                let name = file["name"].as_str().unwrap();
+                let path = crate::originals::original_path(directory, name)?;
+                Ok(BrowserFile {
+                    name: name.into(),
+                    bytes: fs::read(path)?,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        return crate::standard::prepare(id, &options.source_id, &files);
+    }
     let plan = resolve_browser_plan(id, &options.source_id)?;
     let resources = plan["resources"].as_array().unwrap();
     let mut inputs = Vec::with_capacity(resources.len());
@@ -49,7 +71,7 @@ pub fn get_table(
         }
     } else {
         let request: crate::RetrieveRequest = serde_json::from_value(original_request(id)?)?;
-        let result = retrieve_raw(&request, &options.retrieval, http)?;
+        let result = crate::originals::request_files(&request, &options.retrieval, http)?;
         for resource in resources {
             let name = resource["name"].as_str().unwrap();
             let item = request
@@ -123,6 +145,50 @@ mod tests {
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::RetrieveRequest;
     const BUTTER: &str = "padua_butter_nir";
+
+    #[test]
+    fn refused_download_reports_the_provider_page_without_retrying() {
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| MockResponse::status(401));
+        let opts = TableOptions {
+            source_id: "X".into(),
+            path: None,
+            output_dir: dir.path().join("export"),
+            retrieval: RetrieveOptions {
+                cache_dir: Some(dir.path().to_string_lossy().into_owned()),
+                ..Default::default()
+            },
+        };
+        let error = export_table("dryad_guava_leaf_infestation_visnir_manual", &opts, &http)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("HTTP 401") && error.contains("https://doi.org/10.5061/dryad.tx95x6bbn")
+        );
+        assert_eq!(http.call_count(), 1);
+        assert!(!opts.output_dir.exists());
+    }
+
+    #[test]
+    fn a_damaged_standard_copy_never_falls_back_to_download() {
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let opts = TableOptions {
+            source_id: "X1".into(),
+            path: Some(dir.path().into()),
+            output_dir: dir.path().join("export"),
+            retrieval: Default::default(),
+        };
+        for file in ["M.csv", "X1.csv", "Y.csv"] {
+            fs::write(dir.path().join(file), b"corrupt").unwrap();
+        }
+        assert!(matches!(
+            export_table(BUTTER, &opts, &http),
+            Err(Error::ChecksumMismatch { .. })
+        ));
+        assert!(!opts.output_dir.exists());
+        assert_eq!(http.call_count(), 0);
+    }
 
     #[test]
     fn original_manifests_include_auxiliary_files_and_respect_manual_access() {

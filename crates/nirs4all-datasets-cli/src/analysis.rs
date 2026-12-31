@@ -17,6 +17,8 @@ use nirs4all_io::{
 };
 use serde_json::{json, Value};
 
+mod card;
+
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn methods(path: Option<PathBuf>) -> Result<PathBuf> {
@@ -107,6 +109,7 @@ pub fn qualify(
     preflight: &Path,
     library: Option<PathBuf>,
     synthetic: bool,
+    card_out: Option<&Path>,
 ) -> Result<String> {
     let library = methods(library)?;
     let spec = spec.canonicalize()?;
@@ -120,26 +123,38 @@ pub fn qualify(
             ..Default::default()
         },
     )?;
-    let input = serde_json::to_vec(&intrinsic_input(&dataset, synthetic)?)?;
+    let request = intrinsic_input(&dataset, synthetic)?;
+    let input = serde_json::to_vec(&request)?;
+    let card_metadata = card_out
+        .map(|_| card::metadata(&definition, &dataset, &request))
+        .transpose()?;
+    drop(request);
     let temp = tempfile::tempdir()?;
     let path = temp.path().join("input.json");
     fs::write(&path, &input)?;
-    let report: Value = serde_json::from_slice(&execute(
+    let report_bytes = execute(
         Command::new(preflight)
             .arg("analyze")
             .arg(&path)
             .arg("--methods-library")
             .arg(library),
-    )?)?;
+    )?;
+    let report: Value = serde_json::from_slice(&report_bytes)?;
     if report["schema_version"] != 1
         || report["validation"]["valid"] != true
         || !report["metrics"].is_array()
     {
         return Err("unsupported or invalid Preflight report".into());
     }
-    Ok(json!({"schema":"nirs4all.datasets.intrinsic-card.v1","dataset_id":dataset.name,
+    let envelope = json!({"schema":"nirs4all.datasets.intrinsic-card.v1","dataset_id":dataset.name,
         "population":"train","feature_storage":"float64","io_spec_sha256":sha256_hex_bytes(&text),"input_sha256":sha256_hex_bytes(&input),
-        "warnings":dataset.warnings,"report":report}).to_string())
+        "warnings":dataset.warnings,"report":report});
+    if let Some((path, metadata)) = card_out.zip(card_metadata) {
+        let value =
+            card::qualification_card(metadata, &envelope, &sha256_hex_bytes(&report_bytes))?;
+        card::write(path, &value)?;
+    }
+    Ok(envelope.to_string())
 }
 
 pub fn run(

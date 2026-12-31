@@ -62,6 +62,25 @@ pub fn prepare_browser(plan_json: &str, files: JsValue) -> Result<JsValue, JsVal
     to_js(prepared)
 }
 
+/// Describe exactly which standardized files the browser needs for this source.
+#[wasm_bindgen(js_name = standardPlan)]
+pub fn standard_plan(id: &str, source: &str) -> Result<String, JsValue> {
+    nirs4all_datasets_core::standard::plan(id, source)
+        .map(|p| p.to_string())
+        .map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+/// Verify and prepare a reviewed standardized copy without origin access.
+#[wasm_bindgen(js_name = prepareStandardTables)]
+pub fn prepare_standard(id: &str, source: &str, files: JsValue) -> Result<JsValue, JsValue> {
+    let files: Vec<BrowserFile> =
+        serde_wasm_bindgen::from_value(files).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    to_js(
+        nirs4all_datasets_core::standard::prepare(id, source, &files)
+            .map_err(|e| JsValue::from_str(&e.to_string()))?,
+    )
+}
+
 /// Get a prepared CSV and its IO spec from host-supplied original bytes.
 #[wasm_bindgen(js_name = getTable)]
 pub fn get_table(dataset_id: &str, source_id: &str, bytes: &[u8]) -> Result<JsValue, JsValue> {

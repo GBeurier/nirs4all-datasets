@@ -34,7 +34,7 @@
 #               ANY pre-release — CRAN does not accept SemVer pre-release
 #               suffixes. Used by bindings/r/nirs4alldatasets/DESCRIPTION.
 #
-# Requires: bash >= 4, GNU sed, python3 (no external Python deps).
+# Requires: bash >= 4 and GNU sed.
 
 set -euo pipefail
 

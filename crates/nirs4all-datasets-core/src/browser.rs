@@ -2,6 +2,7 @@
 //! Filesystem-free origin recipes. The host transports declared original bytes;
 //! IO reads tables and materializes the declared roles, identity and masks.
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::OnceLock;
@@ -16,6 +17,8 @@ use serde_json::{json, Map, Value};
 
 use crate::error::{Error, Result};
 use crate::hash::sha256_hex_bytes;
+
+mod ecosis;
 
 const METADATA: &str = include_str!("browser_origin_metadata.json");
 const PROFILE: &str = "public-single-table-v1";
@@ -73,10 +76,6 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
             "The declared recipe {delegate} is not implemented by browser profile {PROFILE}"
         ));
     };
-    let workbook = recipe["reference_sheet"].is_string();
-    if !workbook && descriptor["sources"].as_array().map_or(0, Vec::len) != 1 {
-        return Some(format!("{PROFILE} requires one declared spectral source; multimodal recipes retain their native path"));
-    }
     if descriptor["splits"]
         .as_array()
         .is_some_and(|rows| rows.iter().any(|r| r["path"].is_string()))
@@ -85,6 +84,52 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
             "{PROFILE} does not yet project the declared native partition metadata"
         ));
     }
+    let sources = descriptor["sources"].as_array().unwrap();
+    if let Some(blocks) = recipe.get("blocks") {
+        let Some(blocks) = blocks.as_object() else {
+            return Some("EcoSIS source blocks must be keyed by source ID".into());
+        };
+        if recipe
+            .as_object()
+            .unwrap()
+            .keys()
+            .any(|key| key != "blocks" && key != "metadata_constants")
+            || recipe["metadata_constants"] != json!({"ecosis_resource_id": null})
+            || blocks.len() != sources.len()
+            || sources.iter().any(|source| {
+                !blocks.contains_key(source["source_id"].as_str().unwrap())
+                    || source["n_observations"].as_u64().is_none()
+            })
+        {
+            return Some(
+                "EcoSIS requires an original table and observation count for every source".into(),
+            );
+        }
+        return sources.iter().find_map(|source| {
+            let block = &blocks[source["source_id"].as_str().unwrap()];
+            if block["resource_id"].as_str().is_none()
+                || block["reference_sheet"].is_string()
+                || block.get("metadata_constants").is_some()
+                || block["unique_sample_observations"] == true
+                || block["generated_observation_identity"] == true
+            {
+                return Some(
+                    "EcoSIS source blocks require original resource and sample identity".into(),
+                );
+            }
+            reason_table(descriptor, source, block)
+        });
+    }
+    if !recipe["reference_sheet"].is_string() && sources.len() != 1 {
+        return Some(format!("{PROFILE} requires one declared spectral source unless there is an original table per source"));
+    }
+    sources
+        .iter()
+        .find_map(|source| reason_table(descriptor, source, recipe))
+}
+
+fn reason_table(descriptor: &Value, source: &Value, recipe: &Value) -> Option<String> {
+    let workbook = recipe["reference_sheet"].is_string();
     let allowed = [
         "reference_sheet",
         "sha256",
@@ -128,6 +173,8 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
             "on",
             "allow_unmatched",
             "rename",
+            "duplicate_policy",
+            "encoding",
         ];
         if let Some(key) = join
             .as_object()
@@ -139,8 +186,17 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
                 "{PROFILE} does not implement the declared join operation {key:?}"
             ));
         }
+        if join.get("duplicate_policy").is_some()
+            && join["duplicate_policy"] != "first_with_records"
+        {
+            return Some("Unsupported EcoSIS lookup duplicate policy".into());
+        }
+        if join.get("encoding").is_some()
+            && !matches!(join["encoding"].as_str(), Some("utf-8" | "latin-1"))
+        {
+            return Some("Unsupported EcoSIS lookup encoding".into());
+        }
     }
-    let source = &descriptor["sources"][0];
     if source["axis_min"].as_f64().is_none() || source["axis_max"].as_f64().is_none() {
         return Some("The recipe needs an explicit original spectral axis range".into());
     }
@@ -184,9 +240,9 @@ fn reason(entry: &Value, recipe: Option<&Value>) -> Option<String> {
         .chain(
             recipe["metadata_constants"]
                 .as_object()
-                .unwrap()
-                .keys()
-                .map(String::as_str),
+                .into_iter()
+                .flatten()
+                .map(|(key, _)| key.as_str()),
         )
     {
         if !output_names.insert(name) {
@@ -278,7 +334,7 @@ pub fn original_request(id: &str) -> Result<Value> {
     )
 }
 
-fn origin(entry: &Value) -> String {
+pub(crate) fn origin(entry: &Value) -> String {
     let locator = entry["descriptor"]["origin_sources"][0]["locator"]
         .as_str()
         .unwrap_or_default();
@@ -294,11 +350,12 @@ pub fn browser_catalog() -> Value {
     let datasets = metadata()["datasets"].as_object().unwrap().iter().map(|(id, entry)| {
         let descriptor = &entry["descriptor"];
         let recipe = metadata()["table_recipes"].get(id);
-        let reason = reason(entry, recipe);
+        let adapter = original_adapter(id);
+        let reason = if adapter.is_some() {None} else {reason(entry, recipe)};
         let sources = descriptor["sources"].as_array().unwrap().iter().map(|source| {
             let mut value = json!({"id": source["source_id"], "name": source["name"],
                 "status": if reason.is_none() {"supported"} else {"unsupported"},
-                "resources": if reason.is_none() {resources(recipe.unwrap())} else {vec![]}});
+                "resources": if let Some(resources)=&adapter {resources.clone()} else if reason.is_none() {resources(ecosis::source_recipe(recipe.unwrap(), source["source_id"].as_str().unwrap()))} else {vec![]}});
             if let Some(reason) = &reason { value["reason"] = Value::String(reason.clone()); }
             value
         }).collect::<Vec<_>>();
@@ -309,6 +366,45 @@ pub fn browser_catalog() -> Value {
     }).collect::<Vec<_>>();
     json!({"schema": "nirs4all.datasets.public-origin-catalog.v1", "datasets": datasets,
            "provenance": provenance(&Value::Null)})
+}
+
+type Projector = fn(&str, &[BrowserFile], &Value) -> Result<Vec<BrowserFile>>;
+
+fn projector(id: &str) -> Option<Projector> {
+    if crate::csv_origin::supports(id) {
+        Some(|id, files, descriptor| {
+            let [file] = files else {
+                return Err(refuse("Expected one CSV original"));
+            };
+            crate::csv_origin::project(id, &file.bytes, descriptor)
+        })
+    } else if crate::rod_origin::supports(id) {
+        Some(crate::rod_origin::project)
+    } else if crate::dryad_origin::supports(id) {
+        Some(crate::dryad_origin::project)
+    } else if crate::group_origin::supports(id) {
+        Some(crate::group_origin::project)
+    } else if crate::mendeley_origin::supports(id) {
+        Some(crate::mendeley_origin::project)
+    } else if crate::other_origin::supports(id) {
+        Some(crate::other_origin::project)
+    } else {
+        None
+    }
+}
+
+fn original_adapter(id: &str) -> Option<Vec<Value>> {
+    projector(id)?;
+    let route = &metadata()["datasets"][id]["retrieval"]["routes"][0];
+    if route["access"] != "open" || route["automated_download_allowed"] != true {
+        return None;
+    }
+    let manifest = &metadata()["original_manifests"][id];
+    let files = manifest["files"].as_array()?;
+    if files.is_empty() || !matches!(manifest["provider"].as_str(), Some("url" | "mendeley")) {
+        return None;
+    }
+    Some(files.iter().map(|file| {let mut r=json!({"id":file["name"],"name":file["name"],"url":file["url"],"size_bytes":file["size"],"sha256":file["sha256"]}); if manifest["provider"]=="mendeley" {r["provider"]=manifest["provider"].clone(); r["locator"]=manifest["locator"].clone();} r}).collect())
 }
 
 /// Resolve one declared source to original resources and the exact owner recipe.
@@ -327,12 +423,22 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
             "{dataset_id}: unknown source {source_id:?}"
         )));
     }
+    if let Some(resources) = original_adapter(dataset_id) {
+        let mut proof = provenance(descriptor);
+        proof["profile"] = json!("public-source-projection-v1");
+        return Ok(
+            json!({"schema":"nirs4all.datasets.public-origin-plan.v1","dataset_id":dataset_id,
+            "source_id":source_id,"descriptor":descriptor,"resources":resources,"provenance":proof}),
+        );
+    }
     let recipe = metadata()["table_recipes"].get(dataset_id);
     if let Some(reason) = reason(entry, recipe) {
         return Err(refuse(format!("{dataset_id}/{source_id}: {reason}")));
     }
+    let table_recipe = recipe.unwrap();
+    let recipe = ecosis::source_recipe(table_recipe, source_id);
     let mut descriptor = descriptor.clone();
-    if recipe.unwrap()["generated_observation_identity"] == true {
+    if recipe["generated_observation_identity"] == true {
         // The existing native recipe deliberately uses one observation per scan,
         // not the repeated upstream layer UUID. This is a profile descriptor;
         // the distributable index and existing resolve output are unchanged.
@@ -340,27 +446,34 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         descriptor["alignment_level"] = json!("observation");
     }
     let mut proof = provenance(&descriptor);
-    if !joins(recipe.unwrap()).is_empty() {
+    if !joins(recipe).is_empty() {
         proof["profile"] = json!("public-joined-table-v1");
     }
-    if recipe.unwrap()["reference_sheet"].is_string() {
+    if recipe["reference_sheet"].is_string() {
         proof["profile"] = json!("public-reference-workbook-v1");
         proof["documented_splits"] = descriptor["splits"].clone();
     }
-    if recipe.unwrap()["generated_observation_identity"] == true {
+    if table_recipe.get("blocks").is_some() {
+        proof["profile"] = json!(ecosis::BLOCK_PROFILE);
+        proof["observation_offset"] = json!(ecosis::observation_offset(
+            descriptor["sources"].as_array().unwrap(),
+            source_id,
+        ));
+    }
+    if recipe["generated_observation_identity"] == true {
         proof["identity_policy"] = json!("owner-recipe-generated-observation");
         proof["catalog_declared_ids"] = entry["descriptor"]["ids"].clone();
         proof["catalog_declared_alignment_level"] = entry["descriptor"]["alignment_level"].clone();
-    } else if recipe.unwrap()["unique_sample_observations"] == true {
+    } else if recipe["unique_sample_observations"] == true {
         proof["identity_policy"] = json!("one-observation-per-original-sample");
-        proof["recipe_sample_column"] = recipe.unwrap()["sample_column"].clone();
+        proof["recipe_sample_column"] = recipe["sample_column"].clone();
     } else if descriptor["ids"]["sample_id_available"] == false {
         proof["identity_policy"] = json!("descriptor-declares-no-sample-identity");
-        proof["recipe_sample_column"] = recipe.unwrap()["sample_column"].clone();
+        proof["recipe_sample_column"] = recipe["sample_column"].clone();
     }
     Ok(
         json!({"schema": "nirs4all.datasets.public-origin-plan.v1", "dataset_id": dataset_id,
-              "source_id": source_id, "descriptor": descriptor, "resources": resources(recipe.unwrap()),
+              "source_id": source_id, "descriptor": descriptor, "resources": resources(recipe),
               "provenance": proof}),
     )
 }
@@ -436,6 +549,12 @@ fn join_lookup(
         return Err(refuse(format!("{filename}: missing lookup key {key:?}")));
     }
     let stem = Path::new(filename).file_stem().unwrap().to_str().unwrap();
+    let mut duplicates = None;
+    if join["duplicate_policy"] == "first_with_records" {
+        let (retained, audit) = ecosis::first_with_records(right, keys, filename, stem)?;
+        right = retained;
+        duplicates = Some(audit);
+    }
     let mut names = HashSet::new();
     for column in &mut right.columns {
         if column.name != key && left.has_column(&column.name) {
@@ -477,29 +596,49 @@ fn join_lookup(
             }
         }
     }
-    let audit = json!({
+    let mut audit = json!({
         "name": filename, "key": key, "cardinality": "many_to_one",
         "allow_unmatched": join["allow_unmatched"] == true,
         "matched_observations": audit.n_matched, "unmatched_observations": audit.n_left - audit.n_matched,
     });
+    if let Some(duplicates) = duplicates {
+        audit
+            .as_object_mut()
+            .unwrap()
+            .extend(duplicates.as_object().unwrap().clone());
+    }
     Ok((joined, audit))
 }
 
 fn read_original_csv(
     input: &BrowserFile,
     params: &LoadingParams,
+    encoding: Option<&str>,
 ) -> Result<(Frame, HashSet<Vec<u8>>)> {
-    // EcoSIS declares UTF-8 for these CSVs. Refuse rather than accepting the
-    // loader's generic Latin-1 fallback and matching changed sample labels.
-    std::str::from_utf8(&input.bytes).map_err(|error| {
-        refuse(format!(
-            "{}: invalid UTF-8 original CSV: {error}",
-            input.name
-        ))
-    })?;
+    // Apply the origin's explicit decoding before the IO loader's automatic
+    // UTF-8/Latin-1 selection. A Latin-1 sequence may also be legal UTF-8.
+    let bytes = if encoding == Some("latin-1") {
+        Cow::Owned(
+            input
+                .bytes
+                .iter()
+                .copied()
+                .map(char::from)
+                .collect::<String>()
+                .into_bytes(),
+        )
+    } else {
+        std::str::from_utf8(&input.bytes).map_err(|error| {
+            refuse(format!(
+                "{}: invalid UTF-8 original CSV: {error}",
+                input.name
+            ))
+        })?;
+        Cow::Borrowed(input.bytes.as_slice())
+    };
     // IO owns table parsing. Inspect the literal header before IO disambiguates
     // duplicates, since a second "400" might appear to be a real 400.1 band.
-    let mut reader = csv::Reader::from_reader(input.bytes.as_slice());
+    let mut reader = csv::Reader::from_reader(bytes.as_ref());
     let mut seen = HashSet::new();
     let mut repeated = HashSet::new();
     for header in reader.byte_headers().map_err(|e| refuse(e.to_string()))? {
@@ -507,7 +646,7 @@ fn read_original_csv(
             repeated.insert(header.to_vec());
         }
     }
-    let frame = read_table_bytes(&input.bytes, params).map_err(|e| {
+    let frame = read_table_bytes(&bytes, params).map_err(|e| {
         refuse(format!(
             "{}: IO could not read the original table: {e}",
             input.name
@@ -532,7 +671,7 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
             "{dataset_id}: the owner acquisition plan was modified"
         )));
     }
-    let recipe = &metadata()["table_recipes"][dataset_id];
+    let recipe = ecosis::source_recipe(&metadata()["table_recipes"][dataset_id], source_id);
     prepare_declared_table(dataset_id, source_id, plan, recipe, files)
 }
 
@@ -585,11 +724,19 @@ fn prepare_declared_table(
             "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}),
         );
     }
+    if plan["provenance"]["profile"] == "public-source-projection-v1" {
+        let project = projector(dataset_id).ok_or_else(|| refuse("Missing original projector"))?;
+        let tables = project(dataset_id, files, &plan["descriptor"])?;
+        let mut proof = plan["provenance"].clone();
+        proof["downloads"] = json!(downloads);
+        return crate::standard::project(dataset_id, source_id, &tables, proof);
+    }
     let params = LoadingParams::from_value(Some(
         &json!({"delimiter": ",", "has_header": true, "na": {"policy": "ignore"}}),
     ))
     .map_err(|error| refuse(error.to_string()))?;
     let descriptor = &plan["descriptor"];
+    let source_block = plan["provenance"]["profile"] == ecosis::BLOCK_PROFILE;
     let source = descriptor["sources"]
         .as_array()
         .unwrap()
@@ -604,7 +751,7 @@ fn prepare_declared_table(
             HashSet::new(),
         )
     } else {
-        read_original_csv(primary, &params)?
+        read_original_csv(primary, &params, None)?
     };
     let unique_samples = recipe["unique_sample_observations"] == true;
     let physical_samples = if unique_samples {
@@ -675,7 +822,8 @@ fn prepare_declared_table(
     }
     for join in joins(recipe) {
         let name = join["filename"].as_str().unwrap();
-        let (lookup, duplicate_headers) = read_original_csv(by_name[name], &params)?;
+        let (lookup, duplicate_headers) =
+            read_original_csv(by_name[name], &params, join["encoding"].as_str())?;
         if !duplicate_headers.is_empty() {
             return Err(refuse(format!(
                 "{name}: lookup contains duplicate original headers"
@@ -794,6 +942,17 @@ fn prepare_declared_table(
             "{dataset_id}: no observations remain for the declared source"
         )));
     }
+    let observation_offset = if source_block {
+        let declared_rows = source["n_observations"].as_u64().unwrap();
+        if frame.n_rows as u64 > declared_rows {
+            return Err(refuse(format!(
+                "{dataset_id}/{source_id}: observations exceed the declared source range"
+            )));
+        }
+        plan["provenance"]["observation_offset"].as_u64().unwrap()
+    } else {
+        0
+    };
     let mut metadata_columns = recipe["metadata_columns"].as_object().unwrap().clone();
     metadata_columns.retain(|name, _| !metadata_repeats_target(descriptor, recipe, name));
     let mut prefix_aliases = Map::new();
@@ -831,6 +990,15 @@ fn prepare_declared_table(
     for variable in descriptor["variables"].as_array().unwrap() {
         if variable["role"] == "target" {
             let name = variable["name"].as_str().unwrap();
+            if source_block {
+                let declared = recipe.get("target_columns");
+                if declared.map_or_else(
+                    || !frame.has_column(name),
+                    |columns| columns.get(name).is_none(),
+                ) {
+                    continue;
+                }
+            }
             let original = recipe["target_columns"]
                 .get(name)
                 .and_then(Value::as_str)
@@ -871,7 +1039,12 @@ fn prepare_declared_table(
     }
     let mut metadata_names = vec!["observation_id".to_string(), "sample_id".to_string()];
     metadata_names.extend(metadata_columns.keys().cloned());
-    let constants = recipe["metadata_constants"].as_object().unwrap();
+    let block_constants = json!({"ecosis_resource_id": recipe["resource_id"]});
+    let constants = if source_block {
+        block_constants.as_object().unwrap()
+    } else {
+        recipe["metadata_constants"].as_object().unwrap()
+    };
     metadata_names.extend(constants.keys().cloned());
     let mut extra = Vec::new();
     for column in &frame.columns {
@@ -922,7 +1095,10 @@ fn prepare_declared_table(
     for row in 0..frame.n_rows {
         let value = |name: &str| cell_value(&frame.column(name).unwrap().values[row]);
         let width = recipe["observation_id_width"].as_u64().unwrap_or(6) as usize;
-        let observation = format!("{dataset_id}_{:0width$}", row + 1);
+        let observation = format!(
+            "{dataset_id}_{:0width$}",
+            observation_offset + row as u64 + 1
+        );
         let sample = if let Some(samples) = &physical_samples {
             samples[row].clone()
         } else if descriptor["ids"]["sample_id_available"] == true {
@@ -1031,7 +1207,7 @@ fn prepare_declared_table(
             .as_array()
             .unwrap()
             .iter()
-            .filter(|v| v["role"] == "target")
+            .filter(|v| v["role"] == "target" && targets.contains_key(v["name"].as_str().unwrap()))
             .map(|v| (v["name"].as_str().unwrap().to_string(), v["type"].clone()))
             .collect(),
     );
@@ -1267,11 +1443,6 @@ mod tests {
             }
         }
         assert!(resolve_browser_plan("corn_eigenvector_nir", "X1").is_err());
-        let id = "ecosis_cabo_2018_2019_leaf_level_spectra_v2_nirs";
-        assert!(resolve_browser_plan(id, "X_reflectance")
-            .unwrap_err()
-            .to_string()
-            .contains("one declared spectral source"));
     }
 
     #[test]

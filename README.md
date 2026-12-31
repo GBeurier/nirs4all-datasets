@@ -29,7 +29,7 @@ This repository is split into one native acquisition layer and optional consumer
    ids, fetch canonical bytes from their origin, verify SHA-256, and manage the platform cache. This
    surface does **not** require Python.
 3. an optional Python **package/binding** — `nirs4all-datasets` embeds that acquisition core for
-   `get()/retrieve()/NirsDataset`, plus the catalog, cards, and site tooling.
+   `get()/retrieve()/NirsDataset`, plus historical card and assembly workflows.
 4. optional **ecosystem bridges** — the `[nirs4all]` extra for modelling/qualification and the `[io]`
    extra for raw-origin reproduction through `nirs4all-io` / `nirs4all-formats`.
 
@@ -57,7 +57,22 @@ can consume native assessments with `n4a-datasets qualify --native`.
   **metric-protocol** version (lets the cards be re-qualified under a new protocol without rebuilding the
   data).
 
-## Install (development)
+## Run without Python
+
+With the IO and Formats siblings installed, build the CLI and select a source.
+
+```bash
+cargo build --locked -p nirs4all-datasets-cli
+export PATH="$PWD/target/debug:$PATH"
+n4ds catalog > public.json
+n4ds get padua_butter_nir --source X1 --path ./originals --out butter-X1
+n4ds qualify --spec butter-X1/io.json --preflight n4pf --card-out butter-card.json
+```
+
+The last step needs the Preflight executable and Methods library. See [native examples](docs/NATIVE.md)
+for local standardized inputs, source coverage and optional analysis. See the [site build](prototype/README.md#public-pages-build) for Rust and Node.js commands.
+
+## Optional Python development environment
 
 ```bash
 uv venv && uv pip install -e ".[dev]"   # builds the optional Python package + embedded native core
@@ -68,8 +83,9 @@ uv venv && uv pip install -e ".[dev]"   # builds the optional Python package + e
 
 The **download/acquisition** path of a dataset — version-pinned DOI resolution, redirect-safe Dataverse /
 Zenodo / figshare fetch, streaming SHA-256 verification, and platform-cache management — lives in a small
-**Rust core** (`crates/nirs4all-datasets-core`) behind a stable **C ABI** (`n4ds_`). The scientific
-**analysis** layer (cards, qualify, site, health) stays in Python. The cross-language contract is one
+**Rust core** (`crates/nirs4all-datasets-core`) behind a stable **C ABI** (`n4ds_`). The native
+CLI delegates qualification to Preflight and pipelines to Core. Rust assembles and audits the public site.
+The cross-language contract is one
 distributable `catalog/index.json`; `n4ds resolve` returns both the byte contract and the tier-sanitized
 schema-2.0 descriptor (`sources`, `variables`, `ids`, `splits`, `retrieval`). The `n4ds` CLI is the
 parity oracle. Surfaces over that core:
@@ -128,8 +144,8 @@ ds.to_nirs4all(apply_split=True)         # the same, with the native train and t
 ```
 
 The published catalog includes 772 structured cards and 245 source records, including 18 archive notices.
-Python provides local assembly recipes for 330 public datasets. The [native API](docs/NATIVE.md)
-can request originals for 327 of them and prepare portable tables for 33.
+The [native API](docs/NATIVE.md) opens verified local standardized tables for all 330 public datasets.
+It can request originals for 327 and prepare portable tables directly from the originals for 85.
 For the malaria database, provide your own guestbook responses or the files you obtained from Harvard.
 Use `get(id, path=...)` for local preparation, `output="raw"` for original files, or
 `output="standard", out_dir="export"` for versioned CSV, PNG and NPY exports.

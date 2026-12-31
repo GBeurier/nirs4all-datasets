@@ -33,6 +33,12 @@ struct Cli {
 enum Command {
     /// List public records with per-source original preparation capabilities.
     Catalog,
+    /// List the names, sizes and digests needed to open one local standardized source.
+    StandardPlan {
+        id: String,
+        #[arg(long, default_value = "X")]
+        source: String,
+    },
     /// Retrieve original files under the public access policy, without preparing them.
     Originals {
         id: String,
@@ -45,7 +51,7 @@ enum Command {
         #[arg(long)]
         timeout_secs: Option<u64>,
     },
-    /// Acquire or read one original and write CSV, IO specification and provenance.
+    /// Prepare originals or verified local tables as CSV, IO specification and provenance.
     #[command(visible_alias = "export")]
     Get {
         id: String,
@@ -77,6 +83,9 @@ enum Command {
         /// Label a known synthetic fixture explicitly.
         #[arg(long)]
         synthetic: bool,
+        /// Write a new qualification card retaining Preflight statuses and provenance.
+        #[arg(long)]
+        card_out: Option<PathBuf>,
     },
     /// Execute a user-selected JSON pipeline via Core on a prepared IO dataset.
     Run {
@@ -154,6 +163,11 @@ fn load_index(path: &PathBuf) -> Result<Index, String> {
 fn run() -> Result<String, String> {
     match Cli::parse().command {
         Command::Catalog => Ok(browser_catalog().to_string()),
+        Command::StandardPlan { id, source } => {
+            nirs4all_datasets_core::standard::plan(&id, &source)
+                .map(|value| value.to_string())
+                .map_err(|error| error.to_string())
+        }
         Command::Originals {
             id,
             path,
@@ -211,8 +225,15 @@ fn run() -> Result<String, String> {
             preflight,
             methods_library,
             synthetic,
-        } => analysis::qualify(&spec, &preflight, methods_library, synthetic)
-            .map_err(|e| e.to_string()),
+            card_out,
+        } => analysis::qualify(
+            &spec,
+            &preflight,
+            methods_library,
+            synthetic,
+            card_out.as_deref(),
+        )
+        .map_err(|e| e.to_string()),
         Command::Run {
             spec,
             recipe,

@@ -20,6 +20,21 @@ Start with the seven empty source blocks, the five restricted records and the si
 | `ossl_lucas_soil_all_y` | `X_mir` | Available |
 | `ossl_schiedung_visnir_soil_all_y` | `X` | None |
 
+### Dimensions to reconcile, 31 December 2026
+
+The following standardized tables agree with the recorded card dimensions and differ from the
+source descriptor. Please check the source edition, filtered records and spectral bounds before
+changing a declaration. Counts refer to observations and channels in one source.
+
+| Dataset | Source | Descriptor | Table and card |
+| --- | --- | ---: | ---: |
+| `chembl_ir_raman_multiblock` | X1 and X2, each | 50,000 × 291 | 50,000 × 512 |
+| `dryad_gastropods_reflectance_manual` | X | 197 × 2,482 | 197 × 2,422 |
+| `dryad_sea_cucumber_representative_nir_manual` | X | 62 × 3,439 | 61 × 3,439 |
+| `dryad_tree_leaf_girdling_visnir_manual` | X | 2,737 × 2,151 | 2,731 × 2,151 |
+| `dryad_tree_tissue_nsc_nir_manual` | X | 1,270 × 1,154 | 180 × 1,154 |
+| `mendeley_coffee_drying_ftnir_moisture` | X | 76 × 2,001 | 73 × 2,001 |
+
 ## 2. Source rights
 
 Please confirm the scope separately for showing aggregated figures, linking to the provider and redistributing the assembled package. A local chart does not establish clearance. The five entries below have the `restricted` flag in the draft terms table. Confirm whether each restriction applies to X, Y, identifiers or derived figures.

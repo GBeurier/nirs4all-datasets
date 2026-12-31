@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
 //! Dataset-acquisition core for the **nirs4all-datasets** reference bank.
 //!
-//! This crate owns exactly the surface the feasibility study (`migration_ABI_C.md`)
-//! moves out of Python: turning a dataset id into verified, cached canonical bytes.
-//! It is pure I/O + integrity — **no scientific stack, no `nirs4all`**. The card /
-//! qualify / site / health analysis stays in Python on the maintainer side.
+//! Acquisition, identity-preserving table projection and verified local delivery.
+//! Formats owns instrument decoders. IO owns materialization. The CLI delegates
+//! scientific execution to Preflight and Core.
 //!
-//! The flow mirrors the Python `get()` it replaces:
+//! Native operations include the following.
 //!
 //! 1. [`resolve`] reads the distributable `catalog/index.json` (the cross-language
 //!    download contract) and returns a [`Resolved`] dataset — tier, the Dataverse
@@ -32,11 +31,25 @@
 // Always available (pure, portable — these compile on wasm32-unknown-unknown too).
 #[cfg(feature = "browser")]
 pub mod browser;
+#[cfg(feature = "browser")]
+mod csv_origin;
+#[cfg(feature = "browser")]
+mod dryad_origin;
 pub mod error;
+#[cfg(feature = "browser")]
+mod group_origin;
 pub mod hash;
 pub mod http;
+#[cfg(feature = "browser")]
+mod mendeley_origin;
 pub mod model;
+#[cfg(feature = "browser")]
+mod other_origin;
 pub mod resolve;
+#[cfg(feature = "browser")]
+mod rod_origin;
+#[cfg(feature = "browser")]
+pub mod standard;
 
 // The native surface: filesystem cache + downloading + offline verify. Gated behind
 // `net` (default) so `--no-default-features` yields a pure resolve core for WASM.
