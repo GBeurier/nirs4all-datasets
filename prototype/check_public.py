@@ -430,6 +430,7 @@ def browse(rows: list[dict], base: str) -> None:
             page.goto(root + "#/catalog")
             page.locator('.catalogtop a[href="#/archive"]').click()
             archive = page.locator('.coverage a[href^="#/record/"]')
+            archive.first.wait_for()
             assert archive.count() == len(rows) - len(active)
             page.locator('.coverage a[href="#/record/S0345/Access"]').click()
             page.get_by_text("Reported embargo through 2027-04-10", exact=False).wait_for()
