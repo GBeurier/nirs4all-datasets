@@ -374,6 +374,8 @@ for reader in hdf5-reader netcdf-reader; do
 done
 sed 's|../../vendor/|../../patched-readers/|g' "$VENDORED/nirs4all-formats/Cargo.toml" > "$VENDORED/nirs4all-formats/Cargo.toml.tmp"
 mv "$VENDORED/nirs4all-formats/Cargo.toml.tmp" "$VENDORED/nirs4all-formats/Cargo.toml"
+sed 's|../../../nirs4all-formats/vendor/|../../patched-readers/|g' "$VENDORED/nirs4all-datasets-core/Cargo.toml" > "$VENDORED/nirs4all-datasets-core/Cargo.toml.tmp"
+mv "$VENDORED/nirs4all-datasets-core/Cargo.toml.tmp" "$VENDORED/nirs4all-datasets-core/Cargo.toml"
 
 # 1a. The capi crate ships a build.rs whose only jobs are (a) regenerate the
 #     committed header via cbindgen and (b) wire a GNU ld --version-script onto
@@ -625,6 +627,7 @@ thiserror = "2.0"
 sha2 = "0.10"
 hex = "0.4"
 directories = "5"
+tempfile = "3"
 ureq = "2"
 zip = { version = "9.1", default-features = false, features = ["deflate"] }
 regex = "1.10"

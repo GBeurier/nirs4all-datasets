@@ -23,3 +23,8 @@ serde-wasm-bindgen = "0.6"
 # IO and the workbook reader must package one copy of the same owner.
 [patch.crates-io]
 nirs4all-formats-core = { path = "../../../nirs4all-formats/crates/nirs4all-formats-core" }
+
+# The unoptimized PDF glyph lookup exceeds the WebAssembly local-variable
+# limit. Optimize just that dependency when building development packages.
+[profile.dev.package.lopdf]
+opt-level = 1

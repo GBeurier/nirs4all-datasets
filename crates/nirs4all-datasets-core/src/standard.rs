@@ -170,8 +170,18 @@ fn samples(
     let mut observed = HashSet::new();
     let mut result = Vec::with_capacity(ids.len());
     for (index, id) in indices.iter().zip(ids) {
-        let parts: Vec<_> = columns.iter().map(|&c| rows[*index][c].trim()).collect();
-        if parts.iter().any(|v| v.is_empty()) {
+        let parts: Vec<_> = columns
+            .iter()
+            .map(|&c| {
+                let key = rows[*index][c].as_str();
+                if contract["preserve_sample_tokens"] == true {
+                    key
+                } else {
+                    key.trim()
+                }
+            })
+            .collect();
+        if parts.iter().any(|v| v.trim().is_empty()) {
             if status != "partial" {
                 return Err(invalid("Incomplete sample identity"));
             }
@@ -199,10 +209,21 @@ pub(crate) fn project(
     id: &str,
     source: &str,
     files: &[BrowserFile],
-    mut proof: Value,
+    proof: Value,
 ) -> Result<BrowserPrepared> {
     let descriptor = metadata()["datasets"][id]["descriptor"].clone();
     let plan = plan(id, source)?;
+    project_with_contract(id, source, files, proof, &descriptor, &plan)
+}
+
+pub(crate) fn project_with_contract(
+    id: &str,
+    source: &str,
+    files: &[BrowserFile],
+    mut proof: Value,
+    descriptor: &Value,
+    plan: &Value,
+) -> Result<BrowserPrepared> {
     let block = &plan["source"];
     let contract = &plan["identity"];
     let x_bytes = bytes(files, &format!("{source}.csv"))?;
@@ -254,7 +275,7 @@ pub(crate) fn project(
     } else {
         vec![]
     };
-    let y = targets::select(id, &descriptor, &ids, &m, &raw_y)?;
+    let y = targets::select(id, descriptor, &ids, &m, &raw_y)?;
     let targets: Vec<_> = descriptor["variables"]
         .as_array()
         .unwrap()

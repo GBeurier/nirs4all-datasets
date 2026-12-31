@@ -409,6 +409,9 @@ fn original_adapter(id: &str) -> Option<Vec<Value>> {
 
 /// Resolve one declared source to original resources and the exact owner recipe.
 pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> {
+    if let Some(plan) = crate::delegates::plan(dataset_id, source_id) {
+        return plan;
+    }
     let entry = metadata()["datasets"]
         .get(dataset_id)
         .ok_or_else(|| Error::UnknownDataset(dataset_id.into()))?;
@@ -670,6 +673,9 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         return Err(refuse(format!(
             "{dataset_id}: the owner acquisition plan was modified"
         )));
+    }
+    if plan["schema"] == crate::delegates::PROFILE {
+        return crate::delegates::prepare(dataset_id, source_id, plan, files);
     }
     let recipe = ecosis::source_recipe(&metadata()["table_recipes"][dataset_id], source_id);
     prepare_declared_table(dataset_id, source_id, plan, recipe, files)

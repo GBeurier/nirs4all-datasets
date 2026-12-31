@@ -33,7 +33,7 @@ This repository is split into one native acquisition layer and optional consumer
 4. optional **ecosystem bridges** — the `[nirs4all]` extra for modelling/qualification and the `[io]`
    extra for raw-origin reproduction through `nirs4all-io` / `nirs4all-formats`.
 
-See [Native public datasets](docs/NATIVE.md) for per-operation coverage, local originals, CSV export,
+See [Native datasets](docs/NATIVE.md) for per-operation coverage, local originals, CSV export,
 IO loading, Preflight qualification and Core pipeline examples in Rust CLI, R, Python, Octave and WASM.
 Formats owns vendor decoding and IO owns materialization. The optional Python catalog host
 can consume native assessments with `n4a-datasets qualify --native`.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
-//! Native delivery of public origin table profiles shared with WASM.
+//! Native delivery of verified origin table profiles shared with WASM.
 //! The returned CSV is an IO input. Its column roles and identity are in the spec.
 
 use std::{fs, path::PathBuf};
@@ -12,7 +12,27 @@ use crate::browser::{
 };
 use crate::{Error, HttpClient, Result, RetrieveOptions};
 
-/// Inputs for one public origin table. Local use performs no network access.
+/// The acquisition cache can use a sanitized basename. Prefer the author file
+/// and never mask damage to an existing original with another copy.
+fn local_name<'a>(local: &std::path::Path, resource: &'a Value) -> Result<&'a str> {
+    let name = resource["name"].as_str().unwrap();
+    let Some(staged) = resource["catalog_name"].as_str() else {
+        return Ok(name);
+    };
+    if local.is_dir() {
+        match local.join(name).symlink_metadata() {
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(staged),
+            Err(err) => Err(err.into()),
+            Ok(_) => Ok(name),
+        }
+    } else if local.file_name().and_then(|n| n.to_str()) == Some(staged) {
+        Ok(staged)
+    } else {
+        Ok(name)
+    }
+}
+
+/// Inputs for one origin table. Local use performs no network access.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TableOptions {
@@ -30,8 +50,14 @@ pub fn get_table(
     options: &TableOptions,
     http: &dyn HttpClient,
 ) -> Result<BrowserPrepared> {
+    if crate::delegates::contains(id) && options.path.is_none() {
+        return Err(Error::NotFetchable(format!(
+            "{id}: supply authorized originals via path for local preparation"
+        )));
+    }
     if let Some(directory) = options.path.as_ref().filter(|d| {
-        d.is_dir()
+        !crate::delegates::contains(id)
+            && d.is_dir()
             && d.join("M.csv").is_file()
             && !options.source_id.contains(['/', '\\'])
             && d.join(format!("{}.csv", options.source_id)).is_file()
@@ -63,7 +89,12 @@ pub fn get_table(
         }
         for resource in resources {
             let name = resource["name"].as_str().unwrap();
-            let path = crate::originals::original_path(local, name)?;
+            let input = if plan["schema"] == crate::delegates::PROFILE {
+                local_name(local, resource)?
+            } else {
+                name
+            };
+            let path = crate::originals::original_path(local, input)?;
             inputs.push(BrowserFile {
                 name: name.into(),
                 bytes: fs::read(path)?,
@@ -145,6 +176,35 @@ mod tests {
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::RetrieveRequest;
     const BUTTER: &str = "padua_butter_nir";
+
+    #[test]
+    fn local_origins_never_download_or_bypass_a_damaged_original() {
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let mut options = TableOptions {
+            source_id: "X1".into(),
+            path: None,
+            output_dir: dir.path().join("export"),
+            retrieval: Default::default(),
+        };
+        let id = "nir_atr_archive";
+        assert!(matches!(
+            get_table(id, &options, &http),
+            Err(Error::NotFetchable(_))
+        ));
+        let resource = json!({"name":"A B.csv","catalog_name":"A_B.csv"});
+        fs::write(dir.path().join("A_B.csv"), b"copy").unwrap();
+        assert_eq!(local_name(dir.path(), &resource).unwrap(), "A_B.csv");
+        fs::write(dir.path().join("A B.csv"), b"corrupt").unwrap();
+        assert_eq!(local_name(dir.path(), &resource).unwrap(), "A B.csv");
+        for name in ["M.csv", "X1.csv"] {
+            fs::write(dir.path().join(name), b"wrong edition").unwrap();
+        }
+        options.path = Some(dir.path().to_owned());
+        assert!(export_table(id, &options, &http).is_err());
+        assert!(!options.output_dir.exists());
+        assert_eq!(http.call_count(), 0);
+    }
 
     #[test]
     fn refused_download_reports_the_provider_page_without_retrying() {

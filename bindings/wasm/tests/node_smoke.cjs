@@ -70,6 +70,11 @@ assert.throws(() => wasm.getTable(butter.id, "X2", new Uint8Array([0])), /checks
 const manual = catalog.datasets.find(item => item.access === "manual");
 assert.strictEqual(manual.original_request, null);
 assert.match(manual.origin, /^https:\/\/doi.org\//);
+const privatePlan = wasm.resolveBrowserPlan("nir_atr_archive", "X1");
+assert.strictEqual(JSON.parse(privatePlan).access, "local_only");
+assert(!catalog.datasets.some(item => item.id === "nir_atr_archive"));
+assert.throws(() => wasm.prepareBrowserDataset(privatePlan, []), /complete local origin/);
+assert.throws(() => wasm.resolveBrowserPlan("rewetspecs", "X1"), /native filesystem/);
 const plan = wasm.resolveBrowserPlan(canopy, "X");
 const original = new TextEncoder().encode("Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\ne244,Control,-0.0,0.2,,0.4,0.5,1,first\ne244,Insecticide,0.6,0.7,0.8,0.9,1.0,2,second\n");
 const prepared = wasm.prepareBrowserDataset(plan, [{name: "e244_multispec_raw_data.csv", bytes: original}]);

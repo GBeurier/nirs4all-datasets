@@ -15,13 +15,34 @@ default = ["net", "prepare", "browser"]
 # (rustls; no system OpenSSL) + downloading/verify. Build with `--no-default-features`
 # for targets without std networking/fs (wasm32-unknown-unknown), which keep only the
 # pure resolve/model/hash surface and supply their own transport.
-net = ["dep:ureq", "dep:directories", "dep:zip"]
+net = ["dep:ureq", "dep:directories", "dep:zip", "dep:tempfile", "dep:rusqlite"]
 # `prepare` stages downloaded raw resources through the Rust nirs4all readers so
 # every language binding sees the same decoded payloads. It is separate from `net`
 # so metadata-only targets can still build a pure resolve core.
 prepare = ["net", "dep:nirs4all-formats", "nirs4all-formats/formats-all", "dep:nirs4all-io"]
 # Browser origin recipes use the existing filesystem-free IO table reader.
-browser = ["dep:zip", "dep:nirs4all-formats", "dep:nirs4all-io-core", "dep:csv"]
+browser = [
+    "dep:zip",
+    "dep:nirs4all-formats",
+    "dep:nirs4all-io-core",
+    "dep:csv",
+    "dep:calamine",
+    "dep:regex",
+    "dep:flate2",
+    "dep:bytes",
+    "dep:parquet",
+    "dep:arrow-array",
+    "dep:hdf5-reader",
+    "dep:rar-reader",
+    "dep:image",
+    "dep:tiff",
+    "dep:lopdf",
+    "dep:quick-xml",
+    "dep:tar",
+    "dep:rds2rust",
+    "dep:fitsio-pure",
+    "nirs4all-formats/mat-arrays",
+]
 
 [dependencies]
 serde = { workspace = true }
@@ -35,12 +56,29 @@ nirs4all-formats = { workspace = true, optional = true }
 nirs4all-io = { workspace = true, optional = true }
 nirs4all-io-core = { workspace = true, optional = true }
 csv = { version = "1.4", optional = true }
+calamine = { version = "0.39", features = ["dates"], optional = true }
+regex = { version = "1", optional = true }
+flate2 = { version = "1", optional = true }
+bytes = { version = "1", optional = true }
+arrow-array = { version = "60.2", optional = true }
+parquet = { version = "60.2", default-features = false, features = ["arrow", "snap"], optional = true }
+hdf5-reader = { package = "nirs4all-hdf5-reader", version = "0.9.3-nirs4all.2", path = "../../../nirs4all-formats/vendor/hdf5-reader", default-features = false, optional = true }
+rar-reader = { version = "0.1", optional = true }
+image = { version = "0.25", default-features = false, features = ["bmp", "jpeg"], optional = true }
+tiff = { version = "0.11", optional = true }
+lopdf = { version = "0.48", default-features = false, optional = true }
+quick-xml = { version = "0.42", optional = true }
+tar = { version = "0.4", default-features = false, optional = true }
+rds2rust = { version = "0.3", optional = true }
+fitsio-pure = { version = "0.31", optional = true }
+tempfile = { workspace = true, optional = true }
 
 # WebR has a virtual filesystem but no blocking native socket transport. Keep
 # cache/verification/preparation without linking a native TLS crypto provider.
 # Native targets retain ureq's original defaults, including TLS verification.
 [target.'cfg(not(target_os = "emscripten"))'.dependencies]
 ureq = { workspace = true, optional = true }
+rusqlite = { version = "0.32", features = ["bundled"], optional = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

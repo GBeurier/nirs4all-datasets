@@ -34,6 +34,8 @@ pub mod browser;
 #[cfg(feature = "browser")]
 mod csv_origin;
 #[cfg(feature = "browser")]
+mod delegates;
+#[cfg(feature = "browser")]
 mod dryad_origin;
 pub mod error;
 #[cfg(feature = "browser")]

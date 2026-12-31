@@ -1,4 +1,4 @@
-# Native public datasets
+# Native datasets
 
 The Rust workspace provides the same original-file requests and preparation plans to the
 [Python](../bindings/python/README.md), [R](../bindings/r/README.md),
@@ -75,6 +75,40 @@ and pass the matching named byte arrays to `prepareStandardTables`. A modified i
 Access to standardized copies is independent of the ability to recreate them from the originals.
 245 public datasets still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
+
+## Prepare authorized originals from the private edition
+
+The checkout also contains [156 local recipes](../crates/nirs4all-datasets-core/src/delegates/local_recipes.json)
+covering 1,442 declared sources. They follow the curation inventory at revision
+`c2af293b0bc3e3ce564a68d8f76fcd55e6615f0c` of `dcornet/nirs4all-datasets_pdf`.
+These IDs stay outside the public download catalog. The caller supplies authorized copies.
+For example, inspect the three soil files before preparing the NIR source.
+
+```sh
+n4ds origin-plan soil_ossl13_gpkor_nir --source X
+n4ds get soil_ossl13_gpkor_nir --source X --path ./originals --out soil-nir
+```
+
+* Use each resource's `name` or the explicit `catalog_name` used by the download cache.
+  The original name takes precedence. Keep archives intact. The inventory includes required
+  supplements and pins sizes and SHA-256 digests. A missing path, incomplete inventory or
+  modified file stops preparation offline. A digest identifies a file and grants no access rights.
+* The `plastictrace_raman_standards` and `igrins_k_stellar_atlas` recipes also require
+  `dls-reference.json` and `igrins-reference.json`, respectively. These curated annotations
+  must come from the authorized edition. Their contents are excluded from the package.
+* Pick an explicit source ID in each host. R uses `n4ds_get`, Octave uses `n4ds_get` and
+  the Python binding uses `native.get` with `source_id` and `path`. In WASM, pass the
+  JSON string from `resolveBrowserPlan` and the complete named byte arrays in plan order
+  to `prepareBrowserDataset`. Use the native build for `rewetspecs`,
+  `cryptogam_mask_means` and inventories too large for browser memory.
+* The exported CSV, IO specification and provenance describe one source. Some readers
+  inspect all sources to verify group membership or recover labels. Allow memory for the
+  original files, expanded data and output. A selected table can be much smaller than its inputs.
+* Check `scope` before using the output. The 70 recipes marked `partial` cover only the
+  curator's retained subset. Cross-source fields remain empty where unmeasured.
+  Observation IDs preserve their text. When the source lacks a physical sample key,
+  the identity policy records that limitation. Inspect the declared units, masks and
+  acquisition grain before joining sources or defining folds.
 
 ## Use the same source from each host
 

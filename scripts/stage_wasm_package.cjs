@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const expected = "7144c17661ad89475686a23a948ecad1224c646b2a72c5aec47c97c813f4569d";
+const expected = "04bfc87e13889a6f44883b7cc6c2ba125f3c81b828ea02c6ea32f00b1f4da429";
 const receipt = "nirs4all-datasets-wasm.licenses.json";
 const digest = data => createHash("sha256").update(data).digest("hex");
 const isFile = file => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
@@ -51,6 +51,18 @@ function notices(item) {
         const grants = fs.readFileSync(path.join(source, "AUTHORS"));
         if (!grants.includes("AUTHORS-MIT:")) throw Error("Missing r-efi MIT grant");
         texts.set("AUTHORS", grants);
+    }
+    // These crates leave the repository-level license out of their archive.
+    // The pinned upstream revisions are listed in bindings/wasm/notices/README.md.
+    const extra = {
+        "alloc-stdlib": ["LICENSE"],
+        "fitsio-pure": ["LICENSE"],
+        flatbuffers: ["LICENSE"],
+        "hdf5-core": ["LICENSE-APACHE", "LICENSE-MIT"],
+    };
+    for (const name of extra[item.name] || []) {
+        const file = path.join(root, "bindings/wasm/notices", item.name + "-" + name);
+        texts.set("upstream/" + name, fs.readFileSync(file));
     }
     if (!texts.size) throw Error("Missing license text for " + item.name);
     return texts;

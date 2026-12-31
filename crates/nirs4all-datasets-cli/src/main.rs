@@ -33,6 +33,12 @@ struct Cli {
 enum Command {
     /// List public records with per-source original preparation capabilities.
     Catalog,
+    /// Inspect a source preparation plan, including required local inputs and hashes.
+    OriginPlan {
+        id: String,
+        #[arg(long, default_value = "X")]
+        source: String,
+    },
     /// List the names, sizes and digests needed to open one local standardized source.
     StandardPlan {
         id: String,
@@ -163,6 +169,11 @@ fn load_index(path: &PathBuf) -> Result<Index, String> {
 fn run() -> Result<String, String> {
     match Cli::parse().command {
         Command::Catalog => Ok(browser_catalog().to_string()),
+        Command::OriginPlan { id, source } => {
+            nirs4all_datasets_core::browser::resolve_browser_plan(&id, &source)
+                .map(|value| value.to_string())
+                .map_err(|error| error.to_string())
+        }
         Command::StandardPlan { id, source } => {
             nirs4all_datasets_core::standard::plan(&id, &source)
                 .map(|value| value.to_string())
