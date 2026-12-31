@@ -91,7 +91,15 @@ assert.strictEqual(prepared.provenance.ids.sample_id_available, false);
 assert.strictEqual(prepared.provenance.alignment_level, "observation");
 assert.strictEqual(prepared.provenance.downloads[0].sha256, wasm.sha256(original));
 assert.strictEqual(prepared.provenance.downloads[0].integrity, "observed-unpinned");
-assert.throws(() => wasm.resolveBrowserPlan("corn_eigenvector_nir", "X1"));
+const corn = "corn_eigenvector_nir";
+assert.strictEqual(JSON.parse(wasm.resolveBrowserPlan(corn, "X1")).access, "local_only");
+assert.deepStrictEqual(JSON.parse(wasm.datasetInfo(corn)).inputs, ["originals", "standard_tables"]);
+for (const id of [corn, "au_formulations_ir", butter.id]) {
+  const {default: {source}} = JSON.parse(wasm.datasetInfo(id));
+  const names = JSON.parse(wasm.standardPlan(id, source)).resources;
+  assert.throws(() => wasm.getSelectedTable(id, "{}",
+    names.map(({name}) => ({name, bytes: new Uint8Array([0])}))), /checksum mismatch/);
+}
 
 const choices = JSON.parse(wasm.datasetInfo(canopy));
 assert.strictEqual(choices.schema, "nirs4all.datasets.choices.v1");

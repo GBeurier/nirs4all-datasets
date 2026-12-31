@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 mod heritage;
 mod lot_a;
 mod lot_b;
-mod lot_c;
+pub(crate) mod lot_c;
 mod lot_d;
 mod measured;
 mod mushroom;

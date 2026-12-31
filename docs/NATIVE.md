@@ -10,7 +10,7 @@ Installing Core alone does not install these bindings.
 ## Select and replay an installed edition
 
 These commands describe the development checkout. They require the
-[Formats source revision](https://github.com/GBeurier/nirs4all-formats/commit/8ba095f5294328afa263c9e41eaee38ff5a25b11)
+[Formats source revision](https://github.com/GBeurier/nirs4all-formats/commit/b639cc6f31b46eb7e29706b7dfd1d4e5b80dbe07)
 listed in [the source train](../release/train-v1.toml).
 
 ```sh
@@ -61,14 +61,16 @@ Datasets code to regenerate the IO inputs from author files.
 
 ## Check the operation first
 
-Version 0.7.0 embeds 332 registered public datasets.
+The development checkout includes 332 registered public datasets and 442
+local-only datasets. The public catalog lists the former. Use `info ID` for
+either tier. The following counts describe the public subset.
 
 | Operation | Declared coverage | What to check |
 | --- | ---: | --- |
 | Discover | 332 datasets | Read the name, license, origin and access policy. |
 | Request originals | 329 datasets | Inspect `original_request`. 309 have direct URLs, 20 use a provider inventory. |
-| Compare with expected digests | 237 datasets | All 1,068 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare author originals | 87 datasets, 105 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Compare with expected digests | 245 datasets | All 1,082 declared files in this subset have expected sizes and SHA-256 values. |
+| Prepare author originals | 210 datasets, 528 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
 | Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
@@ -114,7 +116,7 @@ n4ds get padua_butter_nir --source X1 --path ./standard-tables --out butter-X1
 
 In this example the folder contains `X1.csv`, `M.csv` and `Y.csv`. The loader checks each file
 before joining the selected spectra to metadata and targets by textual observation ID. It preserves
-leading zeroes and source order. Version 0.7.0 rejects keyless targets, including tables with
+leading zeroes and source order. Public plans reject keyless targets, including tables with
 matching row counts. Replace older local copies of the revised Y and M files
 as a unit using the hashes returned by the standard plan. Check `target_alignment`,
 `independently_verified_target_ids` and `identity_policy` in the provenance before modelling.
@@ -125,13 +127,38 @@ with the source descriptor, listed in the [review register](../prototype/DATASET
 Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
 and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
 Access to standardized copies is independent of the ability to recreate them from the originals.
-245 public datasets still require a separately prepared copy for this Rust table workflow.
+122 public datasets still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
 
 ## Prepare authorized originals from the private edition
 
-The checkout also contains [156 local recipes](../crates/nirs4all-datasets-core/src/delegates/local_recipes.json)
-covering 1,442 declared sources. They follow the curation inventory at revision
+Each of the 442 non-public structured cards has a local input plan. With no
+path, the native client reports the access page when available. It makes no
+download request. An access page does not guarantee a particular file layout.
+
+| Input in `info` | Datasets | Files to supply |
+| --- | ---: | --- |
+| `originals` only | 156 | Complete authorized resource set from `origin-plan` |
+| `originals` or `standard_tables` | 73 | Either the author files or the verified tables |
+| `standard_tables` only | 73 | Named CSV files from the exact edition |
+| `canonical` only | 140 | Directory with `dataset.json`, Parquet sources and declared companions |
+
+Check `standard-plan` for the expected local files. The loader accepts the directory
+containing `canonical/` or the canonical directory itself. A few historical CSV
+editions require a reviewed identity mapping, bound to the exact input hashes.
+An arbitrary unkeyed target table cannot be substituted. See the
+[verification notes](maintenance/2026-12-31-local-origin-readers.md).
+
+```sh
+n4ds info corn_eigenvector_nir
+n4ds origin-plan corn_eigenvector_nir --source X1
+n4ds get corn_eigenvector_nir --source X1 --path ./originals --out corn-X1
+n4ds standard-plan au_formulations_ir --source X1
+n4ds get au_formulations_ir --source X1 --path ./authorized-edition --out au-X1
+```
+
+The [156 local recipes](../crates/nirs4all-datasets-core/src/delegates/local_recipes.json)
+cover 1,442 declared sources. They follow the curation inventory at revision
 `c2af293b0bc3e3ce564a68d8f76fcd55e6615f0c` of `dcornet/nirs4all-datasets_pdf`.
 These IDs stay outside the public download catalog. The caller supplies authorized copies.
 For example, inspect the three soil files before preparing the NIR source.

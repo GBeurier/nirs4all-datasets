@@ -44,6 +44,9 @@ fn definition(id: &str) -> Result<(&'static Value, bool)> {
     if matches!(id, "cryptogam_mask_means" | "rewetspecs") {
         return Err(invalid("This dataset requires native file access"));
     }
+    if let Some(d) = crate::browser::local_descriptor(id) {
+        return Ok((d, false));
+    }
     delegates::registry()
         .get(id)
         .map(|d| (d, true))
@@ -91,7 +94,19 @@ pub fn info(id: &str) -> Result<Value> {
             })
         })
         .collect();
-    let inputs = if local {
+    let edition = crate::browser::local_editions().get(id);
+    let inputs = if let Some(entry) = edition {
+        let mut kinds = vec![];
+        if crate::browser::local_originals(id, sources[0]["id"].as_str().unwrap()) {
+            kinds.push("originals");
+        }
+        kinds.push(if entry["canonical"] == true {
+            "canonical"
+        } else {
+            "standard_tables"
+        });
+        kinds
+    } else if local {
         vec!["originals"]
     } else if crate::browser::supports_originals(id) {
         vec!["originals", "standard_tables"]
@@ -110,9 +125,12 @@ pub fn info(id: &str) -> Result<Value> {
             "origin":split["documented_origin"],"io":mapping}));
     }
     let mut choices = json!({"schema":"nirs4all.datasets.choices.v1","dataset_id":id,"inputs":inputs,
-        "access":if local {json!("local_only")}else{metadata()["datasets"][id]["retrieval"]["routes"][0]["access"].clone()},
+        "access":if local || edition.is_some() {json!("local_only")}else{metadata()["datasets"][id]["retrieval"]["routes"][0]["access"].clone()},
         "versions":[{"id":version,"index":1}],"sources":sources,"views":views,
         "default":{"version":version,"source":sources[0]["id"],"view":"measurements"}});
+    if let Some(url) = crate::browser::local_page(id) {
+        choices["origin"] = json!(url);
+    }
     if !targets.is_empty() {
         choices["targets"] = Value::Array(targets);
     }
@@ -292,6 +310,7 @@ mod tests {
             .unwrap()
             .keys()
             .chain(delegates::registry().as_object().unwrap().keys())
+            .chain(crate::browser::local_editions().as_object().unwrap().keys())
         {
             #[cfg(any(not(feature = "net"), target_os = "emscripten"))]
             if matches!(id.as_str(), "cryptogam_mask_means" | "rewetspecs") {

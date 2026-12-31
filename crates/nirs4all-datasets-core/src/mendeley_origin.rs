@@ -20,6 +20,9 @@ use serde_json::Value;
 use crate::browser::{metadata, BrowserFile};
 use crate::{Error, Result};
 
+#[path = "mendeley_extra.rs"]
+mod extra;
+
 type Record = Vec<String>;
 
 #[derive(Clone, Copy)]
@@ -124,7 +127,7 @@ fn recipe(id: &str) -> Option<Recipe> {
 }
 
 pub(crate) fn supports(id: &str) -> bool {
-    recipe(id).is_some()
+    recipe(id).is_some() || extra::supports(id)
 }
 
 fn invalid(message: impl Display) -> Error {
@@ -446,6 +449,9 @@ pub(crate) fn project(
     files: &[BrowserFile],
     descriptor: &Value,
 ) -> Result<Vec<BrowserFile>> {
+    if extra::supports(id) {
+        return extra::project(id, files, descriptor);
+    }
     let recipe =
         recipe(id).ok_or_else(|| invalid(format!("No native worksheet profile for {id}")))?;
     let declared = &metadata()["original_manifests"][id];

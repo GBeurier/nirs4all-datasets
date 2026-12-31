@@ -1,0 +1,124 @@
+{
+  "ecosis_calcareous_grassland_species_over_growing_season_at_the_reflectance_nirs": {
+    "evidence": "Original sole converted EcoSIS CSV. The historical metadata records the native spectra column as the sample key.",
+    "recipe": {
+      "filename": "ecoSIS_data.csv",
+      "resource_id": "ecosis_data",
+      "url": "https://data.ecosis.org/dataset/c2d8ef33-6b47-4b8d-8ee1-d608901a9308/resource/32c119ff-8121-4613-9633-0530872a5dae/download/ecosis_data.csv",
+      "size": 22325265,
+      "sample_column": "spectra",
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "ecosis_fine_scale_vnir_hyperspectral_canopy_reflectances_from_reflectance_nirs": {
+    "evidence": "Original combined spectra and metadata CSV selected by the raw manifest. Primary and Field are annotations.",
+    "recipe": {
+      "filename": "Spectra and Metadata.csv",
+      "resource_id": "spectra_and_metadata",
+      "url": "https://data.ecosis.org/dataset/d607fad4-8ac7-44a7-b23d-23775123cbf4/resource/54647cde-1d77-44b4-83fc-af21f2d0304f/download/spectra-and-metadata.csv",
+      "size": 8822123,
+      "metadata_columns": {},
+      "metadata_constants": {},
+      "drop_empty_spectra": true
+    }
+  },
+  "ecosis_fresh_leaf_vswir_spectra_leaf_traits_california_reflectance_nirs": {
+    "evidence": "EcoSIS export with native spectrum identifier and traits verified against the historical views in Denis ecopairs (c2af293)",
+    "recipe": {
+      "filename": "export.csv",
+      "resource_id": "ecosis-export:0fadcc45-f79e-4fd3-a6ca-8afaf26ae299",
+      "sha256": "537c576fc2a8798e0b08b8655783e1a2c3626d58586b74c5abd3823c782eac0c",
+      "sample_column": "spectra",
+      "target_columns": {
+        "Nitrogen": "Leaf nitrogen content per leaf dry mass",
+        "Cellulose": "Cellulose",
+        "Lignin": "Lignin",
+        "Water_Content": "Leaf relative water content",
+        "LMA": "Leaf mass per area"
+      },
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "ecosis_leaf_optical_properties_experiment_database_lopex93_reflectance_nirs": {
+    "evidence": "EcoSIS export linked by Refl_file and reflectance values in Denis ecopairs (c2af293). Transmittance-only records have no Refl_file.",
+    "source_sentinels": {
+      "Nitrogen_pct_DW": [
+        -999
+      ]
+    },
+    "recipe": {
+      "filename": "export.csv",
+      "resource_id": "ecosis-export:13aef0ce-dd6f-4b35-91d9-28932e506c41",
+      "sha256": "933e9dc3ca27a68efd487445ca4c2e021d8d3321e58cc686de1916c8fdda3831",
+      "sample_column": "Refl_file",
+      "filter_notnull": "Refl_file",
+      "target_columns": {
+        "Equivalent_Water_Thickness_g_cm2": "Equivalent Water Thickness (g/cm²)",
+        "Leaf_mass_per_area_g_cm2": "Leaf mass per area (g/cm²)",
+        "Nitrogen_pct_DW": "Leaf nitrogen content per leaf dry mass (% DW)"
+      },
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "ecosis_leaf_traits_compilation_reflectance_nirs": {
+    "evidence": "Original Ji et al. compiled CSV pinned by the raw manifest and independently linked to historical observations by spectra and metadata in Denis ecopairs (c2af293)",
+    "source_sentinels": {
+      "Chla+b": [
+        -999
+      ],
+      "Ccar": [
+        -999
+      ],
+      "EWT": [
+        -99990000
+      ]
+    },
+    "recipe": {
+      "filename": "Paired leaf traits and leaf spectra dataset.csv",
+      "sha256": "9455e9e52bfd74769b3da9e344c265a1eccee9647e56ed44b4a5b9b609f10441",
+      "size": 199883619,
+      "generated_observation_identity": true,
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "ecosis_potato_virus_y_detection_in_solanum_tuberosum_greenhouse_reflectance_nirs": {
+    "evidence": "EcoSIS export matched by Plant_ID and spectra across three observation dates in Denis ecopairs (c2af293)",
+    "recipe": {
+      "filename": "export.csv",
+      "resource_id": "ecosis-export:3c34826f-b264-473a-83aa-aa729bcd91db",
+      "sha256": "169f133cd70ad2bdbb36cc87ca6d88fac57c82639caf1e9ad4ae8364aa678736",
+      "sample_column": "Plant_ID",
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "ecosis_urban_reflectance_spectra_from_santa_barbara_ca_reflectance_nirs": {
+    "evidence": "Original sole converted EcoSIS CSV selected by the raw manifest. Time and other fields are annotations.",
+    "recipe": {
+      "filename": "UrbanSpectraAndMeta.csv",
+      "resource_id": "urbanspectraandmeta",
+      "url": "https://data.ecosis.org/dataset/94527a02-b72d-4644-aa8b-45074489b7ec/resource/25463d25-37e8-4675-b339-8c05048d5561/download/urbanspectraandmeta.csv",
+      "size": 6625582,
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  },
+  "leaf_sample_category_fresh_dry_ecosis": {
+    "evidence": "EcoSIS Elvidge export matched by Sample Code and native spectral values in Denis ecopairs (c2af293)",
+    "recipe": {
+      "filename": "elvidge.csv",
+      "resource_id": "ecosis-export:elvidge-fresh-dry",
+      "sha256": "dbfc40bccca4bfff496393e3127548a2aadd1229e82fa35bc1d2605b43972c10",
+      "sample_column": "Sample Code",
+      "target_columns": {
+        "Sample_category": "Sample category"
+      },
+      "metadata_columns": {},
+      "metadata_constants": {}
+    }
+  }
+}

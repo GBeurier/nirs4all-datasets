@@ -86,3 +86,74 @@ For host tests, install the matching bindings, set `NIRS4ALL_DATASETS_CLI`,
 `NIRS4ALL_CORE_CLI` and `N4M_LIBRARY_PATH` to the built binaries and run
 `pytest -q tests/test_native_table.py tests/test_public_native.py tests/test_r_configure_wasm.py`.
 Authorized originals and the reference edition are required to repeat the private comparisons.
+
+## Coverage beyond the first 156 recipes
+
+The offline registry adds 286 more local editions, covering 1,599 sources.
+The runtime accepted one authorized representation for each source and
+materialized it through IO. For each source the check used the measured
+dimensions and training block row count under the default view. It covered
+146 historical CSV editions and 140 canonical Parquet editions. Large tables
+were checked separately on the storage host. Matching dimensions do not
+establish independent cell-level agreement with the author's originals.
+
+For 22 historical editions the label table has no observation ID. The
+curator's keyed edition supplied an independent check on the identity mapping.
+The reader requires the pinned inputs and applies the reviewed missing-value
+decisions by field and observation. The LeafTraits projection masks 106 cells.
+For the two granule acquisitions, three scans share each vial. A scan does
+not count as an independent sample. Canonical readers use the declared sample
+or observation join key and preserve any keyed double-precision companion.
+
+Of these 286 datasets, 73 also have author-file plans. The checks included
+the seven Eigenvector sources, Perten cereals, FLOPP, FLOPP-e, PNNL and
+one leaf trait inventory. The ECOSTRESS plans share a reader and have
+limited original-file checks. The remaining 213 require the curated local
+files. For example, the available OpenSpecy RDS decode yielded unlabelled
+spectra. Splitting those spectra into FTIR and Raman by position would
+lose the published classification. Only the two verified local subsets are
+advertised. The [local input inventory](../../catalog/display/local-inputs.json)
+lists the accepted representations for all 442 IDs.
+
+## Replay across hosts
+
+On Linux, the R binding read the authorized Eigenvector corn ZIP for X1.
+The explicit R example selected the 700 measurement columns named by the IO
+specification and the Moisture target. The first 64 unique samples trained a
+standard scaler and three-component PLS regression with four folds and
+random state 42. The remaining 16 samples were held out for a transport
+check. This split is specific to the check and has no status as a paper split.
+
+R nirs4all 0.12.0 exported the fitted model. Chromium 145 used the web
+WASM build on the same original archive. The CSV and IO specification
+digests matched and the selected feature matrix agreed exactly. Core
+0.11.2 with Methods 1.11.0 replayed the R artifact in the browser. The
+Python host also replayed and retrained it. Maximum absolute differences
+from the R predictions were below 4.1e-14. The prediction input used
+positional columns, so the check compared band order separately.
+This exercise covers one native pipeline, one source and one target.
+
+## Public original-file checks
+
+The [public input inventory](../../catalog/display/native.json) distinguishes
+a request for files from the ability to prepare selected sources.
+The checkout adds 123 public original-file recipes covering 423 sources.
+For 106 of these datasets a Rust probe on the storage host compared 269
+selected outputs to independent Parquet files. It checked the axes,
+observation and sample identities and spectra. All compared values matched
+at the reference precision. Four of the 140 dairy sources were compared
+individually. Each dairy preparation checks the complete grouping and
+masks conflicting sugar assignments for four repeated measurement patterns.
+
+Some reference tables have additional descriptive columns absent from the
+curated descriptor and its author-file recipe. These include S0103, S0123,
+S0124, S0125, S0126, S0127, S0135, S0140, S0414, S0494, S0495, S0701
+and S0709. No values were inferred for those fields. The comparison
+therefore establishes agreement for the measured signals and keys, with
+partial coverage of the available reference metadata.
+
+The local IO check also opened the rice MATLAB inventory and seven Mendeley
+datasets across nine sources. The nine additional Dryad recipes have no
+successful original-file replay in this check. HTTP 401 prevented access to
+the archives. Use the reviewed edition if authorized. A declared resource
+URL does not establish that the provider will serve it to every client.

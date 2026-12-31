@@ -26,7 +26,7 @@ preserves prior and current file checksums and the strength of the pairing evide
 A metadata match alone does not establish independent verification against
 original measurements. Retain the previous edition for reproducibility.
 
-The [native profile](../NATIVE.md) opens verified standard copies for all 332
+In 0.7.0 the [native profile](../NATIVE.md) opens verified standard copies for all 332
 public entries. It supports original-to-table preparation for 87 of them.
 The other 245 require separately prepared tables. No data are served by Pages.
 Public curves cover 1,035 source blocks. The 779 PCA views cover 317 public
@@ -105,6 +105,6 @@ need 50 additional inputs. Station recipes and local rights stay separate
 from public acquisition. The private index describes prepared editions and
 does not install the 156 original-file converters or confer access.
 
-The post-0.7.0 Rust checkout adds the [local original-file readers](../NATIVE.md#prepare-authorized-originals-from-the-private-edition).
+The post-0.7.0 Rust checkout supports original-file preparation for 210 public entries and adds the [local original-file readers](../NATIVE.md#prepare-authorized-originals-from-the-private-edition).
 The [replay report](2026-12-31-local-origin-readers.md) records which original
 inventories were available and which source tables were compared with the reference edition.

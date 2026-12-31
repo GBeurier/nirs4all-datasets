@@ -8,6 +8,12 @@ The Manitoba plot-level edition has its own entry. The Lyonia hold follows the l
 decision, which records a successful reconstruction. Its release requires a review of the
 matching edition. The older acquisition incident below is historical.
 
+**S0056 · beverage stains** · The original CSV contains ten rows with
+the exact integers 0 through 202 in the first 203 bands and a blank final band.
+Check whether these rows contain column indices. With the header counted as
+line 1, the affected lines are 1501, 1877, 2253, 94837, 95588, 95964, 96340,
+96716, 97092 and 97468. The native reader preserves them for this edition.
+
 **S0452 · dairy carbohydrates** · Check the original workbook extraction for the
 74 blocks with three or more observations and no PCA. In the verified standard
 tables, each of these blocks repeats a single spectrum across its distinct

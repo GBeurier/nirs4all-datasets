@@ -670,6 +670,23 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
     let metadata = read(&display_dir.join("coverage.json"))?;
     let displays = read(&display_dir.join("summaries.json"))?;
     let availability = read(&display_dir.join("native.json"))?;
+    let local_inputs = read(&display_dir.join("local-inputs.json"))?;
+    for (id, inputs) in object(&local_inputs)? {
+        if index["datasets"][id]["descriptor"]["tier"] != "private"
+            || availability.get(id).is_some()
+            || !inputs.as_array().is_some_and(|kinds| {
+                !kinds.is_empty()
+                    && kinds.iter().all(|k| {
+                        matches!(
+                            k.as_str(),
+                            Some("originals" | "standard_tables" | "canonical")
+                        )
+                    })
+            })
+        {
+            return Err(format!("invalid offline capabilities for {id}").into());
+        }
+    }
     let literature = read(&display_dir.join("literature.json"))?;
     let withheld = catalog.join("withheld.yaml");
     let reviewed = read(&catalog.join("reviewed-tables.json"))?;
@@ -705,6 +722,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         || object(&displays)?
             .keys()
             .chain(object(&availability)?.keys())
+            .chain(object(&local_inputs)?.keys())
             .chain(object(&literature)?.keys())
             .any(|id| !records.contains_key(id))
     {
@@ -903,6 +921,8 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         });
         if let Some(native) = native {
             detail["native"] = native.clone();
+        } else if let Some(inputs) = local_inputs.get(&slug) {
+            detail["localInputs"] = inputs.clone();
         }
         if let Some(note) = science
             .get(&slug)

@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::io::{Cursor, Read};
 
-mod columnar;
+pub(crate) mod columnar;
 pub(super) mod tables;
 pub(super) mod workbooks;
 

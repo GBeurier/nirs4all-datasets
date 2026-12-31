@@ -19,7 +19,49 @@ use crate::error::{Error, Result};
 use crate::hash::sha256_hex_bytes;
 
 mod assemble;
+pub(crate) mod eco_local;
 mod ecosis;
+mod ecostress;
+mod eigenvector;
+mod flopp;
+mod perten;
+mod pnnl;
+
+/// Installed, offline-only editions. No provider or retrieval authority.
+pub(crate) fn local_editions() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("local_editions.json")).expect("checked local editions")
+    })
+}
+
+pub(crate) fn local_page(id: &str) -> Option<&'static str> {
+    static PAGES: OnceLock<Value> = OnceLock::new();
+    PAGES
+        .get_or_init(|| {
+            serde_json::from_str(include_str!("local_pages.json"))
+                .expect("checked local origin pages")
+        })
+        .get(id)?
+        .as_str()
+}
+
+pub(crate) fn local_descriptor(id: &str) -> Option<&'static Value> {
+    local_editions().get(id)?.get("descriptor")
+}
+
+fn local_plan(id: &str, source: &str) -> Option<Result<Value>> {
+    eco_local::plan(id, source)
+        .or_else(|| ecostress::plan(id, source))
+        .or_else(|| eigenvector::plan(id, source))
+        .or_else(|| perten::plan(id, source))
+        .or_else(|| pnnl::plan(id, source))
+        .or_else(|| flopp::plan(id, source))
+}
+
+pub(crate) fn local_originals(id: &str, source: &str) -> bool {
+    local_plan(id, source).is_some_and(|p| p.is_ok())
+}
 
 const METADATA: &str = include_str!("browser_origin_metadata.json");
 const PROFILE: &str = "public-single-table-v1";
@@ -389,6 +431,32 @@ fn projector(id: &str) -> Option<Projector> {
             };
             crate::csv_origin::project(id, &file.bytes, descriptor)
         })
+    } else if crate::measured_series::supports(id) {
+        Some(crate::measured_series::project)
+    } else if crate::mat_public::supports(id) {
+        Some(crate::mat_public::project)
+    } else if crate::measured_wave4::supports(id) {
+        Some(crate::measured_wave4::project)
+    } else if crate::measured_wave5::supports(id) {
+        Some(crate::measured_wave5::project)
+    } else if crate::measured_lab::supports(id) {
+        Some(crate::measured_lab::project)
+    } else if crate::measured_food::supports(id) {
+        Some(crate::measured_food::project)
+    } else if crate::measured_products::supports(id) {
+        Some(crate::measured_products::project)
+    } else if crate::measured_materials::supports(id) {
+        Some(crate::measured_materials::project)
+    } else if crate::measured_ecology::supports(id) {
+        Some(crate::measured_ecology::project)
+    } else if crate::measured_mixtures::supports(id) {
+        Some(crate::measured_mixtures::project)
+    } else if crate::measured_dairy::supports(id) {
+        Some(crate::measured_dairy::project)
+    } else if crate::measured_raman::supports(id) {
+        Some(crate::measured_raman::project)
+    } else if crate::measured_simple::supports(id) {
+        Some(crate::measured_simple::project)
     } else if crate::rod_origin::supports(id) {
         Some(crate::rod_origin::project)
     } else if crate::dryad_origin::supports(id) {
@@ -420,6 +488,9 @@ fn original_adapter(id: &str) -> Option<Vec<Value>> {
 
 /// Resolve one declared source to original resources and the exact owner recipe.
 pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> {
+    if let Some(plan) = local_plan(dataset_id, source_id) {
+        return plan;
+    }
     if let Some(plan) = crate::delegates::plan(dataset_id, source_id) {
         return plan;
     }
@@ -684,6 +755,17 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         return Err(refuse(format!(
             "{dataset_id}: the owner acquisition plan was modified"
         )));
+    }
+    match plan["schema"].as_str() {
+        Some(eco_local::PROFILE) => return eco_local::prepare(dataset_id, source_id, plan, files),
+        Some(ecostress::PROFILE) => return ecostress::prepare(dataset_id, source_id, plan, files),
+        Some(perten::PROFILE) => return perten::prepare(dataset_id, source_id, plan, files),
+        Some(flopp::PROFILE) => return flopp::prepare(dataset_id, source_id, plan, files),
+        Some(pnnl::PROFILE) => return pnnl::prepare(dataset_id, source_id, plan, files),
+        Some(eigenvector::PROFILE) => {
+            return eigenvector::prepare(dataset_id, source_id, plan, files)
+        }
+        _ => {}
     }
     if plan["schema"] == crate::delegates::PROFILE {
         return crate::delegates::prepare(dataset_id, source_id, plan, files);
@@ -1080,6 +1162,13 @@ fn prepare_declared_table(
         if axis.iter().any(|(_, original)| original == &column.name) {
             continue;
         }
+        if plan["schema"] == eco_local::PROFILE
+            && targets
+                .values()
+                .any(|original| original.as_str() == Some(&column.name))
+        {
+            continue;
+        }
         if targets.contains_key(&column.name) && recipe["target_maps"].get(&column.name).is_none() {
             continue;
         }
@@ -1167,7 +1256,8 @@ fn prepare_declared_table(
                     return Err(refuse(format!("{dataset_id}: declared numeric target {name:?} has unsupported nonnumeric or censored content at row {}", row + 1)));
                 }
             }
-            values.push(csv_cell(&mapped));
+            let text = csv_cell(&mapped);
+            values.push(eco_local::target_value(dataset_id, name, &text).to_owned());
         }
         let observation = if recipe["reference_sheet"].is_string() || unique_samples {
             sample.clone()
@@ -1217,6 +1307,7 @@ fn prepare_declared_table(
             "drop_empty_spectra": recipe["drop_empty_spectra"] == true});
     }
     provenance["n_observations"] = json!(frame.n_rows);
+    provenance["n_variables"] = json!(axis.len());
     provenance["target_maps"] = recipe["target_maps"].clone();
     provenance["csv_sha256"] = json!(sha256_hex_bytes(&bytes));
     provenance["target_types"] = Value::Object(
@@ -1459,7 +1550,9 @@ mod tests {
                 }
             }
         }
-        assert!(resolve_browser_plan("corn_eigenvector_nir", "X1").is_err());
+        let corn = resolve_browser_plan("corn_eigenvector_nir", "X1").unwrap();
+        assert_eq!(corn["access"], "local_only");
+        assert!(original_request("corn_eigenvector_nir").is_err());
     }
 
     #[test]

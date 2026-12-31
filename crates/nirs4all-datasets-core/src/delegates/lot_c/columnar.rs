@@ -7,24 +7,11 @@ use arrow_array::{
     StringArray, StringViewArray, UInt16Array, UInt32Array, UInt64Array, UInt8Array,
 };
 use bytes::Bytes;
-use parquet::arrow::{
-    arrow_reader::{ParquetRecordBatchReader, ParquetRecordBatchReaderBuilder},
-    ProjectionMask,
-};
+use parquet::arrow::arrow_reader::ParquetRecordBatchReader;
 use std::collections::BTreeMap;
 
 fn batches(payload: Bytes, selected: &[&str]) -> Result<ParquetRecordBatchReader> {
-    let builder = ParquetRecordBatchReaderBuilder::try_new(payload).map_err(invalid)?;
-    let mut builder = builder.with_batch_size(64);
-    if !selected.is_empty() {
-        let fields = selected
-            .iter()
-            .map(|name| builder.schema().index_of(name).map_err(invalid))
-            .collect::<Result<Vec<_>>>()?;
-        let projection = ProjectionMask::roots(builder.parquet_schema(), fields);
-        builder = builder.with_projection(projection);
-    }
-    builder.build().map_err(invalid)
+    nirs4all_formats::parquet_batches(payload, selected, 64).map_err(invalid)
 }
 
 fn column<'a>(batch: &'a RecordBatch, name: &str) -> Result<&'a ArrayRef> {
@@ -33,7 +20,7 @@ fn column<'a>(batch: &'a RecordBatch, name: &str) -> Result<&'a ArrayRef> {
         .ok_or_else(|| invalid(format!("Missing original Parquet field {name}")))
 }
 
-fn vector(column: &ArrayRef, index: usize, width: Option<usize>) -> Result<Vec<f64>> {
+pub(crate) fn vector(column: &ArrayRef, index: usize, width: Option<usize>) -> Result<Vec<f64>> {
     if column.is_null(index) {
         return Err(invalid("Missing original infrared vector"));
     }
@@ -85,7 +72,7 @@ fn vector(column: &ArrayRef, index: usize, width: Option<usize>) -> Result<Vec<f
     }
 }
 
-fn scalar(column: &ArrayRef, index: usize) -> Result<String> {
+pub(crate) fn scalar(column: &ArrayRef, index: usize) -> Result<String> {
     if column.is_null(index) {
         return Ok(String::new());
     }

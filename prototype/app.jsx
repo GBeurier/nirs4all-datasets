@@ -2016,6 +2016,7 @@ function PrepareOriginal({ id, sources, download }) {
                 Supported sources: <b>{sources.join(", ")}</b>. Choose one source per command. The output folder
                 contains a CSV, an IO specification and provenance.
             </p>
+            {!download && <CodeExample code={`n4ds origin-plan ${args}`} />}
             {download && <CodeExample code={`n4ds get ${args} --out ./prepared`} />}
             <p>Keep the provider’s filenames together and use <code>--path</code> for offline preparation.</p>
             <CodeExample code={`n4ds get ${args} --path ./originals --out ./prepared`} />
@@ -2030,16 +2031,21 @@ function PrepareOriginal({ id, sources, download }) {
         </Disclosure>
     );
 }
-function StandardCopy({ id, sources }) {
+function StandardCopy({ id, sources, canonical = false }) {
     const source = sources[0];
     const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
     return (
-        <Disclosure title="Open a local standardized copy">
-            <p>
+        <Disclosure title={canonical ? "Open a local canonical edition" : "Open a local standardized copy"}>
+            {canonical ? (
+                <p>
+                    Point to the folder containing <code>dataset.json</code> and the original Parquet subdirectories.
+                    Keep the precision companion when listed. The CLI verifies the named files against the edition.
+                </p>
+            ) : <p>
                 If you already have this dataset’s standardized tables, point to the folder containing <code>M.csv</code>,
                 the selected <code>X*.csv</code> table, and <code>Y.csv</code> when declared. The CLI checks each input
                 against the expected SHA-256 for this catalog edition.
-            </p>
+            </p>}
             <p>
                 Available source IDs: <b>{sources.join(", ")}</b>. Use a new output directory.
             </p>
@@ -2093,8 +2099,11 @@ function Command({ r, d }) {
     const original = r.access === "Files";
     const showNative = r.accessMode !== "archive" && r.accessMode !== "private";
     const nativeOriginals = showNative && d.native?.originals === true;
-    const nativeSources = showNative ? d.native?.sources || [] : [];
-    const standardSources = showNative && r.tier === "public" ? (d.descriptor?.sources || []).map((s) => s.source_id) : [];
+    const offline = r.accessMode === "archive" ? [] : d.localInputs || [];
+    const ids = (d.descriptor?.sources || []).map((s) => s.source_id);
+    const nativeSources = offline.includes("originals") ? ids : showNative ? d.native?.sources || [] : [];
+    const canonical = offline.includes("canonical");
+    const standardSources = (showNative && r.tier === "public") || canonical || offline.includes("standard_tables") ? ids : [];
     const large = size >= 1024 ** 3;
     return (
         <>
@@ -2111,10 +2120,10 @@ function Command({ r, d }) {
                         Duplicate: "Use the primary record for access.",
                         Withdrawn: "The provider withdrew this version.",
                         Request: "Request access from the provider. The provider reviews and approves requests.",
-                        Token: "This profile describes a private dataset. Access requires an authorized project service and a token with permission for this dataset.",
+                        Token: "Service access requires a project token with permission for this dataset.",
                         Provider:
                             r.accessMode === "private"
-                                ? "The source has usage restrictions. This profile presents analyses only. Ask the provider about access."
+                                ? "The source has usage restrictions. Ask the provider about access."
                                 : "Check the provider’s page for availability, the application procedure and download terms.",
                     }[r.access]
                 }
@@ -2139,6 +2148,12 @@ function Command({ r, d }) {
                     <a href={nativeGuide} target="_blank" rel="noreferrer">Set up the Rust CLI and bindings</a>.
                 </p>
             )}
+            {offline.length > 0 && (
+                <p>
+                    Use your authorized local copy with <code>n4ds info {r.id}</code> and the matching instructions below.
+                    {nativeSources.length === 0 && " This edition requires the prepared files listed in the plan."}
+                </p>
+            )}
             {nativeOriginals && <OriginalFiles id={r.id} />}
             {(nativeOriginals || direct) && nativeSources.length === 0 && (
                 <p>Native preparation from the provider’s originals is unavailable for this record.</p>
@@ -2161,7 +2176,7 @@ function Command({ r, d }) {
                 )}
             </div>
             {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} download={nativeOriginals} />}
-            {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} />}
+            {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} canonical={canonical} />}
             {showNative && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>
                     {names.map((file) => (

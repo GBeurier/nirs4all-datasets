@@ -287,6 +287,19 @@ async function smoke(root, browser) {
     await page.getByText("JavaScript · WASM", { exact: true }).first().waitFor();
     await fits();
 
+    for (const [id, title, source, folder] of [
+        ["corn_eigenvector_nir", "Prepare the provider’s originals", "X1", "originals"],
+        ["corn_eigenvector_nir", "Open a local standardized copy", "X1", "standard-tables"],
+        ["au_formulations_ir", "Open a local canonical edition", "X1", "standard-tables"],
+        ["nir_atr_archive", "Prepare the provider’s originals", "X1", "originals"],
+    ]) {
+        await record(id, "Access");
+        await page.getByText(title, { exact: true }).click();
+        await page.getByText(`n4ds get "${id}" --source "${source}" --path ./${folder} --out ./prepared`, {exact:true}).waitFor();
+        assert.equal(await page.getByText(`n4ds originals "${id}"`, { exact: true }).count(),0);
+        await fits();
+    }
+
     for (const action of ["Guestbook", "Request", "Provider", "Token", "Embargo", "Withdrawn", "Duplicate"]) {
         const external = example(rows, (row) => row.access === action, action);
         await record(external.id, "Access");

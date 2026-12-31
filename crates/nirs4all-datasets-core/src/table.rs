@@ -63,9 +63,26 @@ pub(crate) fn prepare_source(
     options: &TableOptions,
     http: &dyn HttpClient,
 ) -> Result<BrowserPrepared> {
+    if let Some(entry) = crate::browser::local_editions().get(id) {
+        let hint = crate::browser::local_page(id).unwrap_or("the authorized source");
+        let Some(local) = options.path.as_ref() else {
+            return Err(Error::NotFetchable(format!(
+                "{id}: obtain the files at {hint} and supply --path. See n4ds info {id}"
+            )));
+        };
+        if entry["canonical"] == true {
+            return crate::standard::canonical::load(id, source_id, local);
+        }
+        if !crate::browser::local_originals(id, source_id) && !local.join("M.csv").is_file() {
+            return Err(Error::NotFetchable(format!(
+                "{id}: this edition needs the keyed tables listed by n4ds standard-plan {id}"
+            )));
+        }
+    }
     if crate::delegates::contains(id) && options.path.is_none() {
+        let hint = crate::browser::local_page(id).unwrap_or("the authorized source");
         return Err(Error::NotFetchable(format!(
-            "{id}: supply authorized originals via path for local preparation"
+            "{id}: supply authorized originals via path for local preparation. See {hint}"
         )));
     }
     if let Some(directory) = options.path.as_ref().filter(|d| {
@@ -92,7 +109,15 @@ pub(crate) fn prepare_source(
         return crate::standard::prepare(id, source_id, &files);
     }
     let plan = resolve_browser_plan(id, source_id)?;
-    let resources = plan["resources"].as_array().unwrap();
+    let mut resources = plan["resources"].as_array().unwrap();
+    if let (Some(local), Some(parts)) = (&options.path, plan["extracted_resources"].as_array()) {
+        if local.is_dir() && !local.join(resources[0]["name"].as_str().unwrap()).exists()
+            || local.is_file()
+                && local.file_name().and_then(|n| n.to_str()) != resources[0]["name"].as_str()
+        {
+            resources = parts;
+        }
+    }
     let mut inputs = Vec::with_capacity(resources.len());
     if let Some(local) = &options.path {
         if resources.len() > 1 && !local.is_dir() {
@@ -302,7 +327,7 @@ mod tests {
                 assert_eq!(req.route.resources.len(), 2);
             }
         }
-        assert_eq!(counts, (329, 237, 1068));
+        assert_eq!(counts, (329, 245, 1082));
     }
 
     #[test]

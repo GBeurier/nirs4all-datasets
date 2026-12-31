@@ -17,6 +17,9 @@ use zip::ZipArchive;
 use crate::browser::{metadata, BrowserFile};
 use crate::{Error, Result};
 
+#[path = "dryad_extra.rs"]
+mod extra;
+
 type Archive<'a> = ZipArchive<Cursor<&'a [u8]>>;
 type TextRow = Vec<String>;
 
@@ -35,7 +38,7 @@ enum Recipe {
 }
 
 pub(crate) fn supports(id: &str) -> bool {
-    recipe(id).is_some()
+    recipe(id).is_some() || extra::supports(id)
 }
 
 fn recipe(id: &str) -> Option<Recipe> {
@@ -784,7 +787,10 @@ pub(crate) fn project(
     files: &[BrowserFile],
     descriptor: &Value,
 ) -> Result<Vec<BrowserFile>> {
-    let recipe = recipe(id).ok_or_else(|| invalid(format!("No native recipe for {id}")))?;
+    let recipe = recipe(id);
+    if recipe.is_none() && !extra::supports(id) {
+        return Err(invalid(format!("No native recipe for {id}")));
+    }
     let name = metadata()["original_manifests"][id]["files"][0]["name"]
         .as_str()
         .ok_or_else(|| invalid("Missing declared archive"))?;
@@ -796,6 +802,9 @@ pub(crate) fn project(
     }
     let dimensions = Dimensions::from_descriptor(descriptor)?;
     let mut archive = archive(&file.bytes)?;
+    let Some(recipe) = recipe else {
+        return extra::project(id, &mut archive, descriptor, dimensions);
+    };
     let tables = match recipe {
         Recipe::Beetle(filename) => beetle(id, &mut archive, filename),
         Recipe::Beech => beech(&mut archive),

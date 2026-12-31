@@ -17,7 +17,7 @@ from nirs4all_datasets.public_pull import ecosis
 from nirs4all_datasets.schema import DatasetDescriptor
 
 CANOPY = "canopy_treatment_2009_2016_to_cedar_ecosis"
-UNSUPPORTED = "beverage_stains"
+UNSUPPORTED = "apple_bolzano"
 NAME = "e244_multispec_raw_data.csv"
 CSV = (
     b"Experiment,Treatment, 485 (nm) wavelength ,560 (nm) wavelength ,660 (nm) wavelength,830 (nm) wavelength,1650 (nm) wavelength ,PLOT,Note\n"

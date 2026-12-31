@@ -70,6 +70,14 @@ const originals = await Promise.all(plan.resources.map(async ({ name }) => ({
 const selected = wasm.getSelectedTable(id, JSON.stringify(selection), originals);
 ```
 
+For a local-only dataset, inspect `datasetInfo(id)` and use the listed
+`inputs`. With `originals`, select the files in `resolveBrowserPlan`.
+For `standard_tables` or `canonical`, select those in `standardPlan`.
+Supply the complete set of resource names and byte arrays to
+`getSelectedTable`. Preserve the relative subdirectory names in canonical
+plans. The host supplies authorized bytes and chooses its own memory budget.
+Use a native build for `rewetspecs`, `cryptogam_mask_means` and large inventories.
+
 The result includes the prepared `files`, `record_sets`, IO `spec` and
 `provenance`, plus `lock` with the resolved catalog IDs and input and output
 fingerprints. Pass the selected spec to IO for assembly. The `signals` view

@@ -18,3 +18,28 @@ if (process.argv.includes("--check")) {
 } else {
   fs.writeFileSync(output, content);
 }
+
+// Only expose input kinds for offline editions. No files or provider credentials.
+const core = path.join(__dirname, "../crates/nirs4all-datasets-core/src");
+const local = {};
+for (const filename of ["delegates/local_recipes.json", "local_editions.json"]) {
+  const entries = JSON.parse(fs.readFileSync(path.join(core, filename), "utf8"));
+  for (const id of Object.keys(entries)) {
+    if (display[id] || local[id]) throw Error("Overlapping local edition " + id);
+    try {
+      const info = JSON.parse(wasm.datasetInfo(id));
+      if (info.access !== "local_only" || !info.inputs.length) throw Error("Invalid local policy " + id);
+      local[id] = info.inputs;
+    } catch (error) {
+      if (filename !== "delegates/local_recipes.json" || !String(error).includes("requires native file access")) throw error;
+      local[id] = ["originals"];
+    }
+  }
+}
+const localPath = path.join(__dirname, "../catalog/display/local-inputs.json");
+const localContents = JSON.stringify(local, null, 2) + "\n";
+if (process.argv.includes("--check")) {
+  if (fs.readFileSync(localPath, "utf8") !== localContents) throw Error("Refresh the local input inventory");
+} else {
+  fs.writeFileSync(localPath, localContents);
+}

@@ -104,7 +104,7 @@ pub fn get_table(dataset_id: &str, source_id: &str, bytes: &[u8]) -> Result<JsVa
     to_js(prepared)
 }
 
-/// Prepare the selected source from named original resources and return its lock.
+/// Prepare the selected source from named originals or reviewed local files and return its lock.
 #[wasm_bindgen(js_name = getSelectedTable)]
 pub fn get_selected_table(
     id: &str,
@@ -119,12 +119,24 @@ pub fn get_selected_table(
         .source
         .as_deref()
         .ok_or_else(|| JsValue::from_str("The dataset selection has no source"))?;
-    let plan =
-        resolve_browser_plan(id, source).map_err(|error| JsValue::from_str(&error.to_string()))?;
     let files: Vec<BrowserFile> = serde_wasm_bindgen::from_value(files)
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
-    let mut prepared = prepare_browser_dataset(&plan, &files)
-        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    // Match the exact set so an author archive containing an unrelated dataset.json
+    // cannot accidentally switch input representations.
+    let standard = nirs4all_datasets_core::standard::plan(id, source).is_ok_and(|plan| {
+        plan["resources"].as_array().is_some_and(|resources| {
+            resources.len() == files.len()
+                && resources
+                    .iter()
+                    .all(|r| files.iter().any(|f| r["name"] == f.name))
+        })
+    });
+    let mut prepared = if standard {
+        nirs4all_datasets_core::standard::prepare(id, source, &files)
+    } else {
+        resolve_browser_plan(id, source).and_then(|plan| prepare_browser_dataset(&plan, &files))
+    }
+    .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let lock = selection::configure(id, &selected, &mut prepared)
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let output = to_js(prepared)?;

@@ -43,6 +43,32 @@ mod group_origin;
 pub mod hash;
 pub mod http;
 #[cfg(feature = "browser")]
+mod mat_public;
+#[cfg(feature = "browser")]
+mod measured_dairy;
+#[cfg(feature = "browser")]
+mod measured_ecology;
+#[cfg(feature = "browser")]
+mod measured_food;
+#[cfg(feature = "browser")]
+mod measured_lab;
+#[cfg(feature = "browser")]
+mod measured_materials;
+#[cfg(feature = "browser")]
+mod measured_mixtures;
+#[cfg(feature = "browser")]
+mod measured_products;
+#[cfg(feature = "browser")]
+mod measured_raman;
+#[cfg(feature = "browser")]
+mod measured_series;
+#[cfg(feature = "browser")]
+mod measured_simple;
+#[cfg(feature = "browser")]
+mod measured_wave4;
+#[cfg(feature = "browser")]
+mod measured_wave5;
+#[cfg(feature = "browser")]
 mod mendeley_origin;
 pub mod model;
 #[cfg(feature = "browser")]

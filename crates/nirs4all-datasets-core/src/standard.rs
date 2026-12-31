@@ -21,6 +21,7 @@ use nirs4all_io_core::{
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
+pub(crate) mod canonical;
 mod targets;
 const OBS: &str = "observation_id";
 const SAMPLE: &str = "sample_id";
@@ -33,6 +34,35 @@ fn invalid(message: impl ToString) -> Error {
 /// Declare the exact local resources for one source. The file names and
 /// digests belong to the curated edition, never to its upstream download.
 pub fn plan(id: &str, source: &str) -> Result<Value> {
+    if let Some(entry) = crate::browser::local_editions().get(id) {
+        let src = entry["descriptor"]["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["source_id"] == source)
+            .ok_or_else(|| invalid(format!("{id}: unknown source {source:?}")))?;
+        let canonical = entry["canonical"] == true;
+        let names = if canonical {
+            vec![
+                format!("sources/{source}.parquet"),
+                format!("precision/{source}_f64.parquet"),
+                "variables.parquet".into(),
+                "dataset.json".into(),
+            ]
+        } else {
+            vec![format!("{source}.csv"), "M.csv".into(), "Y.csv".into()]
+        };
+        let files = entry["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| names.iter().any(|n| r["name"] == *n))
+            .collect::<Vec<_>>();
+        return Ok(
+            json!({"schema":if canonical{canonical::PROFILE}else{PROFILE},"dataset_id":id,"source_id":source,
+            "resources":files,"source":src,"identity":entry["identity"]}),
+        );
+    }
     let entry = metadata()["datasets"]
         .get(id)
         .ok_or_else(|| Error::UnknownDataset(id.into()))?;
@@ -80,6 +110,9 @@ pub fn prepare(id: &str, source: &str, files: &[BrowserFile]) -> Result<BrowserP
     let proof = json!({"profile":PROFILE, "acquisition":"local", "representation":"standard-tables",
         "owner_version":env!("CARGO_PKG_VERSION"), "canonical_identity_claimed":false,
         "index_sha256":metadata()["index_sha256"],"downloads":verified});
+    if plan["schema"] == canonical::PROFILE {
+        return canonical::project(id, source, files, proof, &plan);
+    }
     project(id, source, files, proof)
 }
 
@@ -150,6 +183,43 @@ fn align(keys: &Frame, table: &[Vec<String>], name: &str) -> Result<Vec<usize>> 
         .collect()
 }
 
+/// Each UCPH vial is measured three times. Keep the acquisition as metadata.
+fn vial_keys(id: &str, m: &mut [Vec<String>]) -> Result<()> {
+    if !matches!(
+        id,
+        "ucph_granules_moisture_controlled_api_nir" | "ucph_granules_ambient_moisture_api_nir"
+    ) {
+        return Err(invalid("Unexpected vial protocol"));
+    }
+    let column = position(&m[0], SAMPLE)?;
+    m[0].push("acquisition_index".into());
+    let mut acquisitions = std::collections::HashMap::<String, u8>::new();
+    for row in &mut m[1..] {
+        let (vial, index) = row[column]
+            .rsplit_once('.')
+            .filter(|(v, s)| {
+                matches!(*s, "0" | "1" | "2")
+                    && v.rsplit_once("_v").is_some_and(|(batch, n)| {
+                        !batch.is_empty() && !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit())
+                    })
+            })
+            .ok_or_else(|| invalid("Invalid vial acquisition key"))?;
+        let mask = acquisitions.entry(vial.to_owned()).or_default();
+        let bit = 1 << (index.as_bytes()[0] - b'0');
+        if *mask & bit != 0 {
+            return Err(invalid("Repeated vial acquisition"));
+        }
+        *mask |= bit;
+        let (vial, index) = (vial.to_owned(), index.to_owned());
+        row[column] = vial;
+        row.push(index);
+    }
+    if acquisitions.values().any(|&v| v != 7) {
+        return Err(invalid("Missing vial acquisition"));
+    }
+    Ok(())
+}
+
 fn samples(
     contract: &Value,
     rows: &[Vec<String>],
@@ -211,9 +281,10 @@ pub(crate) fn project(
     files: &[BrowserFile],
     proof: Value,
 ) -> Result<BrowserPrepared> {
-    let descriptor = metadata()["datasets"][id]["descriptor"].clone();
+    let descriptor = crate::browser::local_descriptor(id)
+        .unwrap_or_else(|| &metadata()["datasets"][id]["descriptor"]);
     let plan = plan(id, source)?;
-    project_with_contract(id, source, files, proof, &descriptor, &plan)
+    project_with_contract(id, source, files, proof, descriptor, &plan)
 }
 
 pub(crate) fn project_with_contract(
@@ -267,14 +338,66 @@ pub(crate) fn project_with_contract(
         return Err(invalid("Empty spectral table"));
     }
     let keys = Frame::from_columns(vec![Column::text(OBS, ids.iter().cloned().map(Some))], "");
-    let m = records(files, "M.csv")?;
+    let mut m = records(files, "M.csv")?;
+    let mut identity;
+    let contract = if contract["identity"] == "granule_vial" {
+        vial_keys(id, &mut m)?;
+        identity = contract.clone();
+        identity["identity"] = json!("column");
+        &identity
+    } else {
+        contract
+    };
     let mapped = align(&keys, &m, "M.csv")?;
     let sample = samples(contract, &m, &mapped, &ids)?;
-    let raw_y = if files.iter().any(|f| f.name == "Y.csv") {
+    let mut raw_y = if files.iter().any(|f| f.name == "Y.csv") {
         records(files, "Y.csv")?
     } else {
         vec![]
     };
+    if contract["keyed_sha256"].is_string()
+        && !raw_y.is_empty()
+        && !raw_y[0].iter().any(|name| name == OBS)
+    {
+        // Only the two exact M/Y byte streams certified against a keyed re-read
+        // may restore this legacy relationship. Subsequent joins always use IDs.
+        let original = crate::browser::local_editions()[id]["resources"]
+            .as_array()
+            .ok_or_else(|| invalid("Missing paired resources"))?;
+        for name in ["M.csv", "Y.csv"] {
+            let item = original
+                .iter()
+                .find(|v| v["name"] == name)
+                .ok_or_else(|| invalid("Missing paired resource"))?;
+            if item["sha256"] != sha256_hex_bytes(bytes(files, name)?) {
+                return Err(invalid("Unverified legacy target identity"));
+            }
+        }
+        if raw_y.len() != m.len() {
+            return Err(invalid("Legacy reference count mismatch"));
+        }
+        let key = position(&m[0], OBS)?;
+        let masks: HashSet<_> = contract["mask"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|p| (p[0].as_str().unwrap(), p[1].as_str().unwrap()))
+            .collect();
+        let names = raw_y[0].clone();
+        for (i, row) in raw_y.iter_mut().enumerate() {
+            let obs = &m[i][key];
+            if i > 0 && !masks.is_empty() {
+                let hash = sha256_hex_bytes(obs.as_bytes());
+                for (field, value) in names.iter().zip(row.iter_mut()) {
+                    if masks.contains(&(hash.as_str(), field.as_str())) {
+                        value.clear();
+                    }
+                }
+            }
+            row.insert(0, obs.clone());
+        }
+        proof["target_key_evidence_sha256"] = contract["keyed_sha256"].clone();
+    }
     let y = targets::select(id, descriptor, &ids, &m, &raw_y)?;
     let targets: Vec<_> = descriptor["variables"]
         .as_array()
@@ -388,8 +511,10 @@ pub(crate) fn project_with_contract(
             writer.write_field(v).map_err(invalid)?;
         }
         if !matched.is_empty() {
-            for v in &y[matched[i]][1..] {
-                writer.write_field(v).map_err(invalid)?;
+            for (v, name) in y[matched[i]][1..].iter().zip(&target_names) {
+                writer
+                    .write_field(crate::browser::eco_local::target_value(id, name, v))
+                    .map_err(invalid)?;
             }
         }
         writer.write_field(&ids[i]).map_err(invalid)?;
@@ -415,7 +540,7 @@ pub(crate) fn project_with_contract(
         spec["sample_index"]["group_id"] = json!("group_id");
     }
     DatasetSpec::from_value(&spec).map_err(invalid)?;
-    proof["identity_policy"] = contract.clone();
+    proof["identity_policy"] = plan["identity"].clone();
     proof["source_id"] = json!(source);
     proof["n_observations"] = json!(ids.len());
     proof["n_variables"] = json!(axis.len());
@@ -482,6 +607,84 @@ mod tests {
             }
         }
         assert_eq!((entries.len(), count), (332, 1035));
+    }
+
+    #[test]
+    fn local_editions_are_offline_and_pin_each_source() {
+        let local = crate::browser::local_editions().as_object().unwrap();
+        let mut sources = 0;
+        let mut original_count = 0;
+        for (id, entry) in local {
+            assert!(metadata()["datasets"].get(id).is_none());
+            assert!(crate::browser::original_request(id).is_err());
+            let choices = crate::selection::info(id).unwrap();
+            assert_eq!(choices["access"], "local_only");
+            let originals = choices["inputs"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("originals"));
+            original_count += usize::from(originals);
+            assert!(plan(id, "../unknown").is_err());
+            for source in entry["descriptor"]["sources"].as_array().unwrap() {
+                let key = source["source_id"].as_str().unwrap();
+                let input = plan(id, key).unwrap();
+                let files = input["resources"].as_array().unwrap();
+                let expected = if entry["canonical"] == true {
+                    format!("sources/{key}.parquet")
+                } else {
+                    format!("{key}.csv")
+                };
+                assert!(files.iter().any(|r| r["name"] == expected), "{id} {key}");
+                assert!(files.iter().all(|r| r["size_bytes"].as_u64().unwrap() > 0
+                    && hex::decode(r["sha256"].as_str().unwrap()).unwrap().len() == 32));
+                if originals {
+                    let p = crate::browser::resolve_browser_plan(id, key)
+                        .unwrap_or_else(|e| panic!("{id}/{key} {e}"));
+                    assert_eq!(p["access"], "local_only");
+                    assert!(crate::browser::prepare_browser_dataset(&p, &[]).is_err());
+                }
+                sources += 1;
+            }
+        }
+        assert_eq!((local.len(), sources, original_count), (286, 1599, 73));
+        for (id, key) in [("corn_eigenvector_nir", "X1"), ("au_formulations_ir", "X1")] {
+            let damaged = plan(id, key).unwrap()["resources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| file(r["name"].as_str().unwrap(), "wrong edition"))
+                .collect::<Vec<_>>();
+            assert!(matches!(
+                prepare(id, key, &damaged),
+                Err(Error::ChecksumMismatch { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn granule_acquisitions_share_a_vial_and_require_complete_triplicates() {
+        let id = "ucph_granules_ambient_moisture_api_nir";
+        let mut rows: Vec<Vec<String>> = ["sample_id", "batch_v2.2", "batch_v2.0", "batch_v2.1"]
+            .iter()
+            .map(|s| vec![s.to_string()])
+            .collect();
+        assert!(vial_keys(id, &mut rows[..3].to_vec()).is_err());
+        let mut repeated = rows.clone();
+        repeated[1] = rows[2].clone();
+        assert!(vial_keys(id, &mut repeated).is_err());
+        vial_keys(id, &mut rows).unwrap();
+        assert_eq!(rows[1], ["batch_v2", "2"]);
+        assert_eq!(rows[3], ["batch_v2", "1"]);
+    }
+
+    #[test]
+    fn missing_codes_are_specific_to_the_edition_and_variable() {
+        use crate::browser::eco_local::target_value;
+        let id = "ecosis_leaf_traits_compilation_reflectance_nirs";
+        assert_eq!(target_value(id, "Chla+b", "-999.0"), "");
+        assert_eq!(target_value(id, "EWT", "-99990000"), "");
+        assert_eq!(target_value(id, "EWT", "-999"), "-999");
+        assert_eq!(target_value("other", "Chla+b", "-999"), "-999");
     }
 
     fn file(name: &str, data: &str) -> BrowserFile {
