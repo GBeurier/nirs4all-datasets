@@ -1,13 +1,15 @@
 # Current main integration train; immutable v0.3.10 keeps its original train.
-# Manifests depend on the sibling owners at minor granularity ("0.6", ">=0.6,<0.7");
-# this file is the exact source train: CI and the R vendoring check out these
-# tags, and the lockfiles must resolve exactly these versions.
+# CI and R vendoring check out the exact Rust source train below, and the
+# Cargo lockfiles must resolve those versions. Python extras may require a patch floor.
 schema_version = 1
 release_version = "0.6.0"
 
 [dependencies]
 nirs4all-formats = "0.6.0"
-nirs4all-io = "0.8.0" # Exact public version required by the registry gate.
+nirs4all-io = "0.8.1" # Exact public version required by the registry gate.
+
+[python_floors]
+nirs4all-io = "0.8.1" # Cohort support for hyperspectral cubes, marker matrices and raw text.
 
 [prerequisites]
 # No additional runtime crate is required by the selected IO facade/core.

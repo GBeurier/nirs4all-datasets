@@ -3,8 +3,8 @@
 
 The normal check is offline and verifies that every tracked consumer surface is
 consistent with the exact source train declared in ``release/train-v1.toml``:
-manifests depend on the sibling owners at minor granularity (Cargo ``"0.2"``,
-Python ``>=0.2,<0.3``) and the lockfiles resolve the exact train versions.
+manifests depend on the sibling owners within a minor series, with Python
+patch floors declared where needed. Cargo lockfiles resolve the exact Rust train.
 ``--release`` additionally checks the contract schema and release tag.  ``--check-registry``
 proves that each required upstream crate/version is actually on crates.io; it is
 intended for publishing jobs, not ordinary development CI.
@@ -77,11 +77,12 @@ def minor_range(version: str) -> str:
     return f"0.{minor}" if major == 0 else f">={major}.{minor}, <{major}.{minor + 1}"
 
 
-def python_minor_range(version: str) -> str:
+def python_minor_range(version: str, *, floor: str | None = None) -> str:
     """Return the PEP 440 range restricted to one tested minor series."""
     major, minor = (int(part) for part in version.split(".")[:2])
+    minimum = floor or f"{major}.{minor}"
     ceiling = f"{major}.{minor + 1}"
-    return f">={major}.{minor},<{ceiling}"
+    return f">={minimum},<{ceiling}"
 
 
 def _python_extra_versions(pyproject: dict[str, Any], extra: str = "io") -> dict[str, str]:
@@ -138,8 +139,9 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
     )
 
     extra_versions = _python_extra_versions(pyproject)
+    python_floors = contract.get("python_floors", {})
     for name, version in upstream.items():
-        result.expect(f"pyproject.toml io extra {name}", extra_versions.get(name), python_minor_range(version))
+        result.expect(f"pyproject.toml io extra {name}", extra_versions.get(name), python_minor_range(version, floor=python_floors.get(name)))
 
     for extra, name in (("methods", "nirs4all-methods"), ("nirs4all", "nirs4all")):
         requirement = _python_extra_versions(pyproject, extra).get(name)

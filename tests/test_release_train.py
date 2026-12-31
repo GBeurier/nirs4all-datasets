@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_tracked_dependency_surfaces_are_consistent() -> None:
     result, _, upstream = release_train.check_tree(ROOT, enforce_contract=False)
     assert result.errors == []
-    assert upstream == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.0"}
+    assert upstream == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.1"}
+    assert "pyproject.toml io extra nirs4all-io = >=0.8.1,<0.9" in result.checked
     assert "pyproject.toml project.license = CECILL-2.1 OR AGPL-3.0-or-later" in result.checked
     assert "pyproject.toml commercial license packaging = True" in result.checked
 
@@ -70,12 +71,12 @@ def test_patch_precise_manifest_requirement_is_rejected(monkeypatch: Any) -> Non
     def changed_manifest(path: Path) -> dict[str, Any]:
         value = original(path)
         if path == ROOT / "Cargo.toml":
-            value["workspace"]["dependencies"]["nirs4all-io"]["version"] = "=0.8.0"
+            value["workspace"]["dependencies"]["nirs4all-io"]["version"] = "=0.8.1"
         return value
 
     monkeypatch.setattr(release_train, "_toml", changed_manifest)
     result, _, _ = release_train.check_tree(ROOT, enforce_contract=False)
-    assert result.errors == ["Cargo.toml nirs4all-io minor range: found '=0.8.0', expected '0.8'"]
+    assert result.errors == ["Cargo.toml nirs4all-io minor range: found '=0.8.1', expected '0.8'"]
 
 
 def test_result_reports_drift_without_short_circuiting() -> None:
@@ -92,7 +93,8 @@ def test_v1_contract_declares_final_dependency_train() -> None:
     assert result.errors == []
     assert f"release/train-v1.toml release_version = {workspace_version}" in result.checked
     assert contract["release_version"] == workspace_version
-    assert contract["dependencies"] == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.0"}
+    assert contract["dependencies"] == {"nirs4all-formats": "0.6.0", "nirs4all-io": "0.8.1"}
+    assert contract["python_floors"] == {"nirs4all-io": "0.8.1"}
     assert contract["prerequisites"] == {}
 
 
