@@ -1301,7 +1301,7 @@ def _tier_note(view: DatasetView) -> str:
         access = "Request access from the provider at " + ", ".join(links) + ". " if links else "Check the citation for author contact details. "
         return (
             '<div class="tier-note private"><span class="ico">&#128274;</span><div>'
-            "<strong>No automatic open retrieval route is recorded.</strong> Full metadata and metrics are shown. "
+            "<strong>No automatic open retrieval route is recorded.</strong> Current catalog metadata is shown. "
             f"{access}If your project hosts a copy, "
             "use its server URL and project token. A Dataverse token works only for a configured Dataverse DOI.</div></div>"
         )

@@ -281,6 +281,18 @@ fn project_descriptor(descriptor: &mut Value, access: &str) {
     }
 }
 
+// The scientific role and dependencies belong to the current dictionary,
+// even if no target statistics were refreshed.
+fn variable_directives(variable: &mut Value, field: &Value) {
+    for key in ["semantic_role", "derived_from", "equivalent_to"] {
+        if let Some(value) = field.get(key) {
+            variable[key] = value.clone();
+        } else {
+            remove(variable, &[key]);
+        }
+    }
+}
+
 // Display the reviewed role dictionary over the historical, immutable signal
 // qualification. A changed target never inherits a numeric plot or reference
 // metric from another role, keyed edition or class encoding.
@@ -312,8 +324,22 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
         let original = list(&card["variables"]).iter().find(|x| x["name"] == name);
         let fresh = list(&stats["variables"]).iter().find(|x| x["name"] == name);
         let mut v = fresh.or(original).unwrap_or(field).clone();
+        // Adding a missing unit or changing its spelling does not rescale the
+        // measured values. A change of scale or reference basis still needs a
+        // fresh summary, even if the table itself has not changed.
         let same_target = original.is_some_and(|v| {
-            v["role"] == "target" && v["type"] == field["type"] && v["unit"] == field["unit"]
+            let unit = v["unit"].as_str();
+            let current = field["unit"].as_str();
+            v["role"] == "target"
+                && v["type"] == field["type"]
+                && (unit.is_none()
+                    || unit == current
+                    || matches!(
+                        (unit, current),
+                        (Some("% v/v"), Some("vol.-%"))
+                            | (Some("um"), Some("µm"))
+                            | (Some("mg/dL"), Some("mg/dl"))
+                    ))
         });
         changed |=
             v["role"] != field["role"] || v["unit"] != field["unit"] || v["type"] != field["type"];
@@ -329,7 +355,8 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
             v["statistics_status"] = json!("unverified_for_this_edition");
             changed = true;
         }
-        for k in ["role", "unit", "type", "semantic_role"] {
+        variable_directives(&mut v, field);
+        for k in ["role", "unit", "type"] {
             if let Some(value) = field.get(k) {
                 v[k] = value.clone()
             }
@@ -350,6 +377,13 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
         }
     }
     if !changed {
+        if let Some(variables) = card["variables"].as_array_mut() {
+            for variable in variables {
+                if let Some(field) = fields.iter().find(|f| f["name"] == variable["name"]) {
+                    variable_directives(variable, field);
+                }
+            }
+        }
         if let Some(sources) = card["sources"].as_array_mut() {
             for source in sources {
                 let pca = &stats["sources"][required_text(source, "source_id")?]["pca"];
@@ -1334,6 +1368,96 @@ fn catalog_row(input: CatalogRow<'_>, counts: &mut Map<String, Value>) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn annotating_a_unit_preserves_the_same_measurements_but_rescaling_requires_review() {
+        let original = json!({"identity": {}, "variables":[{"name":"trait","role":"target",
+            "type":"numeric","stats":{"n":3},"histogram":{"counts":[3]}}],
+            "sources":[{"source_id":"X","spectral":{"xy":[{"target":"trait"}]}}]});
+        for (old, new, retained) in [
+            (None, "mg/kg", true),
+            (Some("% v/v"), "vol.-%", true),
+            (Some("um"), "µm", true),
+            (Some("mg/dL"), "mg/dl", true),
+            (Some("g/kg"), "mg/kg", false),
+            (Some("mg/dL"), "g/dl", false),
+            (Some("%"), "% DW", false),
+        ] {
+            let mut card = original.clone();
+            card["variables"][0]["unit"] = json!(old);
+            let descriptor = json!({"id":"example","variables":[{"name":"trait","role":"target",
+                "type":"numeric","unit":new}]});
+            apply_review(&mut card, &descriptor, &Value::Null, &Value::Null).unwrap();
+            assert_eq!(card["variables"][0]["unit"], new);
+            assert_eq!(card["variables"][0].get("histogram").is_some(), retained);
+            assert_eq!(
+                card["sources"][0]["spectral"]["xy"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                usize::from(retained)
+            );
+        }
+    }
+
+    #[test]
+    fn unit_annotations_still_require_the_same_reference_tables() {
+        let original = json!({"identity":{},"curation":{"source_hashes":{"Y.csv":"y","M.csv":"m"}},
+            "variables":[{"name":"trait","role":"target","type":"numeric","stats":{"n":3},"histogram":{"counts":[3]}}],
+            "sources":[{"source_id":"X","spectral":{"xy":[{"target":"trait"}]}}]});
+        for (old, new) in [(None, "mg/kg"), (Some("mg/dL"), "mg/dl")] {
+            // A replaced Y invalidates both summaries; a replaced M only the X-Y pairing.
+            for (y, m, summary, pairing) in [
+                ("y", "m", true, true),
+                ("reordered", "m", false, false),
+                ("y", "changed", true, false),
+            ] {
+                let mut card = original.clone();
+                card["variables"][0]["unit"] = json!(old);
+                let descriptor = json!({"id":"example","variables":[{"name":"trait","role":"target",
+                    "type":"numeric","unit":new}]});
+                let review = json!({"replacements":{"Y.csv":{"sha256":y},"M.csv":{"sha256":m}}});
+                apply_review(&mut card, &descriptor, &Value::Null, &review).unwrap();
+                let variable = &card["variables"][0];
+                assert_eq!(variable["unit"], new);
+                assert_eq!(variable.get("stats").is_some(), summary);
+                assert_eq!(variable.get("histogram").is_some(), summary);
+                assert_eq!(variable.get("statistics_status").is_none(), summary);
+                assert_eq!(
+                    card["sources"][0]["spectral"]["xy"]
+                        .as_array()
+                        .unwrap()
+                        .len(),
+                    usize::from(pairing)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn current_directives_do_not_require_new_measurements() {
+        let mut card = json!({"variables":[{"name":"code","equivalent_to":"old","role":"metadata",
+            "type":"categorical","semantic_role":"experimental_context","stats":{"n":10}}]});
+        let descriptor = json!({"id":"example","variables":[{"name":"code","role":"metadata",
+            "type":"categorical","semantic_role":"provenance","derived_from":["class"]}]});
+        apply_review(&mut card, &descriptor, &Value::Null, &Value::Null).unwrap();
+        assert_eq!(card["variables"][0]["derived_from"], json!(["class"]));
+        assert_eq!(card["variables"][0]["semantic_role"], "provenance");
+        assert_eq!(card["variables"][0]["stats"]["n"], 10);
+        // A withdrawn directive disappears without reordering the displayed fields.
+        let keys = card["variables"][0].as_object().unwrap().keys();
+        assert_eq!(
+            keys.collect::<Vec<_>>(),
+            [
+                "name",
+                "role",
+                "type",
+                "semantic_role",
+                "stats",
+                "derived_from"
+            ]
+        );
+    }
 
     #[test]
     fn restricted_preview_retains_counts_and_omits_reference_distributions() {

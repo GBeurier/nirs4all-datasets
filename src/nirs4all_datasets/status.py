@@ -72,6 +72,8 @@ def _distribution(entry: dict[str, Any]) -> str:
 def _state(entry: dict[str, Any]) -> str:
     """Processing stage: ``qualified`` (metrics computed) / ``canonical`` / ``described``."""
     if entry.get("has_card") and not entry.get("is_stale"):
+        if (entry.get("qualification") or {}).get("status") == "reviewed_historical":
+            return "reviewed_historical"
         return "profiled" if entry.get("analysis_scope") else "qualified"
     return "canonical" if entry.get("has_manifest") else "described"
 
@@ -87,11 +89,12 @@ def _origin(entry: dict[str, Any]) -> str:
 
 def dataset_status(entry: dict[str, Any], validation: dict[str, Any] | None) -> dict[str, Any]:
     """The full status of one dataset = derived state + the recorded human validation."""
+    state = _state(entry)
     return {
         "id": entry["id"],
         "tier": entry.get("tier"),
-        "state": _state(entry),
-        "metrics_computed": _state(entry) == "qualified",
+        "state": state,
+        "metrics_computed": state == "qualified",
         "materialized": bool(entry.get("has_manifest")),
         "origin": _origin(entry),
         "validation": (validation or {}).get("validation", "pending"),
@@ -145,6 +148,7 @@ def render_status_md(rows: list[dict[str, Any]]) -> str:
         "",
         "## Legend",
         "- **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed). **`profiled`** records a source review with its analysis scope on the card.",
+        "- **`reviewed_historical`** — the qualification describes an earlier edition. The catalog retains its reviewed sample count where available.",
         "- **mat.** — ✅ canonical bytes materialized + SHA-256 in the manifest (download-verifiable)",
         "- **origin** — ✅ reachable · ⚠️ degraded (public, all open origins dead) · ❌ unreachable · — not probed",
         "- **validation** — ⏳ pending · 👁 reviewed · ✅ approved (human sign-off)",

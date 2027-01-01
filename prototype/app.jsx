@@ -3194,6 +3194,9 @@ function Variables({ d, r, target }) {
                                 pairs={[
                                     ["Type", v.type],
                                     ["Scientific nature", scientificKinds[nature?.kind]],
+                                    ["Scientific role", v.semantic_role && text(v.semantic_role)],
+                                    ["Derived from", v.derived_from?.join(", ")],
+                                    ["Equivalent to", v.equivalent_to],
                                     ["Unit", v.unit],
                                     ["Denominator", v.denominator && text(v.denominator)],
                                     ["Minimum", num(v.stats?.min)],

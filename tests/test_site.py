@@ -382,6 +382,7 @@ def test_private_no_byte_download_but_full_metadata(tmp_path: Path) -> None:
     out = build_site(_build_fixture(tmp_path), tmp_path / "site")
     page = (out / "dataset" / "wheat_protein.html").read_text(encoding="utf-8")
     assert "Wheat — protein" in page
+    assert "Current catalog metadata is shown." in page
     assert "token" in page.lower()  # export-requires-token note
     # no downloadable metadata files for a private dataset
     assert not (out / "data" / "wheat_protein.card.json").exists()
@@ -512,6 +513,24 @@ def test_stale_card_renders_as_pending(tmp_path: Path) -> None:
     assert "https://doi.org/10.5281/zenodo.1" in page
     assert "Secret Lab" not in page  # never use stale card provenance
     assert not (out / "data" / "corn_oil.card.json").exists()
+
+
+def test_reviewed_historical_card_preserves_catalog_identity_without_serving_old_statistics(tmp_path: Path) -> None:
+    root = _build_fixture(tmp_path)
+    path = root / "catalog" / "datasets.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entry = next(row for row in data["datasets"] if row["id"] == "corn_oil")
+    entry["qualification"] = {"status": "reviewed_historical"}
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+
+    view = next(v for v in load_catalog(root).datasets if v.id == "corn_oil")
+    assert view.name == entry["name"] and preview_view(view)["sampleCount"] == entry["n_samples"]
+    assert view.card is None and not view.asset_dataset_id
+    out = build_site(root, tmp_path / "site")
+    page = (out / "dataset/corn_oil.html").read_text(encoding="utf-8")
+    assert "qualification describes an earlier edition" in page
+    assert "Secret Lab" not in page
+    assert not (out / "data/corn_oil.card.json").exists()
 
 
 def test_anonymized_pending_provenance_uses_no_identifying_card_details(tmp_path: Path) -> None:

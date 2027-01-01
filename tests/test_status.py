@@ -32,6 +32,15 @@ def test_state_origin_distribution() -> None:
     assert status._distribution(_entry(tier="anonymized", doi=None)) == "upload_pending"
 
 
+def test_reviewed_historical_status_keeps_the_count_and_distinguishes_current_metrics() -> None:
+    entry = _entry(qualification={"status": "reviewed_historical"}, analysis_scope="Reviewed source summaries")
+    row = status.dataset_status(entry, {"validation": "approved"})
+    assert row["state"] == "reviewed_historical"
+    assert row["metrics_computed"] is False
+    assert row["n_samples"] == 10 and row["validation"] == "approved"
+    assert "| reviewed_historical |" in status.render_status_md([row])
+
+
 def test_dataset_status_combines_state_and_validation() -> None:
     s = status.dataset_status(_entry(tier="private", retrieval_status="raw_reproducible"), {"validation": "approved"})
     assert s["state"] == "qualified" and s["materialized"] is True and s["origin"] == "verified"

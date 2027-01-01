@@ -76,7 +76,11 @@ class DatasetView:
     @property
     def description(self) -> str:
         """Description, gated: anonymized never prints the original description."""
-        if self.tier == ANONYMIZED or not self.card:
+        if self.tier == ANONYMIZED:
+            return ""
+        if self.card is None:
+            if (self.entry.get("qualification") or {}).get("status") == "reviewed_historical":
+                return "The available qualification describes an earlier edition of this dataset."
             return ""
         return str(self.card.get("identity", {}).get("description") or "")
 
@@ -113,9 +117,10 @@ def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any] | Non
     tier = str(entry.get("tier") or PUBLIC)
     dataset_dir = root / "datasets" / dataset_id
 
-    # A stale card holds wrong stats for the current descriptor; treat it as no card (render the
-    # descriptor-only "card pending" state) so the site never advertises outdated facts.
-    fresh_card = bool(entry.get("has_card")) and not entry.get("is_stale")
+    # A reviewed historical card supports the catalog's retained sample count.
+    # Only a current card can supply plots, variable summaries or downloads.
+    historical = (entry.get("qualification") or {}).get("status") == "reviewed_historical"
+    fresh_card = bool(entry.get("has_card")) and not entry.get("is_stale") and not historical
 
     # card.json is the single public-safe artifact: the qualify stage writes it already-anonymized
     # (masked var_NNN names, normalized Y, no identifying text) for the anonymized tier, so every tier
