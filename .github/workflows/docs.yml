@@ -2,18 +2,20 @@ name: Site (GitHub Pages)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'rc/**', 'integration/release-20261109']
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    name: Validate the public Pages build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -23,6 +25,10 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: prototype/package-lock.json
+      - name: Check both catalog indexes and embedded public origins
+        run: |
+          cargo test --locked --manifest-path scripts/native-catalog/Cargo.toml
+          cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
       - name: Generate the public catalog projection
         run: cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --pages prototype/pages-dist
       - name: Build the catalog frontend
@@ -32,13 +38,30 @@ jobs:
           npm run build:pages
       - name: Audit the public site before upload
         run: cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --audit prototype/pages-dist
+      - name: Check literature records and frontend helpers
+        run: node --test prototype/literature.test.mjs
+      - name: Install Chromium for the site smoke test
+        run: |
+          browser_root="$RUNNER_TEMP/n4ds-pages-browser"
+          npm install --prefix "$browser_root" --no-save --package-lock=false playwright@1.58.2
+          "$browser_root/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Smoke-test the Pages artifact in Chromium
+        run: |
+          python3 -m http.server 18470 --bind 127.0.0.1 --directory prototype/pages-dist &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          url=http://127.0.0.1:18470/
+          curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 "$url" --output /dev/null
+          NODE_PATH="$RUNNER_TEMP/n4ds-pages-browser/node_modules" node prototype/check-browser.cjs "$url"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: prototype/pages-dist
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

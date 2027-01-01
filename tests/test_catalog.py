@@ -11,6 +11,7 @@ descriptor YAML under ``catalog/datasets/<id>.yaml`` plus a real ``card.json`` +
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -39,7 +40,7 @@ _ENTRY_KEYS = {
     "spectro_family", "modalities", "n_sources", "source_ids", "n_features_total",
     "alignment_level", "n_targets", "targets", "task", "signal_types", "profile_scores", "n_metadata", "has_split", "splits",
     "n_samples", "doi", "retrieval_status", "retrieval_public_retrievable", "retrieval_public_redistributable", "retrieval_canonical_hosted", "retrieval_route_count", "origin_kinds", "origin_access", "n_publications",
-    "card_protocol", "content_hash", "processing_hash", "has_card", "has_manifest",
+    "card_protocol", "content_hash", "processing_hash", "metadata_hash", "has_card", "has_manifest",
     "is_stale", "publishable",
     "n_curated_metadata", "n_curated_targets", "curated_metadata", "curated_targets", "identity_status", "technical_repetitions",
 }
@@ -182,6 +183,52 @@ def test_processing_edit_drops_stale_stats(fleet: tuple[Path, dict[str, DatasetD
     assert entry["n_samples"] is None
     assert entry["content_hash"] is None
     assert entry["card_protocol"] is None
+
+
+def test_reviewed_count_is_bound_to_one_descriptor_card_and_manifest(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
+    root, descriptors = fleet
+    wheat = descriptors["wheat"]
+    descriptor_path = root / "catalog/datasets/wheat.yaml"
+    card_path = root / "datasets/wheat/card.json"
+    manifest_path = root / "datasets/wheat/manifest.json"
+    original = json.loads(card_path.read_text(encoding="utf-8"))
+    data = yaml.safe_load(descriptor_path.read_text(encoding="utf-8"))
+    data["variables"][0]["unit"] = "g/kg"
+    descriptor_path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    revision = DatasetDescriptor(**data)
+
+    def digest(path: Path) -> str:
+        return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+    record = {
+        "descriptor_sha256": digest(descriptor_path),
+        "processing_hash": processing_hash(revision),
+        "metadata_hash": metadata_hash(revision),
+        "card_sha256": digest(card_path),
+        "manifest_sha256": digest(manifest_path),
+        "qualification_processing_hash": processing_hash(wheat),
+        "qualification_metadata_hash": metadata_hash(wheat),
+        "n_samples": 2,
+    }
+    assert catalog_entry(root, revision)["is_stale"]
+    (root / "catalog/reviewed-editions.json").write_text(json.dumps({"wheat": record}), encoding="utf-8")
+    entry = catalog_entry(root, revision)
+    assert entry == next(row for row in build_catalog(root, write=False)["datasets"] if row["id"] == "wheat")
+    assert not entry["is_stale"] and entry["n_samples"] == 2
+    assert entry["processing_hash"] != entry["qualification"]["processing_hash"] == processing_hash(wheat)
+    assert entry["qualification"]["status"] == "reviewed_historical"
+    assert entry["profile_scores"] is None and entry["content_hash"] is None and "curated_targets" not in entry
+    assert catalog_entry(root, revision.model_copy(update={"keywords": ["edited"]}))["is_stale"]
+    revision.variables[0].unit = "mg/kg"
+    assert catalog_entry(root, revision)["is_stale"]
+    revision.variables[0].unit = "g/kg"
+    original["alignment"]["n_samples"] = 42
+    card_bytes = card_path.read_bytes()
+    card_path.write_text(json.dumps(original), encoding="utf-8")
+    assert catalog_entry(root, revision)["n_samples"] is None
+    card_path.write_bytes(card_bytes)
+    manifest_path.unlink()
+    assert catalog_entry(root, revision)["is_stale"]
 
 
 # =============================================================================

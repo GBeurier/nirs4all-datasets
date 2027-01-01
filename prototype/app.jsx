@@ -1860,18 +1860,23 @@ function Distribution({ v, summary = false }) {
                         ))}
                     </div>
                 </>
-            ) : s.top_classes?.length && s.n_classes <= 10 ? (
-                <Histogram
-                    bins={s.top_classes.map((t) => ({ label: String(t.name), count: t.count }))}
-                    variant="classification"
-                    barColor={coral}
-                    title={v.name + " · reported classes"}
-                    width={410}
-                    height={summary ? 195 : 212}
-                />
+            ) : s.top_classes?.length > 0 ? (
+                <>
+                    {s.top_classes.length < s.n_classes && (
+                        <p className="fine">Top {s.top_classes.length} of {s.n_classes} classes by observed count.</p>
+                    )}
+                    <Histogram
+                        bins={s.top_classes.map((t) => ({ label: String(t.name), count: t.count }))}
+                        variant="classification"
+                        barColor={coral}
+                        title={s.top_classes.length < s.n_classes ? v.name + " · top " + s.top_classes.length + " of " + s.n_classes + " classes" : v.name + " · reported classes"}
+                        width={410}
+                        height={summary ? 195 : 212}
+                    />
+                </>
             ) : (
                 <>
-                    <p className="fine">No distribution recorded for this variable.</p>
+                    <p className="fine">{v.statistics_status === "unverified_for_this_edition" ? "The historical distribution has not been verified for this edition." : "No distribution available for this variable."}</p>
                     <KV
                         pairs={[
                             ["Distinct values", s.n_unique],
@@ -2992,7 +2997,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                             <Association row={xy} unit={source.axis_unit} />
                         ) : (
                             <p className="fine" role="status">
-                                No channel correlation recorded for {source.source_id} and {target.name}.
+                                {source.spectral?.xy_status === "historical_profiles_excluded" ? "No verified channel correlation for this edition" : "No channel correlation recorded"} for {source.source_id} and {target.name}.
                             </p>
                         )}
                     </Panel>
@@ -3152,8 +3157,11 @@ function Variables({ d, r, target }) {
     return (
         <>
             <ScientificReview review={d.scientificReview} topic="variables" />
+            {d.card.qualification_status === "reviewed_historical" && (
+                <Notice>The current dictionary is shown with qualification from an earlier edition. Distributions that no longer match this edition are omitted.</Notice>
+            )}
             {published && r.accessMode === "private" && all.length > 0 && (
-                <Notice>The public preview omits individual reference values and class labels for this private record.</Notice>
+                <Notice>This restricted preview shows variable definitions and recorded population counts. Reference values, distributions and class labels are withheld.</Notice>
             )}
             <div className="split">
                 <Panel title={"Variables · " + all.length} icon={Table2}>

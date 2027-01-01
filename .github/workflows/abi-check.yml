@@ -5,7 +5,6 @@ on:
   push:
     branches: [main, 'rc/**']
   pull_request:
-    branches: [main, 'rc/**']
   workflow_dispatch: {}
 
 jobs:
@@ -16,10 +15,17 @@ jobs:
       - name: Checkout sibling Rust deps
         run: scripts/ensure_rust_deps.sh
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build -p nirs4all-datasets-capi --release
+      - name: Install Octave and MEX build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends octave liboctave-dev
+      - name: Set the C ABI build directory
+        run: echo "CARGO_TARGET_DIR=$RUNNER_TEMP/n4ds-capi" >> "$GITHUB_ENV"
+      - name: Build the C ABI and run the offline Octave smoke test
+        run: bindings/matlab/build_and_test.sh
       - name: Extract exported symbols
         run: |
-          LIB=$(find target/release -maxdepth 1 -name 'libnirs4all_datasets_capi.so' | head -n 1)
+          LIB="$CARGO_TARGET_DIR/release/libnirs4all_datasets_capi.so"
           echo "Inspecting $LIB"
           # Strip any version tag (@@N4DS_<n>); the snapshot tracks bare names.
           nm -D --defined-only "$LIB" \
@@ -32,7 +38,7 @@ jobs:
           diff -u crates/nirs4all-datasets-capi/abi/expected_symbols_linux.txt /tmp/exported.txt
       - name: Assert only n4ds_ symbols are exported
         run: |
-          LIB=$(find target/release -maxdepth 1 -name 'libnirs4all_datasets_capi.so' | head -n 1)
+          LIB="$CARGO_TARGET_DIR/release/libnirs4all_datasets_capi.so"
           nm -D --defined-only "$LIB" | awk '{print $3}' | sed 's/@@.*//' \
             | grep -vE '^$|^n4ds_|^N4DS_[0-9]+$' > /tmp/forbidden.txt || true
           if [ -s /tmp/forbidden.txt ]; then
@@ -40,7 +46,7 @@ jobs:
           fi
       - name: Runtime-dependency audit (forbidden libs)
         run: |
-          LIB=$(find target/release -maxdepth 1 -name 'libnirs4all_datasets_capi.so' | head -n 1)
+          LIB="$CARGO_TARGET_DIR/release/libnirs4all_datasets_capi.so"
           deps=$(ldd "$LIB" 2>&1); echo "$deps"
           # The C ABI must not drag in Python/R/heavy numeric runtimes.
           if echo "$deps" | grep -iE 'libpython|libR\.|librcpp|libopenblas|libmkl|libblas|libboost'; then

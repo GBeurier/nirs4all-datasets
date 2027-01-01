@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
-// Assemble the incremental 0.7 review over the frozen 0.6.1 metadata. Historical
-// qualification files retain their original processing and metadata hashes.
+// Historical reproduction of the December 2026 review at 6b66bdc3 only.
+// It patched the 0.6.1 indexes in place and cannot produce later editions.
 const fs = require("node:fs"),
     path = require("node:path"),
     crypto = require("node:crypto"),
     assert = require("node:assert/strict");
+if (fs.existsSync(path.join(__dirname, "../catalog/reviewed-editions.json"))) {
+    throw new Error(
+        "Historical assembly only. Use python -m nirs4all_datasets.cli catalog --root . for the current catalog.",
+    );
+}
 const { execFileSync } = require("node:child_process"),
     yaml = require("yaml");
 const prior = (p) =>

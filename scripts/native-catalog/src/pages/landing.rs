@@ -59,7 +59,6 @@ struct Point {
 struct Profile {
     id: String,
     name: String,
-    score: f64,
     values: [Option<f64>; PROFILE_AXES.len()],
 }
 
@@ -223,7 +222,6 @@ impl Landing {
             self.profiles.push(Profile {
                 id: id.into(),
                 name: name.into(),
-                score: values.iter().flatten().sum::<f64>() / present as f64,
                 values,
             });
         }
@@ -243,8 +241,7 @@ impl Landing {
             (self.reported_values, "literature results"),
         ];
         self.points.sort_unstable_by(|a, b| a.id.cmp(&b.id));
-        self.profiles
-            .sort_unstable_by(|a, b| b.score.total_cmp(&a.score).then(a.id.cmp(&b.id)));
+        self.profiles.sort_unstable_by(|a, b| a.id.cmp(&b.id));
         let mut charts = String::from("<div class=\"viz-grid\">");
         chart(
             &mut charts,
@@ -598,7 +595,7 @@ fn profiles(out: &mut String, profiles: &[Profile]) {
     section(
         out,
         "Property profiles",
-        "Up to six datasets with the highest mean available property scores. Missing axes leave gaps. Scores range from 0 to 1.",
+        "The first six eligible datasets in catalog ID order. Each axis measures a different diagnostic on a 0 to 1 scale. Gaps indicate missing diagnostics.",
         true,
     );
     out.push_str("<div class=\"viz-canvas\"><svg viewBox=\"0 0 1000 305\" aria-hidden=\"true\">");
@@ -673,4 +670,23 @@ fn profiles(out: &mut String, profiles: &[Profile]) {
         out.push_str("</tr>");
     }
     out.push_str("</tbody></table></details></section>");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diagnostic_examples_follow_catalog_identifiers_regardless_of_score() {
+        let mut landing = Landing::default();
+        for index in (0..7).rev() {
+            let value = f64::from(index) / 6.0;
+            landing.observe(&json!({"id":format!("example_{index}"),"tier":"public"}),
+                &json!({"card":{"alignment":{"profile_scores":{"integrity_risk":value,"noise_risk":value,"local_artefact_risk":value}}}}));
+        }
+        let result = landing.finish();
+        let charts = result["charts"].as_str().unwrap();
+        assert!(charts.contains("#/record/example_0/Overview"));
+        assert!(!charts.contains("#/record/example_6/Overview"));
+    }
 }

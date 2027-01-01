@@ -237,21 +237,25 @@ fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -
     if let Some(variables) = card.get_mut("variables").and_then(Value::as_array_mut) {
         for variable in variables {
             if access == "private" {
-                remove(
+                // Public restricted previews disclose the variable dictionary and population
+                // counts only. Histogram endpoints and quartiles can identify observed values.
+                *variable = Value::Object(select(
                     variable,
                     &[
-                        "assets",
-                        "classes",
-                        "class_stats",
-                        "normalization",
-                        "warnings",
+                        "name",
+                        "role",
+                        "type",
+                        "unit",
+                        "semantic_role",
+                        "denominator",
+                        "stats",
                     ],
-                );
-            }
-            if let Some(stats) = variable.get_mut("stats") {
-                if access == "private"
-                    || private.is_match(&serde_json::to_string(&stats["top_classes"])?)
-                {
+                ));
+                if let Some(stats) = variable.get_mut("stats") {
+                    *stats = Value::Object(select(stats, &["n", "n_missing", "n_classes"]));
+                }
+            } else if let Some(stats) = variable.get_mut("stats") {
+                if private.is_match(&serde_json::to_string(&stats["top_classes"])?) {
                     remove(stats, &["top_classes"]);
                 }
             }
@@ -285,6 +289,19 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
         return Ok(());
     }
     let id = required_text(descriptor, "id")?;
+    let replacements = &review["replacements"];
+    let recorded_y = card["curation"]["source_hashes"]["Y.csv"].as_str();
+    let active_y = replacements["Y.csv"]["sha256"]
+        .as_str()
+        .or_else(|| stats["y_sha256"].as_str());
+    // A distribution and its X–Y pairing have different inputs. An identified
+    // change in M can invalidate a pairing even when Y is byte-identical.
+    let same_y = active_y.map_or_else(|| !truth(review), |hash| Some(hash) == recorded_y);
+    let same_m = !truth(&replacements["M.csv"])
+        || replacements["M.csv"]["sha256"]
+            .as_str()
+            .is_some_and(|hash| Some(hash) == card["curation"]["source_hashes"]["M.csv"].as_str());
+    let same_alignment = same_y && same_m;
     let fields = list(&descriptor["variables"]);
     let mut changed = truth(&stats["variables"]) || truth(review);
     let mut numeric = BTreeSet::new();
@@ -295,10 +312,23 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
         let original = list(&card["variables"]).iter().find(|x| x["name"] == name);
         let fresh = list(&stats["variables"]).iter().find(|x| x["name"] == name);
         let mut v = fresh.or(original).unwrap_or(field).clone();
-        if v["type"] != field["type"] && field["role"] == "target" {
-            return Err(format!("{id}: missing statistics for retyped {name}").into());
+        let same_target = original.is_some_and(|v| {
+            v["role"] == "target" && v["type"] == field["type"] && v["unit"] == field["unit"]
+        });
+        changed |=
+            v["role"] != field["role"] || v["unit"] != field["unit"] || v["type"] != field["type"];
+        // Metadata summaries describe the historical M column. They cannot follow
+        // a replaced table or a field that is no longer of the same type.
+        let outdated = if field["role"] == "target" {
+            !(same_y && same_target)
+        } else {
+            original.is_some_and(|o| !same_m || o["type"] != field["type"])
+        };
+        if fresh.is_none() && outdated {
+            v = field.clone();
+            v["statistics_status"] = json!("unverified_for_this_edition");
+            changed = true;
         }
-        changed |= v["role"] != field["role"] || v["unit"] != field["unit"];
         for k in ["role", "unit", "type", "semantic_role"] {
             if let Some(value) = field.get(k) {
                 v[k] = value.clone()
@@ -308,7 +338,7 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
             v["normalization"]["unit"] = field["unit"].clone()
         }
         if field["role"] == "target" {
-            if field["type"] == "numeric" {
+            if field["type"] == "numeric" && same_alignment && same_target {
                 numeric.insert(name);
             }
             targets.push(v);
@@ -378,7 +408,11 @@ fn apply_review(card: &mut Value, descriptor: &Value, stats: &Value, review: &Va
             let patch = &stats["sources"][required_text(source, "source_id")?];
             let spectral = &mut source["spectral"];
             if let Some(xy) = spectral.get_mut("xy").and_then(Value::as_array_mut) {
+                let previous = xy.len();
                 xy.retain(|p| p["target"].as_str().is_some_and(|k| numeric.contains(k)));
+                if xy.len() < previous {
+                    spectral["xy_status"] = json!("historical_profiles_excluded");
+                }
             }
             if truth(patch) {
                 spectral
@@ -841,7 +875,31 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         };
 
         apply_display(&slug, &mut card, display, study)?;
-        apply_review(&mut card, &descriptor, &stats[&slug], &reviewed[&slug])?;
+        let refreshed = &stats[&slug];
+        if let Some(digest) = refreshed["y_sha256"].as_str() {
+            if reviewed[&slug]["replacements"]["Y.csv"]["sha256"].is_null() {
+                let manifest = read(&datasets.join("manifest.json"))?;
+                if !list(&manifest["files"])
+                    .iter()
+                    .any(|f| f["path"] == "raw/Y.csv" && f["sha256"] == digest)
+                {
+                    return Err(format!(
+                        "{slug}: reviewed statistics differ from the declared Y table"
+                    )
+                    .into());
+                }
+            }
+        } else if !list(&refreshed["variables"]).is_empty()
+            || items(&refreshed["sources"]).any(|(_, v)| v.get("xy").is_some())
+        {
+            return Err(
+                format!("{slug}: reviewed reference statistics lack a Y table digest").into(),
+            );
+        }
+        apply_review(&mut card, &descriptor, refreshed, &reviewed[&slug])?;
+        if entry["qualification"]["status"] == "reviewed_historical" {
+            card["qualification_status"] = json!("reviewed_historical");
+        }
         project_card(&mut card, tier, access_mode, &private)?;
         project_descriptor(&mut descriptor, access_mode);
         let mut visual = display["blocks"].clone();
@@ -1271,4 +1329,80 @@ fn catalog_row(input: CatalogRow<'_>, counts: &mut Map<String, Value>) -> Result
     }))?.clone());
     row.extend(object(access)?.clone());
     Ok(Value::Object(row))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restricted_preview_retains_counts_and_omits_reference_distributions() {
+        let mut card = json!({"variables":[{"name":"trait","role":"target","class_stats":{"A":1},
+            "stats":{"min":1,"max":5,"median":2,"n":7,"n_missing":1,"top_classes":[{"name":"A","count":1}]},
+            "histogram":{"edges":[1,3,5],"counts":[1,5]}}]});
+        project_card(
+            &mut card,
+            &json!("private"),
+            "private",
+            &Regex::new("!").unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            card["variables"][0],
+            json!({"name":"trait","role":"target","stats":{"n":7,"n_missing":1}})
+        );
+    }
+
+    #[test]
+    fn replaced_reference_tables_require_edition_specific_statistics() {
+        let descriptor =
+            json!({"id":"example","variables":[{"name":"trait","role":"target","type":"numeric"}]});
+        let original = json!({"identity":{},"curation":{"source_hashes":{"Y.csv":"old"}},
+            "variables":[{"name":"trait","role":"target","type":"numeric","stats":{"min":1},"histogram":{"counts":[1]}}],
+            "sources":[{"source_id":"X","spectral":{"xy":[{"target":"trait"}],"curve":{"axis":[500]}}}]});
+        for (replacement, proof) in [
+            ("reordered", json!(["source_id"])),
+            ("blanked", Value::Null),
+        ] {
+            let review = json!({"proof":proof,"replacements":{"Y.csv":{"sha256":replacement}}});
+            let mut card = original.clone();
+            apply_review(&mut card, &descriptor, &Value::Null, &review).unwrap();
+            let variable = &card["variables"][0];
+            assert_eq!(variable["statistics_status"], "unverified_for_this_edition");
+            assert!(variable.get("stats").is_none() && variable.get("histogram").is_none());
+            assert_eq!(card["sources"][0]["spectral"]["xy"], json!([]));
+            assert_eq!(
+                card["sources"][0]["spectral"]["curve"],
+                original["sources"][0]["spectral"]["curve"]
+            );
+
+            let mut card = original.clone();
+            let stats = json!({"y_sha256":replacement, "variables":[{"name":"trait","role":"target","type":"numeric","stats":{"n":5}}]});
+            apply_review(&mut card, &descriptor, &stats, &review).unwrap();
+            assert_eq!(card["variables"][0]["stats"], json!({"n":5}));
+            assert_eq!(card["sources"][0]["spectral"]["xy"], json!([]));
+        }
+    }
+
+    #[test]
+    fn metadata_summaries_require_the_same_table_and_type() {
+        let original = json!({"identity":{},"curation":{"source_hashes":{"M.csv":"old","Y.csv":"y"}},
+            "variables":[{"name":"plot","role":"metadata","type":"numeric","stats":{"min":1},"histogram":{"counts":[1]}}]});
+        let replaced = |hash| json!({"replacements":{"M.csv":{"sha256":hash}}});
+        for (kind, review, retained) in [
+            ("numeric", replaced("old"), true),
+            ("numeric", replaced("new"), false),
+            ("categorical", Value::Null, false),
+        ] {
+            let descriptor = json!({"id":"example","variables":[{"name":"plot","role":"metadata","type":kind,"unit":"m"}]});
+            let mut card = original.clone();
+            apply_review(&mut card, &descriptor, &Value::Null, &review).unwrap();
+            let variable = &card["variables"][0];
+            assert_eq!(variable["type"], kind);
+            assert_eq!(variable["unit"], "m");
+            assert_eq!(variable.get("stats").is_some(), retained);
+            assert_eq!(variable.get("histogram").is_some(), retained);
+            assert_eq!(variable.get("statistics_status").is_none(), retained);
+        }
+    }
 }

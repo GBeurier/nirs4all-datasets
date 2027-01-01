@@ -4,21 +4,21 @@ This is a local design review for datasets.nirs4all.org. Keep the existing landi
 
 ## Public Pages build
 
-The Pages build uses versioned catalog metadata, qualification cards and reviewed summaries. The private review counts and local examples below describe the workstation edition. The public catalog shows field status and definitions, published references and eligible spatial illustrations. Restricted access records show aggregate summaries, and partially released PCA projections omit cells containing one spectrum.
+The Pages build uses versioned catalog metadata, qualification cards and reviewed summaries. The public edition has 1,018 records, including 1,000 active records and 18 archive notices. The active catalog contains 774 structured datasets and 226 source records. The [publication snapshot](../scripts/native-catalog/publication-snapshot.json) tracks the reviewed totals. Pages shows field status and definitions, published references and eligible spatial illustrations. Restricted access records show eligible aggregate summaries, and partially released PCA projections omit cells containing one spectrum.
 
-From the repository root, use Rust, Node.js and a fresh destination:
+From the repository root, use Rust, Node.js 22 and a fresh destination:
 
 ```bash
 cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --pages prototype/pages-dist
 npm --prefix prototype ci
 npm --prefix prototype run build:pages
 cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --audit prototype/pages-dist
+node --test prototype/literature.test.mjs
 ```
 
-The output is `prototype/pages-dist/`. Serve it on loopback with `npx http-server prototype/pages-dist -a 127.0.0.1 -p 18470 -c-1`. With Playwright and Chromium available, run `node prototype/check-browser.cjs http://127.0.0.1:18470/` for the desktop and mobile checks.
+The output is `prototype/pages-dist/`. Serve it on loopback with `python3 -m http.server 18470 --bind 127.0.0.1 --directory prototype/pages-dist`. With Playwright and Chromium available, run `node prototype/check-browser.cjs http://127.0.0.1:18470/` for the desktop and mobile checks. The [Pages workflow](../.github/workflows/docs.yml) runs these checks on pull requests and before uploading the deployment artifact.
 
-The [0.7.0 review](../docs/maintenance/december-2026.md) covers the current edition.
-The historical workstation review below the examples retains its original counts.
+The [December review](../docs/maintenance/december-2026.md) records the catalog's curation provenance. The workstation review below the examples retains its historical counts.
 
 ## Try it
 
@@ -52,7 +52,7 @@ The baseline is the local Datasets checkout at `5df9937a`, including the Decembe
 
 The workstation dashboard is an operational tracking prototype dated 16 December. Other HTML views in the recovery archive track transfers and conversions. The registry examples show documentary views, typed claims and disputes. I found no finished public-facing dataset card mockup in the reviewed delivery directories. The tab layout, compare workflow and visual hierarchy here are a new proposal.
 
-## What is being counted
+## What was counted in the workstation snapshot
 
 | Identity | Records | How it appears |
 | --- | ---: | --- |
@@ -146,16 +146,16 @@ In this snapshot 302 records support both PCA and target histograms. They appear
 5. **Design** preserves identity, grouping, joins, repetitions, masks, partitions, potential overlap and scientific decisions, including the 16 priority questions across 13 records. The native block inventory is searchable by source, shape and instrument. A reported split and a recommended grouping policy stay distinct.
 6. **Results** includes 311 external and 191 internal tasks and 2,776 metric rows from [the postharvest study](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/parsing/enrichment/food_post_recolte/REPORT.md). Match by record, source, target, task, domain, response, evaluation kind and unit. The archive selected preprocessing and dimension internally. For Perten barley moisture transferred to 2011, training and test contain 73 and 19 units. Selected SNV with 10 components gives RMSE 2.207 percentage points, compared with 1.592 for raw and 7.057 for the baseline. Selecting raw after seeing this test would change the experiment. Other factors can change with year. The bread classification uses balanced accuracy. Scenarios can share observations. The preview displays archived values without refitting.
 7. **Sources & notes** distinguishes reported statements, file observations, leads and conflicts. The overview opens the corresponding field directly. This section exposes a searchable grid and loads the original compressed documentary bundle only on that tab. The [December review](https://github.com/dcornet/nirs4all-datasets_pdf/blob/abef652681a98b8e68397723d7f7aa1f276aa77b/integration/passport_review/BILAN.md) adds evidence to 9,919 fields across 984 visible passports. The preview retains 50,951 review rows, 26,707 ABC evidence rows and 240,368 original or retained assertions. These layers overlap. Original quotations keep their source language. An item can be reported and still await human review.
-8. **Access** distinguishes 329 recipe routes, 318 original-file routes, 319 provider pages, 31 requests, 14 embargoes, three duplicate notices, one guestbook, one withdrawal and one project route. Original files can cover only a subset. Project credentials belong in the client. A provider restriction remains in force independently of local possession.
+8. **Access** distinguishes recipe routes, original-file routes, provider pages, requests, embargoes, duplicates, guestbooks, withdrawals and project routes. Original files can cover only a subset. Project credentials belong in the client. A provider restriction remains in force independently of local possession.
 
-### Access in the catalog
+### Access in the public Pages catalog
 
 The website presents profiles and links to providers. It does not host original files, run acquisition code or accept credentials. The library retrieves files from their origin or a separately authorized project service. The access filter reflects the recipe and retrieval contracts in this snapshot. It does not establish current provider availability.
 
 | Filter | Active records | Meaning |
 | --- | ---: | --- |
-| Direct access | 329 | A public packaged recipe exists and its provider route allows automatic acquisition. The library prepares the dataset locally. |
-| External access | 664 | The user needs a provider page, permission, a form or further preparation. A raw-only route downloads selected originals and may cover a subset. |
+| Direct access | 327 | A public packaged recipe exists and its provider route allows automatic acquisition. The library prepares the dataset locally. |
+| External access | 667 | The user needs a provider page, permission, a form or further preparation. A raw-only route downloads selected originals and may cover a subset. |
 | Private records | 6 | Five sources have an explicit restricted-rights review and one requires project authorization. Their profiles remain available. No project hosting or access grant is assumed. |
 
 The five restricted reviews concern source usage. Their providers can still have public landing pages. Keep these records distinct from the 442 descriptors with a private **redistribution tier**, which describes the assembled package. A service may refuse an authenticated request.

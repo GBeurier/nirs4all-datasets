@@ -146,10 +146,11 @@ the host reads the verified Parquet natively (§1).
 ## 6. ABI versioning
 
 - `n4ds_abi_version()` returns the ABI version string (owned; free with
-  `n4ds_string_free`). The ABI version (`N4DS_ABI_VERSION` in
-  [`crates/nirs4all-datasets-capi/src/lib.rs`](../crates/nirs4all-datasets-capi/src/lib.rs),
-  currently `0.4.0`) is **independent of the crate semver** (`0.6.0`) —
-  bump it only on an ABI change.
+  `n4ds_string_free`). `N4DS_ABI_VERSION` is defined in the
+  [C ABI implementation](../crates/nirs4all-datasets-capi/src/lib.rs) and is
+  versioned independently of the [workspace package version](../Cargo.toml).
+  Bump the ABI version only on an ABI change. The
+  [release train](../release/train-v1.toml) pins the owner dependencies.
 - Bindings MUST call `n4ds_check_abi_compatibility(header_major, header_minor)`
   before any other call and fail loudly on skew: the header MAJOR MUST equal the
   library MAJOR (`N4DS_ERR_ABI_MISMATCH`); the library MINOR MUST be `>=` the
@@ -216,7 +217,9 @@ The bindings mirror the feasibility report's per-binding rating
   verified Parquet with R-native tooling. Rated *medium* (native-lib packaging,
   TLS/cert store, CRAN policy).
 - **Octave / MATLAB = C-ABI-first** (MEX/oct over the C ABI; GitHub-Release zip).
-  Rated *medium* (per-platform binary distribution).
+  The archive contains source. The offline Octave MEX smoke runs in the
+  [Linux ABI job](../.github/workflows/abi-check.yml) and before
+  [packaging the release](../.github/workflows/release-matlab.yml).
 - **WASM / JS = wasm-bindgen-native** over the core's `resolve` descriptor+download surface, plus
   fetch of **metadata + small public datasets only** (npm
   `@nirs4all/datasets-wasm`). **Caveat (`migration_ABI_C.md` §4):** Dataverse
@@ -224,6 +227,7 @@ The bindings mirror the feasibility report's per-binding rating
   bytes needs its own bucket CORS, there is no real filesystem (→ OPFS/IndexedDB,
   bounded), and large files are impractical. WASM is realistic for metadata + small
   public datasets, or behind a first-party app/proxy that owns CORS + storage.
+  See the [WASM binding](wasm/README.md) for in-memory preparation and lock replay.
 
 ## 9. Token hygiene (load-bearing across every binding)
 

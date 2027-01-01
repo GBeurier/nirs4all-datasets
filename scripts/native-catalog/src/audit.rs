@@ -335,11 +335,26 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
         )?;
         for variable in optional_array(&card["variables"])? {
             require(
-                !fields_present(
-                    variable,
-                    &["assets", "classes", "normalization", "warnings"],
-                ) && variable["stats"].get("top_classes").is_none(),
-                "A restricted variable exposes class or normalization detail",
+                object(variable)?.keys().all(|key| {
+                    matches!(
+                        key.as_str(),
+                        "name"
+                            | "role"
+                            | "type"
+                            | "unit"
+                            | "semantic_role"
+                            | "denominator"
+                            | "stats"
+                    )
+                }) && variable.get("stats").is_none_or(|stats| {
+                    stats.as_object().is_some_and(|fields| {
+                        fields.iter().all(|(key, value)| {
+                            matches!(key.as_str(), "n" | "n_missing" | "n_classes")
+                                && value.is_u64()
+                        })
+                    })
+                }),
+                "A restricted variable exposes a distribution, class, or value statistic",
             )?;
         }
         for source in sources {
@@ -1029,7 +1044,11 @@ pub fn audit(site: &Path) -> Result<()> {
     let report = read_json(&data.join("audit.json"))?;
     let landing = read_json(&data.join("landing.json"))?;
     let rows = array(&catalog)?;
-    require(rows.len() == 1018, "Public catalog must have 1018 rows")?;
+    let snapshot: Value = serde_json::from_str(include_str!("../publication-snapshot.json"))?;
+    require(
+        rows.len() as u64 == count(&snapshot["records"])?,
+        "Public catalog size differs from the reviewed snapshot",
+    )?;
     let mut records = BTreeMap::new();
     let mut by_study = HashMap::new();
     let mut modes: BTreeMap<&str, u64> = BTreeMap::new();
@@ -1049,14 +1068,9 @@ pub fn audit(site: &Path) -> Result<()> {
         *modes.entry(string(&row["accessMode"])?).or_default() += 1;
     }
     require(
-        modes
-            == BTreeMap::from([
-                ("direct", 327),
-                ("external", 667),
-                ("private", 6),
-                ("archive", 18),
-            ])
-            && rows.iter().filter(|row| row["access"] == "Files").count() == 318,
+        json!(modes) == snapshot["access_modes"]
+            && rows.iter().filter(|row| row["access"] == "Files").count() as u64
+                == count(&snapshot["original_files"])?,
         "Public acquisition mode inventory differs",
     )?;
     require(
@@ -1067,7 +1081,10 @@ pub fn audit(site: &Path) -> Result<()> {
         "Audit summary exposes source evidence",
     )?;
     let fields = object(&report["fields"])?;
-    require(fields.len() == 173, "Audit summary must have 173 fields")?;
+    require(
+        fields.len() as u64 == count(&snapshot["coverage_fields"])?,
+        "Coverage dictionary differs from the reviewed snapshot",
+    )?;
 
     let mut expected = BTreeSet::from([
         "data/catalog.json".to_string(),
@@ -1192,14 +1209,17 @@ pub fn audit(site: &Path) -> Result<()> {
                 .iter()
                 .map(|state| states.get(state).copied().unwrap_or_default())
                 .sum::<u64>()
-                == 28498
-            && report["totals"]["documented"] == 28498
-            && states.get("conflict") == Some(&44)
-            && report["totals"]["conflicts"] == 44,
+                == count(&snapshot["documented"])?
+            && report["totals"]["documented"] == snapshot["documented"]
+            && states.get("conflict").copied().unwrap_or_default()
+                == count(&snapshot["conflicts"])?
+            && report["totals"]["conflicts"] == snapshot["conflicts"],
         "Coverage summary totals differ from the publication snapshot",
     )?;
     require(
-        features.get("Spatial image") == Some(&13) && images.len() == 160,
+        features.get("Spatial image").copied().unwrap_or_default()
+            == count(&snapshot["spatial_records"])?
+            && images.len() as u64 == count(&snapshot["spatial_images"])?,
         "Spatial preview inventory differs",
     )?;
     expected.extend(images.iter().map(|name| format!("data/{name}")));
@@ -1252,6 +1272,23 @@ mod tests {
         );
         assert!(html_links(r#"<meta http-equiv="refresh" content="0">"#).is_err());
         assert!(inspect_text(&decoded_url("data/hidden%2Eclaims%2Egz"), "fixture").is_err());
+    }
+
+    #[test]
+    fn restricted_variables_allow_counts_and_refuse_observed_values() {
+        let row = json!({"tier":"private","accessMode":"private"});
+        let preview = |v| json!({"card":{"variables":[v]}});
+        assert!(
+            check_privacy(&row, &preview(json!({"stats":{"n":10,"n_missing":1}})), &[]).is_ok()
+        );
+        for v in [
+            json!({"stats":{"min":1}}),
+            json!({"stats":{"max":9}}),
+            json!({"histogram":{"edges":[0,1,2],"counts":[1,8]}}),
+            json!({"class_stats":[{"name":"A"}]}),
+        ] {
+            assert!(check_privacy(&row, &preview(v), &[]).is_err());
+        }
     }
 
     #[test]

@@ -9,7 +9,7 @@ Installing Core alone does not install these bindings.
 
 ## Select and replay an installed edition
 
-Datasets 0.8.0 uses [Formats 0.7.0](https://github.com/GBeurier/nirs4all-formats/releases/tag/v0.7.0)
+Datasets 0.9.0 uses [Formats 0.8.0](https://github.com/GBeurier/nirs4all-formats)
 and IO 0.8.1. See the [release train](../release/train-v1.toml).
 
 ```sh
@@ -70,7 +70,7 @@ Datasets code to regenerate the IO inputs from author files.
 
 ## Check the operation first
 
-Datasets 0.8.0 includes 332 registered public datasets and 442
+Datasets 0.9.0 includes 332 registered public datasets and 442
 local-only datasets. The public catalog lists the former. Use `info ID` for
 either tier. The following counts describe the public subset.
 

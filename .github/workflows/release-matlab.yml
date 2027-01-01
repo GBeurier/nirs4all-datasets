@@ -34,6 +34,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Require the exact published V1 dependency train
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.event_name != 'workflow_dispatch'
+        run: python3 scripts/check_release_train.py --release --check-registry
+      - name: Checkout sibling Rust deps
+        run: scripts/ensure_rust_deps.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Octave and MEX build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends octave liboctave-dev
+      - name: Build the C ABI and run the offline Octave smoke test
+        run: bindings/matlab/build_and_test.sh
+
       - name: Resolve version
         id: meta
         run: |
@@ -85,12 +98,8 @@ jobs:
           PY
           unzip -l "dist/${{ steps.meta.outputs.prefix }}.zip" | tail -3
 
-      - name: Require the exact published V1 dependency train
-        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
-        run: python3 scripts/check_release_train.py --release --check-registry
-
       - name: Upload to the matching Release
-        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.event_name != 'workflow_dispatch'
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           files: dist/${{ steps.meta.outputs.prefix }}.zip

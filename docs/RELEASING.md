@@ -13,10 +13,10 @@ this page only summarizes
 the catalog-specific flows.
 
 For the current source train, public release is fail-closed on the exact contract in
-[`release/train-v1.toml`](../release/train-v1.toml): Datasets 0.8.0 consumes
-Formats 0.7.0 and IO 0.8.1 for Rust. Cargo manifests declare minor-level ranges
-(`"0.7"`/`"0.8"`), and the train and Cargo lockfiles carry the exact versions.
-The Python IO extra uses `>=0.7,<0.8` for Formats and `>=0.8.1,<0.9` for IO.
+[`release/train-v1.toml`](../release/train-v1.toml): Datasets 0.9.0 consumes
+Formats 0.8.0 and IO 0.8.1 for Rust. Cargo manifests declare minor-level ranges
+(`"0.8"` for both), and the train and Cargo lockfiles carry the exact versions.
+The Python IO extra uses `>=0.8,<0.9` for Formats and `>=0.8.1,<0.9` for IO.
 IO 0.8.1 also depends on the published Formats 0.6.0 line. The train checks both
 versions and their sources independently. Run the offline consistency check with
 
@@ -30,7 +30,7 @@ Immediately before tagging or publishing, require the actual registry state:
 python scripts/check_release_train.py --release --check-registry
 ```
 
-This command checks the exact public versions of Formats 0.7.0
+This command checks the exact public versions of Formats 0.8.0
 and IO 0.8.1 on crates.io. The lockfiles
 use the declared owner versions and their resolved registry dependencies.
 The ignored R vendor bundle was generated during local qualification and must
@@ -57,12 +57,12 @@ registries.
 ### Cut a release
 
 ```bash
-scripts/bump_version.sh --bump 0.8.0
+scripts/bump_version.sh --bump 0.9.0
 scripts/bump_version.sh --check
 python scripts/check_release_train.py --release --check-registry
-git commit -am "chore(release): bump datasets to 0.8.0"
-git tag v0.8.0
-git push origin main --tags
+git commit -am "chore(release): bump datasets to 0.9.0"
+git tag v0.9.0
+git push origin main v0.9.0
 ```
 
 The tag triggers the per-surface `release-*.yml` workflows documented in the

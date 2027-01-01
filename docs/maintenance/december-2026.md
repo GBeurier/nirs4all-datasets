@@ -62,7 +62,14 @@ cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
 node --test prototype/literature.test.mjs
 ```
 
-The following maintainer operations require authorized inputs. Use Node 22 or
+### Historical reproduction at `6b66bdc3`
+
+For the current catalog use the [edition review procedure](catalog-editions.md).
+The following commands document the one-time 0.7 import. Run them only in
+a separate checkout of that revision. They overwrite historical files and
+the current assembly script refuses a checkout with the edition register.
+
+These maintainer operations require authorized inputs. Use Node 22 or
 newer with yaml 2, csv-parse 6 and csv-stringify 6 available via NODE_PATH.
 The parser project is the directory providing csv-parse. Use a private working
 directory under ignored `incoming/` and retain the original edition separately.

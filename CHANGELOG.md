@@ -7,6 +7,11 @@ surface is stable in shape but may still change before `1.0`.
 
 ## Unreleased
 
+- Serialize native downloads by destination, verify bytes at use, repair damaged imports and support lock replay in WASM. Expose download sizes and reject misspelled retrieval options.
+- Require affirmative target identity checks. Keep raw assay values, target aliases and derived responses available for inspection outside predictive metadata. Report the axis unit of each edition when units differ.
+- Require Formats 0.8 for the original-file readers. The native IO dependency remains at 0.8.1.
+- Separate historical qualification from reviewed descriptors, remove obsolete file contracts and validate the generated catalog before deployment.
+
 - Add native original-file preparation for 23 public and 81 local-only datasets. Keep previous verified editions available. Preserve partition metadata and mask contradictory Raman labels.
 - Read multi-gigabyte ZIP archives on disk and distinguish native file access in the browser catalog.
 

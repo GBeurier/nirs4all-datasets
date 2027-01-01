@@ -120,9 +120,11 @@ So no tracked artifact, index entry, public API, or published metadata can leak 
 
 ## 6. Incrementality + the two axes
 
-- **`processing_hash`** covers only byte‑determining descriptor fields (sources, ids, alignment, splits,
-  `versions.content`); editing a name/tier/variable‑role/origin or bumping `versions.schema_protocol`
-  never rebuilds canonical bytes.
+- **`processing_hash`** covers sources, identifiers, alignment, splits,
+  `versions.content` and variable directives including roles, types, units,
+  aliases and dependencies. A change invalidates the historical canonical
+  contract. See [catalog editions](maintenance/catalog-editions.md) for the
+  limited reuse of previously established sample counts.
 - **`metadata_hash`** covers the displayed content and drives card re‑render (`card_metadata_fresh`).
 - `needs_rebuild` compares raw‑file hashes + the converter identity + `processing_hash` against the
   previous manifest. A **content** version bumps on a byte change; a **metric‑protocol** version bumps to

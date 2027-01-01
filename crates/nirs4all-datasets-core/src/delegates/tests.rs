@@ -44,7 +44,13 @@ fn local_inventory_matches_the_private_edition_and_stays_out_of_public_downloads
         for (src, canonical) in actual.iter().zip(expected) {
             assert!(keys.insert(src["source_id"].as_str().unwrap()));
             for (key, value) in src.as_object().unwrap() {
-                assert_eq!(value, &canonical[key], "{id} {key}");
+                // The descriptor serializes physical bounds as floats. A recipe
+                // can spell an integral endpoint as 350 instead of 350.0.
+                if matches!(key.as_str(), "axis_min" | "axis_max") && value.is_number() {
+                    assert_eq!(value.as_f64(), canonical[key].as_f64(), "{id} {key}");
+                } else {
+                    assert_eq!(value, &canonical[key], "{id} {key}");
+                }
             }
         }
         let targets = descriptor["variables"]

@@ -1,0 +1,69 @@
+# Regenerating the catalog and reviewing historical qualifications
+
+The Python catalog builder owns both indexes. Run these checks in the package
+environment from the repository root. They use checked-in metadata, including
+source manifests, without fetching or opening measurements.
+
+```sh
+python catalog/scripts/validate.py
+python catalog/scripts/check_catalog.py
+cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
+```
+
+The Python check compares the serialized indexes with a fresh build and
+rejects stale rows. The native check compares the inventory, descriptor fields,
+current and historical hashes, sample counts and totals before checking the
+embedded browser contracts.
+
+To regenerate both indexes, run `python -m nirs4all_datasets.cli catalog --root .`.
+Use `python -m nirs4all_datasets.cli index --root .` for the download contract
+alone or `python catalog/scripts/check_catalog.py --write` to replace only the
+YAML before checking both files. After reviewing any index changes, regenerate
+the browser contracts with `cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml`
+and repeat the checks. The [December assembly](december-2026.md) records a
+one-time import against a frozen Git revision.
+
+## What survives a review
+
+Rows in `catalog/datasets.yaml` report the current descriptor's
+`processing_hash` and `metadata_hash`. Ordinarily a mismatch with the
+qualification marks a row stale. A reviewed row carries a separate
+`qualification.status` of `reviewed_historical`, the original qualification
+hashes, its protocol, analysis scope when recorded and the approved
+`n_samples`. A null count stays unknown. The catalog does not copy old
+profile scores, signal classifications, curated variable lists or content
+hashes into that edition. A new processing hash also prevents the download
+index from advertising the historical canonical files.
+
+The [edition register](../../catalog/reviewed-editions.json) binds each
+exception to one descriptor and one qualification. Its initial review
+compares `304f17f9` with `2dd5a2d3`. Both historical descriptor hashes
+match the card on 193 entries. Of these, 190 changed variable directives
+and sometimes related annotations, two changed attribution or citations,
+and one added the widths of two existing grapevine instruments. The
+identifiers, alignment levels, source observation counts and content
+versions were unchanged. The two additional `native-1` profiles use the
+original 0.7 assembly hashes. Manitoba retains 60 plots and FTIR-Plastics
+retains an unknown physical sample count. Neither card had a metadata hash.
+
+## Reviewing another edition
+
+1. Compare the earlier and proposed descriptors, the qualification card and
+   any manifest. Establish that the observation grain, source population and
+   sample identities still support the exact count. If that cannot be shown,
+   keep the row stale until qualification from authorized inputs is complete.
+2. Record the evidence and scope in the review. Bind only that ID in the
+   register. Use `manifest.processing_hash` and `manifest.metadata_hash`
+   on the current descriptor, copy the historical integrity values to
+   `qualification_processing_hash` and `qualification_metadata_hash`, and
+   retain the card's `alignment.n_samples`. The three file digests cover
+   UTF-8 descriptor YAML, card JSON and manifest JSON with LF line endings.
+   Record a missing manifest as null. A present manifest must agree with the
+   historical processing hash.
+3. Regenerate and review both indexes. Changes to any bound file or value
+   invalidate that review. Remove the entry when a new qualification replaces
+   the historical one. Never refresh the entire register during generation.
+
+An edition review covers the sample count only. Target statistics, identity
+verification, access rights and historical qualification results require
+their own evidence.

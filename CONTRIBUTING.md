@@ -168,10 +168,16 @@ ruff check .
 mypy --config-file pyproject.toml src
 python catalog/scripts/validate.py                  # schema validity of all descriptors
 python catalog/scripts/validate.py --check-publish  # public-tier datasets are publishable
-python -m nirs4all_datasets.cli catalog --root .    # regenerate the index...
-git diff --exit-code catalog/datasets.yaml          # ...CI fails if it is not committed
+python catalog/scripts/check_catalog.py            # verify both indexes without writing
+cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --check
 pytest -q                                           # no network (the network marker is opt-in)
 ```
+
+After changing a descriptor, regenerate both indexes with
+`python -m nirs4all_datasets.cli catalog --root .`. To regenerate only the
+download contract, use `python -m nirs4all_datasets.cli index --root .`.
+Review the diff, including any removed canonical file contracts. For historical
+qualifications, follow the [edition review procedure](docs/maintenance/catalog-editions.md).
 
 ## Conventions
 

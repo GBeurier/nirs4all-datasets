@@ -6,20 +6,21 @@ The catalog (``catalog/datasets.yaml``) is a small, git-tracked index aggregatin
 (``catalog/health.json``). It is the source of truth for ``list``/``search`` and for the static site.
 Building it is cheap (reads small YAML/JSON), so it is regenerated wholesale.
 
-Staleness, not lies: a card/manifest whose ``processing_hash`` does not match the current descriptor is
-treated as stale — its computed enrichment (counts, hashes, card protocol) is dropped and ``is_stale``
-is set, so the index never advertises outdated facts for an edited descriptor.
+An edited descriptor invalidates its qualification. A reviewed edition may carry
+forward a specific historical sample count and its evidence, without treating
+old qualification statistics or curated variables as current.
 """
 from __future__ import annotations
 
 import json
 from copy import deepcopy
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import yaml
 
-from nirs4all_datasets.manifest import metadata_hash, processing_hash
+from nirs4all_datasets.manifest import metadata_hash, processing_hash, sha256_bytes
 from nirs4all_datasets.schema import DatasetDescriptor
 
 SCHEMA_VERSION = "2.0"
@@ -100,13 +101,26 @@ def _spectro_family(descriptor: DatasetDescriptor) -> str:
     return spectroscopy_family([source.model_dump(mode="json") for source in descriptor.sources])
 
 
+def _reviewed_editions(root: Path) -> dict[str, Any]:
+    return _read_json(root / "catalog" / "reviewed-editions.json") or {}
+
+
+def _text_hash(path: Path) -> str | None:
+    """Hash tracked UTF-8 metadata with LF line endings across platforms."""
+    return sha256_bytes(path.read_text(encoding="utf-8").encode("utf-8")) if path.is_file() else None
+
+
 def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: dict[str, Any] | None = None) -> dict[str, Any]:
     """Build one catalog index entry, enriched only by *fresh* card/manifest data + origin health.
 
     Multi-source and multi-Y aware: sources[], variables (targets + metadata), tier, both version axes,
     derived ``spectro_family``, and origin/health facts the site's whole-bank dataviz consumes.
     """
-    data_dir = Path(root) / "datasets" / descriptor.id
+    return _catalog_entry(Path(root), descriptor, health, _reviewed_editions(Path(root)).get(descriptor.id))
+
+
+def _catalog_entry(root: Path, descriptor: DatasetDescriptor, health: dict[str, Any] | None, edition: dict[str, Any] | None) -> dict[str, Any]:
+    data_dir = root / "datasets" / descriptor.id
     card = _read_json(data_dir / "card.json") or {}
     manifest = _read_json(data_dir / "manifest.json") or {}
     current = processing_hash(descriptor)
@@ -116,6 +130,22 @@ def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: di
     manifest_fresh = bool(manifest) and manifest.get("processing_hash") == current
     card_meta_stale = bool(card) and "metadata_hash" in integ and integ.get("metadata_hash") != current_meta
     is_stale = (bool(card) and not card_fresh) or card_meta_stale or (bool(manifest) and not manifest_fresh)
+    historical = False
+    if edition is not None:
+        historical = bool(card) and edition == {
+            "descriptor_sha256": _text_hash(root / "catalog" / "datasets" / f"{descriptor.id}.yaml"),
+            "processing_hash": current,
+            "metadata_hash": current_meta,
+            "card_sha256": _text_hash(data_dir / "card.json"),
+            "manifest_sha256": _text_hash(data_dir / "manifest.json"),
+            "qualification_processing_hash": integ.get("processing_hash"),
+            "qualification_metadata_hash": integ.get("metadata_hash"),
+            "n_samples": (card.get("alignment") or {}).get("n_samples"),
+        }
+        # A new qualification retires its review record explicitly. A changed
+        # card, manifest, count or descriptor cannot silently renew approval.
+        is_stale = not historical
+        card_fresh = False
 
     # Display fields come from the PUBLIC descriptor (masked name/targets/domain for the anonymized tier);
     # the integrity hashes above stay keyed to the real descriptor (the card/manifest were hashed from it).
@@ -165,7 +195,7 @@ def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: di
         "n_metadata": len(metadata_vars),
         "has_split": bool(pub.splits),
         "splits": [s.name for s in pub.splits],
-        "n_samples": alignment.get("n_samples"),
+        "n_samples": edition["n_samples"] if historical and edition else alignment.get("n_samples"),
         "doi": pub.dataverse.doi,
         "retrieval_status": retrieval.get("status"),
         "retrieval_public_retrievable": retrieval.get("public_retrievable"),
@@ -178,13 +208,23 @@ def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: di
         "card_protocol": card.get("protocol_version") if card_fresh else None,
         "content_hash": integ.get("content_hash") if card_fresh else None,
         "processing_hash": current,
+        "metadata_hash": current_meta,
         "has_card": bool(card),
         "has_manifest": bool(manifest),
         "is_stale": is_stale,
         "publishable": not descriptor.publication_blockers(),
     }
+    if historical:
+        entry["qualification"] = {
+            "status": "reviewed_historical",
+            "processing_hash": integ["processing_hash"],
+            "metadata_hash": integ.get("metadata_hash"),
+        }
+        entry["card_protocol"] = card["protocol_version"]
+        if card["protocol_version"] == "native-1":
+            entry["analysis_scope"] = "Reviewed source summaries"
     review = card.get("qualification_provenance") or {}
-    if card_fresh and review.get("assessment_mode") == "source_review":
+    if (card_fresh or historical) and review.get("assessment_mode") == "source_review":
         entry["analysis_scope"] = review["scope"]
     if health is not None:
         entry["health"] = health
@@ -202,12 +242,12 @@ def _counter(values: Any) -> dict[str, int]:
     return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
-def _distribution(xs: list[int]) -> dict[str, int] | None:
+def _distribution(xs: list[int]) -> dict[str, int | float] | None:
     """min/median/max/total of a list of counts, or ``None`` when empty."""
     if not xs:
         return None
     s = sorted(xs)
-    return {"min": s[0], "median": s[len(s) // 2], "max": s[-1], "total": sum(xs)}
+    return {"min": s[0], "median": median(s), "max": s[-1], "total": sum(xs)}
 
 
 def bank_summary(entries: list[dict[str, Any]]) -> dict[str, Any]:
@@ -247,10 +287,14 @@ def build_catalog(root: str | Path, *, write: bool = True) -> dict[str, Any]:
     """Assemble (and optionally write) ``catalog/datasets.yaml`` from all descriptors + health."""
     root = Path(root)
     health_map = (_read_json(root / "catalog" / "health.json") or {}).get("datasets", {})
+    editions = _reviewed_editions(root)
     entries = [
-        catalog_entry(root, DatasetDescriptor(**(yaml.safe_load(p.read_text(encoding="utf-8")) or {})), health=health_map.get(p.stem))
+        _catalog_entry(root, DatasetDescriptor(**(yaml.safe_load(p.read_text(encoding="utf-8")) or {})), health_map.get(p.stem), editions.get(p.stem))
         for p in descriptor_paths(root)
     ]
+    unknown = editions.keys() - {row["id"] for row in entries}
+    if unknown:
+        raise ValueError(f"Reviewed editions have no descriptor for {sorted(unknown)}")
     domains = load_application_domains(root)
     if domains is not None:
         for entry in entries:
