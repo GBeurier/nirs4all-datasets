@@ -5,7 +5,7 @@
 
 ```{admonition} Status
 :class: note
-**0.3.x, pre-1.0.** Requires **Python 3.11+**.
+Requires **Python 3.11+**.
 ```
 
 ## Install with pip

@@ -39,7 +39,7 @@ jobs:
       - name: Audit the public site before upload
         run: cargo run --locked --manifest-path scripts/native-catalog/Cargo.toml -- --audit prototype/pages-dist
       - name: Check literature records and frontend helpers
-        run: node --test prototype/literature.test.mjs
+        run: node --test prototype/literature.test.mjs prototype/compare.test.mjs
       - name: Install Chromium for the site smoke test
         run: |
           browser_root="$RUNNER_TEMP/n4ds-pages-browser"

@@ -1,8 +1,8 @@
 # Getting started
 
 This page walks through the two ways to use the catalog: the **Python API** and the **`n4a-datasets`
-CLI**. Install the package and run from any directory. The bundled catalog contains
-241 datasets, including 95 public entries with original-source loading recipes.
+CLI**. Install the package and run from any directory. The bundled catalog includes
+public entries with original-source loading recipes. See the [catalog overview](https://github.com/GBeurier/nirs4all-datasets#quickstart) for coverage.
 `get()` uses current local data when available, otherwise downloads and assembles
 public origin resources into its cache. Hosted canonical resources retain their
 manifest checksum verification. See {doc}`installation` and
@@ -28,6 +28,20 @@ ds = n4ad.get("dryad_walnut_moisture_nir_manual")   # -> NirsDataset (fetched fr
 n4ad.list(tier="public")
 n4ad.list(domain="ecosis", spectro_family="NIR")  # domain: the source of the data (ecosis, dryad, ...)
 ```
+
+The `spectro_family` filter respects a specific declared technique. For a broad
+or unspecified technique, the catalog uses optical coverage. The coverage chart
+also evaluates each source axis, keeping Raman shifts separate.
+
+At the 2,500 nm NIR/MIR boundary, the last channel of a sampled grid can fall
+just across the boundary. When only one side extends beyond one mean grid
+interval, the catalog assigns that source to the longer side. It estimates the
+interval from the native span divided by the number of channel gaps, or uses
+the declared resolution when the channel count is unavailable. At 4,000 cm⁻¹
+the local scale is 0.625 nm per cm⁻¹. A 10 nm cap limits the effect of coarse
+grids and supplies the margin when spacing is unknown. A narrow range entirely
+within this margin that crosses the boundary still counts as mixed. These rules
+affect labels only. Measured wavelengths and reported endpoints remain intact.
 
 ### Working with a `NirsDataset`
 
@@ -77,8 +91,9 @@ the sources are uniquely alignable by observation or sample id.
 
 ### In R, Octave, JavaScript and Rust
 
-The recipes that assemble an original source run in Python. Once a dataset is on the disk, every language
-reads it. Write its configuration once:
+The native bindings prepare supported original sources using the shared Rust
+core. Python also provides dataset-specific assembly recipes. To use an already
+prepared Python dataset from an IO consumer, write its configuration once:
 
 ```bash
 n4a-datasets io-spec dryad_walnut_moisture_nir_manual --out walnut.json

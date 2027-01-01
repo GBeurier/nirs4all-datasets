@@ -30,7 +30,7 @@ site.
 
 ```{admonition} Status
 :class: note
-**0.5.x, pre-1.0** — the on-disk and API contracts may still change.
+**Pre-1.0.** The on-disk and API contracts may still change.
 ```
 
 ## A dataset in a run

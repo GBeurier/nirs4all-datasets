@@ -35,8 +35,8 @@ nirs4all-datasets-core = { path = "crates/nirs4all-datasets-core", version = "0.
 # Sibling owners: minor-level ranges for publication; the exact source train
 # checked out next to this repository lives in release/train-v1.toml.
 nirs4all-formats = { path = "../nirs4all-formats/crates/nirs4all-formats", version = "0.8", default-features = false }
-nirs4all-io = { path = "../nirs4all-io/crates/nirs4all-io", version = "0.8" }
-nirs4all-io-core = { path = "../nirs4all-io/crates/nirs4all-io-core", version = "0.8" }
+nirs4all-io = { path = "../nirs4all-io/crates/nirs4all-io", version = "0.9" }
+nirs4all-io-core = { path = "../nirs4all-io/crates/nirs4all-io-core", version = "0.9" }
 # Third-party.
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order", "float_roundtrip"] }
@@ -52,3 +52,8 @@ tempfile = "3"
 [profile.release]
 opt-level = 2
 strip = "debuginfo"
+
+# IO and the direct reader share one source tree during local and CI builds.
+[patch.crates-io]
+nirs4all-formats = { path = "../nirs4all-formats/crates/nirs4all-formats" }
+nirs4all-formats-core = { path = "../nirs4all-formats/crates/nirs4all-formats-core" }

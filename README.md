@@ -26,8 +26,8 @@ This repository is split into one native acquisition layer and optional consumer
    per-source/per-variable dataviz, MLCommons Croissant, a Datasheet) per dataset. The heavy bytes never
    enter git.
 2. a native **acquisition core** — Rust crates + stable `n4ds_` C ABI + CLI/bindings that resolve dataset
-   ids, fetch canonical bytes from their origin, verify SHA-256, and manage the platform cache. This
-   surface does **not** require Python.
+   IDs, retrieve supported originals from providers, verify pinned canonical files and manage the
+   platform cache without Python.
 3. an optional Python **package/binding** — `nirs4all-datasets` embeds that acquisition core for
    `get()/retrieve()/NirsDataset`, plus historical card and assembly workflows.
 4. optional **ecosystem bridges** — the `[nirs4all]` extra for modelling/qualification and the `[io]`
@@ -38,7 +38,7 @@ IO loading, Preflight qualification and Core pipeline examples in Rust CLI, R, P
 Formats owns vendor decoding and IO owns materialization. The optional Python catalog host
 can consume native assessments with `n4a-datasets qualify --native`.
 
-> Status: **0.6.x, pre-1.0** — the on-disk and API contracts may still change.
+> Status: **pre-1.0**. The on-disk and API contracts may still change.
 
 ## The dataset model
 
@@ -102,10 +102,11 @@ See [`bindings/SPEC.md`](bindings/SPEC.md) (the binding contract) and
 [`docs/dev/release_process.md`](docs/dev/release_process.md).
 
 The Python package uses its bundled catalog and original-source loading recipes.
-For non-Python consumers, the native acquisition core consumes the bundled or
-committed `catalog/index.json` contract directly. R/WASM/Rust clients resolve the
-index and fetch listed resources with host-native tooling. The dataset-specific
-Python assembly recipes are marked as delegate routes in that contract.
+Native consumers can resolve the bundled or committed `catalog/index.json` to
+inspect acquisition routes and verify an existing canonical cache. The shipped
+index has no hosted canonical downloads. Use `n4ds originals` to retrieve
+supported original files or `n4ds get` to prepare a supported source. The contract
+also identifies sources that require a dataset-specific delegate.
 
 ## Quickstart
 
@@ -164,10 +165,9 @@ retain their original references.
 
 ### Find a study, including sources with restricted access
 
-The [December review](docs/STUDIES.md) covers 776 records. Search the catalog offline
-by code or modality. There are 531 structured datasets, including 235 with an open
-assembly recipe. Another 185 records offer selected original files. The other 356
-link to the provider or the primary record. A download can require separate conversion.
+Search the [study catalog](docs/STUDIES.md) offline by code or modality. Each
+record identifies the provider and available access routes. A download can
+require separate conversion.
 
 ```bash
 n4a-datasets list --modality hyperspectral

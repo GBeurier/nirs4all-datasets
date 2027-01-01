@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_tracked_dependency_surfaces_are_consistent() -> None:
     result, _, upstream = release_train.check_tree(ROOT, enforce_contract=False)
     assert result.errors == []
-    assert upstream == {"nirs4all-formats": "0.8.0", "nirs4all-io": "0.8.1"}
-    assert "pyproject.toml io extra nirs4all-io = >=0.8.1,<0.9" in result.checked
+    assert upstream == {"nirs4all-formats": "0.8.0", "nirs4all-io": "0.9.0"}
+    assert "pyproject.toml io extra nirs4all-io = >=0.9,<0.10" in result.checked
     assert "pyproject.toml project.license = CECILL-2.1 OR AGPL-3.0-or-later" in result.checked
     assert "pyproject.toml commercial license packaging = True" in result.checked
 
@@ -71,12 +71,12 @@ def test_patch_precise_manifest_requirement_is_rejected(monkeypatch: Any) -> Non
     def changed_manifest(path: Path) -> dict[str, Any]:
         value = original(path)
         if path == ROOT / "Cargo.toml":
-            value["workspace"]["dependencies"]["nirs4all-io"]["version"] = "=0.8.1"
+            value["workspace"]["dependencies"]["nirs4all-io"]["version"] = "=0.9.0"
         return value
 
     monkeypatch.setattr(release_train, "_toml", changed_manifest)
     result, _, _ = release_train.check_tree(ROOT, enforce_contract=False)
-    assert result.errors == ["Cargo.toml nirs4all-io minor range: found '=0.8.1', expected '0.8'"]
+    assert result.errors == ["Cargo.toml nirs4all-io minor range: found '=0.9.0', expected '0.9'"]
 
 
 def test_result_reports_drift_without_short_circuiting() -> None:
@@ -93,27 +93,26 @@ def test_v1_contract_declares_final_dependency_train() -> None:
     assert result.errors == []
     assert f"release/train-v1.toml release_version = {workspace_version}" in result.checked
     assert contract["release_version"] == workspace_version
-    assert contract["dependencies"] == {"nirs4all-formats": "0.8.0", "nirs4all-io": "0.8.1"}
-    assert contract["io_registry_dependencies"] == {"nirs4all-formats": "0.6.0", "nirs4all-formats-core": "0.6.0"}
-    assert contract["python_floors"] == {"nirs4all-io": "0.8.1"}
+    assert contract["dependencies"] == {"nirs4all-formats": "0.8.0", "nirs4all-io": "0.9.0"}
     assert contract["prerequisites"] == {}
 
 
-def test_io_lock_cannot_point_to_direct_formats_series(monkeypatch: Any) -> None:
+def test_io_lock_must_share_the_direct_formats_source(monkeypatch: Any) -> None:
     original = release_train._toml
 
     def changed_lock(path: Path) -> dict[str, Any]:
         value = original(path)
         if path == ROOT / "Cargo.lock":
             io = next(entry for entry in value["package"] if entry["name"] == "nirs4all-io")
-            io["dependencies"] = [
-                "nirs4all-formats 0.8.0" if dep == "nirs4all-formats 0.6.0" else dep for dep in io["dependencies"]
-            ]
+            io["dependencies"] = ["nirs4all-formats 0.7.0" if dep == "nirs4all-formats" else dep for dep in io["dependencies"]]
+            value["package"].append({"name": "nirs4all-formats", "version": "0.7.0", "source": "registry"})
         return value
 
     monkeypatch.setattr(release_train, "_toml", changed_lock)
     result, _, _ = release_train.check_tree(ROOT, enforce_contract=False)
-    assert result.errors == ["Cargo.lock nirs4all-io uses registry nirs4all-formats: found ['nirs4all-formats 0.8.0'], expected ['nirs4all-formats 0.6.0']"]
+    assert len(result.errors) == 2
+    assert result.errors[0].startswith("Cargo.lock nirs4all-io shares nirs4all-formats:")
+    assert result.errors[1].startswith("Cargo.lock nirs4all-formats versions and sources:")
 
 
 def test_registry_probe_uses_target_contract_versions(monkeypatch: Any) -> None:
@@ -137,7 +136,6 @@ def test_registry_probe_uses_target_contract_versions(monkeypatch: Any) -> None:
     result = release_train.CheckResult()
     contract = {
         "dependencies": {"nirs4all-formats": "0.8.0", "nirs4all-io": "0.1.12"},
-        "io_registry_dependencies": {"nirs4all-formats": "0.6.0"},
         "prerequisites": {"dag-ml-data": "0.2.10"},
         "registries": {"crates_io": ["dag-ml-data", "nirs4all-io", "nirs4all-formats"]},
     }
@@ -147,7 +145,6 @@ def test_registry_probe_uses_target_contract_versions(monkeypatch: Any) -> None:
         "https://crates.io/api/v1/crates/dag-ml-data/0.2.10",
         "https://crates.io/api/v1/crates/nirs4all-io/0.1.12",
         "https://crates.io/api/v1/crates/nirs4all-formats/0.8.0",
-        "https://crates.io/api/v1/crates/nirs4all-formats/0.6.0",
     ]
 
 

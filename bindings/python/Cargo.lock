@@ -1457,8 +1457,8 @@ dependencies = [
  "hex",
  "image",
  "lopdf",
- "nirs4all-formats 0.8.0",
- "nirs4all-hdf5-reader 0.9.3-nirs4all.2",
+ "nirs4all-formats",
+ "nirs4all-hdf5-reader",
  "nirs4all-io",
  "nirs4all-io-core",
  "parquet",
@@ -1483,27 +1483,9 @@ name = "nirs4all-datasets-py"
 version = "0.9.0"
 dependencies = [
  "nirs4all-datasets-core",
- "nirs4all-formats 0.8.0",
+ "nirs4all-formats",
  "pyo3",
  "serde_json",
-]
-
-[[package]]
-name = "nirs4all-formats"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cce8b70f7c0124289bd284ce3a8e263732bf24d08711d93df183144d4716b677"
-dependencies = [
- "calamine",
- "cfb",
- "flate2",
- "nirs4all-formats-core 0.6.0",
- "nirs4all-hdf5-reader 0.9.3-nirs4all.2 (registry+https://github.com/rust-lang/crates.io-index)",
- "quick-xml",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "zip",
 ]
 
 [[package]]
@@ -1521,8 +1503,8 @@ dependencies = [
  "image",
  "lzma-rs",
  "matfile",
- "nirs4all-formats-core 0.8.0",
- "nirs4all-hdf5-reader 0.9.3-nirs4all.2",
+ "nirs4all-formats-core",
+ "nirs4all-hdf5-reader",
  "nirs4all-netcdf-reader",
  "parquet",
  "quick-xml",
@@ -1532,18 +1514,6 @@ dependencies = [
  "sha2 0.11.1",
  "zip",
  "zstd",
-]
-
-[[package]]
-name = "nirs4all-formats-core"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6d147d25d07dfea301405e78ba9b403ffdd9f9e25cd7a899ed42f19bfbc7dabd"
-dependencies = [
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1574,25 +1544,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "nirs4all-hdf5-reader"
-version = "0.9.3-nirs4all.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21f56011f29ea2220ce437eca23f038f6750556c471b7c0af171918c781a6260"
-dependencies = [
- "flate2",
- "hdf5-core",
- "libc",
- "lru",
- "memmap2",
- "ndarray",
- "parking_lot",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "nirs4all-io"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1605,7 +1558,7 @@ dependencies = [
  "glob",
  "indexmap",
  "lzma-rs",
- "nirs4all-formats 0.6.0",
+ "nirs4all-formats",
  "nirs4all-io-core",
  "parquet",
  "regex",
@@ -1619,11 +1572,12 @@ dependencies = [
 
 [[package]]
 name = "nirs4all-io-core"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "csv",
+ "encoding_rs",
  "indexmap",
- "nirs4all-formats-core 0.6.0",
+ "nirs4all-formats-core",
  "regex",
  "serde",
  "serde_json",
@@ -1640,7 +1594,7 @@ dependencies = [
  "memmap2",
  "ndarray",
  "netcdf-core",
- "nirs4all-hdf5-reader 0.9.3-nirs4all.2",
+ "nirs4all-hdf5-reader",
  "rayon",
  "thiserror 2.0.21",
 ]

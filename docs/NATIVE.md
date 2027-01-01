@@ -10,7 +10,7 @@ Installing Core alone does not install these bindings.
 ## Select and replay an installed edition
 
 Datasets 0.9.0 uses [Formats 0.8.0](https://github.com/GBeurier/nirs4all-formats)
-and IO 0.8.1. See the [release train](../release/train-v1.toml).
+and IO 0.9.0. See the [release train](../release/train-v1.toml).
 
 ```sh
 n4ds info padua_butter_nir
@@ -78,7 +78,7 @@ either tier. The following counts describe the public subset.
 | --- | ---: | --- |
 | Discover | 332 datasets | Read the name, license, origin and access policy. |
 | Request originals | 329 datasets | Inspect `original_request`. 315 have direct URLs, 14 use a provider inventory. |
-| Compare with expected digests | 251 datasets | All 1,092 declared files in this subset have expected sizes and SHA-256 values. |
+| Compare with expected digests | 252 datasets | All 1,093 declared files in this subset have expected sizes and SHA-256 values. |
 | Prepare author originals | 327 datasets, 1,028 sources | Use `supported` in the current host. Use a native binding for archives marked `native_only` in WASM. |
 | Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
@@ -321,6 +321,11 @@ Methods. It returns the native pipeline result. The synthetic classification exa
 benchmark or ranking is assigned to an arbitrary dataset.
 
 ## Historical canonical catalog workflow
+
+`n4ds verify --index catalog/index.json DATASET_ID --dir CACHE_DIR` checks
+the pinned canonical files offline. An empty canonical contract is an error.
+Missing or corrupt files produce a JSON report on stdout and a nonzero exit
+status. `n4ds prepare-raw` also exits nonzero when its JSON report has `ok: false`.
 
 ```sh
 export NIRS4ALL_DATASETS_CLI=/path/to/n4ds

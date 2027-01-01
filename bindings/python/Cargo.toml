@@ -21,3 +21,8 @@ nirs4all-datasets-core = { path = "../../crates/nirs4all-datasets-core", feature
 pyo3 = { version = "0.29.2", features = ["extension-module", "abi3-py311"] }
 serde_json = { version = "1.0", features = ["preserve_order", "float_roundtrip"] }
 nirs4all-formats = { path = "../../../nirs4all-formats/crates/nirs4all-formats", version = "0.8" }
+
+# IO and the direct reader share one source tree during local and CI builds.
+[patch.crates-io]
+nirs4all-formats = { path = "../../../nirs4all-formats/crates/nirs4all-formats" }
+nirs4all-formats-core = { path = "../../../nirs4all-formats/crates/nirs4all-formats-core" }

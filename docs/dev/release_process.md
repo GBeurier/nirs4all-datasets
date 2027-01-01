@@ -40,12 +40,12 @@ nirs4all packages from different repositories accept one tested minor series:
 Rust `"0.5"` (`>=0.5.0, <0.6.0`; use `">=1.11, <1.12"` for 1.x), Python
 `>=0.5,<0.6` (`>=1.11,<1.12` for 1.x), npm `^0.5.0` (`~1.11.0` for 1.x).
 R uses a lower bound with its tested minor series documented. The candidate
-train pairs Datasets `0.9.0` with Formats `0.8.0` and IO `0.8.1`. The supported
+train pairs Datasets `0.9.0` with Formats `0.8.0` and IO `0.9.0`. The supported
 ranges are declared in the [Rust workspace](../../Cargo.toml), the
 [Python extras](../../pyproject.toml) and the
 [vendored R manifest](../../bindings/r/nirs4alldatasets/src/rust/Cargo.toml).
 The Python IO extra needs cohort support for hyperspectral cubes, marker
-matrices and raw text from IO `0.8.1`. The exact source versions selected by
+matrices and raw text from IO `0.9.0`. The exact source versions selected by
 CI and R vendoring are in the [release train](../../release/train-v1.toml).
 This repository's crates and bindings stay in lockstep through
 [`scripts/bump_version.sh`](../../scripts/bump_version.sh).
@@ -120,11 +120,13 @@ Rust semver, and the `n4ds_` exported-symbol surface is diffed by
 
 ## Exact release artifacts — what each binding ships, and where to upload it
 
-Every artifact below is also attached to the **GitHub Release** for the tag, so
-they are downloadable from one place. The Python wheel includes
-`catalog/datasets.yaml` for discovery, `catalog/withheld.yaml` for discovery holds,
-and `catalog/index.json` for acquisition. The Release also includes
-`catalog/index.json` as the cross-language download contract.
+The **GitHub Release** hosts Python wheels and the sdist, the R source tarball,
+the MATLAB/Octave source archive, C ABI archives, the browser bundle and the
+source artifacts. Find the npm package and Rust crates in their registries.
+The Python wheel includes `catalog/datasets.yaml` for discovery,
+`catalog/withheld.yaml` for discovery holds and `catalog/index.json` for
+acquisition. The Release asset `index.json` is a copy of that contract and is
+listed in `SHA256SUMS`.
 
 | Binding | Registry | Exact file(s) | Upload |
 |---|---|---|---|
@@ -135,7 +137,7 @@ and `catalog/index.json` for acquisition. The Release also includes
 | JS / WASM `@nirs4all/datasets-wasm` | npm | the staged `pkg-node/` package (via `npm publish`) | **Automated** — `release-npm.yml` (needs `NPM_TOKEN` + the `@nirs4all` scope) |
 | C-ABI archive | GitHub Release | `nirs4all-datasets-capi-<os>.tar.gz` (lib + `nirs4all_datasets.h` + LICENSE), Linux/macOS/Windows | **Automated** — `release-python.yml` |
 | Browser WASM | GitHub Release | the wasm-pack `web` target as `nirs4all-datasets-browser-web-<file>` (`nirs4all_datasets_wasm.js`, `.d.ts`, `_bg.wasm`, `_bg.wasm.d.ts`; nested paths flattened with `__`) plus the `nirs4all.owner-browser-release.v1` receipt that nirs4all-web pins | **Automated** — `release-browser.yml` |
-| Source + provenance | GitHub Release | `nirs4all-datasets-<version>-src.tar.gz` · `…-src.zip` · `nirs4all-datasets-<version>.cdx.json` (SBOM) · `SHA256SUMS` | **Automated** — `release-source.yml` |
+| Source + provenance | GitHub Release | `nirs4all-datasets-<version>-src.tar.gz` · `…-src.zip` · `nirs4all-datasets-<version>.cdx.json` (SBOM) · `index.json` · `SHA256SUMS` | **Automated** — `release-source.yml` |
 
 ## Pre-release gates (release blockers)
 
@@ -148,7 +150,11 @@ Run these before tagging or publishing anything:
    series, and that the Python/WASM lockfiles and root lockfile resolve its
    exact versions. `python scripts/check_release_train.py --release --check-registry`
    also verifies those exact crates and the selected IO facade/core dependency
-   closure on crates.io. It deliberately remains
+   closure on crates.io. Run `python scripts/check_pypi_train.py` to require
+   non-yanked PyPI distributions of the exact Formats and IO versions used by
+   `[io]`. Python publication also requires each runner's wheel smoke to install
+   that wheel with `[io]` and the exact train, import `_n4ds` and call `info`
+   from outside the checkout. The registry check remains
    **HOLD** until the upstream
    release order has completed; a sibling checkout or path dependency is not
    evidence that a downstream registry artifact can resolve. Every automated
@@ -194,7 +200,18 @@ Run these before tagging or publishing anything:
 ## Tag-to-release flow
 
 1. `scripts/bump_version.sh --bump X.Y.Z` (rewrites the SoT + syncs every
-   manifest), then run `scripts/bump_version.sh --check` to confirm.
+   manifest). Refresh the three Cargo lockfiles before running the version and
+   dependency-train checks.
+
+   ```sh
+   cargo metadata --format-version 1 --manifest-path Cargo.toml >/dev/null
+   cargo metadata --format-version 1 --manifest-path bindings/python/Cargo.toml >/dev/null
+   cargo metadata --format-version 1 --manifest-path bindings/wasm/Cargo.toml >/dev/null
+   scripts/bump_version.sh --check
+   python scripts/check_release_train.py --release --check-registry
+   python scripts/check_pypi_train.py
+   ```
+
 2. Verify the green gate locally (both halves above) and confirm
    `catalog/index.json` + `catalog/datasets.yaml` are regenerated and committed.
 3. Commit, then tag: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
@@ -354,12 +371,11 @@ web UI / `cargo yank --version X.Y.Z <crate>`) so it is unavailable to new insta
 without breaking existing pins. For npm, `npm deprecate`. For the GitHub Release,
 `gh release delete vX.Y.Z` and re-run `release-source.yml` for a corrected tag.
 
-> **The catalog index pins the bytes.** Because every release ships a
-> version-pinned `catalog/index.json` (each entry's `dataset_version` + every
-> file's `sha256`), a yanked package never serves wrong bytes: a consumer on an old
-> pin re-fetches and SHA-256-verifies exactly that release's data. Fixing a *data*
-> error means re-publishing the dataset at its origin, bumping `versions.content`,
-> and cutting a new index — not editing a shipped wheel.
+> Canonical file digests in a tagged `catalog/index.json` identify the expected
+> bytes and support verification of existing caches. Hosted entries additionally
+> carry a version pin. The shipped index has no hosted canonical downloads.
+> Correct a dataset at its origin, advance `versions.content` and publish a new
+> index when the bytes change.
 
 ## Operational notes
 

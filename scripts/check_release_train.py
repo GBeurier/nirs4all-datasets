@@ -71,27 +71,20 @@ def _package_version(lock: dict[str, Any], name: str, *, label: str) -> str:
     return str(versions.pop())
 
 
-def _check_formats_lock(result: CheckResult, label: str, lock: dict[str, Any], direct: str, io_registry: dict[str, str]) -> None:
+def _check_formats_lock(result: CheckResult, label: str, lock: dict[str, Any], direct: str) -> None:
+    """Reject duplicate readers, including a registry copy of the same version."""
     packages = lock["package"]
     for name in ("nirs4all-formats", "nirs4all-formats-core"):
         io_owner = name.replace("formats", "io")
-        owners = [entry for entry in packages if entry["name"] == io_owner]
-        expected = [(direct, "path")]
-        if owners:
-            transitive = io_registry[name]
-            expected.append((transitive, "crates.io"))
-            result.expect(
-                f"{label} {io_owner} uses registry {name}",
-                [dep for entry in owners for dep in entry["dependencies"] if dep.split()[0] == name],
-                [f"{name} {transitive}"],
-            )
-        sources = {None: "path", "registry+https://github.com/rust-lang/crates.io-index": "crates.io"}
-        actual = [
-            (entry["version"], sources.get(entry.get("source"), entry.get("source")))
-            for entry in packages
-            if entry["name"] == name
-        ]
-        result.expect(f"{label} {name} versions and sources", sorted(actual), sorted(expected))
+        for entry in packages:
+            if entry["name"] == io_owner:
+                result.expect(
+                    f"{label} {io_owner} shares {name}",
+                    [dep for dep in entry["dependencies"] if dep.split()[0] == name],
+                    [name],
+                )
+        actual = [(entry["version"], entry.get("source", "path")) for entry in packages if entry["name"] == name]
+        result.expect(f"{label} {name} versions and sources", actual, [(direct, "path")])
 
 
 def minor_range(version: str) -> str:
@@ -161,6 +154,11 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
         workspace_version,
     )
 
+    result.expect(
+        "Cargo.toml nirs4all-io-core minor range",
+        _dependency_version(dependencies["nirs4all-io-core"], label="Cargo.toml nirs4all-io-core"),
+        minor_range(upstream["nirs4all-io"]),
+    )
     extra_versions = _python_extra_versions(pyproject)
     python_floors = contract.get("python_floors", {})
     for name, version in upstream.items():
@@ -193,7 +191,7 @@ def check_tree(root: Path, *, enforce_contract: bool) -> tuple[CheckResult, dict
     }
     for relative, packages in lock_specs.items():
         lock = _toml(root / relative)
-        _check_formats_lock(result, relative, lock, upstream["nirs4all-formats"], contract["io_registry_dependencies"])
+        _check_formats_lock(result, relative, lock, upstream["nirs4all-formats"])
         for name, expected in packages.items():
             try:
                 actual = _package_version(lock, name, label=relative)
@@ -243,7 +241,6 @@ def check_crates_io(result: CheckResult, contract: dict[str, Any]) -> None:
         if name in versions:
             versions[f"{name}-core"] = versions[name]
     registry_targets = [(name, versions.get(name)) for name in names]
-    registry_targets.extend(contract.get("io_registry_dependencies", {}).items())
     for name, version in dict.fromkeys(registry_targets):
         if not isinstance(version, str):
             result.errors.append(f"release/train-v1.toml registry package {name!r} has no target version")
