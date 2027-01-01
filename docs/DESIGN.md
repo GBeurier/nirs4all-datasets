@@ -69,7 +69,7 @@ numbers of spectra**; they are **not row-aligned**. Implications:
 | Tier | Website metadata and metrics | Access and redistribution |
 |---|---|---|
 | `public` | Full metadata and metrics | Open origin, open license and documented release governance |
-| `public_origin` | Full metadata and metrics | Publicly listed provider route. Provider terms govern access and reuse. Listing grants no redistribution rights for the assembled copy. |
+| `public_origin` | Public card with allowed previews | Publicly listed dataset. Provider terms govern access and reuse. Listing grants no redistribution rights for the assembled copy. |
 | `private` | Named metadata, when displayed | Reserved for records without a public access path. A configured private service requires authorization. |
 | `anonymized` | Masked metadata and metrics, with normalized numeric targets | Any configured protected download requires authorization. |
 
@@ -121,8 +121,8 @@ numbers of spectra**; they are **not row-aligned**. Implications:
 - **Versions (2 proposed axes)** — (a) dataset **content version**: bump when bytes change; (b)
   **metric protocol version**: bump when metrics are enriched -> re-qualification without content
   changes. *(to validate)*
-- **Origin resilience** — origins **tested regularly**; if an origin goes down, the dataset switches to
-  the **private Dataverse**.
+- **Origin availability** — record failed checks independently of public visibility.
+  Users can explicitly choose a configured, authorized service for an alternative copy.
 - **Evolution** — datasets come from a **OneDrive**; pulls will evolve, `chantiers/` + `unusable/` will
   **migrate** into the existing structure later, and **version iterations** are expected. Therefore the
   pipeline (§4) must provide a robust **add mechanism** + hashes/versions designed for that evolution.
@@ -152,7 +152,7 @@ arrive; we must be able to add them and **re-qualify existing datasets**):
 | **`chantiers/`, `unusableDB/`** | ignored **for now** — they will migrate into the existing structure later (anticipate this). |
 
 Code consequences: remove the v1 path (`discover.find_leaves` / `build_descriptor`) because it becomes
-dead; the card becomes **multi-Y**; add the 3 tiers + `get()` package/binding + add pipeline + origin
+dead; the card becomes **multi-Y**; record publication terms + `get()` package/binding + add pipeline + origin
 health-check. Guardrail: **list** any v1 datasets with no v2.0 equivalent before deletion (no silent
 loss).
 
