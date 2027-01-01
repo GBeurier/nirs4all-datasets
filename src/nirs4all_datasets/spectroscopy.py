@@ -31,12 +31,36 @@ def wavelength_range_nm(source: dict[str, Any]) -> tuple[float, float] | None:
     return None
 
 
+def _edge_margin_nm(source: dict[str, Any]) -> float:
+    """Allow one nominal channel interval at 2500 nm, capped at 10 nm."""
+    channels = source.get("n_variables")
+    if isinstance(channels, int) and channels > 1:
+        step = abs(float(source["axis_max"]) - float(source["axis_min"])) / (channels - 1)
+    else:
+        resolution = source.get("axis_resolution")
+        if not isinstance(resolution, float | int) or isinstance(resolution, bool):
+            return 10.0
+        step = abs(float(resolution))
+    if not math.isfinite(step) or step <= 0:
+        return 10.0
+    # Local wavelength scale |dλ/dν| at 4000 cm⁻¹, in nm per cm⁻¹.
+    if str(source["axis_unit"]).strip().lower() != "nm":
+        step *= 2500 / 4000
+    return min(step, 10.0)
+
+
 def optical_bands(source: dict[str, Any]) -> set[str]:
     """NIR/MIR bands overlapped by a known absolute axis; empty for unknown/non-overlapping axes."""
     span = wavelength_range_nm(source)
     if span is None:
         return set()
     lo, hi = span
+    if lo < 2500 < hi:
+        margin = _edge_margin_nm(source)
+        if hi - 2500 <= margin < 2500 - lo:
+            return {"NIR"}
+        if 2500 - lo <= margin < hi - 2500:
+            return {"MIR"}
     bands = set()
     if hi >= 780 and (lo < 2500 or lo == hi == 2500):
         bands.add("NIR")

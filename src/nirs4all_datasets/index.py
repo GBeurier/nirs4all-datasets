@@ -117,9 +117,11 @@ def _origins(descriptor: DatasetDescriptor) -> list[dict[str, Any]]:
     ]
 
 
-def _retrieval(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, Any]:
-    """The explicit user-side retrieval plan, separate from raw provenance origins."""
+def _recipe_retrieval(descriptor: DatasetDescriptor) -> dict[str, Any]:
+    """Include the packaged delegate exactly once for both YAML and installed descriptors."""
     data = descriptor.retrieval.model_dump(mode="json")
+    if any(route.id == "public_origin_recipe" for route in descriptor.retrieval.routes):
+        return data
     recipes = Path(__file__).with_name("public_pull") / "registry.json"
     if descriptor.tier.value == "public" and recipes.is_file():
         recipe = json.loads(recipes.read_text(encoding="utf-8"))["datasets"].get(descriptor.id)
@@ -133,6 +135,12 @@ def _retrieval(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, Any
             return {**data, "status": "manual_only" if conditional else "raw_reproducible", "canonical_hosted": False, "public_retrievable": not conditional,
                     "routes": [route, *data["routes"]], "blockers": ["Harvard requires an explicitly supplied guestbook_response; personal responses are never fabricated"] if conditional else [],
                     "notes": f"Original-source recipe is bundled with the Python package; representation={recipe['representation']}. Original canonical-file checksums do not identify freshly reassembled bytes."}
+    return data
+
+
+def _retrieval(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, Any]:
+    """The explicit user-side retrieval plan, separate from raw provenance origins."""
+    data = _recipe_retrieval(descriptor)
     if data["routes"]:
         return data
 
@@ -347,6 +355,20 @@ def _synthetic_raw_routes(root: str | Path, descriptor: DatasetDescriptor) -> li
         if canonicalization is not None:
             route["canonicalization"] = canonicalization
         routes.append(route)
+    # These OSSL releases explicitly list the assay, spectral and site tables
+    # as a single input inventory. Independent URLs and DOIs can be alternatives.
+    if descriptor.id.startswith("ossl_") and len(routes) == 3 and all(route["provider"] == "url" for route in routes):
+        bucket = "https://storage.googleapis.com/soilspec4gg-public/"
+        tables = (
+            ("ossl_soillab_L1", "ossl_visnir_L0", "ossl_soilsite_L0"),
+            ("neospectra_soillab", "neospectra_nir", "neospectra_soilsite"),
+        )
+        urls = {route["locator"] for route in routes}
+        if any(urls == {f"{bucket}{table}_v1.2.csv.gz" for table in inventory} for inventory in tables):
+            resources = [route["resources"][0] for route in routes]
+            for position, resource in enumerate(resources, start=1):
+                resource["id"] = _resource_id(resource["file_name"], position)
+            return [{**routes[0], "resources": resources}]
     return routes
 
 
@@ -584,7 +606,9 @@ def index_entry(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, An
 
     descriptor_dump = pub.model_dump(mode="json")
     # Keep additive optional defaults out of historical cross-language contracts.
-    defaults: dict[str, object] = {"semantic_role": None, "original_name": None, "equivalent_to": None, "derived_from": [], "missing_values": [], "numeric_sentinels": [], "decimal_separator": ",", "thousands_separator": None}
+    # Variable serialization already omits undeclared dialect defaults. Explicit ones
+    # override source schemas and enter the processing and recipe hashes, so keep them.
+    defaults: dict[str, object] = {"semantic_role": None, "original_name": None, "equivalent_to": None, "derived_from": []}
     for variable in descriptor_dump.get("variables", []):
         for key, value in defaults.items():
             if variable.get(key) == value:

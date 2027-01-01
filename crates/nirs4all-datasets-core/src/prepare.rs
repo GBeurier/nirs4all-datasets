@@ -18,7 +18,9 @@ use serde_json::json;
 
 use crate::cache::{default_cache_dir, safe_join};
 use crate::error::{Error, Result};
-use crate::retrieve::{RetrievalResource, RetrievalRoute, RetrieveRequest};
+use crate::retrieve::{
+    path_resource_id, route_cache_dir, safe_segment, CacheNames, RetrievalRoute, RetrieveRequest,
+};
 
 /// Options for preparing already-retrieved raw resources.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -125,11 +127,28 @@ pub fn prepare_raw(request: &RetrieveRequest, opts: &PrepareOptions) -> Result<P
         Some(p) => PathBuf::from(p),
         None => default_cache_dir()?,
     };
-    let route_dir = route_cache_dir(&cache_root, &request.dataset_id, &route.id);
+    let route_dir = route_cache_dir(&cache_root, &request.dataset_id, &route.id)?;
     let prepared_dir = route_dir.join("prepared");
     fs::create_dir_all(&prepared_dir)?;
 
     let candidates = candidates(&route_dir, route)?;
+    // Each engine writes its own file suffix. Catalog IDs omit the extension, so
+    // `data.zip` and `data.csv` legitimately share an ID without sharing an output.
+    let mut outputs = BTreeSet::new();
+    for candidate in &candidates {
+        let Some(engine) = resolved_format(candidate)
+            .as_deref()
+            .and_then(engine_for_format)
+        else {
+            continue;
+        };
+        if !outputs.insert((engine, safe_segment(&candidate.id).to_ascii_lowercase())) {
+            return Err(Error::InvalidArgument(format!(
+                "Conflicting prepared resource id {:?}",
+                candidate.id
+            )));
+        }
+    }
     let mut resources = Vec::new();
     let mut ok = true;
     for candidate in &candidates {
@@ -154,6 +173,16 @@ pub fn prepare_raw(request: &RetrieveRequest, opts: &PrepareOptions) -> Result<P
 
 fn prepare_one(prepared_dir: &Path, candidate: &Candidate) -> PreparedResource {
     let format = resolved_format(candidate);
+    if !candidate.path.is_file() {
+        return PreparedResource {
+            status: "failed".into(),
+            ..skipped(
+                candidate,
+                format,
+                "required file is missing from the raw cache",
+            )
+        };
+    }
     let Some(format) = format else {
         return skipped(candidate, None, "unsupported or unknown file extension");
     };
@@ -604,78 +633,92 @@ fn failed(candidate: &Candidate, engine: &str, format: &str, reason: String) -> 
 fn candidates(route_dir: &Path, route: &RetrievalRoute) -> Result<Vec<Candidate>> {
     let mut out = Vec::new();
     if route.resources.is_empty() {
-        collect_cache_files(route_dir, &mut out)?;
+        collect_cache_files(route_dir, route_dir, &mut out)?;
+        if out.is_empty() {
+            return Err(Error::NotFetchable(
+                "No retrieved files in the raw cache".into(),
+            ));
+        }
         return Ok(out);
     }
+    let mut names = CacheNames::default();
     for resource in &route.resources {
-        let path = route_dir.join(resource_file_name(resource, &route.locator));
-        if path.exists() {
-            out.push(Candidate {
-                id: resource.id.clone(),
-                path,
-                format: resource.format.clone(),
-            });
+        let name = match names.claim(route, resource) {
+            Ok(name) => name,
+            // Retrieval never stored it. The cached file belongs to another resource.
+            Err(_) if !resource.required => continue,
+            Err(err) => return Err(err),
+        };
+        let path = safe_join(route_dir, &name)?;
+        let present = path.is_file();
+        if !present && !resource.required {
+            continue;
         }
-        let extracted = route_dir.join("extracted").join(safe_segment(&resource.id));
-        if extracted.exists() {
-            collect_cache_files(&extracted, &mut out)?;
+        out.push(Candidate {
+            id: resource.id.clone(),
+            path,
+            format: resource.format.clone(),
+        });
+        if !present || !crate::retrieve::wants_archive(resource) {
+            continue;
+        }
+        let extracted = safe_join(&route_dir.join("extracted"), &safe_segment(&resource.id))?;
+        if resource.unpack.members.is_empty() {
+            let before = out.len();
+            collect_cache_files(route_dir, &extracted, &mut out)?;
+            if resource.required && out.len() == before {
+                // Report the absent extraction, the archive alone is only skipped.
+                out.push(cache_candidate(route_dir, extracted)?);
+            }
+        } else {
+            for name in &resource.unpack.members {
+                let path = safe_join(&extracted, name)?;
+                if resource.required || path.is_file() {
+                    out.push(cache_candidate(route_dir, path)?);
+                }
+            }
         }
     }
     Ok(out)
 }
 
-fn collect_cache_files(dir: &Path, out: &mut Vec<Candidate>) -> Result<()> {
+fn collect_cache_files(root: &Path, dir: &Path, out: &mut Vec<Candidate>) -> Result<()> {
     if !dir.exists() {
         return Ok(());
     }
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
+    let mut entries = fs::read_dir(dir)?.collect::<std::io::Result<Vec<_>>>()?;
+    entries.sort_by_key(|entry| entry.file_name());
+    for entry in entries {
         let path = entry.path();
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name == "prepared" || name.ends_with(".part") {
+        if (dir == root && name == "prepared")
+            || name.ends_with(".part")
+            || name.ends_with(".part.json")
+        {
             continue;
         }
-        if path.is_dir() {
-            collect_cache_files(&path, out)?;
-        } else if path.is_file() {
-            out.push(Candidate {
-                id: resource_id_for_path(&path),
-                format: format_from_name(path_name(&path)).map(str::to_string),
-                path,
-            });
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            collect_cache_files(root, &path, out)?;
+        } else if file_type.is_file() {
+            out.push(cache_candidate(root, path)?);
         }
     }
     Ok(())
 }
 
-fn resource_file_name(resource: &RetrievalResource, route_locator: &str) -> String {
-    if let Some(name) = &resource.file_name {
-        if !name.trim().is_empty() {
-            return name.trim().to_string();
-        }
-    }
-    let value = if resource.selector.kind == "direct_url" {
-        resource.selector.value.as_str()
-    } else {
-        route_locator
-    };
-    path_name(Path::new(value.split(['?', '#']).next().unwrap_or(value))).to_string()
-}
-
-fn route_cache_dir(cache_root: &Path, dataset_id: &str, route_id: &str) -> PathBuf {
-    cache_root
-        .join(dataset_id)
-        .join("raw")
-        .join(safe_segment(route_id))
-}
-
-fn resource_id_for_path(path: &Path) -> String {
-    let stem = path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("resource");
-    safe_segment(stem)
+fn cache_candidate(root: &Path, path: PathBuf) -> Result<Candidate> {
+    let relative = path
+        .strip_prefix(root)
+        .ok()
+        .and_then(Path::to_str)
+        .ok_or_else(|| Error::InvalidArgument("Invalid relative raw cache path".into()))?;
+    Ok(Candidate {
+        id: path_resource_id(&relative.replace(std::path::MAIN_SEPARATOR, "/")),
+        format: format_from_name(path_name(&path)).map(str::to_string),
+        path,
+    })
 }
 
 fn path_name(path: &Path) -> &str {
@@ -729,26 +772,10 @@ fn resolved_format(candidate: &Candidate) -> Option<String> {
         .or_else(|| format_from_name(path_name(&candidate.path)).map(str::to_string))
 }
 
-fn safe_segment(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for ch in value.chars() {
-        if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.') {
-            out.push(ch);
-        } else {
-            out.push('_');
-        }
-    }
-    if out.is_empty() {
-        "resource".into()
-    } else {
-        out
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::retrieve::{RetrievalSelector, RetrievalUnpack};
+    use crate::retrieve::{RetrievalResource, RetrievalSelector, RetrievalUnpack};
 
     fn route(resource: RetrievalResource) -> RetrievalRoute {
         RetrievalRoute {
@@ -762,6 +789,106 @@ mod tests {
             max_total_bytes: None,
             resources: vec![resource],
         }
+    }
+
+    #[test]
+    fn same_stem_archive_members_have_independent_outputs() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path().join("demo/raw/official");
+        let root = raw.join("extracted/archive");
+        for (folder, contents) in [("a", "a;b\n1;2\n"), ("b", "a;b\n3;4\n5;6\n")] {
+            fs::create_dir_all(root.join(folder)).unwrap();
+            fs::write(root.join(folder).join("data.csv"), contents).unwrap();
+        }
+        fs::write(raw.join("data.zip"), b"already extracted").unwrap();
+        let mut archive = eco_resource("archive", "data.zip");
+        archive.format = Some("zip".into());
+        let mut request = RetrieveRequest {
+            dataset_id: "demo".into(),
+            route: route(archive),
+        };
+        let opts = PrepareOptions {
+            cache_dir: Some(dir.path().to_string_lossy().into_owned()),
+        };
+        let result = prepare_raw(&request, &opts).unwrap();
+        assert!(result.ok);
+        let tables = &result.resources[1..];
+        assert_eq!(tables.len(), 2);
+        assert_ne!(tables[0].id, tables[1].id);
+        assert_ne!(tables[0].output_path, tables[1].output_path);
+        for (i, table) in tables.iter().enumerate() {
+            let bytes = fs::read(table.output_path.as_ref().unwrap()).unwrap();
+            let summary: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(summary["n_rows"], i + 1);
+            assert_eq!(
+                summary["input_path"],
+                table.input_path.as_ref().unwrap().as_str()
+            );
+        }
+        request.route.resources[0].unpack.members = vec!["a/data.csv".into(), "c/data.csv".into()];
+        let result = prepare_raw(&request, &opts).unwrap();
+        assert!(!result.ok);
+        assert_eq!(result.resources[2].status, "failed");
+    }
+
+    #[test]
+    fn only_shared_outputs_conflict_and_unextracted_archives_fail() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path().join("demo/raw/official");
+        fs::create_dir_all(raw.join("extracted/data")).unwrap();
+        fs::write(raw.join("data.zip"), b"archive").unwrap();
+        for name in ["data.csv", "data.txt", "extracted/data/part.csv"] {
+            fs::write(raw.join(name), b"a;b\n1;2\n").unwrap();
+        }
+        let resource = |name: &str, format: &str| {
+            let mut resource = eco_resource("data", name);
+            resource.format = Some(format.into());
+            resource
+        };
+        let resources = vec![resource("data.zip", "zip"), resource("data.csv", "csv")];
+        let mut request = RetrieveRequest {
+            dataset_id: "demo".into(),
+            route: multi_route(resources),
+        };
+        let opts = PrepareOptions {
+            cache_dir: Some(dir.path().to_string_lossy().into_owned()),
+        };
+        let result = prepare_raw(&request, &opts).unwrap();
+        assert!(result.ok);
+        assert_eq!(result.resources.len(), 3);
+
+        fs::remove_dir_all(raw.join("extracted")).unwrap();
+        let result = prepare_raw(&request, &opts).unwrap();
+        assert!(!result.ok);
+        assert_eq!(result.resources[1].status, "failed");
+
+        request.route.resources[0] = resource("data.txt", "txt");
+        let error = prepare_raw(&request, &opts).unwrap_err().to_string();
+        assert!(error.contains("Conflicting prepared resource id"));
+    }
+
+    #[test]
+    fn preparation_reports_missing_required_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut missing = eco_resource("missing", "absent.bin");
+        missing.format = None;
+        let mut request = RetrieveRequest {
+            dataset_id: "demo".into(),
+            route: route(missing),
+        };
+        let opts = PrepareOptions {
+            cache_dir: Some(dir.path().to_string_lossy().into_owned()),
+        };
+        let result = prepare_raw(&request, &opts).unwrap();
+        assert!(!result.ok);
+        assert_eq!(result.resources[0].status, "failed");
+        assert!(result.resources[0]
+            .reason
+            .as_ref()
+            .unwrap()
+            .contains("missing"));
+        request.route.resources[0].required = false;
+        assert!(prepare_raw(&request, &opts).unwrap().ok);
     }
 
     #[test]

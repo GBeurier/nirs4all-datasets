@@ -52,6 +52,105 @@ def test_exact_lookup_does_not_depend_on_bounded_list(tmp_path):
     assert record_content_sha256(changed_stamp) == record["record_id"]
 
 
+def test_blob_read_checks_only_the_selected_payload_but_whole_record_reads_check_all(tmp_path):
+    store = PrivateStore(tmp_path / "private-store")
+    context = StoreContext("project-a", "author")
+    record = commit(store, context, descriptor(), {"a.bin": b"first", "b.bin": b"second"})
+    first, second = [item["sha256"] for item in record["files"]]
+    next(store.root.rglob(second)).write_bytes(b"damage")
+    with store.open_file(context, record["record_id"], first) as (stream, count):
+        assert count == 5 and stream.read() == b"first"
+    assert store.read_file(context, record["record_id"], first) == b"first"
+    with pytest.raises(PrivateStoreError, match="corrupt_record"):
+        store.get_record(context, record["record_id"])
+    with pytest.raises(PrivateStoreError, match="corrupt_record"), store.open_file(context, record["record_id"], second):
+        pytest.fail("damaged payload reached the caller")
+
+
+def test_blob_reads_still_enforce_membership_project_and_record_identity(tmp_path):
+    store = PrivateStore(tmp_path / "private-store")
+    context = StoreContext("project-a", "author")
+    record = commit(store, context, descriptor(), {"a.bin": b"first"})
+    sibling = commit(store, context, descriptor("sibling"), {"b.bin": b"second"})
+    declared, undeclared = record["files"][0]["sha256"], sibling["files"][0]["sha256"]
+
+    def refused(code, who, digest):
+        with pytest.raises(PrivateStoreError, match=code):
+            store.read_file(who, record["record_id"], digest)
+        with pytest.raises(PrivateStoreError, match=code), store.open_file(who, record["record_id"], digest):
+            pytest.fail("refused payload reached the caller")
+
+    # The sibling blob exists in this project but is not part of this record.
+    refused("not_found", context, undeclared)
+    refused("not_found", StoreContext("project-b", "reader"), declared)
+    path = store.root / "projects" / hashlib.sha256(b"project-a").hexdigest() / "records" / (record["record_id"] + ".json")
+    for change in ({"descriptor": {**record["descriptor"], "name": "Tampered"}}, {"project_id": "project-b"}, {"files": record["files"] + sibling["files"]}):
+        path.write_text(json.dumps({**record, **change}))
+        refused("corrupt_record", context, declared)
+
+
+def test_busy_metadata_routes_are_not_retried(monkeypatch):
+    import io
+    from urllib.error import HTTPError
+
+    from nirs4all_datasets import project_client
+
+    client = ProjectClient("https://example.test", token="synthetic")
+    calls = []
+
+    def busy(request, timeout):
+        calls.append(request.full_url)
+        raise HTTPError(request.full_url, 503, "busy", {"Retry-After": "1"}, io.BytesIO())
+
+    monkeypatch.setattr(client._opener, "open", busy)
+    monkeypatch.setattr(project_client.time, "sleep", lambda seconds: pytest.fail("metadata request was retried"))
+    for request in (client.principal, lambda: client._json("POST", "/v1/resolve", {"code": "private_example"})):
+        with pytest.raises(ProjectClientError) as caught:
+            request()
+        assert caught.value.status == 503
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("retry_after", "expected_waits", "success"), [
+    ("2", [2], True), ("5", [5, 5, 5], False), ("0", [0] * 15, False), ("99", [], False), ("invalid", [], False),
+])
+def test_project_retry_only_reopens_the_busy_file(tmp_path, monkeypatch, retry_after, expected_waits, success):
+    import io
+    from urllib.error import HTTPError
+
+    from nirs4all_datasets import project_client
+
+    record = commit(PrivateStore(tmp_path / "store"), StoreContext("project-a", "author"), descriptor(), {"one.bin": b"one", "two.bin": b"two"})
+    first, second = [item["sha256"] for item in record["files"]]
+    client = ProjectClient("https://example.test", token="synthetic")
+    calls, waits = [], []
+
+    def open_request(request, timeout):
+        digest = request.full_url.rsplit("/", 1)[-1]
+        calls.append(digest)
+        if digest == second and (not success or calls.count(second) == 1):
+            raise HTTPError(request.full_url, 503, "busy", {"Retry-After": retry_after}, io.BytesIO())
+        response = io.BytesIO(b"one" if digest == first else b"two")
+        response.status, response.headers = 200, {}
+        return response
+
+    monkeypatch.setattr(client._opener, "open", open_request)
+    monkeypatch.setattr(project_client.time, "sleep", waits.append)
+    cache = tmp_path / "cache"
+    if success:
+        result = client._materialize(record, cache)
+        assert (result.directory / "one.bin").read_bytes() == b"one"
+        assert (result.directory / "two.bin").read_bytes() == b"two"
+    else:
+        with pytest.raises(ProjectClientError) as caught:
+            client._materialize(record, cache)
+        assert caught.value.status == 503
+        assert not list(cache.rglob("*.bin"))
+    assert waits == expected_waits
+    assert calls == [first] + [second] * (len(expected_waits) + 1)
+    assert not list(cache.rglob(".staging-*"))
+
+
 def test_exact_versions_missing_ambiguous_and_foreign(tmp_path):
     store = PrivateStore(tmp_path / "private-store")
     context = StoreContext("project-a", "author")

@@ -84,6 +84,13 @@ neither origin, rights nor numerical validity. A newly committed version cannot
 replace a selection during transfer. Missing/denied/ambiguous requests never
 try same-named catalogue, origin or local datasets.
 
+When a file request receives HTTP 503 with the service's integer `Retry-After`
+delay, the client waits and requests the same file from the pinned record.
+Completed files stay in staging. Each file has a budget of 15 seconds of
+requested delays and at most 15 retries. A delay exceeding the remaining budget,
+an invalid or missing delay, and errors after the payload starts end the transfer.
+The client never retries a submission.
+
 All paths are confined to a private newly created staging directory. Every
 file must match its full declared size and SHA-256 before directory publication
 by atomic rename. Corruption or interruption removes staging and publishes no

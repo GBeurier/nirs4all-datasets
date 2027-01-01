@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
 //! Resolve a versioned Mendeley public inventory once, before transferring files.
 
-use super::{resource_from_url, Error, HttpClient, Result, RetrievalResource, RetrievalRoute};
+use super::{
+    path_resource_id, resource_from_url, Error, HttpClient, Result, RetrievalResource,
+    RetrievalRoute,
+};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
@@ -22,10 +25,9 @@ fn entries(http: &dyn HttpClient, url: &str, key: &str) -> Result<Vec<Value>> {
         .ok_or_else(|| Error::NotFetchable(format!("Missing Mendeley {key}")))
 }
 
-pub(super) fn resolve(
-    route: &RetrievalRoute,
-    http: &dyn HttpClient,
-) -> Result<Vec<RetrievalResource>> {
+pub(super) type Inventory = BTreeMap<String, (String, Option<u64>)>;
+
+pub(super) fn inventory(route: &RetrievalRoute, http: &dyn HttpClient) -> Result<Inventory> {
     let invalid =
         || Error::NotFetchable("Invalid Mendeley dataset version or file inventory".into());
     let (dataset, version) = route
@@ -99,34 +101,35 @@ pub(super) fn resolve(
     if inventory.is_empty() {
         return Err(invalid());
     }
-    if route.resources.is_empty() {
-        return Ok(inventory
-            .into_iter()
-            .enumerate()
-            .map(|(i, (name, (url, size)))| {
-                let mut item = resource_from_url(format!("original_{}", i + 1), url, Some(name));
-                item.size = size;
-                item
-            })
-            .collect());
-    }
-    route
-        .resources
-        .iter()
-        .map(|r| {
-            if r.selector.kind != "api_file_name" {
-                return Err(invalid());
-            }
-            let (url, size) = inventory.get(&r.selector.value).ok_or_else(|| {
-                Error::NotFetchable(format!("Missing Mendeley file {:?}", r.selector.value))
-            })?;
-            let mut item = r.clone();
-            item.size = item.size.or(*size);
-            item.selector.kind = "direct_url".into();
-            item.selector.value = url.clone();
-            Ok(item)
+    Ok(inventory)
+}
+
+pub(super) fn enumerate(
+    route: &RetrievalRoute,
+    http: &dyn HttpClient,
+) -> Result<Vec<RetrievalResource>> {
+    Ok(inventory(route, http)?
+        .into_iter()
+        .map(|(name, (url, size))| {
+            let mut item = resource_from_url(path_resource_id(&name), url, Some(name));
+            item.size = size;
+            item
         })
-        .collect()
+        .collect())
+}
+
+pub(super) fn resolve(
+    inventory: &Inventory,
+    resource: &RetrievalResource,
+) -> Result<(String, Option<u64>)> {
+    if resource.selector.kind != "api_file_name" {
+        return Err(Error::NotFetchable("Invalid Mendeley selector".into()));
+    }
+    let name = &resource.selector.value;
+    let (url, size) = inventory
+        .get(name)
+        .ok_or_else(|| Error::NotFetchable(format!("Missing Mendeley file {name:?}")))?;
+    Ok((url.clone(), resource.size.or(*size)))
 }
 
 #[cfg(test)]
@@ -148,11 +151,12 @@ mod tests {
             }
         });
         let mut route:RetrievalRoute=serde_json::from_value(serde_json::json!({"id":"example","provider":"mendeley","locator":"https://data.mendeley.com/datasets/cp2hdhkys3/6","resources":[{"id":"csv","selector":{"kind":"api_file_name","value":"raw.csv"}}]})).unwrap();
-        let data = resolve(&route, &http).unwrap();
-        assert_eq!(data[0].size, Some(42));
-        assert_eq!(data[0].selector.value, "https://example.test/data");
+        let files = inventory(&route, &http).unwrap();
+        let (url, size) = resolve(&files, &route.resources[0]).unwrap();
+        assert_eq!(size, Some(42));
+        assert_eq!(url, "https://example.test/data");
         assert_eq!(http.call_count(), 3);
         route.resources[0].selector.value = "missing.csv".into();
-        assert!(resolve(&route, &http).is_err());
+        assert!(resolve(&files, &route.resources[0]).is_err());
     }
 }

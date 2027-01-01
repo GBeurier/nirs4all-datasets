@@ -763,8 +763,8 @@ class PrivateStore:
             self._atomic((*self._project(context), "records"), submission.record_id + ".json", [_canonical(record)])
             return {"status": "created", "record": record}
 
-    def get_record(self, context: StoreContext, record_id: str, *, max_metadata_bytes: int | None = None) -> dict[str, Any]:
-        """Read a committed record; missing or damaged payloads are never served."""
+    def _record_metadata(self, context: StoreContext, record_id: str, *, max_metadata_bytes: int | None = None) -> dict[str, Any]:
+        """Locate a record in this project. Callers must validate the stored submission."""
         _digest(record_id)
         try:
             value = self._read_json((*self._project(context), "records"), record_id + ".json", max_bytes=max_metadata_bytes)
@@ -772,6 +772,11 @@ class PrivateStore:
             raise PrivateStoreError("not_found", 404) from exc
         if value.get("record_id") != record_id:
             raise PrivateStoreError("corrupt_record", 409)
+        return value
+
+    def get_record(self, context: StoreContext, record_id: str, *, max_metadata_bytes: int | None = None) -> dict[str, Any]:
+        """Read a committed record; missing or damaged payloads are never served."""
+        value = self._record_metadata(context, record_id, max_metadata_bytes=max_metadata_bytes)
         self._verify(context, value, pending=False)
         return value
 
@@ -835,15 +840,25 @@ class PrivateStore:
             raise PrivateStoreError("not_found", 404)
         return self.get_record(context, found, max_metadata_bytes=max_metadata_bytes)
 
-    def read_file(self, context: StoreContext, record_id: str, sha256: str) -> bytes:
-        """Return opaque bytes belonging to a sound record in this project."""
+    def _record_file(self, context: StoreContext, record_id: str, sha256: str) -> PrivateFile:
+        """Validate project, record identity and membership without reading sibling blobs."""
         _digest(sha256)
-        value = self.get_record(context, record_id)
+        value = self._record_metadata(context, record_id)
         submission = self._stored_submission(value, context, pending=False)
         file = next((f for f in submission.files if f.sha256 == sha256), None)
         if file is None:
             raise PrivateStoreError("not_found", 404)
-        return self._blob(context, file, collect=True)
+        return file
+
+    def read_file(self, context: StoreContext, record_id: str, sha256: str) -> bytes:
+        """Verify and return one declared file in this project."""
+        file = self._record_file(context, record_id, sha256)
+        try:
+            return self._blob(context, file, collect=True)
+        except PrivateStoreError as exc:
+            if exc.code == "missing_blob":
+                raise PrivateStoreError("corrupt_record", 409) from exc
+            raise
 
     @contextmanager
     def open_file(self, context: StoreContext, record_id: str, sha256: str) -> Iterator[tuple[BinaryIO, int]]:
@@ -852,12 +867,7 @@ class PrivateStore:
         Verification completes before yielding. The consumer must close this
         context, including after disconnects; paths are never exposed to it.
         """
-        _digest(sha256)
-        value = self.get_record(context, record_id)
-        submission = self._stored_submission(value, context, pending=False)
-        file = next((f for f in submission.files if f.sha256 == sha256), None)
-        if file is None:
-            raise PrivateStoreError("not_found", 404)
+        file = self._record_file(context, record_id, sha256)
         try:
             with self._directory((*self._project(context), "blobs", "sha256", sha256[:2])) as directory, os.fdopen(self._open(directory, sha256), "rb") as stream:
                 digest = hashlib.sha256()

@@ -20,6 +20,9 @@ from nirs4all_datasets.public_pull.common import PullContext
 
 _MALARIA = "harvard_dataverse_malaria_anopheles_gambiae_nir"
 _CHEMBL_LIMIT = 50000
+_CHEMBL_DOI = "10.6084/m9.figshare.28593698.v3"
+_CHEMBL_SIZE = 4_998_307_840
+_CHEMBL_SHA256 = "8fde570f17b9d3f6b5d44b5d7e0769ea806b1d8a59832f145e2d2ec5d43440bb"
 _ROD = json.loads(Path(__file__).with_name("other_recipes.json").read_text(encoding="utf-8"))
 _UVA = {"asd": "ASD", "micronir": "MicroNIR", "neospectra": "NeoSpectra", "nirone": "NIRONE", "scio": "Scio"}
 _ZENODO = {
@@ -319,20 +322,26 @@ def _cartilage(dataset_id: str, context) -> Path:
     return _write(context, dataset_id, raw, {"X": pd.DataFrame(spectra, columns=[str(v) for v in axis])}, targets, pd.Series(samples), files[name])
 
 
+def _chembl_original(context: PullContext) -> Path:
+    """Use the verified size and SHA-256 of the Figshare v3 database."""
+    entries = context.provider_files("figshare", _CHEMBL_DOI)
+    matches = [item for item in entries if item["name"] == "Raman-ChEMBL-part1.db"]
+    if len(matches) != 1:
+        raise ValueError("Original ChEMBL part 1 SQLite file is not listed by Figshare")
+    entry = matches[0]
+    if entry.get("size") not in (None, _CHEMBL_SIZE):
+        raise ValueError("ChEMBL part 1 metadata disagrees with Figshare v3")
+    context.timeout = max(context.timeout, 3600)
+    return context.download(entry["url"], filename=entry["name"], size=_CHEMBL_SIZE, sha256=_CHEMBL_SHA256)
+
+
 def _chembl(dataset_id: str, context) -> Path:
     """Expose source stick spectra by mode, retaining each row's actual frequencies.
 
     These are molecular normal modes, not spectra sampled on a shared cm-1 grid.
     No linewidth or continuous spectrum is inferred.
     """
-    entries = context.provider_files("figshare", "10.6084/m9.figshare.28593698")
-    matches = [item for item in entries if item["name"] == "Raman-ChEMBL-part1.db"]
-    if len(matches) != 1:
-        raise ValueError("Original ChEMBL part 1 SQLite file is not listed by Figshare")
-    entry = matches[0]
-    if hasattr(context, "timeout"):
-        context.timeout = max(context.timeout, 3600)  # The original SQLite is approximately 5 GB.
-    path = context.download(entry["url"], filename=entry["name"], size=entry.get("size"))
+    path = _chembl_original(context)
     spectra_ir, spectra_raman, rows, samples = [], [], [], []
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         query = "SELECT id, SMILES, sdf_name, database_tag, Eg, Homo, Lumo, Dtotal, isotropic_pol, electronic_ext, heat_capacity, Rx, Ry, Rz, Dx, Dy, Dz, xyz_name, blob_data FROM molecule WHERE id BETWEEN 1 AND ? ORDER BY id"
@@ -357,7 +366,7 @@ def _chembl(dataset_id: str, context) -> Path:
         return pd.DataFrame(matrix, columns=[str(i + 1) for i in range(width)])
     raw = pd.DataFrame(rows)
     targets = ["chembl_id", "compound_name", "molecular_formula", "smiles", "inchi", "inchikey", "compound_class", "band_gap", "dipole_moment_total", "isotropic_polarizability", "homo", "lumo", "electronic_ext", "heat_capacity"]
-    leaf = _write(context, dataset_id, raw, {"X1": padded(spectra_ir), "X2": padded(spectra_raman)}, targets, pd.Series(samples), entry["url"])
+    leaf = _write(context, dataset_id, raw, {"X1": padded(spectra_ir), "X2": padded(spectra_raman)}, targets, pd.Series(samples), f"https://doi.org/{_CHEMBL_DOI}")
     layout = {"representation": "native_peak_lists", "sources": {"X1": {"axis_unit": "index"}, "X2": {"axis_unit": "index"}}, "warnings": ["Original IR intensities and Raman activities are indexed by vibrational mode; per-sample frequencies in cm-1 are stored in mode_frequencies_cm1. No Lorentz broadening or common-grid reconstruction was applied. The complete molecular record remains in the cached original SQLite database, addressable by molecule_id."]}
     (leaf / "pull-layout.json").write_text(json.dumps(layout, indent=2), encoding="utf-8")
     return leaf
@@ -446,7 +455,6 @@ _FIGSHARE = {
     "flanagan_api_compounds_raman": ("27931131", ("raman_spectra_api_compounds.csv", "API_Product_Information.xlsx")),
     "figshare_uva_illicit_drugs_avg_nir": ("21252300", ("dataset.zip",)),
     "cartilage_spectroscopy_scientificdata_nir": ("7803845", ("nirs_and_references_revised.mat",)),
-    "chembl_ir_raman_multiblock": ("28593698", ("Raman-ChEMBL-part1.db",)),
 }
 _MALARIA_TABLES = (("Calibration dataset", "train", 3326589), ("Validation dataset", "test", 3330651))
 _TWINS = (("X_fieldspec", "measurements_2151.csv"), ("X_micronir", "measurements_125.csv"))
@@ -456,7 +464,7 @@ _RICE = "https://ars.els-cdn.com/content/image/1-s2.0-S2352340917305176-mmc3.zip
 def originals(descriptor, context: PullContext) -> list[Path]:
     key = descriptor.id
     if key == "chembl_ir_raman_multiblock":
-        context.timeout = max(context.timeout, 3600)
+        return [_chembl_original(context)]
     if key in _FIGSHARE:
         record, names = _FIGSHARE[key]
         return context.select_files("figshare", f"10.6084/m9.figshare.{record}", names)

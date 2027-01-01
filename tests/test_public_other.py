@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from nirs4all_datasets.public_pull import other
 
@@ -76,6 +77,33 @@ def test_milk_uses_total_transmittance_and_all_targets(tmp_path):
     assert m["Cow_ID"].tolist() == [1]
 
 
+def test_chembl_originals_pin_version_size_and_digest(tmp_path, monkeypatch):
+    from nirs4all_datasets.public_pull.common import PullContext
+
+    descriptor = SimpleNamespace(id="chembl_ir_raman_multiblock")
+    context = PullContext(descriptor.id, tmp_path, tmp_path)
+    calls = []
+
+    def metadata(url):
+        calls.append(url)
+        current = url.endswith("/28593698")
+        return {"files": [{"name": "Raman-ChEMBL-part1.db", "download_url": "current" if current else "pinned", "size": 4_998_307_840}]}
+
+    def download(url, filename, *, size, sha256):
+        assert url == "pinned" and filename == "Raman-ChEMBL-part1.db"
+        assert size == 4_998_307_840 and sha256 == "8fde570f17b9d3f6b5d44b5d7e0769ea806b1d8a59832f145e2d2ec5d43440bb"
+        return tmp_path / filename
+
+    monkeypatch.setattr(context, "get_json", metadata)
+    monkeypatch.setattr(context, "download", download)
+    assert other.originals(descriptor, context) == [tmp_path / "Raman-ChEMBL-part1.db"]
+    assert context.provider_files("figshare", "10.6084/m9.figshare.28593698")[0]["url"] == "current"
+    with pytest.raises(ValueError, match="invalid Figshare"):
+        context.provider_files("figshare", "10.6084/m9.figshare.28593698.v0")
+    assert calls == ["https://api.figshare.com/v2/articles/28593698/versions/3", "https://api.figshare.com/v2/articles/28593698"]
+    context.session.close()
+
+
 def test_chembl_preserves_native_peaks_and_distinct_frequency_axes(tmp_path, monkeypatch):
     import json
     import sqlite3
@@ -90,13 +118,17 @@ def test_chembl_preserves_native_peaks_and_distinct_frequency_axes(tmp_path, mon
             db.execute("INSERT INTO molecule VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (number, "C", f"CHEMBL{number}.xyz.sdf", "ChEMBL", 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, "original.xyz", blob))
 
     class ChemblContext(Context):
+        timeout = 30
+
         def provider_files(self, provider, locator):
+            assert locator == "10.6084/m9.figshare.28593698.v3"
             return [{"name": "Raman-ChEMBL-part1.db", "url": "https://origin.example/db", "size": path.stat().st_size}]
 
         def download(self, url, filename=None, **kwargs):
             return path
 
     monkeypatch.setattr(other, "_CHEMBL_LIMIT", 2)
+    monkeypatch.setattr(other, "_CHEMBL_SIZE", path.stat().st_size)
     context = ChemblContext(path)
     other.build(SimpleNamespace(id="chembl_ir_raman_multiblock"), context)
     sources, y, m = context.result

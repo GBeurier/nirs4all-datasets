@@ -14,7 +14,7 @@ use crate::error::{Error, Result};
 use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
 use crate::model::Resolved;
-use crate::origins::{locate, FileLocation};
+use crate::origins::{has_canonical_location, locate, FileLocation};
 
 /// Options for [`fetch`] (the C ABI's `opts_json`).
 #[derive(Clone, Default, Deserialize)]
@@ -127,6 +127,11 @@ pub fn fetch(
         let locations = match &locations {
             Some(locations) => locations,
             None => {
+                if !has_canonical_location(resolved) {
+                    return Err(Error::NotFetchable(
+                        "no hosted canonical files are available. Provide a verified cache or use get or originals for supported original-source routes".into(),
+                    ));
+                }
                 if resolved.tier().needs_token() && opts.token.is_none() {
                     return Err(Error::TokenRequired(format!(
                         "{:?} is tier {:?}: a Dataverse token is required to fetch it (pass a token, set NIRS4ALL_DATAVERSE_TOKEN, or configure ~/.config/nirs4all-datasets/config.toml).",
@@ -422,8 +427,8 @@ mod tests {
     }
 
     #[test]
-    fn no_doi_and_no_open_origin_is_not_fetchable() {
-        let (f, _) = fc(
+    fn unhosted_private_contract_refuses_cache_miss_before_token_check() {
+        let (f, body) = fc(
             "X.parquet",
             "canonical/sources/X.parquet",
             "canonical/sources",
@@ -436,16 +441,29 @@ mod tests {
             locator: "https://vendor/".into(),
             access: "manual".into(),
         }];
-        let resolved = resolved_with(vec![f], None, "public", origins);
-        let http = MockHttp::new(|_| MockResponse::status(404));
+        let resolved = resolved_with(vec![f], None, "private", origins);
+        let http = MockHttp::new(|_| panic!("no network must happen"));
         let dir = tempfile::tempdir().unwrap();
         let opts = FetchOptions {
             cache_dir: Some(dir.path().to_string_lossy().into()),
             ..Default::default()
         };
-        assert!(matches!(
-            fetch(&resolved, &opts, &http).unwrap_err(),
-            Error::NotFetchable(_)
-        ));
+        for token in [None, Some("token".to_string())] {
+            let opts = FetchOptions {
+                token,
+                ..opts.clone()
+            };
+            assert!(matches!(
+                fetch(&resolved, &opts, &http),
+                Err(Error::NotFetchable(_))
+            ));
+        }
+
+        let file = dir.path().join("demo/canonical/sources/X.parquet");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, body).unwrap();
+        let report = fetch(&resolved, &opts, &http).unwrap();
+        assert_eq!(report.files[0].status, "cached");
+        assert_eq!(http.call_count(), 0);
     }
 }

@@ -42,10 +42,15 @@ def available(dataset_id: str) -> bool:
 def _recipe_fingerprint(descriptor: DatasetDescriptor, module: Any = None) -> str:
     """Identify the descriptor, package version and conversion sources used by this recipe."""
     from nirs4all_datasets import __version__
+    from nirs4all_datasets.index import _recipe_retrieval
+    from nirs4all_datasets.schema import Retrieval
 
     if module is None:
         module = _recipe(descriptor.id)
-    fingerprint = hashlib.sha256(descriptor.model_dump_json().encode())
+    # Registration, reuse and imports see either source YAML or the expanded
+    # wheel index. Keep the delegate version in the pin in both cases.
+    normalized = descriptor.model_copy(update={"retrieval": Retrieval.model_validate(_recipe_retrieval(descriptor))})
+    fingerprint = hashlib.sha256(json.dumps(normalized.model_dump(mode="json"), sort_keys=True, separators=(",", ":")).encode())
     fingerprint.update(__version__.encode())
     module_path = Path(getattr(module, "__file__", __file__))
     package_root = Path(__file__).parent.parent
@@ -140,17 +145,37 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
             raise ValueError(f"{descriptor.id}: original-source assembly is missing target columns: {missing}")
         m_path = leaf / "M.csv"
         m_cols = list(pd.read_csv(m_path, sep=";", nrows=0).columns) if m_path.is_file() else []
-        runtime.variables = [v for v in runtime.variables if v.name in set(y_cols + m_cols)]
+        from nirs4all_datasets.curation import _declared_dependencies, _response_fields, identity_view, is_provenance_column
+
+        present = set(y_cols + m_cols)
+        runtime.variables = [v for v in runtime.variables if v.name in present]
+        if len(runtime.variables) != len(descriptor.variables):
+            # Projecting out absent columns can sever a declared dependency.
+            # Keep its predictive exclusion without claiming value equality.
+            lost = _response_fields(descriptor) - _response_fields(runtime)
+            dependencies = _declared_dependencies(descriptor.variables)
+            kept = {v.name for v in runtime.variables}
+            for variable in runtime.variables:
+                # Any variable can be selected as a target later, so link each one
+                # to the remaining ancestors it reached through absent columns.
+                ancestors: set[str] = set()
+                visited: set[str] = set()
+                pending = dependencies[variable.name] - kept
+                while pending:
+                    absent = pending.pop()
+                    visited.add(absent)
+                    parents = dependencies.get(absent, set())
+                    ancestors |= parents & kept
+                    pending |= parents - kept - visited
+                variable.derived_from.extend(sorted(ancestors - {variable.name, *variable.derived_from}))
+                if variable.name in lost:
+                    variable.semantic_role = "derived"
         declared = {v.name for v in runtime.variables}
         numeric = _v2_numeric_columns(m_path, default_numeric=False)
         structural = {"dataset_id", "observation_id", "sample_id", "split_original", "split_source", "source_sample_index"}
-        from nirs4all_datasets.curation import is_provenance_column
-
         for name in m_cols:
             if name not in declared and name not in structural and not is_provenance_column(name):
                 runtime.variables.append(Variable(name=name, role=VariableRole.METADATA, type=VarType.NUMERIC if numeric.get(name) else VarType.CATEGORICAL))
-        from nirs4all_datasets.curation import identity_view
-
         metadata = pd.read_csv(m_path, sep=";", dtype=str, keep_default_na=False) if m_path.is_file() else pd.DataFrame(columns=["observation_id"])
         _, identity = identity_view(runtime.id, metadata)
         runtime.ids.sample_id = "sample_id"

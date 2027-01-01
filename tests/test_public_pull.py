@@ -57,6 +57,87 @@ def test_get_from_bundled_descriptor_downloads_origin_and_reuses_verified_cache(
     assert len(calls) == 2
 
 
+@pytest.mark.parametrize("from_checkout", [True, False])
+def test_original_import_and_registration_work_across_registry_roots(tmp_path: Path, monkeypatch: Any, from_checkout: bool) -> None:
+    import yaml
+
+    from nirs4all_datasets import index
+    from nirs4all_datasets.local import register_local
+    from nirs4all_datasets.schema import Variable
+
+    desc = _descriptor()
+    desc.id = "fertigation_dso"  # Real packaged delegate, synthetic tables.
+    # Explicit defaults are directives and must survive the bundled index.
+    desc.variables = [Variable(name="protein", role="target", type="numeric", decimal_separator=",", thousands_separator=None, missing_values=[], numeric_sentinels=[])]
+    checkout, installed = tmp_path / "source", tmp_path / "empty"
+    path = checkout / "catalog/datasets" / f"{desc.id}.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump(desc.model_dump(mode="json")))
+    bundled = index.index_entry(checkout, desc)
+    assert bundled["retrieval"]["routes"][0]["id"] == "public_origin_recipe"
+    monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {desc.id: bundled}})
+    original = tmp_path / "original.csv"
+    original.write_text("observation_id,1100,protein\na,0.1,4.5\nb,0.2,5.5\n")
+    cache = tmp_path / "cache"
+    calls = []
+
+    def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+        calls.append(descriptor.id)
+        frame = pd.read_csv(context.download("https://origin.example/original.csv"))
+        return context.write_tables({"X": frame[["observation_id", "1100"]]}, frame[["observation_id", "protein"]])
+
+    monkeypatch.setattr(public_pull, "_recipe", lambda _: types.SimpleNamespace(build=build))
+    start, end = (checkout, installed) if from_checkout else (installed, checkout)
+    imported = access.get(desc.id, path=original, root=start, cache_dir=cache)
+    assert access.get(desc.id, root=end, cache_dir=cache)._dir == imported._dir
+    register_local(desc.id, imported._dir, root=end, cache_dir=cache)
+    assert access.get(desc.id, root=start, cache_dir=cache)._dir == imported._dir
+    assert calls == [desc.id]
+
+
+def test_projected_recipe_keeps_derivations_through_absent_intermediates(tmp_path: Path, monkeypatch: Any) -> None:
+    from nirs4all_datasets.dataset import NirsDataset
+    from nirs4all_datasets.schema import Variable
+
+    desc = _descriptor()
+    desc.variables.extend([
+        Variable(name="intermediate", derived_from=["protein"]),
+        Variable(name="calculation", derived_from=["intermediate"]),
+        Variable(name="absent_code", semantic_role="target_copy"),
+        Variable(name="decoded", derived_from=["absent_code"]),
+        Variable(name="label", semantic_role="target_copy"),
+        Variable(name="temperature"),
+        Variable(name="scaled_temperature", derived_from=["temperature"]),
+        Variable(name="heat_index", derived_from=["scaled_temperature"]),
+    ])
+
+    def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+        frame = pd.DataFrame({"observation_id": ["o1", "o2"], "1100": [0.1, 0.2], "protein": [2, 4], "calculation": [8, 64], "decoded": [1, 2], "label": [2, 4],
+                              "temperature": [20, 30], "heat_index": [5, 9]})
+        return context.write_tables({"X": frame[["observation_id", "1100"]]}, frame[["observation_id", "protein"]],
+                                    frame[["observation_id", "calculation", "decoded", "label", "temperature", "heat_index"]])
+
+    monkeypatch.setattr(public_pull, "_recipe", lambda _: types.SimpleNamespace(build=build))
+    directory, runtime = public_pull.pull(desc, cache_dir=tmp_path)
+    data = NirsDataset(directory, runtime)
+    roles = {v.name: v.semantic_role for v in runtime.variables}
+    assert roles["calculation"] == roles["decoded"] == "derived"
+    assert roles["label"] == "target_copy"
+    assert "intermediate" not in roles and "absent_code" not in roles
+    assert desc.variables[2].semantic_role is None
+    assert set(data.consumer_views()["passport"]) >= {"calculation", "decoded", "label"}
+    assert {"calculation", "decoded", "label"}.isdisjoint(data.curated_metadata())
+    # Ordinary context stays usable, but never predicts the variable it derives from.
+    assert roles["heat_index"] is None
+    assert set(data.consumer_views()["M"]) >= {"temperature", "heat_index"}
+    selected = data.consumer_views(targets=["temperature"])
+    assert "temperature" in selected["Y"] and "heat_index" not in selected["M"]
+    assert "heat_index" in selected["passport"]
+    variables = next(source for source in data.to_io_spec()["sources"] if source["id"] == "variables")
+    ignored = next(group["select"] for group in variables["columns"] if group["role"] == "ignore")
+    assert set(ignored) >= {"calculation", "decoded", "label"}
+
+
 def test_public_pull_refuses_private_before_download(tmp_path: Path) -> None:
     desc = _descriptor().model_copy(update={"tier": Tier.PRIVATE})
     with pytest.raises(ValueError, match="restricted to public"):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -59,6 +60,61 @@ def test_retrieve_uses_first_open_raw_route(tmp_path, monkeypatch):
     assert result["kind"] == "raw"
     assert result["ok"] is True
     assert result["preparation"]["ok"] is True
+
+
+@pytest.mark.parametrize("slug", ["afsis2", "jovic", "lucas", "lucas_woodwell", "neospectra"])
+def test_ossl_direct_inventory_uses_one_route_for_all_three_files(tmp_path, monkeypatch, slug):
+    from nirs4all_datasets import _acquire, get, index
+    from nirs4all_datasets.access import _read_descriptor
+
+    name = f"ossl_{slug}_soil_all_y"
+    descriptor = _read_descriptor(Path(__file__).resolve().parents[1], name)
+    entry = index.index_entry(tmp_path, descriptor)
+    monkeypatch.setattr(index, "load_index", lambda root: {"datasets": {name: entry}})
+    monkeypatch.setattr(_acquire, "resolve", lambda *_: entry)
+    expected = {origin.locator for origin in descriptor.origin_sources if origin.kind.value == "url"}
+    assert len(expected) == 3
+
+    def download(request, opts):
+        resources = request["route"]["resources"]
+        assert {file["selector"]["value"] for file in resources} == expected
+        assert all(file["required"] for file in resources)
+        assert len({file["id"] for file in resources}) == len(resources) == 3
+        return {"ok": True, "resources": [{"path": str(tmp_path / file["file_name"])} for file in resources]}
+
+    monkeypatch.setattr(_acquire, "retrieve_raw", download)
+    result = retrieve(name, root=tmp_path, prepare=False)
+    assert result["unselected_routes"] == []
+    assert {path.name for path in get(name, root=tmp_path, output="raw")} == {url.rsplit("/", 1)[-1] for url in expected}
+
+    # Changing a known origin into an arbitrary URL must leave independent routes.
+    descriptor.origin_sources[0].locator = "https://example.test/alternative.csv"
+    assert len(index.index_entry(tmp_path, descriptor)["retrieval"]["routes"]) == 3
+
+
+def test_cirad_dois_are_separate_and_the_other_route_is_reported(tmp_path, monkeypatch):
+    from nirs4all_datasets import _acquire, get, index
+    from nirs4all_datasets.access import _read_descriptor
+
+    name = "cirad_madagascar_organic_resources_asd_visnir"
+    entry = index.index_entry(tmp_path, _read_descriptor(Path(__file__).resolve().parents[1], name))
+    monkeypatch.setattr(index, "load_index", lambda root: {"datasets": {name: entry}})
+    monkeypatch.setattr(_acquire, "resolve", lambda *_: entry)
+    selected = []
+
+    def download(request, opts):
+        selected.append(request["route"]["locator"])
+        return {"ok": True, "resources": [{"path": str(tmp_path / "example.csv")}]}
+
+    monkeypatch.setattr(_acquire, "retrieve_raw", download)
+    result = retrieve(name, root=tmp_path, prepare=False)
+    assert selected == ["10.18167/DVN1/SZSTBD"]
+    assert result["unselected_routes"] == [{"id": "origin_002", "provider": "dataverse", "locator": "10.18167/DVN1/YRMQ52"}]
+    other = retrieve(name, root=tmp_path, route_id="origin_002", prepare=False)
+    assert selected[-1] == "10.18167/DVN1/YRMQ52"
+    assert other["unselected_routes"][0]["id"] == "origin_001"
+    with pytest.warns(UserWarning, match="origin_002"):
+        assert get(name, root=tmp_path, output="raw") == (tmp_path / "example.csv",)
 
 
 def test_retrieve_token_pending_without_dataverse_doi_is_actionable(tmp_path, monkeypatch):

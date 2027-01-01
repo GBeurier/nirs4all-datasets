@@ -1,6 +1,7 @@
 """Resolve originals and explicit local IO recipes without inferring scientific roles."""
 from __future__ import annotations
 
+import warnings
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,9 @@ def raw_files(name: str, *, root: str | Path, path: str | Path | None, cache_dir
     paths = tuple(Path(file["path"]) for file in files if file.get("path"))
     if result["kind"] != "raw" or not result.get("ok") or not paths:
         raise ValueError(f"{name!r} could not retrieve its original resources. Use retrieve(..., prepare=False) for the resource report.")
+    if result.get("unselected_routes"):
+        skipped = ", ".join(route["id"] for route in result["unselected_routes"])
+        warnings.warn(f"{name!r} has other raw routes ({skipped}). Use retrieve(..., route_id=..., prepare=False) to select one.", stacklevel=2)
     return paths
 
 

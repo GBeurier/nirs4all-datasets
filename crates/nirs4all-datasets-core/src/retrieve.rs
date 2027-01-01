@@ -169,8 +169,7 @@ pub fn retrieve_raw(
         Some(p) => PathBuf::from(p),
         None => default_cache_dir()?,
     };
-    let dataset_dir = safe_join(&cache_root, &request.dataset_id)?;
-    let route_dir = safe_join(&dataset_dir.join("raw"), &safe_segment(&route.id))?;
+    let route_dir = route_cache_dir(&cache_root, &request.dataset_id, &route.id)?;
     fs::create_dir_all(&route_dir)?;
 
     let limit = opts
@@ -182,9 +181,7 @@ pub fn retrieve_raw(
     let mut all_ok = true;
     let mut all_verified = true;
 
-    let resources = if route.provider == "mendeley" {
-        mendeley::resolve(route, http)?
-    } else if route.resources.is_empty() {
+    let resources = if route.resources.is_empty() {
         match resources_from_route(route, http) {
             Ok(resources) => resources,
             Err(err) => {
@@ -210,16 +207,36 @@ pub fn retrieve_raw(
         route.resources.clone()
     };
 
-    for resource in resources {
-        match retrieve_one(
-            &cache_root,
-            &route_dir,
-            route,
-            &resource,
-            http,
-            limit,
-            &mut total,
-        ) {
+    let inventory = std::cell::OnceCell::new();
+    let mut names = CacheNames::default();
+    for resource in &resources {
+        let resolve = || {
+            if route.provider == "mendeley" && !route.resources.is_empty() {
+                let files = inventory
+                    .get_or_init(|| mendeley::inventory(route, http))
+                    .as_ref()
+                    // Callers add provider guidance to HTTP failures only.
+                    .map_err(|error| match error {
+                        Error::Http(message) => Error::Http(message.clone()),
+                        error => Error::NotFetchable(error.to_string()),
+                    })?;
+                mendeley::resolve(files, resource)
+            } else {
+                Ok((resource_url(route, resource, http)?, resource.size))
+            }
+        };
+        let status = names.claim(route, resource).and_then(|_| {
+            retrieve_one(
+                &cache_root,
+                &route_dir,
+                resolve,
+                resource,
+                http,
+                limit,
+                &mut total,
+            )
+        });
+        match status {
             Ok(status) => {
                 all_ok &= matches!(
                     status.status.as_str(),
@@ -234,7 +251,7 @@ pub fn retrieve_raw(
                 }
                 all_verified = false;
                 statuses.push(ResourceStatus {
-                    id: resource.id,
+                    id: resource.id.clone(),
                     path: None,
                     status: "failed".into(),
                     verified: false,
@@ -256,17 +273,38 @@ pub fn retrieve_raw(
     })
 }
 
+pub(crate) fn route_cache_dir(
+    cache_root: &Path,
+    dataset_id: &str,
+    route_id: &str,
+) -> Result<PathBuf> {
+    let dataset_dir = safe_join(cache_root, dataset_id)?;
+    safe_join(&dataset_dir.join("raw"), &safe_segment(route_id))
+}
+
 fn retrieve_one(
     cache_root: &Path,
     route_dir: &Path,
-    route: &RetrievalRoute,
+    resolve: impl Fn() -> Result<(String, Option<u64>)>,
     resource: &RetrievalResource,
     http: &dyn HttpClient,
     limit: u64,
     total: &mut u64,
 ) -> Result<ResourceStatus> {
-    let url = resource_url(route, resource, http)?;
-    let file_name = resource_file_name(resource, &url)?;
+    // A named, digest-pinned cache entry is independently verifiable. Resolve
+    // its provider only on a miss, including for versioned Mendeley inventories.
+    let resolved = if resource.sha256.is_some()
+        && resource
+            .file_name
+            .as_deref()
+            .is_some_and(|s| !s.trim().is_empty())
+    {
+        None
+    } else {
+        Some(resolve()?)
+    };
+    let file_name = resource_file_name(resource, resolved.as_ref().map_or("", |(url, _)| url));
+    let size = resolved.as_ref().map_or(resource.size, |(_, size)| *size);
     let dest = safe_join(route_dir, &file_name)?;
     let locked = LockedDestination::acquire(cache_root, &dest);
     let expected = resource.sha256.as_ref().map(|s| s.to_lowercase());
@@ -279,7 +317,7 @@ fn retrieve_one(
     if dest.exists() && (locked.is_ok() || read_only) {
         let meta = fs::metadata(&dest)?;
         let actual = sha256_hex_file(&dest)?;
-        if resource.size.map(|size| size == meta.len()).unwrap_or(true)
+        if size.map(|size| size == meta.len()).unwrap_or(true)
             && expected
                 .as_ref()
                 .map_or(!is_web_page(&dest, &file_name)?, |s| s == &actual)
@@ -304,13 +342,17 @@ fn retrieve_one(
     }
 
     let locked = locked?;
+    let (url, size) = match resolved {
+        Some(value) => value,
+        None => resolve()?,
+    };
     let (bytes, actual) = Download {
         url: &url,
         token: None,
         name: &file_name,
         dest: &locked,
         expected_sha: expected.as_deref(),
-        expected_size: resource.size,
+        expected_size: size,
     }
     .transfer(http, limit, total)?;
 
@@ -399,7 +441,12 @@ fn lookup_named_resource(
             "provider {provider:?} does not support named resource lookup"
         ))),
     }?;
-    by_name.get(name).cloned().ok_or_else(|| {
+    let url = if route.provider == "dataverse" {
+        dataverse::file_url(&by_name, "", name)
+    } else {
+        by_name.get(name)
+    };
+    url.cloned().ok_or_else(|| {
         Error::NotFetchable(format!(
             "provider {:?} locator {:?} has no resource named {:?} for {:?}",
             route.provider, route.locator, name, resource.id
@@ -433,18 +480,61 @@ fn scheme_host(url: &str) -> Option<String> {
     }
 }
 
-fn resource_file_name(resource: &RetrievalResource, url: &str) -> Result<String> {
+/// Cache file names claimed by the resources of one route. Two different
+/// originals under one name would return the same bytes for both resource IDs.
+#[derive(Default)]
+pub(crate) struct CacheNames<'a>(std::collections::HashMap<String, &'a RetrievalResource>);
+
+impl<'a> CacheNames<'a> {
+    /// The name used by both acquisition and preparation, known without a request.
+    pub(crate) fn claim(
+        &mut self,
+        route: &RetrievalRoute,
+        resource: &'a RetrievalResource,
+    ) -> Result<String> {
+        let url = if resource.selector.kind == "direct_url" {
+            &resource.selector.value
+        } else {
+            &route.locator
+        };
+        let name = resource_file_name(resource, url);
+        let first = *self.0.entry(name.clone()).or_insert(resource);
+        let same_selector = first.selector.kind == resource.selector.kind
+            && first.selector.value == resource.selector.value;
+        let same_digest = first.sha256.is_some() && first.sha256 == resource.sha256;
+        if same_selector || same_digest {
+            Ok(name)
+        } else {
+            Err(Error::NotFetchable(format!(
+                "Resources {:?} and {:?} are different originals named {name:?}",
+                first.id, resource.id
+            )))
+        }
+    }
+}
+
+fn resource_file_name(resource: &RetrievalResource, url: &str) -> String {
     if let Some(name) = &resource.file_name {
         if !name.trim().is_empty() {
-            return Ok(name.trim().to_string());
+            return name.trim().to_string();
         }
+    }
+    // Provider download URLs can share a basename (Zenodo ends with `/content`).
+    let selector = resource.selector.value.trim();
+    if !selector.is_empty()
+        && matches!(
+            resource.selector.kind.as_str(),
+            "api_file_name" | "zenodo_key" | "figshare_file_id" | "dataverse_file_id"
+        )
+    {
+        return selector.to_string();
     }
     let clean_url = url.split(['?', '#']).next().unwrap_or(url);
     let name = clean_url.rsplit('/').next().unwrap_or("").trim();
     if !name.is_empty() {
-        Ok(name.to_string())
+        name.to_string()
     } else {
-        Ok(resource.id.clone())
+        resource.id.clone()
     }
 }
 
@@ -452,6 +542,9 @@ fn resources_from_route(
     route: &RetrievalRoute,
     http: &dyn HttpClient,
 ) -> Result<Vec<RetrievalResource>> {
+    if route.provider == "mendeley" {
+        return mendeley::enumerate(route, http);
+    }
     if route.provider == "url" {
         return Ok(vec![resource_from_url(
             "resource".into(),
@@ -475,13 +568,21 @@ fn resources_from_route(
             route.provider, route.locator
         )));
     }
-    Ok(by_name
+    let mut files: Vec<_> = by_name.into_iter().collect();
+    files.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+    Ok(files
         .into_iter()
-        .enumerate()
-        .map(|(i, (name, url))| {
-            resource_from_url(format!("resource_{:03}", i + 1), url, Some(name))
-        })
+        .map(|(name, url)| resource_from_url(path_resource_id(&name), url, Some(name)))
         .collect())
+}
+
+/// Stable across listing order, insertions and cache roots. Hash the whole
+/// relative path including folders and extension, before any filename escaping.
+pub(crate) fn path_resource_id(relative: &str) -> String {
+    format!(
+        "resource_{}",
+        crate::hash::sha256_hex_bytes(relative.as_bytes())
+    )
 }
 
 fn resource_from_url(id: String, url: String, file_name: Option<String>) -> RetrievalResource {
@@ -534,7 +635,7 @@ fn default_true() -> bool {
     true
 }
 
-fn wants_archive(resource: &RetrievalResource) -> bool {
+pub(crate) fn wants_archive(resource: &RetrievalResource) -> bool {
     resource.unpack.archive || resource.format.as_deref() == Some("zip")
 }
 
@@ -555,7 +656,7 @@ fn extract_if_requested(
     })?;
     let extract_dir = safe_join(&route_dir.join("extracted"), &safe_segment(&resource.id))?;
     fs::create_dir_all(&extract_dir)?;
-    let wanted: std::collections::BTreeSet<&str> =
+    let mut wanted: std::collections::BTreeSet<&str> =
         resource.unpack.members.iter().map(String::as_str).collect();
     let mut out = Vec::new();
     for i in 0..archive.len() {
@@ -569,7 +670,7 @@ fn extract_if_requested(
             .name()
             .map_err(|e| Error::InvalidArgument(format!("could not decode ZIP member {i}: {e}")))?
             .into_owned();
-        if !wanted.is_empty() && !wanted.contains(name.as_str()) {
+        if !resource.unpack.members.is_empty() && !wanted.remove(name.as_str()) {
             continue;
         }
         let dest = safe_join(&extract_dir, &name)?;
@@ -580,10 +681,15 @@ fn extract_if_requested(
         io::copy(&mut file, &mut writer)?;
         out.push(dest.to_string_lossy().into_owned());
     }
+    if !wanted.is_empty() {
+        return Err(Error::NotFetchable(format!(
+            "Missing requested ZIP members {wanted:?}"
+        )));
+    }
     Ok(out)
 }
 
-fn safe_segment(value: &str) -> String {
+pub(crate) fn safe_segment(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for ch in value.chars() {
         if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.') {
@@ -752,12 +858,182 @@ mod tests {
         )
         .unwrap();
         assert!(res.ok);
-        assert_eq!(res.resources[0].id, "resource_001");
+        assert_eq!(res.resources[0].id, path_resource_id("demo.csv"));
         assert!(res.resources[0]
             .path
             .as_deref()
             .unwrap()
             .ends_with("demo.csv"));
+    }
+
+    #[test]
+    fn dataverse_paths_and_archive_ids_survive_inventory_reordering() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let opts = options_for_test(&dir);
+        let mut req = request_for_test(None, None);
+        req.route.resources.clear();
+        req.route.provider = "dataverse".into();
+        req.route.locator = "10.0000/demo".into();
+        let inventory = |reverse| {
+            MockHttp::new(move |call| {
+                if call.url.starts_with("https://doi.org/") {
+                    return MockResponse::redirect("https://dv.test/dataset.xhtml");
+                }
+                if call.url.contains("/versions/") {
+                    let mut files = vec![
+                        serde_json::json!({"directoryLabel": "a", "dataFile": {"filename": "data.zip", "id": 12}}),
+                        serde_json::json!({"directoryLabel": "b", "dataFile": {"filename": "data.zip", "id": 34}}),
+                    ];
+                    if reverse {
+                        files.reverse();
+                    }
+                    return MockResponse::ok(serde_json::to_vec(&files).unwrap());
+                }
+                let id = call.url.rsplit('/').next().unwrap();
+                let mut writer = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
+                writer
+                    .start_file("data.csv", zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                writer.write_all(id.as_bytes()).unwrap();
+                MockResponse::ok(writer.finish().unwrap().into_inner())
+            })
+        };
+        let a = retrieve_raw(&req, &opts, &inventory(false)).unwrap();
+        let b = retrieve_raw(&req, &opts, &inventory(true)).unwrap();
+        assert!(a.ok && b.ok);
+        assert_eq!(a.resources.len(), 2);
+        assert_eq!(b.resources.len(), 2);
+        for (i, (name, contents)) in [("a/data.zip", "12"), ("b/data.zip", "34")]
+            .iter()
+            .enumerate()
+        {
+            let first = &a.resources[i];
+            assert_eq!(first.id, path_resource_id(name));
+            assert_eq!(b.resources[i].id, first.id);
+            assert_eq!(b.resources[i].extracted, first.extracted);
+            assert!(Path::new(first.path.as_ref().unwrap()).ends_with(*name));
+            assert_eq!(fs::read_to_string(&first.extracted[0]).unwrap(), *contents);
+        }
+    }
+
+    #[test]
+    fn named_pinned_cache_hits_do_not_require_provider_metadata() {
+        let dir = tempfile::tempdir().unwrap();
+        let opts = options_for_test(&dir);
+        let mut request = request_for_test(Some(3), Some(sha256_hex_bytes(b"abc")));
+        let cache = dir.path().join("resume_test/raw/official");
+        fs::create_dir_all(&cache).unwrap();
+        fs::write(cache.join("raw.csv"), b"abc").unwrap();
+        request.route.resources[0].selector = RetrievalSelector {
+            kind: "api_file_name".into(),
+            value: "raw.csv".into(),
+        };
+        let offline = MockHttp::new(|_| panic!("unexpected provider request"));
+        for (provider, locator) in [
+            ("mendeley", "https://data.mendeley.com/datasets/abc/1"),
+            ("figshare", "10.6084/m9.figshare.123.v2"),
+            ("zenodo", "10.5281/zenodo.123"),
+        ] {
+            request.route.provider = provider.into();
+            request.route.locator = locator.into();
+            let result = retrieve_raw(&request, &opts, &offline).unwrap();
+            assert!(result.ok && result.verified);
+            assert_eq!(result.resources[0].status, "cached");
+        }
+        fs::write(cache.join("raw.csv"), b"bad").unwrap();
+        let provider = MockHttp::new(|_| MockResponse::status(503));
+        assert!(!retrieve_raw(&request, &opts, &provider).unwrap().ok);
+        assert_eq!(provider.call_count(), 1);
+    }
+
+    #[cfg(feature = "prepare")]
+    #[test]
+    fn unnamed_provider_files_keep_distinct_cache_names_through_preparation() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut request = request_for_test(None, None);
+        request.route.provider = "zenodo".into();
+        request.route.locator = "10.5281/zenodo.123".into();
+        let mut resource = request.route.resources.remove(0);
+        resource.file_name = None;
+        for name in ["a.csv", "b.csv"] {
+            resource.id = name.replace('.', "_");
+            resource.selector = RetrievalSelector {
+                kind: "zenodo_key".into(),
+                value: name.into(),
+            };
+            request.route.resources.push(resource.clone());
+        }
+        let http = MockHttp::new(|call| {
+            if call.url.ends_with("/a.csv/content") {
+                MockResponse::ok(b"a;b\n1;2\n".to_vec())
+            } else if call.url.ends_with("/b.csv/content") {
+                MockResponse::ok(b"a;b\n3;4\n5;6\n".to_vec())
+            } else {
+                MockResponse::ok(
+                    br#"{"files":[
+                    {"key":"a.csv","links":{"self":"https://zenodo.test/files/a.csv/content"}},
+                    {"key":"b.csv","links":{"self":"https://zenodo.test/files/b.csv/content"}}
+                ]}"#
+                    .to_vec(),
+                )
+            }
+        });
+        let opts = options_for_test(&dir);
+        let result = retrieve_raw(&request, &opts, &http).unwrap();
+        assert!(result.ok);
+        assert_ne!(result.resources[0].path, result.resources[1].path);
+        let prepared = crate::prepare_raw(
+            &request,
+            &crate::PrepareOptions {
+                cache_dir: opts.cache_dir.clone(),
+            },
+        )
+        .unwrap();
+        assert!(prepared.ok);
+        assert_eq!(prepared.resources[0].n_rows, Some(1));
+        assert_eq!(prepared.resources[1].n_rows, Some(2));
+    }
+
+    #[cfg(feature = "prepare")]
+    #[test]
+    fn different_originals_never_share_a_cached_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let opts = options_for_test(&dir);
+        let mut request = request_for_test(None, None);
+        let mut other = request.route.resources[0].clone();
+        other.id = "other".into();
+        other.selector.value = "https://example.test/other/raw.csv".into();
+        request.route.resources.push(other);
+        let http = MockHttp::new(|_| MockResponse::ok(b"a;b\n1;2\n".to_vec()));
+        let result = retrieve_raw(&request, &opts, &http).unwrap();
+        assert!(!result.ok);
+        assert_eq!(result.resources[0].status, "downloaded_unverified");
+        assert_eq!(result.resources[1].status, "failed");
+        assert!(result.resources[1].path.is_none());
+        assert_eq!(http.call_count(), 1);
+        let opts = crate::PrepareOptions {
+            cache_dir: opts.cache_dir,
+        };
+        assert!(crate::prepare_raw(&request, &opts).is_err());
+        request.route.resources[1].required = false;
+        let prepared = crate::prepare_raw(&request, &opts).unwrap();
+        assert!(prepared.ok);
+        assert_eq!(prepared.resources.len(), 1);
+    }
+
+    #[test]
+    fn mendeley_inventory_failures_remain_http_errors() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut request = request_for_test(None, None);
+        request.route.provider = "mendeley".into();
+        request.route.locator = "https://data.mendeley.com/datasets/abc/1".into();
+        request.route.resources[0].selector.kind = "api_file_name".into();
+        let http = MockHttp::new(|_| MockResponse::status(403));
+        let result = retrieve_raw(&request, &options_for_test(&dir), &http).unwrap();
+        assert!(!result.ok);
+        let reason = result.resources[0].reason.as_deref().unwrap();
+        assert!(reason.starts_with("http: Mendeley"), "{reason}");
     }
 
     #[test]
@@ -1246,7 +1522,7 @@ mod tests {
             let status = retrieve_one(
                 dir.path(),
                 dir.path(),
-                &req.route,
+                || Ok((req.route.locator.clone(), req.route.resources[0].size)),
                 &req.route.resources[0],
                 &http,
                 8,

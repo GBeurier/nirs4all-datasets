@@ -150,8 +150,10 @@ projects together can exhaust global admission and receive 503; clients retry
 later. This is concurrent-transfer admission, not a request-rate quota.
 
 Downloads use independent admission (**4 global, 1 per project**) and a separate
-6-worker file-IO executor. The store verifies the record and anchored inode before
-headers, then the service reads and sends one 64 KiB chunk at a time. It does not
+6-worker file-IO executor. Each file request checks the project and record identity,
+membership of the requested digest, and the size and SHA-256 of that file's
+anchored inode before headers. Record lookup verifies the entire inventory.
+The service reads and sends one 64 KiB chunk at a time. It does not
 call the materializing `read_file()` API. While awaiting a slow socket, it holds
 neither an executor thread nor a whole-file buffer. A total **15-second send
 deadline** includes preparation time; deadline/disconnect/cancellation closes the
@@ -208,8 +210,10 @@ python -m nirs4all_datasets.project_service serve \
 The console entrypoint is `n4a-datasets-project serve` when the updated package is
 installed. Both paths call the same function. `--store` and `--credentials` are
 required; no repository-relative default is used. CLI binding is restricted to
-127.0.0.1, ::1, or localhost. `--body-timeout`, `--max-file-bytes`, and
-`--max-manifest-bytes` configure request limits. Proxy headers are disabled.
+127.0.0.1, ::1, or localhost. `--body-timeout` and `--max-manifest-bytes`
+configure request limits. `--max-file-bytes` caps each file (64 MiB by default)
+and `--max-submission-bytes` caps the sum of all file sizes (256 MiB by default).
+To admit a file above 256 MiB, increase both byte limits. Proxy headers are disabled.
 `--upload-limit`, `--project-upload-limit`, `--download-limit`, and
 `--project-download-limit` configure immediate admission; `--send-timeout`
 configures the download deadline. Transfer executors are shut down at ASGI

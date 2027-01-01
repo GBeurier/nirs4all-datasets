@@ -130,10 +130,13 @@ class NirsDataset:
         if path.is_file():
             text = path.read_text(encoding="utf-8")
             card: dict[str, Any] = json.loads(text)
-            card["qualification"], _ = _card_qualification(
-                path.resolve().parents[2], self.id, path, card, sha256_bytes(text.encode("utf-8")),
-                bundled=False, opened=self._descriptor,
-            )
+            # Standalone legacy sidecars carry no qualification evidence.
+            if "integrity" in card:
+                registry = self._dir.parent.parent if self._dir.parent.name == "datasets" else self._dir
+                card["qualification"], _ = _card_qualification(
+                    registry, self.id, path, card, sha256_bytes(text.encode("utf-8")),
+                    bundled=False, opened=self._descriptor,
+                )
             return public_card(card, self.tier)
 
         # An external copy can omit the catalog card. Only reuse a version-matched review.

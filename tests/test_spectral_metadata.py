@@ -12,7 +12,7 @@ import pytest
 from nirs4all_datasets.bootstrap import _build_sources, _v2_modality, build_descriptor_from_card
 from nirs4all_datasets.organize import organize
 from nirs4all_datasets.schema import Modality
-from nirs4all_datasets.spectroscopy import spectroscopy_family, wavelength_range_nm
+from nirs4all_datasets.spectroscopy import optical_bands, spectroscopy_family, wavelength_range_nm
 
 
 @pytest.mark.parametrize("native", ["um", "µm", "μm", "Wavelength (micrometers)", "Wavelength (micrometer)", "Wavelength (µm)", "wavelength_um"])
@@ -66,12 +66,20 @@ def test_raman_shift_and_absolute_wavenumber_have_different_meanings() -> None:
     assert spectroscopy_family([{**axis, "modality": "Raman"}]) == "Raman"
 
 
+@pytest.mark.parametrize("case", json.loads((Path(__file__).parent / "fixtures" / "optical-band-edges.json").read_text(encoding="utf-8")))
+def test_coverage_matches_the_catalog_edge_examples(case: dict[str, Any]) -> None:
+    source = case["source"]
+    expected = case["group"]
+    before = wavelength_range_nm(source)
+    assert optical_bands(source) == ({"NIR", "MIR"} if expected == "Mixed" else {expected})
+    assert spectroscopy_family([source]) == ("mixed" if expected == "Mixed" else expected)
+    assert wavelength_range_nm(source) == before
+
+
 def test_family_and_coverage_remain_distinct_for_instrument_edges() -> None:
     source = {"modality": "NIR", "axis_unit": "nm", "axis_min": 1350, "axis_max": 2550}
     assert spectroscopy_family([source]) == "NIR"
     # The same source's physical coverage crosses the declared 2500 nm boundary.
-    from nirs4all_datasets.spectroscopy import optical_bands
-
     assert optical_bands(source) == {"NIR", "MIR"}
 
 

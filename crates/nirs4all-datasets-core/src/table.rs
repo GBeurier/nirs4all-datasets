@@ -190,7 +190,33 @@ pub(crate) fn prepare_source(
             paths.push(provider_path(local, input, resource)?);
         }
     } else {
-        let request: crate::RetrieveRequest = serde_json::from_value(original_request(id)?)?;
+        let mut request: crate::RetrieveRequest = serde_json::from_value(original_request(id)?)?;
+        // A table can need only a subset of the publisher's inventory. Retain
+        // manifest IDs so the same files share cache entries with originals().
+        let required = resources
+            .iter()
+            .map(|r| r["name"].as_str().unwrap())
+            .collect::<std::collections::BTreeSet<_>>();
+        request.route.resources.retain(|file| {
+            file.file_name
+                .as_deref()
+                .is_some_and(|name| required.contains(name))
+        });
+        // An empty request would enumerate the entire provider.
+        if required.is_empty()
+            || request.route.resources.len() != required.len()
+            || request
+                .route
+                .resources
+                .iter()
+                .filter_map(|file| file.file_name.as_deref())
+                .collect::<std::collections::BTreeSet<_>>()
+                != required
+        {
+            return Err(Error::NotFetchable(format!(
+                "{id}: missing or ambiguous originals for {source_id}"
+            )));
+        }
         let result = crate::originals::request_files(&request, &options.retrieval, http)?;
         for resource in resources {
             let name = resource["name"].as_str().unwrap();
@@ -363,6 +389,40 @@ mod tests {
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::RetrieveRequest;
     const BUTTER: &str = "padua_butter_nir";
+
+    #[test]
+    fn online_table_only_requests_its_planned_files() {
+        for id in ["forest_floor", "river_ice"] {
+            let plan = resolve_browser_plan(id, "X1").unwrap();
+            let files = plan["resources"].as_array().unwrap();
+            let urls: Vec<_> = files
+                .iter()
+                .map(|file| file["url"].as_str().unwrap().to_string())
+                .collect();
+            assert!(
+                urls.len()
+                    < original_request(id).unwrap()["route"]["resources"]
+                        .as_array()
+                        .unwrap()
+                        .len()
+            );
+            let http = MockHttp::new(move |call| {
+                assert!(urls.contains(&call.url), "unplanned download {}", call.url);
+                // Deliberately fail verification after recording each URL.
+                MockResponse::ok(b"invalid fixture".to_vec())
+            });
+            let dir = tempfile::tempdir().unwrap();
+            let opts = TableOptions {
+                retrieval: RetrieveOptions {
+                    cache_dir: Some(dir.path().to_string_lossy().into_owned()),
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            assert!(prepare_source(id, "X1", &opts, &http).is_err());
+            assert_eq!(http.call_count(), files.len());
+        }
+    }
 
     #[test]
     fn stale_lock_is_rejected_before_acquisition() {
@@ -597,7 +657,7 @@ mod tests {
                 assert_eq!(req.route.resources.len(), 2);
             }
         }
-        assert_eq!(counts, (329, 251, 1092));
+        assert_eq!(counts, (329, 252, 1093));
     }
 
     #[test]

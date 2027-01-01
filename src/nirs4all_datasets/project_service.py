@@ -540,7 +540,8 @@ def main(argv: list[str] | None = None) -> None:
     serve.add_argument("--host", choices=("127.0.0.1", "::1", "localhost"), default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8046)
     serve.add_argument("--body-timeout", type=float, default=30.0)
-    serve.add_argument("--max-file-bytes", type=int, default=StoreLimits.max_file_bytes)
+    serve.add_argument("--max-file-bytes", type=int, default=StoreLimits.max_file_bytes, help="Maximum bytes per file, also bounded by --max-submission-bytes")
+    serve.add_argument("--max-submission-bytes", type=int, default=StoreLimits.max_submission_bytes, help="Maximum total bytes across all files in a submission")
     serve.add_argument("--max-manifest-bytes", type=int, default=StoreLimits.max_manifest_bytes)
     serve.add_argument("--upload-limit", type=int, default=TransferLimits.uploads)
     serve.add_argument("--project-upload-limit", type=int, default=TransferLimits.project_uploads)
@@ -556,7 +557,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if not 0 <= args.port <= 65535:
             raise ServiceConfigurationError("invalid port")
-        limits = StoreLimits(max_file_bytes=args.max_file_bytes, max_manifest_bytes=args.max_manifest_bytes)
+        limits = StoreLimits(max_file_bytes=args.max_file_bytes, max_submission_bytes=args.max_submission_bytes, max_manifest_bytes=args.max_manifest_bytes)
         transfers = TransferLimits(args.upload_limit, args.project_upload_limit, args.download_limit, args.project_download_limit, args.send_timeout,
                                    args.operation_limit, args.project_operation_limit, args.max_json_bytes, args.max_list_records, args.shutdown_timeout)
         app = create_app(store=args.store, credential_store=args.credentials, host=args.host, limits=limits, body_timeout=args.body_timeout, transfers=transfers)

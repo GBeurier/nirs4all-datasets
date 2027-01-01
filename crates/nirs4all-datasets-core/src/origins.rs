@@ -18,7 +18,7 @@ use std::collections::HashMap;
 
 use crate::error::{Error, Result};
 use crate::http::HttpClient;
-use crate::model::Resolved;
+use crate::model::{Origin, Resolved};
 
 /// Where and how to download one canonical file.
 #[derive(Clone)]
@@ -114,10 +114,11 @@ fn open_origin(
     resolved: &Resolved,
     http: &dyn HttpClient,
 ) -> Result<HashMap<String, FileLocation>> {
-    for origin in &resolved.origins {
-        if origin.access != "open" || origin.mode != "canonical" {
-            continue;
-        }
+    for origin in resolved
+        .origins
+        .iter()
+        .filter(|origin| is_open_canonical(origin))
+    {
         let by_name = match origin.kind.as_str() {
             "zenodo" => zenodo::list_files(http, &origin.locator),
             "figshare" => figshare::list_files(http, &origin.locator),
@@ -128,7 +129,12 @@ fn open_origin(
         let mut out = HashMap::with_capacity(resolved.files.len());
         let mut complete = true;
         for f in &resolved.files {
-            match by_name.get(&f.name) {
+            let url = if origin.kind == "dataverse" {
+                dataverse::file_url(&by_name, &f.directory_label, &f.name)
+            } else {
+                by_name.get(&f.name)
+            };
+            match url {
                 Some(url) => {
                     out.insert(
                         f.relpath.clone(),
@@ -151,6 +157,34 @@ fn open_origin(
     Err(Error::NotFetchable(
         "no OPEN canonical origin (Zenodo / figshare / Dataverse) exposes all of this dataset's canonical files".into(),
     ))
+}
+
+pub(crate) fn has_canonical_location(resolved: &Resolved) -> bool {
+    resolved.doi.is_some() || resolved.origins.iter().any(is_open_canonical)
+}
+
+fn is_open_canonical(origin: &Origin) -> bool {
+    origin.access == "open"
+        && origin.mode == "canonical"
+        && matches!(origin.kind.as_str(), "zenodo" | "figshare" | "dataverse")
+}
+
+// The provider's listing order must never decide which file a path names.
+fn insert_file(files: &mut HashMap<String, String>, path: String, url: String) -> Result<()> {
+    use std::collections::hash_map::Entry;
+    match files.entry(path) {
+        Entry::Vacant(slot) => {
+            slot.insert(url);
+        }
+        Entry::Occupied(slot) if slot.get() != &url => {
+            return Err(Error::NotFetchable(format!(
+                "Ambiguous provider file path {:?}",
+                slot.key()
+            )));
+        }
+        Entry::Occupied(_) => {}
+    }
+    Ok(())
 }
 
 /// `scheme://host` of a URL (drops the path), e.g. for deriving a Dataverse instance.
@@ -275,15 +309,41 @@ pub mod dataverse {
         Ok(out)
     }
 
-    /// Resolve an open Dataverse DOI to `{filename -> access url}` by deriving the
+    pub(crate) fn file_url<'a>(
+        files: &'a HashMap<String, String>,
+        directory: &str,
+        name: &str,
+    ) -> Option<&'a String> {
+        if !directory.is_empty() {
+            if let Some(url) = files.get(&format!("{directory}/{name}")) {
+                return Some(url);
+            }
+        }
+        // A basename-only contract still works for an unambiguous file.
+        files.get(name).or_else(|| {
+            let mut matching = files
+                .iter()
+                .filter(|(path, _)| path.rsplit('/').next() == Some(name));
+            let (_, url) = matching.next()?;
+            matching.next().is_none().then_some(url)
+        })
+    }
+
+    /// Resolve an open Dataverse DOI to `{relative path -> access url}` by deriving the
     /// instance from doi.org and listing its latest published version.
     pub fn list_files_by_doi(http: &dyn HttpClient, doi: &str) -> Result<HashMap<String, String>> {
         let instance = instance_from_doi(http, doi)?;
         let files = list_version_files(http, &instance, doi, ":latest-published", None)?;
-        Ok(files
-            .into_iter()
-            .map(|f| (f.filename, access_url(&instance, f.file_id)))
-            .collect())
+        let mut paths = HashMap::new();
+        for file in files {
+            let path = if file.directory_label.is_empty() {
+                file.filename
+            } else {
+                format!("{}/{}", file.directory_label, file.filename)
+            };
+            super::insert_file(&mut paths, path, access_url(&instance, file.file_id))?;
+        }
+        Ok(paths)
     }
 
     /// Follow `https://doi.org/<doi>` without following the redirect and take the
@@ -361,7 +421,7 @@ pub mod zenodo {
                 .and_then(|l| l.get("self"))
                 .and_then(serde_json::Value::as_str);
             if let (Some(k), Some(u)) = (key, url) {
-                out.insert(k.to_string(), u.to_string());
+                super::insert_file(&mut out, k.to_string(), u.to_string())?;
             }
         }
         Ok(out)
@@ -384,37 +444,48 @@ pub mod figshare {
         pub url: String,
     }
 
+    fn article(locator: &str) -> Option<(&str, Option<&str>)> {
+        let clean = locator
+            .trim()
+            .split(['?', '#'])
+            .next()?
+            .trim_end_matches('/');
+        let (_, tail) = clean.rsplit_once("figshare.")?;
+        let (id, version) = match tail.split_once(".v") {
+            Some((id, version))
+                if !version.is_empty() && version.bytes().all(|b| b.is_ascii_digit()) =>
+            {
+                (id, Some(version))
+            }
+            Some(_) => return None,
+            None => (tail, None),
+        };
+        (!id.is_empty() && id.bytes().all(|b| b.is_ascii_digit())).then_some((id, version))
+    }
+
     /// The figshare article id from a `10.6084/m9.figshare.<id>[.v<n>]` DOI/locator.
     pub fn article_id(locator: &str) -> Option<String> {
-        let l = locator.trim();
-        let i = l.rfind("figshare.")?;
-        let tail = &l[i + "figshare.".len()..];
-        let id = tail.split(['.', '/']).next()?; // drop a ".v2" version suffix
-        if !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()) {
-            Some(id.to_string())
-        } else {
-            None
-        }
+        article(locator).map(|(id, _)| id.to_owned())
     }
 
     /// Resolve a figshare DOI to `{filename -> download url}`.
     pub fn list_files(http: &dyn HttpClient, locator: &str) -> Result<HashMap<String, String>> {
-        Ok(list_file_records(http, locator)?
-            .into_iter()
-            .map(|f| (f.name, f.url))
-            .collect())
+        let mut files = HashMap::new();
+        for file in list_file_records(http, locator)? {
+            super::insert_file(&mut files, file.name, file.url)?;
+        }
+        Ok(files)
     }
 
     /// Resolve a figshare DOI to detailed article files.
     pub fn list_file_records(http: &dyn HttpClient, locator: &str) -> Result<Vec<FigshareFile>> {
-        let id = article_id(locator)
+        let (id, version) = article(locator)
             .ok_or_else(|| Error::NotFetchable(format!("not a figshare DOI: {locator:?}")))?;
-        let resp = http.get(
-            &format!("https://api.figshare.com/v2/articles/{id}"),
-            &[],
-            true,
-            None,
-        )?;
+        let mut url = format!("https://api.figshare.com/v2/articles/{id}");
+        if let Some(version) = version {
+            url.push_str(&format!("/versions/{version}"));
+        }
+        let resp = http.get(&url, &[], true, None)?;
         if !resp.is_success() {
             return Err(Error::Http(format!(
                 "figshare article: HTTP {}",
@@ -513,12 +584,12 @@ pub mod ckan {
             .and_then(serde_json::Value::as_array)
             .ok_or_else(|| Error::Http("CKAN: no result.resources[]".into()))?;
         let mut out = HashMap::new();
-        for (i, r) in resources.iter().enumerate() {
+        for r in resources {
             let url = match r.get("url").and_then(serde_json::Value::as_str) {
                 Some(u) if !u.trim().is_empty() => u.trim(),
                 _ => continue,
             };
-            // Prefer the resource `name`; fall back to the URL basename; then a positional key.
+            // Use a stable identifier when both name and URL basename are absent.
             let key = r
                 .get("name")
                 .and_then(serde_json::Value::as_str)
@@ -532,8 +603,10 @@ pub mod ckan {
                         .map(str::to_string)
                         .filter(|s| !s.is_empty())
                 })
-                .unwrap_or_else(|| format!("resource_{:03}", i + 1));
-            out.entry(key).or_insert_with(|| url.to_string());
+                .unwrap_or_else(|| {
+                    crate::retrieve::path_resource_id(r["id"].as_str().unwrap_or(url))
+                });
+            super::insert_file(&mut out, key, url.to_string())?;
         }
         if out.is_empty() {
             return Err(Error::Http(
@@ -567,6 +640,32 @@ mod tests {
             Some("987654")
         );
         assert_eq!(figshare::article_id("not-a-doi"), None);
+    }
+
+    #[test]
+    fn figshare_version_is_preserved_in_article_requests() {
+        use crate::http::testing::{MockHttp, MockResponse};
+        let http = MockHttp::new(|call| match call.url.as_str() {
+            "https://api.figshare.com/v2/articles/123/versions/3" => MockResponse::ok(
+                br#"{"files":[{"id":42,"name":"x.csv","download_url":"https://example.test/42"}]}"#,
+            ),
+            "https://api.figshare.com/v2/articles/123" => MockResponse::ok(
+                br#"{"files":[{"id":57,"name":"x.csv","download_url":"https://example.test/57"}]}"#,
+            ),
+            other => panic!("unexpected URL {other}"),
+        });
+        for (doi, id) in [
+            ("10.6084/m9.figshare.123.v3", 42),
+            ("10.6084/m9.figshare.123", 57),
+        ] {
+            assert_eq!(figshare::list_file_records(&http, doi).unwrap()[0].id, id);
+            assert_eq!(
+                figshare::list_files(&http, doi).unwrap()["x.csv"],
+                format!("https://example.test/{id}")
+            );
+        }
+        assert!(figshare::list_files(&http, "10.6084/m9.figshare.123.vbad").is_err());
+        assert_eq!(http.call_count(), 4);
     }
 
     #[test]
@@ -639,6 +738,20 @@ mod tests {
             None
         );
         assert_eq!(ckan::package_show_url("not-a-url"), None);
+    }
+
+    #[test]
+    fn conflicting_provider_paths_are_never_resolved_by_listing_order() {
+        let http = crate::http::testing::MockHttp::new(|_| {
+            crate::http::testing::MockResponse::ok(
+                br#"{"files":[
+                {"key":"data.csv","links":{"self":"https://example.test/1"}},
+                {"key":"data.csv","links":{"self":"https://example.test/2"}}
+            ]}"#,
+            )
+        });
+        let error = zenodo::list_files(&http, "10.5281/zenodo.123").unwrap_err();
+        assert!(error.to_string().contains("Ambiguous provider file path"));
     }
 
     #[test]

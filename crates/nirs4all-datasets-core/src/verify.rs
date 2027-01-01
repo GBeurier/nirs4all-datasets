@@ -7,7 +7,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::cache::safe_join;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::hash::sha256_hex_file;
 use crate::model::Resolved;
 
@@ -34,7 +34,13 @@ pub struct VerifyResult {
 }
 
 /// Re-check every canonical file under `dir` against the resolved contract's hashes.
+/// Returns [`Error::NotFetchable`] when the contract has no canonical files.
 pub fn verify_cached(resolved: &Resolved, dir: &Path) -> Result<VerifyResult> {
+    if resolved.files.is_empty() {
+        return Err(Error::NotFetchable(
+            "the index records no canonical files for this dataset".into(),
+        ));
+    }
     let mut files = Vec::with_capacity(resolved.files.len());
     let mut all_ok = true;
     for f in &resolved.files {
@@ -86,6 +92,15 @@ mod tests {
             retrieval: serde_json::Value::Null,
             descriptor: serde_json::Value::Null,
         }
+    }
+
+    #[test]
+    fn refuses_an_empty_canonical_contract() {
+        let parent = tempfile::tempdir().unwrap();
+        let mut contract = resolved(b"good-bytes");
+        contract.files.clear();
+        let error = verify_cached(&contract, &parent.path().join("absent")).unwrap_err();
+        assert!(matches!(error, Error::NotFetchable(_)));
     }
 
     #[test]

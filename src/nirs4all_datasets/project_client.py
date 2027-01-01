@@ -16,6 +16,7 @@ import shutil
 import ssl
 import stat
 import tempfile
+import time
 import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
@@ -251,17 +252,27 @@ class ProjectClient:
         request = Request(self.service_base_url + route, data=data, method=method, headers={
             "Authorization": "Bearer " + self._token, "Accept-Encoding": "identity", "Content-Type": "application/json",
         })
+        # A busy file endpoint has not sent any payload yet. Keep completed
+        # files staged and retry only this pinned GET within one send deadline.
+        remaining = 15 if method == "GET" and "/files/" in route else 0
         try:
-            with self._opener.open(request, timeout=self.timeout) as response:
+            while True:
+                try:
+                    response = self._opener.open(request, timeout=self.timeout)
+                    break
+                except HTTPError as exc:
+                    exc.close()
+                    wait = exc.headers.get("Retry-After", "") if exc.headers else ""
+                    if exc.code != 503 or not re.fullmatch(r"[0-9]{1,2}", wait) or int(wait) > remaining or remaining == 0:
+                        raise ProjectClientError("request_refused", exc.code) from None
+                    remaining -= max(1, int(wait))
+                    time.sleep(int(wait))
+            with response:
                 if response.status != 200:
                     raise ProjectClientError("request_refused", response.status)
                 if response.headers.get("Content-Encoding", "identity") != "identity":
                     raise ProjectClientError("invalid_response")
                 yield response
-        except HTTPError as exc:
-            status = exc.code
-            exc.close()
-            raise ProjectClientError("request_refused", status) from None
         except (URLError, OSError, http.client.HTTPException):
             raise ProjectClientError("transport_failure") from None
 

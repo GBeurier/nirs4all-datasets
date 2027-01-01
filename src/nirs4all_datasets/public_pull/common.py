@@ -184,10 +184,11 @@ class PullContext:
                 out.append(item)
             return out
         if provider == "figshare":
-            match = re.search(r"(?:figshare[./]|articles/)(\d+)", locator)
+            match = re.search(r"(?:figshare[./]|articles/)(\d+)(?:(?:\.v|/versions/|/)([1-9]\d*))?/?(?:[?#].*)?$", locator, re.IGNORECASE)
             if match is None:
                 raise ValueError(f"invalid Figshare article: {locator}")
-            data = self.get_json(f"https://api.figshare.com/v2/articles/{match[1]}")
+            version = f"/versions/{match[2]}" if match[2] else ""
+            data = self.get_json(f"https://api.figshare.com/v2/articles/{match[1]}{version}")
             return [{"name": f["name"], "url": f["download_url"], "size": f.get("size")} for f in data.get("files", [])]
         if provider == "dryad":
             doi = re.search(r"10\.5061/[^\s?#]+", locator)

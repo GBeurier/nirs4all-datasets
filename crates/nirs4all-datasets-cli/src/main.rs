@@ -208,8 +208,9 @@ fn plan_source(id: &str, source: Option<String>) -> Result<String, String> {
     .ok_or_else(|| "Missing source".to_owned())
 }
 
-fn run() -> Result<String, String> {
-    match Cli::parse().command {
+fn run() -> Result<(String, ExitCode), String> {
+    let mut exit_code = ExitCode::SUCCESS;
+    let output = match Cli::parse().command {
         Command::Catalog => Ok(browser_catalog().to_string()),
         Command::Info { id } => selection::info(&id)
             .map(|value| format!("{value:#}"))
@@ -348,6 +349,9 @@ fn run() -> Result<String, String> {
             let index = load_index(&index)?;
             let resolved: Resolved = resolve(&index, &id).map_err(|e| e.to_string())?;
             let report = verify_cached(&resolved, &dir).map_err(|e| e.to_string())?;
+            if !report.ok {
+                exit_code = ExitCode::FAILURE;
+            }
             serde_json::to_string_pretty(&report).map_err(|e| e.to_string())
         }
         Command::PrepareRaw {
@@ -365,9 +369,13 @@ fn run() -> Result<String, String> {
             };
             let result =
                 prepare_raw(&request, &PrepareOptions { cache_dir }).map_err(|e| e.to_string())?;
+            if !result.ok {
+                exit_code = ExitCode::FAILURE;
+            }
             serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
         }
-    }
+    }?;
+    Ok((output, exit_code))
 }
 
 fn select_route(resolved: &Resolved, route_id: Option<&str>) -> Result<RetrievalRoute, String> {
@@ -405,9 +413,9 @@ fn select_route(resolved: &Resolved, route_id: Option<&str>) -> Result<Retrieval
 
 fn main() -> ExitCode {
     match run() {
-        Ok(out) => {
+        Ok((out, exit_code)) => {
             println!("{out}");
-            ExitCode::SUCCESS
+            exit_code
         }
         Err(e) => {
             eprintln!("n4ds: {e}");

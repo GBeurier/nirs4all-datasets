@@ -45,7 +45,10 @@ def resolve(index: dict[str, Any] | str, dataset_id: str) -> dict[str, Any]:
 
 
 def fetch(resolved: dict[str, Any] | str, opts: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Download + SHA-256-verify a resolved dataset into the cache.
+    """Reuse a verified canonical cache or fetch from a hosted canonical route.
+
+    The shipped index has no hosted canonical route. Public original-source
+    workflows use the separate retrieval and preparation APIs.
 
     ``opts`` accepts ``{cache_dir?, token?, instance?, timeout_secs?}``. Returns
     ``{dir, files:[{name, relpath, path, status}]}`` (``status`` is ``cached`` or

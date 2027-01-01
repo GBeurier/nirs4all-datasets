@@ -34,6 +34,10 @@ def _opts(
     return out
 
 
+def _open_raw(route: dict[str, Any]) -> bool:
+    return route.get("method") == "raw_retrieve" and route.get("access", "open") == "open" and bool(route.get("automated_download_allowed", True))
+
+
 def _select_route(retrieval: dict[str, Any], route_id: str | None) -> dict[str, Any] | None:
     routes = [cast(dict[str, Any], route) for route in retrieval.get("routes") or [] if isinstance(route, dict)]
     if route_id is not None:
@@ -42,7 +46,7 @@ def _select_route(retrieval: dict[str, Any], route_id: str | None) -> dict[str, 
                 return route
         raise KeyError(f"retrieval route {route_id!r} is not available.")
     for route in sorted(routes, key=lambda r: int(r.get("priority", 100))):
-        if route.get("method") == "raw_retrieve" and route.get("access", "open") == "open" and route.get("automated_download_allowed", True):
+        if _open_raw(route):
             return route
     return None
 
@@ -70,7 +74,8 @@ def retrieve(
 
     The return value always includes ``dataset_id`` and ``kind`` (``"raw"`` or
     ``"canonical"``). Raw results are downloaded resources plus optional
-    ``preparation`` artifacts; they are not a canonical :class:`NirsDataset`.
+    ``preparation`` artifacts. ``unselected_routes`` lists other open raw
+    alternatives by route ID, provider and locator.
     """
     from nirs4all_datasets import _acquire
     from nirs4all_datasets.access import access_guidance
@@ -87,6 +92,15 @@ def retrieve(
     else:
         dataset_id = resolve_study(dataset_id, root)
         resolved = _acquire.resolve(load_index(root), dataset_id)
+    retrieval = resolved.get("retrieval") or {}
+
+    def unselected_routes(selected: str) -> list[dict[str, Any]]:
+        return [
+            {key: candidate.get(key) for key in ("id", "provider", "locator")}
+            for candidate in retrieval.get("routes") or []
+            if isinstance(candidate, dict) and candidate.get("id") != selected and _open_raw(candidate)
+        ]
+
     if resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):
         from nirs4all_datasets.public_pull import available, originals, pull
         from nirs4all_datasets.schema import DatasetDescriptor
@@ -96,13 +110,12 @@ def retrieve(
             if not prepare:
                 paths = originals(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
                 return {"dataset_id": dataset_id, "kind": "raw", "ok": True, "verified": False, "retrieval_status": resolved["retrieval"]["status"],
-                        "resources": [{"path": str(path), "bytes": path.stat().st_size} for path in paths]}
+                        "unselected_routes": unselected_routes("public_origin_recipe"), "resources": [{"path": str(path), "bytes": path.stat().st_size} for path in paths]}
             directory, _ = pull(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes)
             origin = json.loads((directory / "origin-pull.json").read_text(encoding="utf-8"))
             return {"dataset_id": dataset_id, "kind": "raw", "ok": True, "verified": False, "dir": str(directory), "retrieval_status": "raw_reproducible",
-                    "resources": origin["downloads"], "preparation": {"status": "assembled", "engine": "public_origin_recipe", "canonical_dir": str(directory / "canonical"),
+                    "unselected_routes": unselected_routes("public_origin_recipe"), "resources": origin["downloads"], "preparation": {"status": "assembled", "engine": "public_origin_recipe", "canonical_dir": str(directory / "canonical"),
                                                                   "representation": origin["representation"], "warnings": origin["conversion_warnings"]}}
-    retrieval = resolved.get("retrieval") or {}
     route = _select_route(retrieval, route_id)
     publications = (resolved.get("descriptor") or {}).get("publications") or []
     if route is not None and route.get("method") != "canonical_fetch":
@@ -118,7 +131,7 @@ def retrieve(
             request,
             _opts(cache_dir=cache_dir, timeout_secs=timeout_secs, max_total_bytes=max_total_bytes),
         )
-        out = {"dataset_id": dataset_id, "kind": "raw", "retrieval_status": retrieval.get("status"), **result}
+        out = {"dataset_id": dataset_id, "kind": "raw", "retrieval_status": retrieval.get("status"), "unselected_routes": unselected_routes(route["id"]), **result}
         if prepare and result.get("ok"):
             out["preparation"] = _acquire.prepare_raw(request, _opts(cache_dir=cache_dir, timeout_secs=None))
         return out
