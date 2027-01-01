@@ -354,7 +354,7 @@ class Variable(BaseModel):
     type: VarType = VarType.NUMERIC
     unit: str | None = None
     classes: list[str] | None = None  # ordered class names for a categorical variable
-    semantic_role: str | None = Field(default=None, pattern=r"^(experimental_context|measured_trait|identifier|acquisition_index|provenance|governance|derived)$")
+    semantic_role: str | None = Field(default=None, pattern=r"^(experimental_context|measured_trait|identifier|acquisition_index|provenance|governance|derived|target_copy)$")
     original_name: str | None = None
     equivalent_to: str | None = None
     derived_from: list[str] = Field(default_factory=list)

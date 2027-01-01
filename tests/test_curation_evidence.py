@@ -84,7 +84,7 @@ def test_consumer_views_retain_scientific_api_reference_and_exclude_target_copie
     view = consumer_views(frame, descriptor)
     assert list(view["Y"]) == ["sample_id", "api_reference_percent_w_w"]
     assert list(view["M"]) == ["sample_id", "temperature"]
-    assert list(view["passport"]) == ["sample_id", "license"]
+    assert list(view["passport"]) == ["sample_id", "license", "raw_label", "api_concentration_design_percent", "encoded"]
     assert frame.equals(view["original"])
 
 

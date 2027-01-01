@@ -129,3 +129,14 @@ def test_anonymize_card_redacts_alignment_identity() -> None:
     assert "secret" not in json.dumps(anon).lower()
     assert anon["alignment"]["identity"]["status"] == "available" and anon["alignment"]["identity"]["n_samples"] == 4
     assert anon["alignment"]["n_samples"] == 4 and card == snapshot  # the input card is not mutated
+
+
+def test_missing_or_reordered_columns_keep_descriptor_slots(canonical_dataset: Any) -> None:
+    _, descriptor = canonical_dataset("corn", blocks=("X1",), sample_of={"o1": "s1", "o2": "s2"})
+    frame = pd.DataFrame({"variety": ["a", "b"], "Moisture": [1.0, 3.0]})
+    masked, _ = anonymize_variables(frame, descriptor)
+    assert list(masked.columns) == ["var_002", "var_001"]
+    partial, _ = anonymize_variables(frame[["variety"]], descriptor)
+    card = anonymize_card({"variables": [{"name": "variety"}]}, descriptor=descriptor)
+    assert list(partial.columns) == [card["variables"][0]["name"]] == ["var_002"]
+    assert anonymize_card(card)["variables"] == card["variables"]

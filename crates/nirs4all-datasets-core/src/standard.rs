@@ -346,7 +346,7 @@ pub(crate) fn excluded_metadata(descriptor: &Value) -> HashSet<&str> {
     let vars = descriptor["variables"].as_array().unwrap();
     let mut excluded = vars
         .iter()
-        .filter(|v| v["role"] == "target")
+        .filter(|v| v["role"] == "target" || v["semantic_role"] == "target_copy")
         .filter_map(|v| v["name"].as_str())
         .collect::<HashSet<_>>();
     loop {
@@ -377,10 +377,7 @@ pub(crate) fn excluded_metadata(descriptor: &Value) -> HashSet<&str> {
         }
     }
     for v in vars {
-        if matches!(
-            v["semantic_role"].as_str(),
-            Some("derived" | "provenance" | "target_copy")
-        ) {
+        if matches!(v["semantic_role"].as_str(), Some("derived" | "provenance")) {
             excluded.extend(v["name"].as_str());
             excluded.extend(v["original_name"].as_str());
         }
@@ -952,6 +949,136 @@ mod tests {
                     row.get(names.iter().position(|n| n == name).unwrap()),
                     Some(value)
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn declared_copy_excludes_its_descendants_without_claiming_an_equivalence() {
+        let descriptor = json!({"variables":[
+            {"name":"temperature","role":"target","derived_from":["condition"]},
+            {"name":"encoded","role":"metadata","derived_from":["condition"]},
+            {"name":"condition","role":"metadata","semantic_role":"target_copy"},
+            {"name":"site","role":"metadata"}
+        ]});
+        assert_eq!(
+            excluded_metadata(&descriptor),
+            HashSet::from(["temperature", "condition", "encoded"])
+        );
+    }
+
+    #[test]
+    fn embedded_response_encodings_remain_in_csv_with_ignore_role() {
+        let mut cases: Vec<(&str, &[&str])> = vec![
+            ("blend_transfer", &["reported_class"]),
+            ("powder_blend", &["label"]),
+            ("mango_dmc_f750", &["legacy_DM"]),
+            (
+                "dryad_sea_cucumber_representative_nir_manual",
+                &["class_label"],
+            ),
+            ("snow_field", &["TargetType"]),
+            ("ice_ir_series", &["condition_label"]),
+            (
+                "chilli_sudan_iv_atr",
+                &[
+                    "native_label",
+                    "dose_code",
+                    "reading",
+                    "source_suffix",
+                    "variety_number",
+                ],
+            ),
+            ("minced_chicken_quality_nir", &["ratio", "chroma", "hue"]),
+            (
+                "nirpy_honey_adulteration_nir_aquagram",
+                &[
+                    "source_percent_value",
+                    "source_percent_substance",
+                    "source_sample_id",
+                    "adulterant_name",
+                    "honey_percent_inferred",
+                    "adulteration_percent_operator",
+                ],
+            ),
+            (
+                "leaf_sample_category_fresh_dry_ecosis",
+                &[
+                    "Sample category",
+                    "class_label",
+                    "raw_label",
+                    "reference_value",
+                    "class_index",
+                ],
+            ),
+            ("apple_pesticide_spikes_atr", &["level_code"]),
+            ("lightning_raman", &["mineral_code"]),
+            (
+                "ecostress_vegetation_tir_1737points_342rows",
+                &[
+                    "source_name",
+                    "source_material_name",
+                    "source_class",
+                    "species",
+                    "material_type",
+                ],
+            ),
+        ];
+        let series = crate::browser::local_editions()
+            .as_object()
+            .unwrap()
+            .keys()
+            .filter(|id| id.starts_with("timeseries_"));
+        for id in series {
+            cases.push((id, &["raw_label", "reference_value", "class_index"]));
+        }
+        let plan = json!({"source":{"signal_type":"auto","axis_unit":"nm"},"identity":{"sample_status":"unavailable"}});
+        for (id, fields) in cases {
+            let descriptor = crate::browser::local_descriptor(id)
+                .unwrap_or_else(|| &metadata()["datasets"][id]["descriptor"]);
+            let targets = descriptor["variables"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|v| v["role"] == "target")
+                .map(|v| v["name"].as_str().unwrap())
+                .collect::<Vec<_>>();
+            let m = format!(
+                "observation_id;lab;{}\n001;a{}\n",
+                fields.join(";"),
+                ";0007".repeat(fields.len())
+            );
+            let y = format!(
+                "observation_id;{}\n001{}\n",
+                targets.join(";"),
+                ";1".repeat(targets.len())
+            );
+            let files = [
+                file("X.csv", "observation_id;500\n001;0.1\n"),
+                file("M.csv", &m),
+                file("Y.csv", &y),
+            ];
+            let result = project_with_contract(id, "X", &files, json!({}), descriptor, &plan)
+                .unwrap_or_else(|error| panic!("{id}: {error}"));
+            let columns = &result.spec["sources"][0]["columns"];
+            assert_eq!(columns[1]["select"], json!(targets), "{id}");
+            assert_eq!(
+                columns[2]["select"],
+                json!(["observation_id", "sample_id", "lab"]),
+                "{id}"
+            );
+            assert_eq!(columns[3], json!({"role":"ignore","select":fields}), "{id}");
+            assert_eq!(
+                result.provenance["excluded_metadata"],
+                json!(fields),
+                "{id}"
+            );
+            let mut reader = csv::Reader::from_reader(result.files[0].bytes.as_slice());
+            let names = reader.headers().unwrap().clone();
+            let row = reader.records().next().unwrap().unwrap();
+            for &field in fields {
+                let index = names.iter().position(|name| name == field).unwrap();
+                assert_eq!(&row[index], "0007", "{id}/{field}");
             }
         }
     }

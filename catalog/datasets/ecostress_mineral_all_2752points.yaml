@@ -117,12 +117,16 @@ variables:
 - name: source_name
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: material_name
 - name: source_type
   role: metadata
   type: categorical
 - name: source_class
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: class_label
 - name: source_subclass
   role: metadata
   type: categorical
@@ -135,6 +139,7 @@ variables:
 - name: source_owner
   role: metadata
   type: categorical
+  semantic_role: target_copy
 - name: source_wavelength_range
   role: metadata
   type: categorical
@@ -177,6 +182,8 @@ variables:
 - name: source_material_name
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: material_name
 - name: source_sample_type
   role: metadata
   type: categorical
@@ -255,7 +262,7 @@ reproducibility:
   official_urls_checked: 'True'
   limitations: '[''rights need manual review before public redistribution'']'
 generation:
-  managed: true
+  managed: false
   generator: bootstrap-v2
   generator_version: '2'
   source_relpath: v2.0/ecostress_mineral_all_2752points

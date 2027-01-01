@@ -67,3 +67,16 @@ retains an unknown physical sample count. Neither card had a metadata hash.
 An edition review covers the sample count only. Target statistics, identity
 verification, access rights and historical qualification results require
 their own evidence.
+
+## Reading a card
+
+`nirs4all_datasets.card(id)` and `n4a-datasets card <id>` include
+`qualification.status` on spectral cards. A `current` card matches the selected
+descriptor. A `reviewed_historical` card carries the original qualification
+hashes and an `edition` binding to the reviewed descriptor, card, manifest and
+sample count. Its statistics still describe the earlier edition.
+
+The API keeps the card content when the status is `stale` or `unverified`.
+`stale` indicates a failed freshness or edition check. `unverified` indicates
+that the descriptor or an applicable bundled catalog row is unavailable.
+Only a verified `reviewed_historical` card includes an `edition` binding.

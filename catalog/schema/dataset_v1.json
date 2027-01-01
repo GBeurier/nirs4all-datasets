@@ -1553,13 +1553,88 @@
           "default": null,
           "title": "Classes"
         },
+        "decimal_separator": {
+          "default": ",",
+          "title": "Decimal Separator",
+          "type": "string"
+        },
+        "derived_from": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Derived From",
+          "type": "array"
+        },
+        "equivalent_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equivalent To"
+        },
+        "missing_values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Values",
+          "type": "array"
+        },
         "name": {
           "title": "Name",
           "type": "string"
         },
+        "numeric_sentinels": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Numeric Sentinels",
+          "type": "array"
+        },
+        "original_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Name"
+        },
         "role": {
           "$ref": "#/$defs/VariableRole",
           "default": "metadata"
+        },
+        "semantic_role": {
+          "anyOf": [
+            {
+              "pattern": "^(experimental_context|measured_trait|identifier|acquisition_index|provenance|governance|derived|target_copy)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Semantic Role"
+        },
+        "thousands_separator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thousands Separator"
         },
         "type": {
           "$ref": "#/$defs/VarType",

@@ -262,7 +262,7 @@ def list(root: str | Path = ".", **filters: Any) -> Sequence[dict[str, Any]]:
 
 
 def card(name: str, root: str | Path = ".") -> dict[str, Any] | None:
-    """Return a dataset's generated identity card (dict), or ``None`` if absent."""
+    """Return the identity card and its qualification status, or ``None`` if absent."""
     from nirs4all_datasets.catalog import get_card
 
     return get_card(root, name)

@@ -339,7 +339,7 @@ def passport_cmd(
 
 @app.command()
 def card(dataset_id: str, root: Path = typer.Option(Path("."), help="Registry root.")) -> None:
-    """Print a dataset's identity card (JSON)."""
+    """Print a dataset's identity card and qualification status (JSON)."""
     from nirs4all_datasets.catalog import get_card
 
     data = get_card(root, dataset_id)

@@ -21,9 +21,9 @@ from typing import Any, cast
 import numpy as np
 import pandas as pd
 
-from nirs4all_datasets.schema import DatasetDescriptor, Variable, VarType
+from nirs4all_datasets.schema import DatasetDescriptor, Variable, VariableRole, VarType
 
-CURATION_VERSION = "1.1"
+CURATION_VERSION = "1.2"
 _OBS = "observation_id"
 _SAMPLE = "sample_id"
 _IDS = {"sample_id", "id_sample", "sampleid", "observation_id", "dataset_id"}
@@ -81,6 +81,12 @@ def _declared_dependencies(variables: Iterable[Variable]) -> dict[str, set[str]]
         if variable.equivalent_to:
             dependencies.setdefault(resolve(variable.equivalent_to), set()).add(variable.name)
     return dependencies
+
+
+def _response_fields(descriptor: DatasetDescriptor, selected: Iterable[str] = ()) -> set[str]:
+    """Include every declared response and copy, even when selecting a different task."""
+    roots = {v.name for v in descriptor.variables if v.role is VariableRole.TARGET or v.semantic_role == "target_copy"}
+    return _target_dependents(_declared_dependencies(descriptor.variables), roots.union(selected))
 
 
 @lru_cache(maxsize=1)
@@ -157,6 +163,8 @@ def variable_stats(values: pd.Series, *, numeric: bool) -> dict[str, Any]:
 
 
 def _semantic_role(name: str, source_role: str, declared: dict[str, Any]) -> str:
+    if declared.get("semantic_role") in {"target_copy", "derived", "derived_auxiliary"}:
+        return str(declared["semantic_role"])
     normalized = canonical_name(name)
     if normalized in _IDS or normalized in _GROUPING:
         return "identifier"
@@ -307,7 +315,20 @@ class CuratedTables:
     warnings: list[str] = field(default_factory=list)
 
 
-def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame | None = None, *, soilsite: Path | None = None, numeric_names: set[str] | None = None, categorical_names: set[str] | None = None, missing_rules: dict[str, dict[str, Any]] | None = None, source_fields: dict[str, dict[str, Any]] | None = None, declared_dependencies: dict[str, set[str]] | None = None, declared_targets: set[str] | None = None) -> CuratedTables:
+def curate_tables(
+    dataset_id: str,
+    metadata: pd.DataFrame,
+    targets: pd.DataFrame | None = None,
+    *,
+    soilsite: Path | None = None,
+    numeric_names: set[str] | None = None,
+    categorical_names: set[str] | None = None,
+    missing_rules: dict[str, dict[str, Any]] | None = None,
+    source_fields: dict[str, dict[str, Any]] | None = None,
+    declared_dependencies: dict[str, set[str]] | None = None,
+    declared_targets: set[str] | None = None,
+    declared_copies: set[str] | None = None,
+) -> CuratedTables:
     """Build curated M/Y at observation grain; raw inputs are never edited or aggregated.
 
     ``missing_rules`` is keyed by ``M:<original_name>`` / ``Y:<original_name>``.
@@ -315,8 +336,9 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
     aliases, conflicts and exclusions are written into the mapping report.
     ``declared_dependencies`` adds declared derivations of variables that have no
     source column, so a chain through an absent intermediate still reaches the target.
-    ``declared_targets`` names descriptor targets stored outside Y: they stay where
-    the source put them, but what is derived from them is excluded like any target copy.
+    ``declared_targets`` names descriptor targets, including those stored in M.
+    The declared role controls routing independently of the scientific label.
+    ``declared_copies`` seeds exclusions even for copies absent from the source.
     """
     metadata = metadata.copy().reset_index(drop=True)
     targets = targets.copy().reset_index(drop=True) if targets is not None else pd.DataFrame(columns=[_OBS])
@@ -341,18 +363,33 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
     categorical_names = categorical_names or set()
     missing_rules = missing_rules or {}
     source_fields = source_fields or {}
-    target_identities = {canonical_name(name) for name in targets.columns if name != _OBS}
+    declared_targets = declared_targets or set()
+    target_identities = {canonical_name(name) for name in declared_targets | (declared_copies or set())}
     dependencies: dict[str, set[str]] = {name: set(parents) for name, parents in (declared_dependencies or {}).items()}
     alias_names: dict[str, set[str]] = {}
     for role, source in [("M", metadata), ("Y", targets)]:
         for original in source.columns:
             rule = {**policy.get("fields", {}).get(role, {}).get(original, {}), **source_fields.get(f"{role}:{original}", {})}
             alias_names.setdefault(canonical_name(original), set()).add(canonical_name(rule.get("name") or original))
-    output_names = set().union(*alias_names.values()) if alias_names else set()
+    # Declared responses and copies own their names even when they have no source column.
+    output_names = target_identities.union(*alias_names.values())
+    response_names: set[str] = set()
+    response_sources: set[str] = set()
     for role, source in [("M", metadata), ("Y", targets)]:
         for original in source.columns:
             rule = {**policy.get("fields", {}).get(role, {}).get(original, {}), **source_fields.get(f"{role}:{original}", {})}
             name = canonical_name(rule.get("name") or original)
+            # An undeclared key or passport column repeated in Y.csv is not a response.
+            undeclared_response = (
+                role == "Y" and original != _OBS and rule.get("declared_role") is None
+                and (name in target_identities or _semantic_role(original, role, rule) not in {"identifier", "acquisition_index", "provenance"})
+            )
+            if rule.get("declared_role") == "target" or undeclared_response:
+                response_names.add(name)
+                response_sources.add(canonical_name(original))
+                target_identities.add(name)
+            elif rule.get("semantic_role") == "target_copy":
+                target_identities.add(name)
             parents = [*rule.get("derived_from", []), *([rule["equivalent_to"]] if rule.get("equivalent_to") else [])]
             dependencies.setdefault(name, set()).update(canonical_name(parent) for parent in parents)
             if rule.get("equivalent_to"):
@@ -362,11 +399,7 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
             if name != original_name and len(alias_names[original_name]) == 1 and original_name not in output_names:
                 dependencies.setdefault(name, set()).add(original_name)
                 dependencies.setdefault(original_name, set()).add(name)
-    for original in targets.columns:
-        declared = {**policy.get("fields", {}).get("Y", {}).get(original, {}), **source_fields.get(f"Y:{original}", {})}
-        target_identities.add(canonical_name(declared.get("name") or original))
-    stored_elsewhere = {canonical_name(name) for name in (declared_targets or set())} - target_identities
-    target_dependents = _target_dependents(dependencies, target_identities | stored_elsewhere) - stored_elsewhere
+    target_dependents = _target_dependents(dependencies, target_identities)
     # Y first ensures M copies/aliases cannot shadow the selected response.
     for role, source in [("Y", targets), ("M", metadata)]:
         frame = source.set_index(_OBS).reindex(universe)
@@ -376,11 +409,21 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
             # Harmonize identifiers/case even when a historical mapping used a source spelling.
             name = name if rule.get("descriptor_name") else canonical_name(name)
             semantic = _semantic_role(original, role, rule)
+            declared_role = rule.get("declared_role")
+            identities = {canonical_name(original), canonical_name(name)}
+            # An undescribed M column supplies a declared target only when no other field does.
+            is_target = declared_role == "target" or (
+                declared_role is None and (original in declared_targets or rule.get("name") in declared_targets)
+                and (role == "Y" or (original not in targets and not identities & response_names))
+            )
             if dataset_id in _API_DATASETS and original == "api_reference_percent_w_w":
                 semantic, name = "measured_trait", original
             if dataset_id in _API_DATASETS and original == "api_concentration_design_percent":
                 semantic = "target_copy"
-            if role == "M" and canonical_name(name) in target_dependents:
+            # Without its own declaration or rename, an M column repeating the source name of a
+            # renamed response is that response, not a homonymous covariate.
+            repeats_response = role == "M" and declared_role is None and len(identities) == 1 and bool(identities & response_sources)
+            if not is_target and (role == "M" or declared_role == "metadata") and (repeats_response or canonical_name(name) in target_dependents):
                 semantic = "target_copy"
             missing = dict(rule.get("missing_rule") or {})
             missing.update(missing_rules.get(f"{role}:{original}", {}))
@@ -389,7 +432,7 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
             normalization = rule.get("normalization")
             values = frame[original].copy() if normalization is not None else normalize_missing(frame[original], tokens=missing.get("tokens"), sentinels=missing.get("sentinels"), identifier=semantic == "identifier")
             numeric = original in numeric_names or name in numeric_names
-            categorical = semantic in {"identifier", "acquisition_index"} or original in categorical_names or name in categorical_names or rule.get("statistical_type") == "categorical"
+            categorical = (not is_target and semantic in {"identifier", "acquisition_index"}) or original in categorical_names or name in categorical_names or rule.get("statistical_type") == "categorical"
             if categorical:
                 numeric = False
             elif rule.get("statistical_type") == "numeric":
@@ -411,14 +454,16 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
             stats = variable_stats(values, numeric=numeric)
             if numeric and not stats.get("n_invalid") and not stats.get("n_censored"):
                 values = pd.to_numeric(values.astype("string").str.replace(",", ".", regex=False), errors="raise").astype("Float64")
-            destination = "Y" if role == "Y" and semantic == "measured_trait" else "M"
-            if semantic == "measured_trait" and role == "M":
-                destination = "measurements"
-            if semantic in {"identifier", "acquisition_index", "provenance", "derived_auxiliary", "target_copy"}:
-                destination = "passport"
             reasons: list[str] = []
-            if destination == "M" and (name in outputs['Y'] or semantic == "target_copy"):
+            if is_target or (declared_role is None and role == "Y" and semantic in {"measured_trait", "experimental_context"}):
+                destination = "Y"
+            elif semantic == "measured_trait":
+                destination = "measurements"
+            elif semantic in {"identifier", "acquisition_index", "provenance", "governance", "derived", "derived_auxiliary", "target_copy"}:
                 destination = "passport"
+            else:
+                destination = "M"
+            if semantic == "target_copy" and not is_target:
                 reasons.append("target excluded from predictive metadata")
             operation = "rename" if name != original else "identity"
             output_name = "source_sample_id" if name == _SAMPLE else name
@@ -466,13 +511,6 @@ def curate_tables(dataset_id: str, metadata: pd.DataFrame, targets: pd.DataFrame
                     outputs[view][name] = pd.to_numeric(outputs[view][name].astype("string").str.replace(",", ".", regex=False), errors="raise").astype("Float64")
                 unit = "% w/w" if dataset_id in _API_DATASETS and name == "api_reference_percent_w_w" else (next(iter(units)) if len(units) == 1 else None)
                 variable_sections.append({"name": name, "view": view, "grain": "observation", "unit": unit, "stats": stats, "source_columns": [{"resource": entry["source_resource"], "name": entry["original_name"]} for entry in origins]})
-    # Categorical encodings/aliases of a response are unsafe predictive covariates.
-    # Check functional dependence only for fields already identified by contract;
-    # equality of two unrelated scientific traits alone never merges them.
-    for name in outputs["M"].columns.tolist():
-        matching_targets = [target for target in outputs["Y"] if name == target]
-        if matching_targets:
-            outputs["passport"][f"metadata_{name}"] = outputs["M"].pop(name)
     for view, output in outputs.items():
         output.insert(0, _SAMPLE, structure.set_index(_OBS)[_SAMPLE].reindex(universe))
         outputs[view] = output.reset_index()
@@ -596,15 +634,23 @@ def curate_bundle(leaf: Path, dataset_id: str, *, soilsite: Path | None = None, 
         m = y[[_OBS]].copy()
     fields = _source_fields(leaf)
     policy = contract_for(dataset_id)
+    renamed = [v for v in variable_specs or [] if v.original_name and v.original_name != v.name]
+    renamed_sources = {v.original_name for v in renamed}
+    renamed_metadata = {v.original_name for v in renamed if v.role is not VariableRole.TARGET}
     for variable in variable_specs or []:
         original = variable.original_name or variable.name
+        # Already-renamed sources may use the descriptor name, unless another variable owns that column.
+        if original not in m and original not in y and variable.name not in renamed_sources:
+            original = variable.name
         for role, frame in [("M", m), ("Y", y)]:
             if original not in frame:
                 continue
-            preferred = "Y" if variable.role.value == "target" else "M"
+            # When another metadata variable renames the M column, the unrenamed homonym is the Y column.
+            preferred = "Y" if variable.role is VariableRole.TARGET or (variable.name == original and original in renamed_metadata) else "M"
             if original in m and original in y and role != preferred:
                 continue
             field_rule = fields.setdefault(f"{role}:{original}", {})
+            field_rule["declared_role"] = variable.role.value
             if variable.original_name and variable.name != variable.original_name:
                 field_rule.update(name=variable.name, descriptor_name=True)
             # The curated descriptor carries the reviewed scientific type. Source
@@ -638,7 +684,14 @@ def curate_bundle(leaf: Path, dataset_id: str, *, soilsite: Path | None = None, 
     for name, parents in _declared_dependencies(variable_specs or []).items():
         # Names that normalize identically cannot be told apart in the curated tables: merge their parents (the safe direction for leakage).
         declared.setdefault(canonical_name(name), set()).update(canonical_name(parent) for parent in parents)
-    result = curate_tables(dataset_id, m, y, soilsite=soilsite or (find_soilsite(leaf) if dataset_id.startswith("ossl_") else None), numeric_names=numeric_names, categorical_names=categorical_names, source_fields=fields, declared_dependencies=declared, declared_targets={variable.name for variable in variable_specs or [] if variable.role.value == "target"})
+    result = curate_tables(
+        dataset_id, m, y,
+        soilsite=soilsite or (find_soilsite(leaf) if dataset_id.startswith("ossl_") else None),
+        numeric_names=numeric_names, categorical_names=categorical_names,
+        source_fields=fields, declared_dependencies=declared,
+        declared_targets={v.name for v in variable_specs or [] if v.role is VariableRole.TARGET},
+        declared_copies={v.name for v in variable_specs or [] if v.semantic_role == "target_copy"},
+    )
     result.warnings.extend(warnings)
     result.report["warnings"] = result.warnings
     if row_paired:
@@ -783,31 +836,36 @@ def normalize_variable(values: pd.Series, variable: Variable) -> tuple[pd.Series
 def consumer_views(frame: pd.DataFrame, descriptor: DatasetDescriptor, *, targets: list[str] | None = None) -> dict[str, Any]:
     """Build explicit Y/M/structure/passport views while keeping every original column.
 
-    Only declared targets are default Y. Scientific names containing API/reference
-    are not passport evidence. Target aliases/copies/declared derivations stay out of M.
+    Only declared targets are default Y. All present identity keys precede every
+    view. Target aliases, copies and declared derivations stay out of M.
     """
     target_names = targets if targets is not None else [v.name for v in descriptor.targets]
     unknown = set(target_names) - {v.name for v in descriptor.variables}
     if unknown:
         raise ValueError(f"unknown target variables: {sorted(unknown)}")
     y = [name for name in target_names if name in frame]
-    target_dependents = _target_dependents(_declared_dependencies(descriptor.variables), set(target_names))
-    m, structure, passport = [], ["sample_id"] if "sample_id" in frame else [], []
+    target_dependents = _response_fields(descriptor, target_names)
+    keys = [key for key in (_OBS, _SAMPLE) if key in frame]
+    m: list[str] = []
+    structure: list[str] = []
+    passport: list[str] = []
     decisions = []
     for variable in descriptor.variables:
         name = variable.name
-        if name not in frame or name in y:
+        if name not in frame or name in y or name in keys:
             continue
         role = variable.semantic_role or semantic_role(name, target=variable.role.value == "target")
-        if role in {"provenance", "governance"}:
+        if name in target_dependents:
+            passport.append(name)
+            reason = "unselected_declared_target" if variable.role is VariableRole.TARGET else "target_copy_or_declared_derivation"
+        elif role in {"provenance", "governance", "derived"}:
             passport.append(name)
             reason = role
         elif role in {"identifier", "acquisition_index"}:
             structure.append(name)
             reason = role
-        elif name in target_dependents:
-            reason = "target_copy_or_declared_derivation"
-        elif descriptor.id.startswith("ucph_granules_") and "api_reference_percent_w_w" in y and name == "api_concentration_design_percent":
+        elif descriptor.id.startswith("ucph_granules_") and "api_reference_percent_w_w" in target_dependents and name == "api_concentration_design_percent":
+            passport.append(name)
             reason = "target_design_information"
         elif frame[name].nunique(dropna=True) < 2:
             reason = "empty_or_constant"
@@ -817,9 +875,10 @@ def consumer_views(frame: pd.DataFrame, descriptor: DatasetDescriptor, *, target
             m.append(name)
             reason = "experimental_context"
         decisions.append({"name": name, "role": role, "reason": reason})
+
     def select(names: list[str]) -> pd.DataFrame:
-        keys = ["sample_id"] if "sample_id" in frame and "sample_id" not in names else []
-        return frame[keys + names].copy()
+        return frame[keys + [name for name in names if name not in keys]].copy()
+
     return {"protocol_version": CURATION_PROTOCOL, "Y": select(y), "M": select(m), "structure": select(structure), "passport": select(passport), "decisions": decisions, "original": frame.copy()}
 
 

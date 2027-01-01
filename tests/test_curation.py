@@ -153,7 +153,7 @@ def test_reviewed_descriptor_type_overrides_source_storage_type(tmp_path, source
     (tmp_path / "M.csv").write_text("observation_id\na\nb\n")
     (tmp_path / "Y.csv").write_text("observation_id;response\na;002\nb;015\n")
     (tmp_path / "datapackage.json").write_text(json.dumps({"resources": [{"path": "Y.csv", "schema": {"fields": [{"name": "response", "type": source_type}]}}]}))
-    variable = Variable(name="response", type=reviewed_type) if reviewed_type else Variable(name="response")
+    variable = Variable(name="response", role="target", type=reviewed_type) if reviewed_type else Variable(name="response", role="target")
     result = curate_bundle(tmp_path, "synthetic", variable_specs=[variable])
     assert result.targets["response"].tolist() == expected
     assert pd.api.types.is_numeric_dtype(result.targets["response"]) == (reviewed_type == "numeric")
@@ -214,7 +214,7 @@ def test_source_numeric_dialect_is_preserved_in_curated_views_and_statistics(tmp
     assert mapping["value_issues"][0] == {"observation_id": "c", "raw": "inf", "status": "invalid"}
     assert mapping["value_issues"][1]["censoring"] == {"operator": "<", "bound": 0.1, "unit": "mg"}
     assert result.original_metadata.dose.iloc[0] == "1,000.5"
-    assert all(item["variable_id"] and item["mapping_version"] == "1.1" for item in result.report["mapping"])
+    assert all(item["variable_id"] and item["mapping_version"] == "1.2" for item in result.report["mapping"])
 
 
 def test_only_explicit_descriptor_dialect_overrides_source_declaration(tmp_path):

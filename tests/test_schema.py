@@ -1,6 +1,8 @@
 """Tests for the schema 2.0 descriptor/manifest/subset models and the publication gate."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -242,6 +244,48 @@ def test_subset_selectors() -> None:
 def test_json_schema_export() -> None:
     js = s.dataset_json_schema()
     assert js["title"] == "DatasetDescriptor" and "properties" in js
+    # The published schema must accept the variable fields and roles used by the catalog.
+    published = json.loads((Path(__file__).resolve().parents[1] / "catalog/schema/dataset_v1.json").read_text(encoding="utf-8"))
+    assert published["$defs"]["Variable"]["properties"] == js["$defs"]["Variable"]["properties"]
+
+
+@pytest.mark.parametrize("role", ["target_copy", "derived"])
+def test_variable_response_roles_round_trip(role: str) -> None:
+    variable = s.Variable(name="condition", semantic_role=role)
+    assert s.Variable(**variable.model_dump(mode="json")).semantic_role == role
+    # The curation-contract spelling is not a descriptor role.
+    with pytest.raises(ValidationError):
+        s.Variable(name="condition", semantic_role="derived_auxiliary")
+
+
+def test_reviewed_response_exclusions_reach_native_descriptors() -> None:
+    """Check current response-bearing editions against the reviewed source contracts."""
+    from nirs4all_datasets.access import _read_descriptor
+
+    root = Path(__file__).resolve().parents[1]
+    native = root / "crates/nirs4all-datasets-core/src"
+    contracts = json.loads((root / "src/nirs4all_datasets/curation_contracts.json").read_text(encoding="utf-8"))["datasets"]
+    public = json.loads((native / "browser_origin_metadata.json").read_text(encoding="utf-8"))["datasets"]
+    local = json.loads((native / "local_editions.json").read_text(encoding="utf-8"))
+    for dataset_id, contract in contracts.items():
+        fields = contract.get("fields", {}).get("M", {})
+        excluded = {name for name, rule in fields.items() if rule.get("semantic_role") in {"target_copy", "derived_auxiliary"}}
+        if not excluded or not (root / "catalog/datasets" / f"{dataset_id}.yaml").exists():
+            continue
+        descriptor = _read_descriptor(root, dataset_id)
+        if not descriptor.targets:
+            continue
+        embedded = (local.get(dataset_id) or public[dataset_id])["descriptor"]
+        by_name = {v["name"]: v for v in embedded["variables"]}
+        for variable in descriptor.metadata_variables:
+            # Current grouping identifiers supersede historical response roles.
+            if variable.name not in excluded or variable.semantic_role == "identifier":
+                continue
+            assert variable.semantic_role in {"target_copy", "derived", "provenance"}, (dataset_id, variable.name)
+            mirror = by_name[variable.name]
+            assert mirror.get("semantic_role") == variable.semantic_role, (dataset_id, variable.name)
+            assert mirror.get("equivalent_to") == variable.equivalent_to, (dataset_id, variable.name)
+            assert mirror.get("derived_from", []) == variable.derived_from, (dataset_id, variable.name)
 
 
 def test_descriptor_units_and_signals_are_canonical_in_io() -> None:

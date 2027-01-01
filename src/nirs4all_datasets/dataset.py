@@ -122,15 +122,19 @@ class NirsDataset:
 
         The qualify stage already writes an anonymized ``card.json`` for the anonymized tier; this also
         applies the public-card transform on read as a defence in depth (a stale/full card never leaks)."""
+        from nirs4all_datasets.catalog import _card_qualification, get_card
+        from nirs4all_datasets.manifest import processing_hash, sha256_bytes
         from nirs4all_datasets.qualify.anonymize import public_card
 
         path = self._dir / "card.json"
-        if path.exists():
-            card: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            card: dict[str, Any] = json.loads(text)
+            card["qualification"], _ = _card_qualification(
+                path.resolve().parents[2], self.id, path, card, sha256_bytes(text.encode("utf-8")),
+                bundled=False, opened=self._descriptor,
+            )
             return public_card(card, self.tier)
-
-        from nirs4all_datasets.catalog import get_card
-        from nirs4all_datasets.manifest import processing_hash
 
         # An external copy can omit the catalog card. Only reuse a version-matched review.
         bundled = get_card(Path(__file__).resolve().parents[2], self.id)
@@ -350,11 +354,11 @@ class NirsDataset:
         return report
 
     def _excluded_metadata(self) -> set[str]:
-        from nirs4all_datasets.curation import _declared_dependencies, _target_dependents
+        from nirs4all_datasets.curation import _response_fields
 
         variables = self._descriptor.variables
-        excluded = _target_dependents(_declared_dependencies(variables), {v.name for v in self._descriptor.targets})
-        excluded.update(v.name for v in variables if v.semantic_role in {"provenance", "derived", "target_copy"})
+        excluded = _response_fields(self._descriptor)
+        excluded.update(v.name for v in variables if v.semantic_role in {"provenance", "governance", "derived"})
         return excluded
 
     def curated(self, view: str = "M", *, source: str | None = None) -> pd.DataFrame:

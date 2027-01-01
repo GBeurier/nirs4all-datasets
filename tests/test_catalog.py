@@ -32,7 +32,7 @@ from nirs4all_datasets.catalog import (
 from nirs4all_datasets.manifest import metadata_hash, processing_hash
 from nirs4all_datasets.organize import organize
 from nirs4all_datasets.qualify.profile import qualify
-from nirs4all_datasets.schema import DatasetDescriptor
+from nirs4all_datasets.schema import DatasetDescriptor, Tier
 
 # The documented per-dataset index entry contract (catalog_entry output).
 _ENTRY_KEYS = {
@@ -185,7 +185,15 @@ def test_processing_edit_drops_stale_stats(fleet: tuple[Path, dict[str, DatasetD
     assert entry["card_protocol"] is None
 
 
-def test_reviewed_count_is_bound_to_one_descriptor_card_and_manifest(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
+def test_reviewed_count_is_bound_to_one_descriptor_card_and_manifest(
+    fleet: tuple[Path, dict[str, DatasetDescriptor]], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typer.testing import CliRunner
+
+    from nirs4all_datasets import card as dataset_card
+    from nirs4all_datasets import catalog as catalog_module
+    from nirs4all_datasets.cli import app
+
     root, descriptors = fleet
     wheat = descriptors["wheat"]
     descriptor_path = root / "catalog/datasets/wheat.yaml"
@@ -218,6 +226,30 @@ def test_reviewed_count_is_bound_to_one_descriptor_card_and_manifest(fleet: tupl
     assert entry["processing_hash"] != entry["qualification"]["processing_hash"] == processing_hash(wheat)
     assert entry["qualification"]["status"] == "reviewed_historical"
     assert entry["profile_scores"] is None and entry["content_hash"] is None and "curated_targets" not in entry
+    expected_qualification = {**entry["qualification"], "edition": record}
+    card = dataset_card("wheat", root=root)
+    assert card == {**original, "qualification": expected_qualification}
+    result = CliRunner().invoke(app, ["card", "wheat", "--root", str(root)])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == card
+
+    # A wheel ships the approved catalog, review register and card but no descriptor YAML or manifest.
+    bundle = root / "wheel"
+    (bundle / "catalog").mkdir(parents=True)
+    (bundle / "catalog/datasets.yaml").write_text(yaml.safe_dump({"datasets": [entry]}), encoding="utf-8")
+    (bundle / "catalog/reviewed-editions.json").write_text(json.dumps({"wheat": record}), encoding="utf-8")
+    bundled_card = bundle / "datasets/wheat/card.json"
+    bundled_card.parent.mkdir(parents=True)
+    bundled_card.write_bytes(card_path.read_bytes())
+    monkeypatch.setattr(catalog_module, "__file__", str(bundle / "src/nirs4all_datasets/catalog.py"))
+    outside = root / "outside"
+    assert dataset_card("wheat", root=outside) == card
+    bundled_card.write_text(json.dumps({**original, "name": "replacement"}), encoding="utf-8")
+    changed = dataset_card("wheat", root=outside)
+    assert changed is not None
+    assert changed["qualification"]["status"] == "stale"
+    assert "edition" not in changed["qualification"]
+
     assert catalog_entry(root, revision.model_copy(update={"keywords": ["edited"]}))["is_stale"]
     revision.variables[0].unit = "mg/kg"
     assert catalog_entry(root, revision)["is_stale"]
@@ -226,9 +258,18 @@ def test_reviewed_count_is_bound_to_one_descriptor_card_and_manifest(fleet: tupl
     card_bytes = card_path.read_bytes()
     card_path.write_text(json.dumps(original), encoding="utf-8")
     assert catalog_entry(root, revision)["n_samples"] is None
+    stale = dataset_card("wheat", root=root)
+    assert stale is not None
+    assert stale["qualification"]["status"] == "stale"
+    assert "edition" not in stale["qualification"]
     card_path.write_bytes(card_bytes)
     manifest_path.unlink()
     assert catalog_entry(root, revision)["is_stale"]
+    descriptor_path.unlink()
+    unverified = dataset_card("wheat", root=root)
+    assert unverified is not None
+    assert unverified["qualification"]["status"] == "unverified"
+    assert "edition" not in unverified["qualification"]
 
 
 # =============================================================================
@@ -363,7 +404,46 @@ def test_get_card(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
     assert card is not None
     assert card["identity"]["id"] == "wheat"
     assert card["alignment"]["n_samples"] == 2
+    assert card["qualification"]["status"] == "current"
+    assert "edition" not in card["qualification"]
     assert get_card(root, "missing") is None
+
+
+def test_get_card_masks_anonymized_tier_and_withholds_study(
+    fleet: tuple[Path, dict[str, DatasetDescriptor]], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nirs4all_datasets import studies
+
+    root, descriptors = fleet
+    monkeypatch.setattr(studies, "match", lambda name, _root: {"id": "S9999", "dataset": name, "title": "Identifying title"})
+    private = get_card(root, "barley")
+    assert private is not None and private["study"]["id"] == "S9999"
+
+    anonymized = descriptors["barley"].model_copy(update={"tier": Tier.ANONYMIZED})
+    (root / "catalog/datasets/barley.yaml").write_text(
+        yaml.safe_dump(anonymized.model_dump(mode="json", exclude_none=True), sort_keys=False), encoding="utf-8"
+    )
+    # The card on disk still holds the full private-tier content.
+    masked = get_card(root, "barley")
+    assert masked is not None
+    assert masked["qualification"]["status"] == "stale"
+    assert all(variable["name"].startswith("var_") for variable in masked["variables"])
+    assert "study" not in masked
+
+    qualify(root / "datasets/barley", anonymized, compute_assets=False, compute_pca=False)
+    written = json.loads((root / "datasets/barley/card.json").read_text(encoding="utf-8"))
+    current = get_card(root, "barley")
+    assert current is not None
+    assert current["qualification"]["status"] == "current"
+    assert written["curation"]["view_counts"]
+    assert current["curation"] == written["curation"]
+    assert "study" not in current
+    from nirs4all_datasets.dataset import NirsDataset
+
+    opened = NirsDataset(root / "datasets/barley", anonymized).card()
+    assert opened is not None
+    assert opened["qualification"] == current["qualification"]
+    assert opened["curation"] == written["curation"]
 
 
 def test_card_pending_coverage_reads_public_descriptor_without_index_schema_change(fleet):

@@ -43,12 +43,12 @@ import pyarrow.parquet as pq
 
 from nirs4all_datasets import __version__ as _PKG_VERSION
 from nirs4all_datasets.bootstrap import _metadata_aliases, _original_sample_alias, _spectral_blocks, _v2_axis_scale
-from nirs4all_datasets.curation import is_provenance_column, normalize_variable
+from nirs4all_datasets.curation import CURATION_VERSION, is_provenance_column, normalize_variable
 from nirs4all_datasets.manifest import sha256_file
 from nirs4all_datasets.schema import AlignmentLevel, ConversionStatus, DatasetDescriptor, VarType
 
 CONVERTER_NAME = "nirs4all-datasets-canonical"
-CONVERTER_VERSION = (_PKG_VERSION or "2.0") + "+curation.1"
+CONVERTER_VERSION = (_PKG_VERSION or "2.0") + f"+curation.{CURATION_VERSION}"
 CANONICAL_FORMAT_VERSION = "1.1"
 JOIN_KEY = "sample_id"
 _OBS_KEY = "observation_id"
@@ -246,7 +246,7 @@ def _to_float(value: str) -> float | None:
         return None
 
 
-def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_sample: str, spectral_samples: set[str], numeric_cols: set[str], text_cols: set[str], aliases: dict[str, str], column_mapping: dict[str, str] | None = None) -> tuple[pd.DataFrame | None, list[str]]:
+def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_sample: str, spectral_samples: set[str], numeric_cols: set[str], text_cols: set[str], metadata_mapping: dict[str, str], target_mapping: dict[str, str]) -> tuple[pd.DataFrame | None, list[str]]:
     """Build the per-sample variables table (Y columns UNION extra M columns), one row per sample_id.
 
     Y.csv columns and non-structural M columns are merged on ``observation_id``, then collapsed to one
@@ -261,7 +261,7 @@ def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_s
     y_path = leaf / "Y.csv"
     if y_path.exists():
         y = pd.read_csv(y_path, sep=_sniff_sep(y_path), dtype=dict.fromkeys(text_cols | {_OBS_KEY}, str), keep_default_na=False, na_values=[""])
-        y = y.rename(columns=column_mapping or {})
+        y = y.rename(columns=target_mapping)
         if y.columns.duplicated().any():
             raise ValueError("declared variable mapping creates duplicate Y columns")
         if _OBS_KEY not in y.columns:
@@ -284,7 +284,7 @@ def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_s
         # Drop structural plumbing + the standardization script's `source_*` provenance-tracking columns
         # (file paths, repo refs, grouped-export notes): these are bookkeeping, not sample measurements.
         keep = [_OBS_KEY] + [c for c in m.columns if c not in _M_STRUCTURAL and c != _OBS_KEY and c != ids_sample and not (str(c).startswith("source_") and is_provenance_column(str(c)))]
-        m_extra = m[keep].rename(columns=aliases | (column_mapping or {}))
+        m_extra = m[keep].rename(columns=metadata_mapping)
         if m_extra.columns.duplicated().any():
             raise ValueError("declared variable mapping creates duplicate metadata columns")
         if m_extra.shape[1] > 1:
@@ -467,7 +467,19 @@ def build_canonical(leaf_dir: str | Path, descriptor: DatasetDescriptor, out_dir
 
     numeric_cols = {v.name for v in descriptor.variables if v.type is VarType.NUMERIC}
     numeric_cols.update(item["canonical_name"] for item in curated.report["enrichments"] if item["canonical_name"] in {"longitude", "latitude", "location_error_m"})
-    variables, var_warnings = _build_variables(leaf, m, has_sample, ids_sample, spectral_samples, numeric_cols, text_cols, aliases, column_mapping)
+    # A renamed M field can share its original spelling with a Y target.
+    # Apply the same resource preference as curate_bundle to the unified view.
+    targets = {v.name for v in descriptor.targets}
+    # An M homonym stays separate only when the descriptor describes it; an undescribed
+    # one repeats the target and must not survive under its source name.
+    described = {v.name for v in descriptor.variables}
+    metadata_mapping = dict(aliases)
+    for old, new in column_mapping.items():
+        if old in curated.original_targets and new in targets:
+            new = next((name for name in (old, aliases.get(old, old)) if name in described), new)
+        metadata_mapping[old] = new
+    target_mapping = {old: new for old, new in column_mapping.items() if old not in curated.original_metadata or new in targets}
+    variables, var_warnings = _build_variables(leaf, m, has_sample, ids_sample, spectral_samples, numeric_cols, text_cols, metadata_mapping, target_mapping)
     warnings.extend(var_warnings)
     variables_path: str | None = None
     if variables is not None:
@@ -485,7 +497,7 @@ def build_canonical(leaf_dir: str | Path, descriptor: DatasetDescriptor, out_dir
         if observation_variables is not None:
             hashes["observations.parquet"] = _write_table(pa.Table.from_pandas(observation_variables, preserve_index=False), canonical / "observations.parquet")
             row_counts["observation_variables"] = len(observation_variables)
-        (canonical / "curation.json").write_text(json.dumps({"protocol_version": "1", "variables": normalization}, indent=2, allow_nan=False), encoding="utf-8")
+        (canonical / "curation.json").write_text(json.dumps({"protocol_version": CURATION_VERSION, "variables": normalization}, indent=2, allow_nan=False), encoding="utf-8")
         out_var = canonical / "variables.parquet"
         hashes["variables.parquet"] = _write_table(pa.Table.from_pandas(variables, preserve_index=False), out_var)
         row_counts["variables"] = int(len(variables))

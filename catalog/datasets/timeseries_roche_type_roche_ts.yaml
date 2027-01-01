@@ -30,6 +30,7 @@ variables:
 - name: SpectralRep
   role: metadata
   type: numeric
+  semantic_role: derived
 - name: dataset
   role: metadata
   type: categorical
@@ -51,12 +52,18 @@ variables:
 - name: raw_label
   role: metadata
   type: categorical
+  semantic_role: target_copy
 - name: reference_value
   role: metadata
   type: categorical
+  semantic_role: derived
+  derived_from: [class_index]
 - name: class_index
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: type_roche
+  derived_from: [raw_label]
 - name: dimensions
   role: metadata
   type: numeric
@@ -155,7 +162,7 @@ reproducibility:
     []}]'
   external_user_can_rebuild_raw: 'True'
 generation:
-  managed: true
+  managed: false
   generator: bootstrap-v2
   generator_version: '2'
   source_relpath: v2.0/timeseries_roche_type_roche_ts

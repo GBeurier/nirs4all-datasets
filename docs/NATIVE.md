@@ -140,6 +140,21 @@ Prepared CSVs retain excluded response copies, derivatives and provenance column
 Their IO role is `ignore`; `excluded_metadata` names those columns for inspection.
 An excluded split label becomes metadata only when its published partition is requested.
 
+The descriptor distinguishes an equivalent response (`equivalent_to`) from a
+field computed from other columns (`derived_from`). A source label can also
+encode several responses. For example, the `condition_label` in
+`ice_ir_series` supplies both temperature and exposure. Its
+`semantic_role: target_copy` excludes the label and fields derived from it
+without treating it as equivalent to either response. The `derived` role
+keeps auxiliary summaries out of predictive metadata even when the source
+does not identify the inputs to a formula. Source codes classified as
+`provenance` remain available for inspection.
+
+These exclusions concern metadata. An observation key, workbook partition
+or spectral grid can itself distinguish groups, as in `chilli_sudan_iv_atr`.
+Use identifiers for alignment and review the acquisition design before
+selecting predictors or a split.
+
 LeafTraits standard M and Y tables carry a review keyed to those exact files and historical
 observation IDs. Its 106 conflict masks cover 68 LMA, 16 Chla+b, 12 EWT and 10 Ccar cells.
 The original CSV uses independently generated observation ordinals. Its reader masks the

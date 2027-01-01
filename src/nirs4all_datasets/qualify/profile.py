@@ -700,7 +700,7 @@ def qualify(dataset_dir: str | Path, descriptor: DatasetDescriptor, *, compute_a
         if synthetic:
             raise ValueError("synthetic origin labeling requires native assessment")
         full_card = build_card(dataset_dir, descriptor, compute_assets=compute_assets, compute_pca=compute_pca)
-    card = anonymize.public_card(full_card, descriptor.tier)
+    card = anonymize.public_card(full_card, descriptor.tier, descriptor=descriptor)
     pub_descriptor = anonymize.public_descriptor(descriptor)
     write_card(card, dataset_dir / "card.json")
 

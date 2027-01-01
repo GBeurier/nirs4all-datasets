@@ -45,10 +45,10 @@ The views have these meanings:
 | View | Contents |
 |---|---|
 | `M` | Informative experimental context, excluding empty/constant fields, passport, and declared response copies. |
-| `Y` | Informative source-declared targets. A metadata trait is not automatically promoted to a response. |
+| `Y` | Informative declared targets, including experimental designs and targets stored in M. The descriptor role takes precedence over the semantic label and source table. |
 | `structure` | Source-unit identity, site/subject/lot grouping where present, acquisition indices. Use these fields for group-aware validation. |
-| `passport` | Identifiers, provenance, governance, auxiliary fields and fields excluded from informative M/Y, with decisions in the mapping. |
-| `measurements` | Other measured traits found in M, kept outside experimental context. |
+| `passport` | Identifiers, provenance, governance, non-target copies and derived fields, and fields excluded from informative M/Y, with decisions in the mapping. |
+| `measurements` | Measured traits declared as metadata, kept outside experimental context. |
 | `original_M`, `original_Y` | Original table values and column spellings, before normalization or enrichment. |
 
 `y()`, `metadata()` and `variables()` still expose the unified source-variable
@@ -59,9 +59,10 @@ the variables' `join_key`; Python/IO/Croissant readers use it. Native split
 assignments that differ within a group are likewise retained by observation and
 flagged as a possible group overlap. No split is invented or applied.
 
-The canonical format is **1.1**, the curation contract **1.1**, and the card
-protocol **7**. Existing format-1.0 caches remain readable, but need rebuilding
-to expose curated views. The curated source views and full mapping are withheld
+The canonical format is **1.1**, the curation contract **1.2**, and the card
+protocol **7**. Rebuild older caches from their original sources to update the
+stored views, mapping and manifest together. Format-1.0 caches remain readable
+without curated views. The curated source views and full mapping are withheld
 for the anonymized tier; its existing masked accessors remain available.
 
 ## Identity contracts
@@ -156,14 +157,20 @@ Published catalog mappings summarize invalid and censored value counts. Detailed
 per-observation issue values remain in the local
 `canonical/curation/mapping.json`, alongside the unchanged original tables.
 
-Declared derivations (`derived_from`, `equivalent_to`) exclude what is derived from a
-target, transitively, from the curated and consumer predictor views. A declared parent
-may name a variable or the source column it was renamed from, and a variable name wins
-over a homonymous source column. Curated tables compare names after normalization, so
-two variables whose names differ only in case or punctuation (`pH` and `p_h`) are
-merged for this purpose, and a metadata variable that shares its normalized name with a
-target stored outside Y is not excluded from the curated view; avoid such collisions in
-descriptors. The consumer views compare exact descriptor names.
+Both curated and consumer predictor views exclude every declared target and
+`target_copy`. Exclusion follows `derived_from` transitively and `equivalent_to`
+in both directions, including through absent intermediate fields. Equal values
+alone never establish a dependency. A declared parent may name a variable or
+its original source column. A descriptor name takes precedence over a homonymous
+source column. Curated tables compare normalized names conservatively for this
+check. Consumer views compare exact descriptor names.
+
+`consumer_views()` projects the unified variable table at its stored grain.
+Y, M, structure and passport each start with the available keys in the order
+`observation_id`, `sample_id`. Repeated samples retain their acquisition keys
+and row order. Selecting a subset of responses keeps the remaining declared
+targets and their copies in passport, outside M. The `original` table retains
+all input fields.
 
 ## Reproduce the review and migration
 
@@ -196,10 +203,10 @@ bumped for the migration, and policy/soilsite changes invalidate incremental
 conversion. Re-running unchanged inputs skips canonical conversion.
 
 `--refresh-curation-only` refreshes views and variable/card metadata without
-recomputing spectral analyses. It requires identical input hashes and source-unit
-membership; an identity or input change instead requires the full migration.
+recomputing spectral analyses. Use it only with the same curation contract,
+input hashes and source-unit membership. Moving to 1.2 requires the full migration.
 
-## Explicit numeric dialects (curation 1.1)
+## Explicit numeric dialects (since curation 1.1)
 
 Curated M/Y and their statistics consume source Table Schema `decimalChar`,
 `groupChar` and field types. Explicit descriptor dialects take precedence; an
@@ -211,7 +218,7 @@ with a separate normalization audit. Original M/Y bytes remain unchanged.
 Every source-column mapping carries `mapping_version` and a stable `variable_id`
 within that protocol, including fields excluded from an informative view.
 
-The numeric normalization audit also uses protocol 1.1. Unicode inequalities and
+The numeric normalization audit also uses protocol 1.2. Unicode inequalities and
 scientific-notation bounds retain operator, bound and unit; categorical literals
 are not treated as censored numbers. A declared thousands separator must form
 valid groups, so malformed tokens are flagged rather than silently rescaled.

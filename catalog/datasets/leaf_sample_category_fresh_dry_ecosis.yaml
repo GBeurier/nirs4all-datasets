@@ -29,6 +29,7 @@ variables:
 - name: SpectralRep
   role: metadata
   type: numeric
+  semantic_role: derived
 - name: Sample Code
   role: metadata
   type: categorical
@@ -44,6 +45,8 @@ variables:
 - name: Sample category
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: Sample_category
 - name: Instrument
   role: metadata
   type: categorical
@@ -71,15 +74,19 @@ variables:
 - name: raw_label
   role: metadata
   type: categorical
+  semantic_role: derived
 - name: reference_value
   role: metadata
   type: categorical
+  semantic_role: derived
 - name: class_index
   role: metadata
   type: categorical
+  semantic_role: derived
 - name: class_label
   role: metadata
   type: categorical
+  semantic_role: derived
 - name: n_points_original
   role: metadata
   type: numeric
@@ -193,7 +200,7 @@ reproducibility:
   external_user_can_rebuild_raw: 'True'
   notes: Official EcoSIS CKAN API was checked before promotion.
 generation:
-  managed: true
+  managed: false
   generator: bootstrap-v2
   generator_version: '2'
   source_relpath: v2.0/leaf_sample_category_fresh_dry_ecosis

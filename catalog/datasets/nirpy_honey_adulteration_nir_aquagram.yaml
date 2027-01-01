@@ -82,39 +82,51 @@ variables:
 - name: adulterant_name
   role: metadata
   type: categorical
+  semantic_role: target_copy
+  equivalent_to: adulterant_code
 - name: honey_percent_inferred
   role: metadata
   type: numeric
+  semantic_role: derived
+  derived_from: [adulteration_percent_value]
 - name: adulteration_percent_operator
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: replicate_label
   role: metadata
   type: categorical
 - name: parse_note
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: notes
   role: metadata
   type: categorical
 - name: source_sample_id
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: source_percent_value
   role: metadata
   type: numeric
+  semantic_role: provenance
 - name: source_percent_substance
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: source_group_code
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: source_prefix
   role: metadata
   type: categorical
+  semantic_role: provenance
 - name: source_suffix
   role: metadata
   type: categorical
+  semantic_role: provenance
 ids:
   observation_id: observation_id
   sample_id: sample_id
@@ -184,7 +196,7 @@ reproducibility:
   reproducibility_status: reproducible_from_public_github_file
   external_user_can_rebuild_raw: 'True'
 generation:
-  managed: true
+  managed: false
   generator: bootstrap-v2
   generator_version: '2'
   source_relpath: v2.0/nirpy_honey_adulteration_nir_aquagram

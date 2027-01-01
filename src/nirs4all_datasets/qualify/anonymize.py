@@ -11,9 +11,8 @@ Two layers are transformed, by the plugin ``get()`` and the static site, in lock
 * :func:`anonymize_card` rewrites the already-built ``card.json`` (metadata).
 
 Both are pure (no network, no I/O) and deterministic — the same input always yields the same output,
-so an anonymized artifact is reproducible. The ``{original: generic}`` name map returned by
-:func:`anonymize_variables` is the single source of truth for the renaming; :func:`anonymize_card`
-recomputes the identical map from the card so the two stay aligned without sharing state.
+so an anonymized artifact is reproducible. Descriptor slots are shared by the table and
+card writers so a missing or reordered column never changes a variable's public identity.
 """
 from __future__ import annotations
 
@@ -35,6 +34,10 @@ def _generic_name(index: int) -> str:
     return f"var_{index + 1:03d}"
 
 
+def _descriptor_slots(descriptor: DatasetDescriptor) -> dict[str, str]:
+    return {v.name: _generic_name(i) for i, v in enumerate(descriptor.variables)}
+
+
 def _numeric_target_names(descriptor: DatasetDescriptor) -> set[str]:
     """Names of variables that are NUMERIC prediction targets (the only columns that get z-scored)."""
     from nirs4all_datasets.schema import VariableRole, VarType
@@ -48,7 +51,7 @@ def anonymize_variables(df: pd.DataFrame, descriptor: DatasetDescriptor) -> tupl
     Every NUMERIC target column is replaced by its z-score ``(x - mean) / std`` computed over the
     finite values (population std; when ``std == 0`` the column becomes all-zeros — a constant carries
     no distributional information to leak). Every variable column is then renamed to a generic
-    ``var_NNN`` slot in its original left-to-right order. The ``sample_id`` join key is kept verbatim
+    ``var_NNN`` slot in descriptor order. The ``sample_id`` join key is kept verbatim
     (it is structural, not a variable) and is **not** counted in the ``var_NNN`` numbering.
 
     Args:
@@ -71,18 +74,12 @@ def anonymize_variables(df: pd.DataFrame, descriptor: DatasetDescriptor) -> tupl
         std = float(finite.std(ddof=0)) if len(finite) else 0.0
         out[col] = (series - mean) / std if std > 0.0 else (series - mean) * 0.0
 
+    slots = _descriptor_slots(descriptor)
     name_map: dict[str, str] = {}
-    rename: dict[str, str] = {}
-    slot = 0
     for col in out.columns:
-        if col in {_JOIN_KEY, "observation_id"}:
-            continue
-        generic = _generic_name(slot)
-        name_map[col] = generic
-        rename[col] = generic
-        slot += 1
-
-    out = out.rename(columns=rename)
+        if col not in {_JOIN_KEY, "observation_id"}:
+            name_map[col] = slots.setdefault(col, _generic_name(len(slots)))
+    out = out.rename(columns=name_map)
     return out, name_map
 
 
@@ -108,13 +105,13 @@ def _anonymize_numeric_stats(stats: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _variable_index_map(card: dict[str, Any]) -> dict[str, str]:
-    """Recompute the ``{original_name: var_NNN}`` map from the card's ``variables`` order.
-
-    The card lists variables in the same left-to-right order as the canonical frame's columns, so the
-    slot numbering matches :func:`anonymize_variables` without sharing state.
-    """
-    return {str(var.get("name")): _generic_name(i) for i, var in enumerate(card.get("variables") or [])}
+def _variable_index_map(card: dict[str, Any], descriptor: DatasetDescriptor | None) -> dict[str, str]:
+    """Use descriptor slots at qualification and preserve gaps on a second masking pass."""
+    names = [str(var.get("name")) for var in card.get("variables") or []]
+    if descriptor is None and all(name.startswith("var_") and name[4:].isdecimal() for name in names):
+        return {name: name for name in names}
+    slots = _descriptor_slots(descriptor) if descriptor is not None else {}
+    return {name: slots.setdefault(name, _generic_name(len(slots))) for name in names}
 
 
 def _mask_variable_assets(assets: list[str], name_map: dict[str, str]) -> list[str]:
@@ -135,7 +132,7 @@ def _mask_variable_assets(assets: list[str], name_map: dict[str, str]) -> list[s
     return masked
 
 
-def anonymize_card(card: dict[str, Any]) -> dict[str, Any]:
+def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None = None) -> dict[str, Any]:
     """Return a deep-copied card with all identifying names and free text masked.
 
     Variable names are replaced by their ``var_NNN`` slot; a NUMERIC variable's stats are replaced by
@@ -150,7 +147,14 @@ def anonymize_card(card: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(card)
     if "curation" in out:
         report = out["curation"] or {}
-        out["curation"] = {"schema_version": report.get("schema_version"), "grain": report.get("grain"), "view_counts": {name: len(columns) for name, columns in report.get("views", {}).items()}, "mapping": "withheld for anonymized tier"}
+        counts = report.get("view_counts")
+        if counts is None:
+            counts = {name: len(columns) for name, columns in report.get("views", {}).items()}
+        out["curation"] = {
+            "schema_version": report.get("schema_version"), "grain": report.get("grain"),
+            "view_counts": counts, "mapping": "withheld for anonymized tier",
+        }
+    out.pop("study", None)
     alignment = out.get("alignment")
     if isinstance(alignment, dict) and isinstance(alignment.get("identity"), dict):
         # Identity conclusions, units, evidence and key columns quote authored text and raw column names.
@@ -159,7 +163,7 @@ def anonymize_card(card: dict[str, Any]) -> dict[str, Any]:
     if isinstance(out.get("qualification_provenance"), dict):
         out["qualification_provenance"]["diagnostic_domain"] = None
     out.pop("assessment_selection", None)  # Population/context selectors may identify private groups.
-    name_map = _variable_index_map(out)
+    name_map = _variable_index_map(out, descriptor)
     out["warnings"] = []  # warnings quote original variable names / authored free text -> drop wholesale
     if "assessments" in out:
         from nirs4all_datasets.qualify.assessments import public_assessments
@@ -235,7 +239,7 @@ def anonymize_card(card: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def public_card(card: dict[str, Any], tier: Any) -> dict[str, Any]:
+def public_card(card: dict[str, Any], tier: Any, *, descriptor: DatasetDescriptor | None = None) -> dict[str, Any]:
     """The public-safe card for a ``tier``: :func:`anonymize_card` for ``ANONYMIZED``, else unchanged.
 
     The single chokepoint every reader of ``card.json`` (the CLI ``card``, the catalog, the site) goes
@@ -243,7 +247,7 @@ def public_card(card: dict[str, Any], tier: Any) -> dict[str, Any]:
     """
     from nirs4all_datasets.schema import Tier
 
-    return anonymize_card(card) if tier is Tier.ANONYMIZED else card
+    return anonymize_card(card, descriptor=descriptor) if tier is Tier.ANONYMIZED else card
 
 
 def public_descriptor(descriptor: DatasetDescriptor) -> DatasetDescriptor:
@@ -259,7 +263,7 @@ def public_descriptor(descriptor: DatasetDescriptor) -> DatasetDescriptor:
 
     if descriptor.tier is not Tier.ANONYMIZED:
         return descriptor
-    names = {v.name: _generic_name(i) for i, v in enumerate(descriptor.variables)}
+    names = _descriptor_slots(descriptor)
     variables = [v.model_copy(update={"name": names[v.name], "unit": None, "original_name": None, "equivalent_to": names.get(v.equivalent_to) if v.equivalent_to else None, "derived_from": [names[name] for name in v.derived_from if name in names]}) for v in descriptor.variables]
     provenance = descriptor.provenance.model_copy(update={"contributor": _MASK, "reference_method": None})
     publications = [p.model_copy(update={"title": None}) for p in descriptor.publications]

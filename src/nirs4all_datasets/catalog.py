@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -21,7 +22,7 @@ from typing import Any
 import yaml
 
 from nirs4all_datasets.manifest import metadata_hash, processing_hash, sha256_bytes
-from nirs4all_datasets.schema import DatasetDescriptor
+from nirs4all_datasets.schema import DatasetDescriptor, Tier
 
 SCHEMA_VERSION = "2.0"
 
@@ -110,6 +111,32 @@ def _text_hash(path: Path) -> str | None:
     return sha256_bytes(path.read_text(encoding="utf-8").encode("utf-8")) if path.is_file() else None
 
 
+def _qualification_hashes(card: dict[str, Any]) -> dict[str, Any]:
+    integrity = card.get("integrity") or {}
+    return {"processing_hash": integrity.get("processing_hash"), "metadata_hash": integrity.get("metadata_hash")}
+
+
+def _edition_card_binding(card: dict[str, Any], card_sha256: str | None) -> dict[str, Any]:
+    return {
+        "card_sha256": card_sha256,
+        **{f"qualification_{key}": value for key, value in _qualification_hashes(card).items()},
+        "n_samples": (card.get("alignment") or {}).get("n_samples"),
+    }
+
+
+def _matches_reviewed_edition(
+    edition: dict[str, Any], card: dict[str, Any], *, descriptor_sha256: str | None,
+    processing: str, metadata: str, manifest_sha256: str | None, card_sha256: str | None,
+) -> bool:
+    return bool(card) and edition == {
+        "descriptor_sha256": descriptor_sha256,
+        "processing_hash": processing,
+        "metadata_hash": metadata,
+        "manifest_sha256": manifest_sha256,
+        **_edition_card_binding(card, card_sha256),
+    }
+
+
 def catalog_entry(root: str | Path, descriptor: DatasetDescriptor, *, health: dict[str, Any] | None = None) -> dict[str, Any]:
     """Build one catalog index entry, enriched only by *fresh* card/manifest data + origin health.
 
@@ -132,16 +159,12 @@ def _catalog_entry(root: Path, descriptor: DatasetDescriptor, health: dict[str, 
     is_stale = (bool(card) and not card_fresh) or card_meta_stale or (bool(manifest) and not manifest_fresh)
     historical = False
     if edition is not None:
-        historical = bool(card) and edition == {
-            "descriptor_sha256": _text_hash(root / "catalog" / "datasets" / f"{descriptor.id}.yaml"),
-            "processing_hash": current,
-            "metadata_hash": current_meta,
-            "card_sha256": _text_hash(data_dir / "card.json"),
-            "manifest_sha256": _text_hash(data_dir / "manifest.json"),
-            "qualification_processing_hash": integ.get("processing_hash"),
-            "qualification_metadata_hash": integ.get("metadata_hash"),
-            "n_samples": (card.get("alignment") or {}).get("n_samples"),
-        }
+        historical = _matches_reviewed_edition(
+            edition, card,
+            descriptor_sha256=_text_hash(root / "catalog" / "datasets" / f"{descriptor.id}.yaml"),
+            processing=current, metadata=current_meta, manifest_sha256=_text_hash(data_dir / "manifest.json"),
+            card_sha256=_text_hash(data_dir / "card.json"),
+        )
         # A new qualification retires its review record explicitly. A changed
         # card, manifest, count or descriptor cannot silently renew approval.
         is_stale = not historical
@@ -363,9 +386,75 @@ def search(root: str | Path, *, modality: str | None = None, tier: str | None = 
     return entries
 
 
+def _is_current_card(card: dict[str, Any], processing: str | None, metadata: str | None) -> bool:
+    integrity = card.get("integrity") or {}
+    return processing is not None and integrity.get("processing_hash") == processing and integrity.get("metadata_hash", metadata) == metadata
+
+
+@lru_cache(maxsize=4)
+def _bundled_card_rows(path: Path, _modified_ns: int, _size: int) -> dict[str, dict[str, Any]]:
+    """Index packaged catalog rows once per file revision for repeated card reads."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {row["id"]: row for row in data["datasets"]}
+
+
+def _card_qualification(
+    root: Path, dataset_id: str, path: Path, card: dict[str, Any], card_sha256: str, *, bundled: bool,
+    opened: DatasetDescriptor | None = None,
+) -> tuple[dict[str, Any], Tier | None]:
+    review = _reviewed_editions(root).get(dataset_id)
+    hashes = _qualification_hashes(card)
+    reviewed = {"status": "reviewed_historical", **hashes}
+    status = "unverified"
+    tier = (card.get("identity") or {}).get("tier") or (card.get("governance") or {}).get("tier")
+    descriptor_path = root / "catalog" / "datasets" / f"{dataset_id}.yaml"
+    if opened is not None or descriptor_path.is_file():
+        descriptor_text = descriptor_path.read_text(encoding="utf-8") if descriptor_path.is_file() else ""
+        descriptor = opened or DatasetDescriptor(**yaml.safe_load(descriptor_text))
+        tier = descriptor.tier
+        current = processing_hash(descriptor)
+        metadata = metadata_hash(descriptor)
+        manifest_path = path.with_name("manifest.json")
+        status = "stale"
+        if review is not None:
+            if _matches_reviewed_edition(
+                review, card, descriptor_sha256=sha256_bytes(descriptor_text.encode("utf-8")),
+                processing=current, metadata=metadata, manifest_sha256=_text_hash(manifest_path), card_sha256=card_sha256,
+            ):
+                return {**reviewed, "edition": review}, Tier(tier)
+        else:
+            manifest = _read_json(manifest_path) or {}
+            if _is_current_card(card, current, metadata) and (not manifest or manifest.get("processing_hash") == current):
+                status = "current"
+    elif bundled:
+        # Wheels carry the validated catalog snapshot and review register without the
+        # original descriptor YAML or manifests. Bind the actual card to both.
+        catalog_path = root / "catalog" / "datasets.yaml"
+        if catalog_path.is_file():
+            stat = catalog_path.stat()
+            row = _bundled_card_rows(catalog_path, stat.st_mtime_ns, stat.st_size).get(dataset_id)
+            if row is not None:
+                tier = row["tier"]
+                status = "stale"
+                if row.get("has_card") and not row.get("is_stale"):
+                    if review is not None:
+                        if (
+                            row.get("qualification") == reviewed
+                            and row.get("n_samples") == review.get("n_samples")
+                            and row.get("processing_hash") == review.get("processing_hash")
+                            and row.get("metadata_hash") == review.get("metadata_hash")
+                            and all(review.get(key) == value for key, value in _edition_card_binding(card, card_sha256).items())
+                        ):
+                            return {**reviewed, "edition": review}, Tier(tier)
+                    elif "qualification" not in row and _is_current_card(card, row.get("processing_hash"), row.get("metadata_hash")):
+                        status = "current"
+    return {"status": status, **hashes}, Tier.ANONYMIZED if tier == Tier.ANONYMIZED else None
+
+
 def get_card(root: str | Path, dataset_id: str) -> dict[str, Any] | None:
-    """Return a dataset's generated identity card, if present."""
+    """Return a generated identity card with its qualification status and any verified historical edition."""
     from nirs4all_datasets.multimodal import local_card
+    from nirs4all_datasets.qualify.anonymize import public_card
     from nirs4all_datasets.studies import match
 
     local = local_card(root, dataset_id)
@@ -376,13 +465,26 @@ def get_card(root: str | Path, dataset_id: str) -> dict[str, Any] | None:
         if not record["dataset"]:
             return deepcopy(record)
         dataset_id = record["dataset"]
-    path = Path(root) / "datasets" / dataset_id / "card.json"
-    if not path.is_file() and not (Path(root) / "catalog").exists() and Path(dataset_id).name == dataset_id:
+    registry = Path(root)
+    path = registry / "datasets" / dataset_id / "card.json"
+    bundled = False
+    if not path.is_file() and not (registry / "catalog").exists() and Path(dataset_id).name == dataset_id:
         from importlib.metadata import distribution
 
         checkout = Path(__file__).resolve().parents[2] / "datasets" / dataset_id / "card.json"
         path = checkout if checkout.is_file() else Path(str(distribution("nirs4all-datasets").locate_file(f"datasets/{dataset_id}/card.json")))
-    card = _read_json(path)
-    if record and card:
+        registry = path.parents[2]
+        bundled = True
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    card: dict[str, Any] = json.loads(text)
+    if not card:
+        return card
+    qualification, tier = _card_qualification(registry, dataset_id, path, card, sha256_bytes(text.encode("utf-8")), bundled=bundled)
+    card = public_card(card, tier)
+    card["qualification"] = qualification
+    # A study record names the title and provider that the anonymized tier withholds.
+    if record and tier is not Tier.ANONYMIZED:
         card["study"] = deepcopy(record)
     return card
