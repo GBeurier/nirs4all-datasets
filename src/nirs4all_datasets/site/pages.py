@@ -111,7 +111,8 @@ def _dataviz(summary: dict[str, Any], datasets: list[DatasetView]) -> str:
             ) + '</ul></details>'
         cards.append(C.viz_card(
             "Wavelength coverage",
-            "One category per dataset: NIR 780–2,500 nm, MIR >2,500–25,000 nm; mixed covers both. "
+            "NIR covers 780–2,500 nm and MIR covers >2,500–25,000 nm. Mixed covers both. "
+            "A marginal overlap at 2,500 nm is ignored up to one grid interval (10 nm maximum, also used for unknown spacing). "
             "Wavenumbers are converted to nm. Raman shifts have separate categories and are never converted to optical wavelengths. "
             "Axis not established means that an absolute optical range cannot be established; it does not mean the technique is unknown. "
             "Declared descriptor axes are used when a measured card is pending.",

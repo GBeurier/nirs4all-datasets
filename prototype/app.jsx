@@ -52,6 +52,7 @@ import { ComparisonTable } from "nirs4all-ui/components";
 import { ImagePixels } from "nirs4all-ui/multimodal";
 import { createPortal } from "react-dom";
 import { Literature, LiteraturePreview } from "./literature.jsx";
+import { correlationCount, loadComparisonDetails } from "./compare.mjs";
 
 const $ = (id) => document.getElementById(id);
 const read = async (name) => {
@@ -1247,23 +1248,19 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
 }
 function Compare({ compare, toggle, clear }) {
     const [details, setDetails] = useState({});
+    const [attempt, retry] = useState(0);
     const [choices, choose] = useState({});
     const [differences, showDifferences] = useState(false);
     const [q, setQ] = useState("");
     useEffect(() => {
         let live = true;
-        for (const id of compare)
-            if (!details[id]) {
-                read(id)
-                    .catch(() => ({ error: true }))
-                    .then((value) => {
-                        if (live) setDetails((old) => ({ ...old, [id]: value }));
-                    });
-            }
+        loadComparisonDetails(compare, details, read, (id, value) => {
+            if (live) setDetails((old) => ({ ...old, [id]: value }));
+        });
         return () => {
             live = false;
         };
-    }, [compare]);
+    }, [compare, attempt]);
     const selected = compare.map((id) => {
         const r = find(id),
             d = details[id],
@@ -1277,7 +1274,7 @@ function Compare({ compare, toggle, clear }) {
     });
     function property(label, value, render, bar = false) {
         const values = selected.map(value);
-        if (values.every((v) => v == null)) return null;
+        if (!render && values.every((v) => v == null)) return null;
         if (differences && selected.length > 1 && values.every((v) => v === values[0])) return null;
         return {
             id: label,
@@ -1308,7 +1305,19 @@ function Compare({ compare, toggle, clear }) {
                                 content: !d ? (
                                     "Loading…"
                                 ) : d.error ? (
-                                    "Unavailable"
+                                    <span>
+                                        Unavailable ·{" "}
+                                        <button
+                                            className="link"
+                                            aria-label={"Retry loading " + r.name}
+                                            onClick={() => {
+                                                setDetails((old) => ({ ...old, [r.id]: null }));
+                                                retry((n) => n + 1);
+                                            }}
+                                        >
+                                            Retry
+                                        </button>
+                                    </span>
                                 ) : !s ? (
                                     "—"
                                 ) : sources.length > 1 ? (
@@ -1379,7 +1388,12 @@ function Compare({ compare, toggle, clear }) {
                     const v = s?.spectral?.score_plot?.explained_variance_ratio;
                     return v?.length >= 2 ? num(100 * (v[0] + v[1]), 1) + "%" : null;
                 }),
-                property("Correlation profiles", ({ s }) => s?.spectral?.xy?.length || 0, null, true),
+                property(
+                    "Correlation profiles",
+                    ({ s }) => correlationCount(s),
+                    ({ d }, count) => (!d ? "Loading…" : d.error ? "Unavailable" : num(count)),
+                    true,
+                ),
             ],
         },
         {
@@ -4208,6 +4222,7 @@ function Coverage() {
     const [q, set] = useState(""),
         [which, change] = useState("Fields");
     const tally = grouped(rows, (r) => r.access);
+    const duplicates = rows.filter((r) => !r.tier && r.access === "Duplicate").length;
     const groups = grouped(fields, (k) => k.split(".")[0]);
     return (
         <main className="coverage">
@@ -4232,7 +4247,7 @@ function Coverage() {
                 </div>
                 <div>
                     <b>{rows.length - structured} source records</b>
-                    <small>S number only · includes three duplicates</small>
+                    <small>S number only · includes {num(duplicates)} {duplicates === 1 ? "duplicate" : "duplicates"}</small>
                 </div>
             </div>
             <p>

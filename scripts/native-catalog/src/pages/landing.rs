@@ -77,22 +77,37 @@ fn add(counts: &mut Counts, key: &str) {
     *counts.entry(key.to_owned()).or_default() += 1;
 }
 
-fn optical_range(source: &Value) -> Option<(f64, f64)> {
-    let parse_bound = |value: &Value| value.as_f64().or_else(|| value.as_str()?.parse().ok());
+fn optical_range(source: &Value) -> Option<(f64, f64, f64)> {
+    let parse_bound = |value: &Value| {
+        value
+            .as_f64()
+            .or_else(|| value.as_str()?.trim().parse().ok())
+    };
     let a = parse_bound(&source["axis_min"])?;
     let b = parse_bound(&source["axis_max"])?;
     if !a.is_finite() || !b.is_finite() || a.min(b) <= 0.0 {
         return None;
     }
     let (lo, hi) = (a.min(b), a.max(b));
+    // See spectroscopy.py. One nominal grid interval at the boundary can
+    // reflect how an instrument sampled its final channel.
+    let step = match source["n_variables"].as_u64() {
+        Some(n) if n > 1 => Some((hi - lo) / (n - 1) as f64),
+        _ => source["axis_resolution"].as_f64().map(f64::abs),
+    };
+    let margin_nm = |scale: f64| {
+        step.filter(|s| s.is_finite() && *s > 0.0)
+            .map_or(10.0, |s| (s * scale).min(10.0))
+    };
     match label(&source["axis_unit"], "")
         .trim()
         .to_ascii_lowercase()
         .as_str()
     {
-        "nm" => Some((lo, hi)),
+        "nm" => Some((lo, hi, margin_nm(1.0))),
         "cm-1" | "cm^-1" | "cm⁻¹" | "1/cm" => {
-            let wavelengths = (1e7 / hi, 1e7 / lo);
+            // Local wavelength scale at 4000 cm⁻¹, in nm per cm⁻¹.
+            let wavelengths = (1e7 / hi, 1e7 / lo, margin_nm(2500.0 / 4000.0));
             wavelengths.1.is_finite().then_some(wavelengths)
         }
         _ => None,
@@ -119,7 +134,17 @@ fn wavelength_group(sources: &[Value]) -> &'static str {
     let mut nir = false;
     let mut mir = false;
     for source in sources {
-        if let Some((lo, hi)) = optical_range(source) {
+        if let Some((lo, hi, margin)) = optical_range(source) {
+            if lo < 2500.0 && hi > 2500.0 {
+                if hi - 2500.0 <= margin && 2500.0 - lo > margin {
+                    nir = true;
+                    continue;
+                }
+                if 2500.0 - lo <= margin && hi - 2500.0 > margin {
+                    mir = true;
+                    continue;
+                }
+            }
             nir |= hi >= 780.0 && (lo < 2500.0 || lo == 2500.0 && hi == 2500.0);
             mir |= hi > 2500.0 && lo <= 25000.0;
         } else {
@@ -254,7 +279,7 @@ impl Landing {
         chart(
             &mut charts,
             "Wavelength coverage",
-            "Measured axes or declared descriptor axes. Optical wavenumbers are converted to wavelengths. Raman shifts have separate categories.",
+            "Measured or declared axes. Optical wavenumbers are converted to wavelengths. At 2,500 nm, marginal overlaps of up to one grid interval are ignored (10 nm maximum, also used for unknown spacing). Raman shifts have separate categories.",
             ordered(self.wavelengths, None),
             true,
             false,
@@ -675,6 +700,22 @@ fn profiles(out: &mut String, profiles: &[Profile]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coverage_matches_the_catalog_edge_examples() {
+        let cases: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/optical-band-edges.json"
+        ))
+        .unwrap();
+        for case in cases {
+            let source = &case["source"];
+            assert_eq!(
+                case["group"],
+                wavelength_group(std::slice::from_ref(source)),
+                "{case}"
+            );
+        }
+    }
 
     #[test]
     fn diagnostic_examples_follow_catalog_identifiers_regardless_of_score() {

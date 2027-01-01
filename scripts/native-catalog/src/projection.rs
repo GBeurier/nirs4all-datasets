@@ -237,8 +237,9 @@ fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -
     if let Some(variables) = card.get_mut("variables").and_then(Value::as_array_mut) {
         for variable in variables {
             if access == "private" {
-                // Public restricted previews disclose the variable dictionary and population
-                // counts only. Histogram endpoints and quartiles can identify observed values.
+                // Restricted previews include the dictionary, edition flag and
+                // counts. Histogram endpoints and quartiles can identify values.
+                let unverified = variable["statistics_status"] == "unverified_for_this_edition";
                 *variable = Value::Object(select(
                     variable,
                     &[
@@ -251,6 +252,9 @@ fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -
                         "stats",
                     ],
                 ));
+                if unverified {
+                    variable["statistics_status"] = json!("unverified_for_this_edition");
+                }
                 if let Some(stats) = variable.get_mut("stats") {
                     *stats = Value::Object(select(stats, &["n", "n_missing", "n_classes"]));
                 }
@@ -1462,8 +1466,9 @@ mod tests {
     #[test]
     fn restricted_preview_retains_counts_and_omits_reference_distributions() {
         let mut card = json!({"variables":[{"name":"trait","role":"target","class_stats":{"A":1},
+            "statistics_status":"unverified_for_this_edition",
             "stats":{"min":1,"max":5,"median":2,"n":7,"n_missing":1,"top_classes":[{"name":"A","count":1}]},
-            "histogram":{"edges":[1,3,5],"counts":[1,5]}}]});
+            "histogram":{"edges":[1,3,5],"counts":[1,5]}},{"name":"other","statistics_status":{"min":1}}]});
         project_card(
             &mut card,
             &json!("private"),
@@ -1473,8 +1478,9 @@ mod tests {
         .unwrap();
         assert_eq!(
             card["variables"][0],
-            json!({"name":"trait","role":"target","stats":{"n":7,"n_missing":1}})
+            json!({"name":"trait","role":"target","statistics_status":"unverified_for_this_edition","stats":{"n":7,"n_missing":1}})
         );
+        assert_eq!(card["variables"][1], json!({"name":"other"}));
     }
 
     #[test]

@@ -336,16 +336,17 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
         for variable in optional_array(&card["variables"])? {
             require(
                 object(variable)?.keys().all(|key| {
-                    matches!(
-                        key.as_str(),
-                        "name"
-                            | "role"
-                            | "type"
-                            | "unit"
-                            | "semantic_role"
-                            | "denominator"
-                            | "stats"
-                    )
+                    (key == "statistics_status" && variable[key] == "unverified_for_this_edition")
+                        || matches!(
+                            key.as_str(),
+                            "name"
+                                | "role"
+                                | "type"
+                                | "unit"
+                                | "semantic_role"
+                                | "denominator"
+                                | "stats"
+                        )
                 }) && variable.get("stats").is_none_or(|stats| {
                     stats.as_object().is_some_and(|fields| {
                         fields.iter().all(|(key, value)| {
@@ -1036,6 +1037,42 @@ fn check_links(
     require(locations > 0, "Sitemap has no locations")
 }
 
+#[derive(Default)]
+struct CoverageTotals {
+    historical: u64,
+    recent: u64,
+    added: u64,
+    gained: u64,
+}
+
+impl CoverageTotals {
+    fn observe(&mut self, row: &Value, coverage: &serde_json::Map<String, Value>) {
+        if truth(&row["sid"]) {
+            self.recent += 1;
+        } else {
+            self.historical += 1;
+        }
+        let added = coverage.values().filter(|state| *state == "added").count() as u64;
+        self.added += added;
+        self.gained += u64::from(added > 0);
+    }
+
+    fn verify(&self, totals: &Value, snapshot: &Value) -> Result<()> {
+        for (key, actual) in [
+            ("historical", self.historical),
+            ("recent", self.recent),
+            ("added", self.added),
+            ("gained", self.gained),
+        ] {
+            require(
+                count(&totals[key])? == actual && count(&snapshot[key])? == actual,
+                format!("Coverage total {key} differs between records, summary or snapshot"),
+            )?;
+        }
+        Ok(())
+    }
+}
+
 /// Validate the complete built site with no network or browser access.
 pub fn audit(site: &Path) -> Result<()> {
     let files = file_inventory(site)?;
@@ -1095,6 +1132,7 @@ pub fn audit(site: &Path) -> Result<()> {
     let mut images = BTreeSet::new();
     let mut features: BTreeMap<String, u64> = BTreeMap::new();
     let mut reviewed_landing = crate::pages::landing::Landing::default();
+    let mut totals = CoverageTotals::default();
     let mut coverage: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
     for (slug, row) in &records {
         let detail = read_json(&data.join(format!("{slug}.json")))?;
@@ -1111,6 +1149,7 @@ pub fn audit(site: &Path) -> Result<()> {
                 )?;
             }
             let record_coverage = object(&detail["coverage"])?;
+            totals.observe(row, record_coverage);
             require(
                 record_coverage.len() == fields.len()
                     && record_coverage
@@ -1189,6 +1228,7 @@ pub fn audit(site: &Path) -> Result<()> {
         check().map_err(|error| invalid(format!("{slug}: {error}")))?;
     }
 
+    totals.verify(&report["totals"], &snapshot)?;
     require(
         json!(features) == report["counts"] && json!(coverage) == report["coverage"],
         "Summary counts differ from the records",
@@ -1252,7 +1292,29 @@ pub fn audit(site: &Path) -> Result<()> {
 mod tests {
     use serde_json::json;
 
-    use super::{check_privacy, decoded_url, html_links, inspect_text};
+    use super::{check_privacy, decoded_url, html_links, inspect_text, CoverageTotals};
+
+    #[test]
+    fn coverage_totals_must_match_records_and_snapshot() {
+        let mut observed = CoverageTotals::default();
+        observed.observe(
+            &json!({"sid":"S0001"}),
+            json!({"a":"added","b":"added"}).as_object().unwrap(),
+        );
+        observed.observe(
+            &json!({}),
+            json!({"a":"prior","b":"revisited"}).as_object().unwrap(),
+        );
+        let totals = json!({"recent":1,"historical":1,"added":2,"gained":1});
+        observed.verify(&totals, &totals).unwrap();
+        for name in ["recent", "historical", "added", "gained"] {
+            let mut changed = totals.clone();
+            changed[name] = json!(0);
+            assert!(observed.verify(&changed, &totals).is_err());
+            assert!(observed.verify(&totals, &changed).is_err());
+            assert!(observed.verify(&changed, &changed).is_err());
+        }
+    }
 
     #[test]
     fn offline_links_include_entity_decoded_urls_and_legacy_redirects() {
@@ -1279,9 +1341,11 @@ mod tests {
         let row = json!({"tier":"private","accessMode":"private"});
         let preview = |v| json!({"card":{"variables":[v]}});
         assert!(
-            check_privacy(&row, &preview(json!({"stats":{"n":10,"n_missing":1}})), &[]).is_ok()
+            check_privacy(&row, &preview(json!({"statistics_status":"unverified_for_this_edition","stats":{"n":10,"n_missing":1}})), &[]).is_ok()
         );
         for v in [
+            json!({"statistics_status":{"min":1}}),
+            json!({"statistics_status":"1.0"}),
             json!({"stats":{"min":1}}),
             json!({"stats":{"max":9}}),
             json!({"histogram":{"edges":[0,1,2],"counts":[1,8]}}),
