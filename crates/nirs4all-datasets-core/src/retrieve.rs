@@ -306,6 +306,11 @@ fn retrieve_one(
     let file_name = resource_file_name(resource, resolved.as_ref().map_or("", |(url, _)| url));
     let size = resolved.as_ref().map_or(resource.size, |(_, size)| *size);
     let dest = safe_join(route_dir, &file_name)?;
+    // A replacement may change both the ZIP name and its extracted tree.
+    // Preparation holds the same route lock while it reads that pair.
+    let _archive_guard = wants_archive(resource)
+        .then(|| LockedDestination::acquire(cache_root, route_dir))
+        .transpose()?;
     let locked = LockedDestination::acquire(cache_root, &dest);
     let expected = resource.sha256.as_ref().map(|s| s.to_lowercase());
 
@@ -654,8 +659,22 @@ fn extract_if_requested(
             archive_path.display()
         ))
     })?;
-    let extract_dir = safe_join(&route_dir.join("extracted"), &safe_segment(&resource.id))?;
-    fs::create_dir_all(&extract_dir)?;
+    let parent = route_dir.join("extracted");
+    let extract_dir = safe_join(&parent, &safe_segment(&resource.id))?;
+    fs::create_dir_all(&parent)?;
+    // Populate a fresh directory under the download lock. A new edition can
+    // drop or rename members, and a failed extraction must not mix editions.
+    // Discovered routes scan every file below route_dir. Keep incomplete
+    // extractions outside that tree even if the process is interrupted.
+    let staging = tempfile::Builder::new()
+        .prefix(".n4ds-extract-")
+        .tempdir_in(
+            route_dir
+                .parent()
+                .ok_or_else(|| Error::InvalidArgument("Missing raw cache parent".into()))?,
+        )?;
+    let next = staging.path().join("next");
+    fs::create_dir(&next)?;
     let mut wanted: std::collections::BTreeSet<&str> =
         resource.unpack.members.iter().map(String::as_str).collect();
     let mut out = Vec::new();
@@ -673,18 +692,33 @@ fn extract_if_requested(
         if !resource.unpack.members.is_empty() && !wanted.remove(name.as_str()) {
             continue;
         }
-        let dest = safe_join(&extract_dir, &name)?;
+        let dest = safe_join(&next, &name)?;
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)?;
         }
-        let mut writer = fs::File::create(&dest)?;
+        let mut writer = fs::File::create_new(&dest)?;
         io::copy(&mut file, &mut writer)?;
-        out.push(dest.to_string_lossy().into_owned());
+        out.push(
+            safe_join(&extract_dir, &name)?
+                .to_string_lossy()
+                .into_owned(),
+        );
     }
     if !wanted.is_empty() {
         return Err(Error::NotFetchable(format!(
             "Missing requested ZIP members {wanted:?}"
         )));
+    }
+    let previous = staging.path().join("previous");
+    if extract_dir.try_exists()? {
+        fs::rename(&extract_dir, &previous)?;
+    }
+    if let Err(error) = fs::rename(&next, &extract_dir) {
+        if previous.exists() && fs::rename(&previous, &extract_dir).is_err() {
+            // Leave the previous extraction recoverable if the rollback fails.
+            let _ = staging.keep();
+        }
+        return Err(error.into());
     }
     Ok(out)
 }
@@ -864,6 +898,36 @@ mod tests {
             .as_deref()
             .unwrap()
             .ends_with("demo.csv"));
+    }
+
+    #[test]
+    fn archive_replacement_never_merges_editions_or_publishes_partial_results() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let stored = dir.path().join("data.zip");
+        let mut resource = request_for_test(None, None).route.resources.remove(0);
+        resource.format = Some("zip".into());
+        let write = |name| {
+            let mut writer = zip::ZipWriter::new(fs::File::create(&stored).unwrap());
+            writer
+                .start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(b"a;b\n1;2\n").unwrap();
+            writer.finish().unwrap();
+        };
+        write("old.csv");
+        let first = extract_if_requested(dir.path(), &resource, &stored).unwrap();
+        write("new.csv");
+        resource.unpack.members = vec!["new.csv".into(), "absent.csv".into()];
+        assert!(extract_if_requested(dir.path(), &resource, &stored).is_err());
+        let old = Path::new(&first[0]);
+        assert!(old.is_file());
+        assert!(!old.with_file_name("new.csv").exists());
+        resource.unpack.members.clear();
+        let second = extract_if_requested(dir.path(), &resource, &stored).unwrap();
+        assert_eq!(second.len(), 1);
+        assert_eq!(Path::new(&second[0]), old.with_file_name("new.csv"));
+        assert!(!old.exists());
     }
 
     #[test]

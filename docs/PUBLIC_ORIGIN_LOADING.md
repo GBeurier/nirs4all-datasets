@@ -113,6 +113,16 @@ if report["matches"]:
 
 Obtain a fresh authorized copy separately for each check. Reusing the ordinary download cache can hide upstream changes. Compare with `n4a-datasets compare-reference NEW_DIRECTORY SNAPSHOT_DIRECTORY`. The report lists additions, missing files, changes and repacked archives. Changed content exits with code 1. Review the differences and any recipe or content-version changes manually before creating a new version with `n4a-datasets snapshot DATASET_ID DIRECTORY --store STORE`. Earlier versions remain in place. Creating a reference never changes the pins in a released recipe.
 
+## Preparing cached ZIP files
+
+For raw retrieval routes, `retrieve_raw` stages a fresh extraction before replacing
+the previous one. Allow enough disk space for both copies during an update.
+`prepare_raw` checks the pinned SHA-256 when provided. It selects the requested
+members from the current ZIP directory and checks the length and CRC32 of
+each extracted file. This detects a stale extraction even if the filename
+stayed the same. A required mismatch stops preparation. A failed optional
+archive contributes no files. Retrieve the archive again to refresh the cache.
+
 ## December study sources
 
 Use [study discovery](STUDIES.md) to check the source page before downloading.

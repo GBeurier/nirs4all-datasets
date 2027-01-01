@@ -131,6 +131,10 @@ pub fn prepare_raw(request: &RetrieveRequest, opts: &PrepareOptions) -> Result<P
     let prepared_dir = route_dir.join("prepared");
     fs::create_dir_all(&prepared_dir)?;
 
+    let _archive_guard = (route.resources.is_empty()
+        || route.resources.iter().any(crate::retrieve::wants_archive))
+    .then(|| crate::download::LockedDestination::acquire(&cache_root, &route_dir))
+    .transpose()?;
     let candidates = candidates(&route_dir, route)?;
     // Each engine writes its own file suffix. Catalog IDs omit the extension, so
     // `data.zip` and `data.csv` legitimately share an ID without sharing an output.
@@ -639,6 +643,22 @@ fn candidates(route_dir: &Path, route: &RetrievalRoute) -> Result<Vec<Candidate>
                 "No retrieved files in the raw cache".into(),
             ));
         }
+        // The extracted tree is never a separate source of originals. Provider
+        // listings use the hash of each relative name as their resource ID.
+        if route.provider != "url" {
+            let originals = out.len();
+            for index in 0..originals {
+                let file = &out[index];
+                if file
+                    .path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
+                {
+                    let members = archive_candidates(route_dir, file, &[])?;
+                    out.extend(members);
+                }
+            }
+        }
         return Ok(out);
     }
     let mut names = CacheNames::default();
@@ -649,35 +669,96 @@ fn candidates(route_dir: &Path, route: &RetrievalRoute) -> Result<Vec<Candidate>
             Err(_) if !resource.required => continue,
             Err(err) => return Err(err),
         };
-        let path = safe_join(route_dir, &name)?;
-        let present = path.is_file();
-        if !present && !resource.required {
-            continue;
-        }
-        out.push(Candidate {
+        let file = Candidate {
             id: resource.id.clone(),
-            path,
+            path: safe_join(route_dir, &name)?,
             format: resource.format.clone(),
-        });
-        if !present || !crate::retrieve::wants_archive(resource) {
+        };
+        if !file.path.is_file() {
+            if resource.required {
+                out.push(file);
+            }
             continue;
         }
-        let extracted = safe_join(&route_dir.join("extracted"), &safe_segment(&resource.id))?;
-        if resource.unpack.members.is_empty() {
-            let before = out.len();
-            collect_cache_files(route_dir, &extracted, &mut out)?;
-            if resource.required && out.len() == before {
-                // Report the absent extraction, the archive alone is only skipped.
-                out.push(cache_candidate(route_dir, extracted)?);
+        // Optional failures are isolated at the resource boundary. Never
+        // publish a subset of the members of a failed optional extraction.
+        let verified = || -> Result<Vec<Candidate>> {
+            if let Some(expected) = &resource.sha256 {
+                if !expected.eq_ignore_ascii_case(&crate::hash::sha256_hex_file(&file.path)?) {
+                    return Err(Error::NotFetchable(format!(
+                        "Cached file {name:?} does not match the requested SHA-256"
+                    )));
+                }
             }
-        } else {
-            for name in &resource.unpack.members {
-                let path = safe_join(&extracted, name)?;
-                if resource.required || path.is_file() {
-                    out.push(cache_candidate(route_dir, path)?);
+            if crate::retrieve::wants_archive(resource) {
+                archive_candidates(route_dir, &file, &resource.unpack.members)
+            } else {
+                Ok(Vec::new())
+            }
+        };
+        match verified() {
+            Err(_) if !resource.required => continue,
+            Err(error) => return Err(error),
+            Ok(members) => {
+                if resource.required || members.iter().all(|member| member.path.is_file()) {
+                    out.push(file);
+                    out.extend(members);
                 }
             }
         }
+    }
+    Ok(out)
+}
+
+fn archive_candidates(
+    route_dir: &Path,
+    file: &Candidate,
+    subset: &[String],
+) -> Result<Vec<Candidate>> {
+    let extracted = safe_join(&route_dir.join("extracted"), &safe_segment(&file.id))?;
+    // The central directory defines the current edition, even in old caches.
+    let mut archive = zip::ZipArchive::new(fs::File::open(&file.path)?)
+        .map_err(|e| Error::InvalidArgument(format!("Cannot inspect ZIP {:?}: {e}", file.id)))?;
+    let mut members = BTreeSet::new();
+    for entry in archive.file_names() {
+        let entry = entry.map_err(|e| Error::InvalidArgument(format!("Invalid ZIP name: {e}")))?;
+        if !entry.ends_with('/') {
+            members.insert(entry.into_owned());
+        }
+    }
+    let mut out = Vec::new();
+    let selected = if subset.is_empty() {
+        if members.is_empty() {
+            out.push(cache_candidate(route_dir, extracted.clone())?);
+        }
+        members.into_iter().collect::<Vec<_>>()
+    } else {
+        for name in subset {
+            if !members.contains(name) {
+                return Err(Error::NotFetchable(format!(
+                    "Missing requested ZIP member {name:?}"
+                )));
+            }
+        }
+        subset.to_vec()
+    };
+    for name in selected {
+        let path = safe_join(&extracted, &name)?;
+        // A failed refresh can leave an older extraction under the same name.
+        // Compare it to the ZIP without decompressing again.
+        if path.is_file() {
+            let member = archive.by_name(&name).map_err(|e| {
+                Error::InvalidArgument(format!("Cannot inspect ZIP member {name:?}: {e}"))
+            })?;
+            let mut reader = flate2::CrcReader::new(fs::File::open(&path)?);
+            let bytes = std::io::copy(&mut reader, &mut std::io::sink())?;
+            if bytes != member.size() || reader.crc().sum() != member.crc32() {
+                return Err(Error::NotFetchable(format!(
+                    "Cached ZIP member {name:?} does not match its archive. Retrieve it again."
+                )));
+            }
+        }
+        out.push(cache_candidate(route_dir, path)?);
     }
     Ok(out)
 }
@@ -692,7 +773,7 @@ fn collect_cache_files(root: &Path, dir: &Path, out: &mut Vec<Candidate>) -> Res
         let path = entry.path();
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if (dir == root && name == "prepared")
+        if (dir == root && matches!(name.as_ref(), "prepared" | "extracted"))
             || name.ends_with(".part")
             || name.ends_with(".part.json")
         {
@@ -777,6 +858,23 @@ mod tests {
     use super::*;
     use crate::retrieve::{RetrievalResource, RetrievalSelector, RetrievalUnpack};
 
+    fn write_archive(path: &Path, names: &[&str]) {
+        use std::io::Write;
+        let mut writer = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        for name in names {
+            writer
+                .start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            let rows = if *name == "b/data.csv" {
+                "a;b\n3;4\n5;6\n"
+            } else {
+                "a;b\n1;2\n"
+            };
+            writer.write_all(rows.as_bytes()).unwrap();
+        }
+        writer.finish().unwrap();
+    }
+
     fn route(resource: RetrievalResource) -> RetrievalRoute {
         RetrievalRoute {
             id: "official".into(),
@@ -792,6 +890,54 @@ mod tests {
     }
 
     #[test]
+    fn optional_archives_do_not_block_other_resources_or_leak_partial_members() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path();
+        let mut data = eco_resource("primary", "data.csv");
+        data.format = Some("csv".into());
+        let mut archive = eco_resource("extra", "extra.zip");
+        archive.format = Some("zip".into());
+        archive.required = false;
+        let mut route = multi_route(vec![data, archive]);
+        fs::write(raw.join("data.csv"), "a;b\n1;2\n").unwrap();
+        fs::write(raw.join("extra.zip"), "invalid").unwrap();
+        assert_eq!(candidates(raw, &route).unwrap().len(), 1);
+        let root = raw.join("extracted/extra");
+        fs::create_dir_all(&root).unwrap();
+        write_archive(&raw.join("extra.zip"), &["one.csv", "two.csv"]);
+        fs::write(root.join("one.csv"), "a;b\n1;2\n").unwrap();
+        assert_eq!(candidates(raw, &route).unwrap().len(), 1);
+        fs::write(root.join("two.csv"), "a;b\n3;4\n").unwrap();
+        assert_eq!(candidates(raw, &route).unwrap().len(), 1);
+        fs::write(root.join("two.csv"), "a;b\n1;2\n").unwrap();
+        assert_eq!(candidates(raw, &route).unwrap().len(), 4);
+        route.resources[1].sha256 = Some("0".repeat(64));
+        assert_eq!(candidates(raw, &route).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn discovered_archives_require_matching_extracted_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let raw = dir.path();
+        let root = raw.join("extracted").join(path_resource_id("data.zip"));
+        fs::create_dir_all(&root).unwrap();
+        let mut route = multi_route(vec![]);
+        route.provider = "zenodo".into();
+        fs::write(root.join("previous.csv"), "a;b\n1;0\n").unwrap();
+        assert!(candidates(raw, &route).is_err());
+        write_archive(&raw.join("data.zip"), &["data.csv"]);
+        fs::write(root.join("data.csv"), "a;b\n1;0\n").unwrap();
+        assert!(candidates(raw, &route)
+            .unwrap_err()
+            .to_string()
+            .contains("does not match"));
+        fs::write(root.join("data.csv"), "a;b\n1;2\n").unwrap();
+        let files = candidates(raw, &route).unwrap();
+        assert_eq!(files.len(), 2);
+        assert_eq!(files[1].path, root.join("data.csv"));
+    }
+
+    #[test]
     fn same_stem_archive_members_have_independent_outputs() {
         let dir = tempfile::tempdir().unwrap();
         let raw = dir.path().join("demo/raw/official");
@@ -800,7 +946,8 @@ mod tests {
             fs::create_dir_all(root.join(folder)).unwrap();
             fs::write(root.join(folder).join("data.csv"), contents).unwrap();
         }
-        fs::write(raw.join("data.zip"), b"already extracted").unwrap();
+        write_archive(&raw.join("data.zip"), &["a/data.csv", "b/data.csv"]);
+        fs::write(root.join("previous.csv"), b"a;b\n0;1\n").unwrap();
         let mut archive = eco_resource("archive", "data.zip");
         archive.format = Some("zip".into());
         let mut request = RetrieveRequest {
@@ -825,7 +972,25 @@ mod tests {
                 table.input_path.as_ref().unwrap().as_str()
             );
         }
+        request.route.resources[0].sha256 = Some("0".repeat(64));
+        assert!(prepare_raw(&request, &opts)
+            .unwrap_err()
+            .to_string()
+            .contains("SHA-256"));
+        request.route.resources[0].sha256 = None;
+        fs::write(root.join("b/data.csv"), "a;b\n3;4\n5;9\n").unwrap();
+        assert!(prepare_raw(&request, &opts)
+            .unwrap_err()
+            .to_string()
+            .contains("b/data.csv"));
+        request.route.resources[0].unpack.members =
+            vec!["a/data.csv".into(), "previous.csv".into()];
+        assert!(prepare_raw(&request, &opts)
+            .unwrap_err()
+            .to_string()
+            .contains("previous.csv"));
         request.route.resources[0].unpack.members = vec!["a/data.csv".into(), "c/data.csv".into()];
+        write_archive(&raw.join("data.zip"), &["a/data.csv", "c/data.csv"]);
         let result = prepare_raw(&request, &opts).unwrap();
         assert!(!result.ok);
         assert_eq!(result.resources[2].status, "failed");
@@ -836,7 +1001,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let raw = dir.path().join("demo/raw/official");
         fs::create_dir_all(raw.join("extracted/data")).unwrap();
-        fs::write(raw.join("data.zip"), b"archive").unwrap();
+        write_archive(&raw.join("data.zip"), &["part.csv"]);
         for name in ["data.csv", "data.txt", "extracted/data/part.csv"] {
             fs::write(raw.join(name), b"a;b\n1;2\n").unwrap();
         }

@@ -19,7 +19,7 @@ net = ["dep:ureq", "dep:directories", "dep:zip", "dep:tempfile", "dep:rusqlite"]
 # `prepare` stages downloaded raw resources through the Rust nirs4all readers so
 # every language binding sees the same decoded payloads. It is separate from `net`
 # so metadata-only targets can still build a pure resolve core.
-prepare = ["net", "dep:nirs4all-formats", "nirs4all-formats/formats-all", "dep:nirs4all-io"]
+prepare = ["net", "dep:flate2", "dep:nirs4all-formats", "nirs4all-formats/formats-all", "dep:nirs4all-io"]
 # Browser origin recipes use the existing filesystem-free IO table reader.
 browser = [
     "dep:zip",
