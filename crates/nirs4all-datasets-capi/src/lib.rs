@@ -186,8 +186,15 @@ unsafe fn write_out(ctx: *mut n4ds_context_t, out: *mut *mut c_char, s: String) 
 unsafe fn finish(
     ctx: *mut n4ds_context_t,
     out: *mut *mut c_char,
-    result: Result<String, Error>,
+    call: impl FnOnce() -> Result<String, Error>,
 ) -> n4ds_status_t {
+    let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)) {
+        Ok(value) => value,
+        Err(_) => {
+            set_error(ctx, "Internal error during dataset operation");
+            return n4ds_status_t::N4DS_ERR_INTERNAL;
+        }
+    };
     match result {
         Ok(s) => write_out(ctx, out, s),
         Err(e) => {
@@ -219,7 +226,7 @@ pub unsafe extern "C" fn n4ds_resolve(
         set_error(ctx, "index_json / dataset_id is null or not UTF-8");
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     };
-    finish(ctx, out, resolve_json(index_json, dataset_id))
+    finish(ctx, out, || resolve_json(index_json, dataset_id))
 }
 
 /// Download + verify a resolved dataset into the cache. `opts_json` =
@@ -246,14 +253,13 @@ pub unsafe extern "C" fn n4ds_fetch(
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     };
     let opts_json = cstr(opts_json).unwrap_or("");
-    let result = (|| -> Result<String, Error> {
+    finish(ctx, out, || {
         let resolved: Resolved = serde_json::from_str(resolved_json)?;
         let opts = FetchOptions::from_json(opts_json)?;
         let client = UreqClient::new(opts.timeout_secs.unwrap_or(300));
         let res = fetch(&resolved, &opts, &client)?;
         Ok(serde_json::to_string(&res)?)
-    })();
-    finish(ctx, out, result)
+    })
 }
 
 /// Retrieve raw origin resources into the cache. `request_json` =
@@ -281,14 +287,13 @@ pub unsafe extern "C" fn n4ds_retrieve_raw(
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     };
     let opts_json = cstr(opts_json).unwrap_or("");
-    let result = (|| -> Result<String, Error> {
+    finish(ctx, out, || {
         let request: RetrieveRequest = serde_json::from_str(request_json)?;
         let opts = RetrieveOptions::from_json(opts_json)?;
         let client = UreqClient::new(opts.timeout_secs.unwrap_or(300));
         let res = retrieve_raw(&request, &opts, &client)?;
         Ok(serde_json::to_string(&res)?)
-    })();
-    finish(ctx, out, result)
+    })
 }
 
 /// Prepare already-retrieved raw resources through the Rust nirs4all reader stack.
@@ -316,13 +321,12 @@ pub unsafe extern "C" fn n4ds_prepare_raw(
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     };
     let opts_json = cstr(opts_json).unwrap_or("");
-    let result = (|| -> Result<String, Error> {
+    finish(ctx, out, || {
         let request: RetrieveRequest = serde_json::from_str(request_json)?;
         let opts = PrepareOptions::from_json(opts_json)?;
         let res = prepare_raw(&request, &opts)?;
         Ok(serde_json::to_string(&res)?)
-    })();
-    finish(ctx, out, result)
+    })
 }
 
 /// Offline re-verify of an already-cached dataset directory. Writes the verification
@@ -347,12 +351,11 @@ pub unsafe extern "C" fn n4ds_verify_cached(
         set_error(ctx, "resolved_json / dir is null or not UTF-8");
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     };
-    let result = (|| -> Result<String, Error> {
+    finish(ctx, out, || {
         let resolved: Resolved = serde_json::from_str(resolved_json)?;
         let report = verify_cached(&resolved, Path::new(dir))?;
         Ok(serde_json::to_string(&report)?)
-    })();
-    finish(ctx, out, result)
+    })
 }
 
 /// Retrieve a supported public table or read a local original, then write its
@@ -410,14 +413,13 @@ unsafe fn catalog_call(
         return n4ds_status_t::N4DS_ERR_INVALID_ARGUMENT;
     }
     *out = std::ptr::null_mut();
-    let result = (|| -> Result<String, Error> {
+    finish(ctx, out, || {
         let id = cstr(dataset_id)
             .ok_or_else(|| Error::InvalidArgument("expected UTF-8 dataset_id".into()))?;
         let opts = cstr(opts_json)
             .ok_or_else(|| Error::InvalidArgument("expected UTF-8 options".into()))?;
         call(id, opts)
-    })();
-    finish(ctx, out, result)
+    })
 }
 
 /// Return the embedded public origin catalog with per-source capabilities.
@@ -444,4 +446,16 @@ pub unsafe extern "C" fn n4ds_table_catalog(
         }
         Ok(nirs4all_datasets_core::selection::info(dataset_id)?.to_string())
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn panics_are_reported_without_publishing_a_result() {
+        let mut out = std::ptr::null_mut();
+        let status = unsafe { finish(std::ptr::null_mut(), &mut out, || panic!("test error")) };
+        assert_eq!(status, n4ds_status_t::N4DS_ERR_INTERNAL);
+        assert!(out.is_null());
+    }
 }

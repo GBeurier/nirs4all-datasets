@@ -2,7 +2,10 @@
 //! Native delivery of verified origin table profiles shared with WASM.
 //! The returned CSV is an IO input. Its column roles and identity are in the spec.
 
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -170,6 +173,7 @@ pub(crate) fn prepare_source(
         }
     }
     let mut paths = Vec::with_capacity(resources.len());
+    let mut transferred = Vec::new();
     if let Some(local) = &options.path {
         if resources.len() > 1 && !local.is_dir() {
             return Err(Error::InvalidArgument(format!(
@@ -207,6 +211,10 @@ pub(crate) fn prepare_source(
                 )
             })?;
             paths.push(PathBuf::from(path));
+            let digest = item.sha256.as_deref().ok_or_else(|| {
+                Error::NotFetchable(format!("{id}: missing transfer digest for {name:?}"))
+            })?;
+            transferred.push((name, digest.to_owned()));
         }
     }
     let mut prepared = if matches!(
@@ -216,6 +224,7 @@ pub(crate) fn prepare_source(
             | "turmeric_wheat"
             | "papaya_snapscan_patch_means"
             | "cocoa_scenes"
+            | "sugar_scans"
     ) {
         // Read the multi-GB archive directly through the verified file handle.
         // Papaya also supplies a small companion CSV with patch references.
@@ -248,6 +257,7 @@ pub(crate) fn prepare_source(
             "cocoa_scenes" => {
                 crate::measured_imaging::project_cocoa_zip(&mut zip, d, Some(source_id))?
             }
+            "sugar_scans" => crate::measured_scans::project_sugar_zip(&mut zip, d)?,
             _ => crate::measured_postharvest::project_zip(id, &mut zip, d)?,
         };
         let mut proof = plan["provenance"].clone();
@@ -266,6 +276,7 @@ pub(crate) fn prepare_source(
             .collect::<Result<Vec<_>>>()?;
         prepare_browser_dataset(&plan, &inputs)?
     };
+    verify_transfer_digests(&transferred, &prepared.provenance["downloads"])?;
     prepared.provenance["acquisition"] = json!(if options.path.is_some() {
         "local"
     } else {
@@ -274,13 +285,47 @@ pub(crate) fn prepare_source(
     Ok(prepared)
 }
 
+// Reuse the digests observed during preparation. The cache path may have been
+// replaced since retrieval, even if the transfer itself completed successfully.
+fn verify_transfer_digests(transferred: &[(&str, String)], downloads: &Value) -> Result<()> {
+    for (name, expected) in transferred {
+        let actual = downloads
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|item| item["name"] == *name)
+            .and_then(|item| item["sha256"].as_str())
+            .ok_or_else(|| {
+                Error::NotFetchable(format!("Missing preparation digest for {name:?}"))
+            })?;
+        if expected != actual {
+            return Err(Error::ChecksumMismatch {
+                name: (*name).into(),
+                expected: expected.clone(),
+                actual: actual.into(),
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Write into a new directory only. Keep the spec relocatable beside its CSV.
 pub fn export_table(id: &str, options: &TableOptions, http: &dyn HttpClient) -> Result<Value> {
     let dir = &options.output_dir;
-    if dir.exists() {
+    if dir.as_os_str().is_empty() || dir.exists() || dir.is_symlink() {
         return Err(Error::InvalidArgument(
             "output_dir must be a new directory".into(),
         ));
+    }
+    let parent = dir
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if !parent.is_dir() {
+        return Err(Error::InvalidArgument(format!(
+            "output_dir parent must be an existing directory: {}",
+            parent.display()
+        )));
     }
     let (prepared, lock) = crate::selection::prepare_selection(id, options, http)?;
     let lock_path = dir.join("dataset.lock.json");
@@ -318,6 +363,67 @@ mod tests {
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::RetrieveRequest;
     const BUTTER: &str = "padua_butter_nir";
+
+    #[test]
+    fn stale_lock_is_rejected_before_acquisition() {
+        let dir = tempfile::tempdir().unwrap();
+        let lock = dir.path().join("stale.json");
+        fs::write(
+            &lock,
+            serde_json::to_vec(&json!({"schema":"nirs4all.datasets.lock.v1", "dataset_id":BUTTER,
+                "datasets_version":"0.0.0", "selection":crate::selection::info(BUTTER).unwrap()["default"]}))
+                .unwrap(),
+        )
+        .unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let options = TableOptions {
+            locked: Some(lock),
+            output_dir: dir.path().join("export"),
+            ..Default::default()
+        };
+        let error = export_table(BUTTER, &options, &http)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("datasets_version") && error.contains("0.0.0"),
+            "{error}"
+        );
+        assert_eq!(http.call_count(), 0);
+        assert!(!options.output_dir.exists());
+    }
+
+    #[test]
+    fn export_checks_the_output_parent_before_acquisition() {
+        let dir = tempfile::tempdir().unwrap();
+        let parent = dir.path().join("missing");
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let options = TableOptions {
+            output_dir: parent.join("export"),
+            ..Default::default()
+        };
+        let error = export_table(BUTTER, &options, &http)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("output_dir parent") && error.contains("missing"),
+            "{error}"
+        );
+        assert_eq!(http.call_count(), 0);
+        assert!(!parent.exists());
+    }
+
+    #[test]
+    fn transfer_digest_must_match_the_prepared_bytes() {
+        let transferred = vec![("original.csv", "initial digest".into())];
+        let downloads = json!([{"name":"original.csv", "sha256":"initial digest"}]);
+        verify_transfer_digests(&transferred, &downloads).unwrap();
+        let downloads = json!([{"name":"original.csv", "sha256":"replacement digest"}]);
+        assert!(matches!(
+            verify_transfer_digests(&transferred, &downloads),
+            Err(Error::ChecksumMismatch {name, expected, actual})
+                if name == "original.csv" && expected == "initial digest" && actual == "replacement digest"
+        ));
+    }
 
     #[test]
     fn publisher_partitions_take_precedence_over_a_canonical_copy() {

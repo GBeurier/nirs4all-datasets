@@ -42,7 +42,7 @@ class Store:
             self.closed = True
 
 
-def request(app, path, *, method="GET", query=None, fail_send=False, disconnect=False):
+def request(app, path, *, method="GET", query=None, fail_send=False, disconnect=False, send_delay=0):
     async def run():
         messages = []
         first = True
@@ -57,6 +57,8 @@ def request(app, path, *, method="GET", query=None, fail_send=False, disconnect=
             await asyncio.Event().wait()
 
         async def send(message):
+            if send_delay:
+                await asyncio.sleep(send_delay)
             messages.append(message)
             if fail_send and message["type"] == "http.response.body":
                 raise OSError("disconnected")
@@ -172,3 +174,12 @@ def test_send_deadline_closes_file():
         assert sum(m["type"] == "http.response.start" for m in messages) == 1
 
     asyncio.run(run())
+
+
+def test_send_deadline_allows_a_slow_progressing_download():
+    store = Store()
+    app = create_public_app(store=store, send_timeout=0.15)
+    messages = request(app, f"/records/{PUBLICATION}/files/{DIGEST}", send_delay=0.06)
+    assert body(messages) == DATA
+    assert messages[-1] == {"type": "http.response.body", "body": b""}
+    assert store.closed

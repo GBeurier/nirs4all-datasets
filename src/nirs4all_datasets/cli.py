@@ -446,10 +446,10 @@ def io_spec_cmd(
 
     try:
         spec = get_dataset(dataset_id, root=root, cache_dir=cache_dir).to_io_spec(source=source, apply_split=apply_split)
-    except (KeyError, RuntimeError, ValueError) as exc:
+        out.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    except (OSError, KeyError, RuntimeError, ValueError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
-    out.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     typer.echo(f"wrote {out}")
 
 

@@ -60,6 +60,7 @@ local input directories, tokens or download URLs. Replaying a lock replaces all
 selectors. Supply the original files again for local replay. A mismatch prevents
 export. Keep the lock alongside the run definition and the actual IO identity.
 A lock cannot grant access, recover lost files or reproduce a fitted model on its own.
+Use `wasm.replaySelectedTable(id, JSON.stringify(lock), files)` for the same checks in a browser with the original named byte buffers.
 
 The portable entry point after acquisition is `io.json` plus its named files.
 Rust callers can consume `BrowserPrepared::assemble()` to invoke IO directly
@@ -102,6 +103,7 @@ For a joined table, supply a directory containing every named CSV. Selected sour
 For Butter the original must be named `Butter database.xlsx`. A local path disables network access.
 Omit it to use the native cache and the author's origin. Set `--max-total-bytes` to control transfers.
 The default transfer budget is 1,000,000,000 bytes. Decoding a workbook requires memory for its contents.
+When `info` reports `download_bytes` above this limit, check storage first. For example, `n4ds get cocoa_scenes --max-total-bytes 7542692914 --out ./cocoa` authorizes the listed transfer. R and Octave accept the same limit as `max_total_bytes` in the retrieval options.
 Inspect `ok` for transfer success and `verified` for agreement with pinned digests. A hash observed on first use
 only identifies those bytes. Offline inspection needs declared filenames. Three Mendeley inventories are
 enumerated at request time.

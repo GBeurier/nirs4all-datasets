@@ -68,6 +68,7 @@ const originals = await Promise.all(plan.resources.map(async ({ name }) => ({
   name, bytes: new Uint8Array(await selectedFiles.get(name).arrayBuffer())
 })));
 const selected = wasm.getSelectedTable(id, JSON.stringify(selection), originals);
+const replay = wasm.replaySelectedTable(id, JSON.stringify(selected.lock), originals);
 ```
 
 For a local-only dataset, inspect `datasetInfo(id)` and use the listed

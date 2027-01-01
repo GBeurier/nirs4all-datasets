@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::cache::{default_cache_dir, safe_join};
-use crate::download::{is_web_page, Download};
+use crate::download::{is_web_page, read_only_cache, Download, LockedDestination};
 use crate::error::{Error, Result};
 use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
@@ -35,6 +35,7 @@ pub struct RetrieveRequest {
 
 /// Options for raw-resource retrieval.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct RetrieveOptions {
     /// Cache root. Defaults to the same OS cache root as canonical fetch.
     #[serde(default)]
@@ -210,7 +211,15 @@ pub fn retrieve_raw(
     };
 
     for resource in resources {
-        match retrieve_one(&route_dir, route, &resource, http, limit, &mut total) {
+        match retrieve_one(
+            &cache_root,
+            &route_dir,
+            route,
+            &resource,
+            http,
+            limit,
+            &mut total,
+        ) {
             Ok(status) => {
                 all_ok &= matches!(
                     status.status.as_str(),
@@ -248,6 +257,7 @@ pub fn retrieve_raw(
 }
 
 fn retrieve_one(
+    cache_root: &Path,
     route_dir: &Path,
     route: &RetrievalRoute,
     resource: &RetrievalResource,
@@ -258,9 +268,15 @@ fn retrieve_one(
     let url = resource_url(route, resource, http)?;
     let file_name = resource_file_name(resource, &url)?;
     let dest = safe_join(route_dir, &file_name)?;
+    let locked = LockedDestination::acquire(cache_root, &dest);
     let expected = resource.sha256.as_ref().map(|s| s.to_lowercase());
 
-    if dest.exists() {
+    // Read-only cache hits need no writes, and publication is an atomic rename,
+    // so an existing file is complete. Unpinned hits still report unverified.
+    // Extraction, resume and publication always require a held lock, including
+    // on an already cached archive.
+    let read_only = !wants_archive(resource) && locked.as_ref().is_err_and(read_only_cache);
+    if dest.exists() && (locked.is_ok() || read_only) {
         let meta = fs::metadata(&dest)?;
         let actual = sha256_hex_file(&dest)?;
         if resource.size.map(|size| size == meta.len()).unwrap_or(true)
@@ -287,11 +303,12 @@ fn retrieve_one(
         }
     }
 
+    let locked = locked?;
     let (bytes, actual) = Download {
         url: &url,
         token: None,
         name: &file_name,
-        dest: &dest,
+        dest: &locked,
         expected_sha: expected.as_deref(),
         expected_size: resource.size,
     }
@@ -517,13 +534,16 @@ fn default_true() -> bool {
     true
 }
 
+fn wants_archive(resource: &RetrievalResource) -> bool {
+    resource.unpack.archive || resource.format.as_deref() == Some("zip")
+}
+
 fn extract_if_requested(
     route_dir: &Path,
     resource: &RetrievalResource,
     archive_path: &Path,
 ) -> Result<Vec<String>> {
-    let wants_archive = resource.unpack.archive || resource.format.as_deref() == Some("zip");
-    if !wants_archive {
+    if !wants_archive(resource) {
         return Ok(Vec::new());
     }
     let file = fs::File::open(archive_path)?;
@@ -584,6 +604,12 @@ mod tests {
     use super::*;
     use crate::hash::sha256_hex_bytes;
     use crate::http::testing::{MockHttp, MockResponse};
+
+    #[test]
+    fn misspelled_byte_limits_are_rejected() {
+        let err = RetrieveOptions::from_json(r#"{"max_total_byte":1}"#).unwrap_err();
+        assert!(err.to_string().contains("max_total_byte"));
+    }
 
     #[test]
     fn retrieves_direct_url_with_checksum() {
@@ -859,6 +885,121 @@ mod tests {
         }
     }
 
+    #[cfg(not(target_os = "emscripten"))]
+    #[test]
+    fn cached_files_remain_available_without_a_writable_lock() {
+        const BODY: &[u8] = b"mock data";
+        for pinned in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let opts = options_for_test(&dir);
+            let request = request_for_test(None, pinned.then(|| sha256_hex_bytes(BODY)));
+            let origin = MockHttp::new(|_| MockResponse::ok(BODY.to_vec()));
+            assert!(retrieve_raw(&request, &opts, &origin).unwrap().ok);
+            let lock = dir
+                .path()
+                .join(".n4ds-locks/resume_test/raw/official/raw.csv.lock");
+            let mut permissions = fs::metadata(&lock).unwrap().permissions();
+            permissions.set_readonly(true);
+            fs::set_permissions(&lock, permissions).unwrap();
+
+            let offline = MockHttp::new(|_| panic!("a cached file needs no request"));
+            let result = retrieve_raw(&request, &opts, &offline).unwrap();
+            assert!(result.ok, "{:?}", result.resources[0].reason);
+            assert_eq!(result.verified, pinned);
+            let suffix = if pinned { "" } else { "_unverified" };
+            assert_eq!(result.resources[0].status, format!("cached{suffix}"));
+        }
+    }
+
+    #[cfg(not(target_os = "emscripten"))]
+    #[test]
+    fn concurrent_retrieval_rechecks_the_published_file_under_lock() {
+        use std::sync::mpsc::{channel, Sender};
+        use std::time::Duration;
+
+        const BODY: &[u8] = b"mock data";
+        const TIMEOUT: Duration = Duration::from_secs(10);
+        struct PausedHttp(Sender<Sender<()>>);
+        struct Body(Option<Sender<Sender<()>>>, io::Cursor<&'static [u8]>);
+        impl io::Read for Body {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                if let Some(ready) = self.0.take() {
+                    // The writer has created the partial and has not written a byte.
+                    let (resume, wait) = channel();
+                    ready.send(resume).unwrap();
+                    wait.recv_timeout(TIMEOUT).unwrap();
+                }
+                self.1.read(buf)
+            }
+        }
+        impl HttpClient for PausedHttp {
+            fn get(
+                &self,
+                _: &str,
+                _: &[(String, String)],
+                _: bool,
+                _: Option<u64>,
+            ) -> Result<crate::http::HttpResponse> {
+                Ok(crate::http::HttpResponse {
+                    status: 200,
+                    location: None,
+                    etag: None,
+                    content_length: Some(BODY.len() as u64),
+                    content_range: None,
+                    body: Box::new(Body(Some(self.0.clone()), io::Cursor::new(BODY))),
+                })
+            }
+        }
+
+        for pinned in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let opts = options_for_test(&dir);
+            let digest = sha256_hex_bytes(BODY);
+            let request = request_for_test(Some(BODY.len() as u64), pinned.then(|| digest.clone()));
+            let route = dir.path().join("resume_test/raw/official");
+            let (ready, wait) = channel();
+            let first = PausedHttp(ready);
+            let second = MockHttp::new(|_| panic!("the second request must reuse the cache"));
+            let (started, waiting) = channel();
+            std::thread::scope(|scope| {
+                let a = scope.spawn(|| retrieve_raw(&request, &opts, &first).unwrap());
+                let resume = wait.recv_timeout(TIMEOUT).unwrap();
+                assert_eq!(fs::metadata(route.join("raw.csv.part")).unwrap().len(), 0);
+                assert_eq!(route.join("raw.csv.part.json").exists(), pinned);
+                let b = scope.spawn(|| {
+                    let lock = fs::File::options()
+                        .read(true)
+                        .write(true)
+                        .open(
+                            dir.path()
+                                .join(".n4ds-locks/resume_test/raw/official/raw.csv.lock"),
+                        )
+                        .unwrap();
+                    assert!(matches!(lock.try_lock(), Err(fs::TryLockError::WouldBlock)));
+                    started.send(()).unwrap();
+                    retrieve_raw(&request, &opts, &second).unwrap()
+                });
+                waiting.recv_timeout(TIMEOUT).unwrap();
+                resume.send(()).unwrap();
+                for (result, status) in [
+                    (a.join().unwrap(), "downloaded"),
+                    (b.join().unwrap(), "cached"),
+                ] {
+                    assert!(result.ok);
+                    assert_eq!(result.verified, pinned);
+                    let file = &result.resources[0];
+                    let suffix = if pinned { "" } else { "_unverified" };
+                    assert_eq!(file.status, format!("{status}{suffix}"));
+                    assert_eq!(file.sha256.as_ref(), Some(&digest));
+                    assert_eq!(file.bytes, Some(BODY.len() as u64));
+                    assert_eq!(fs::read(file.path.as_ref().unwrap()).unwrap(), BODY);
+                }
+                assert!(!route.join("raw.csv.part").exists());
+                assert!(!route.join("raw.csv.part.json").exists());
+            });
+        }
+    }
+
     fn partial_response(body: &[u8]) -> MockResponse {
         let mut r = MockResponse::ok(body.to_vec());
         r.etag = Some("\"v1\"".into());
@@ -1025,7 +1166,7 @@ mod tests {
     }
 
     #[test]
-    fn interrupted_stream_is_resumed_after_connection_reset() {
+    fn reconnect_charges_only_the_bytes_kept_after_resume_or_restart() {
         struct BrokenReader(bool);
         impl io::Read for BrokenReader {
             fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
@@ -1040,7 +1181,10 @@ mod tests {
                 Ok(3)
             }
         }
-        struct InterruptedHttp(std::sync::Mutex<usize>);
+        struct InterruptedHttp {
+            calls: std::sync::Mutex<usize>,
+            range_status: u16,
+        }
         impl HttpClient for InterruptedHttp {
             fn get(
                 &self,
@@ -1049,44 +1193,78 @@ mod tests {
                 _follow: bool,
                 range: Option<u64>,
             ) -> Result<crate::http::HttpResponse> {
-                let mut count = self.0.lock().unwrap();
+                let mut count = self.calls.lock().unwrap();
                 *count += 1;
                 if *count == 1 {
                     assert_eq!(range, None);
-                    Ok(crate::http::HttpResponse {
+                    return Ok(crate::http::HttpResponse {
                         status: 200,
                         location: None,
                         etag: Some("\"v1\"".into()),
                         content_length: Some(6),
                         content_range: None,
                         body: Box::new(BrokenReader(false)),
-                    })
-                } else {
+                    });
+                }
+                if *count == 2 {
                     assert_eq!(range, Some(3));
                     assert!(headers
                         .iter()
                         .any(|(k, v)| k == "If-Range" && v == "\"v1\""));
-                    Ok(crate::http::HttpResponse {
-                        status: 206,
-                        location: None,
-                        etag: Some("\"v1\"".into()),
-                        content_length: Some(3),
-                        content_range: Some("bytes 3-5/6".into()),
-                        body: Box::new(io::Cursor::new(b"def")),
-                    })
+                    if self.range_status != 200 {
+                        return Ok(crate::http::HttpResponse {
+                            status: self.range_status,
+                            location: None,
+                            etag: Some("\"v1\"".into()),
+                            content_length: Some(3),
+                            content_range: Some("bytes 3-5/6".into()),
+                            body: Box::new(io::Cursor::new(b"def")),
+                        });
+                    }
+                } else {
+                    assert_eq!(range, None);
+                    assert_eq!(self.range_status, 416);
                 }
+                Ok(crate::http::HttpResponse {
+                    status: 200,
+                    location: None,
+                    etag: None,
+                    content_length: Some(6),
+                    content_range: None,
+                    body: Box::new(io::Cursor::new(b"ABCDEF")),
+                })
             }
         }
-        let dir = tempfile::tempdir().unwrap();
-        let opts = options_for_test(&dir);
         let req = request_for_test(Some(6), None);
-        let http = InterruptedHttp(std::sync::Mutex::new(0));
-        assert!(retrieve_raw(&req, &opts, &http).unwrap().ok);
-        assert_eq!(*http.0.lock().unwrap(), 2);
-        assert_eq!(
-            fs::read(dir.path().join("resume_test/raw/official/raw.csv")).unwrap(),
-            b"abcdef"
-        );
+        for range_status in [206, 200, 416] {
+            let dir = tempfile::tempdir().unwrap();
+            let http = InterruptedHttp {
+                calls: std::sync::Mutex::new(0),
+                range_status,
+            };
+            let mut total = 2; // An earlier resource consumed two bytes.
+            let status = retrieve_one(
+                dir.path(),
+                dir.path(),
+                &req.route,
+                &req.route.resources[0],
+                &http,
+                8,
+                &mut total,
+            )
+            .unwrap();
+            assert_eq!(total, 8);
+            assert_eq!(
+                *http.calls.lock().unwrap(),
+                if range_status == 416 { 3 } else { 2 }
+            );
+            let expected = if range_status == 206 {
+                b"abcdef"
+            } else {
+                b"ABCDEF"
+            };
+            assert_eq!(fs::read(status.path.unwrap()).unwrap(), expected);
+        }
     }
 
     #[test]

@@ -5,6 +5,7 @@
 use nirs4all_io_core::{canonical_json, spec::dataset_spec::DatasetSpec};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 use crate::{
     browser::{metadata, BrowserPrepared},
@@ -158,6 +159,15 @@ pub fn info(id: &str) -> Result<Value> {
         "default":{"version":version,"source":sources[0]["id"],"view":"measurements"}});
     if !local && edition.is_none() {
         choices["origin"] = json!(crate::browser::origin(&metadata()["datasets"][id]));
+        if let Some(files) = metadata()["original_manifests"][id]["files"].as_array() {
+            let total = files.iter().try_fold(0_u64, |total, file| {
+                let size = file["size"].as_u64().filter(|&size| size > 0)?;
+                total.checked_add(size)
+            });
+            if let Some(total) = total.filter(|&total| total > 0) {
+                choices["download_bytes"] = json!(total);
+            }
+        }
     } else if let Some(url) = crate::browser::local_page(id) {
         choices["origin"] = json!(url);
     }
@@ -220,6 +230,54 @@ pub fn resolve(id: &str, request: &Selection) -> Result<Selection> {
             None
         },
     })
+}
+
+/// Verify that a lock matches the installed dataset and engine before acquiring inputs.
+pub fn resolve_locked(id: &str, lock: &Value) -> Result<Selection> {
+    if lock["schema"] != LOCK {
+        return Err(invalid(format!("Expected dataset lock schema {LOCK}")));
+    }
+    if lock["dataset_id"] != id {
+        return Err(invalid(format!(
+            "Dataset lock mismatch in dataset_id. Expected {id:?}, found {}",
+            lock["dataset_id"]
+        )));
+    }
+    let version = env!("CARGO_PKG_VERSION");
+    if lock["datasets_version"] != version {
+        return Err(invalid(format!(
+            "Dataset lock mismatch in datasets_version. Lock requires {}, installed version is {version}. Use the matching version or generate a new lock",
+            lock["datasets_version"]
+        )));
+    }
+    let choice: Selection = serde_json::from_value(lock["selection"].clone())?;
+    if choice != resolve(id, &choice)? {
+        return Err(invalid("Lock requires resolved catalog IDs"));
+    }
+    Ok(choice)
+}
+
+/// Compare an expected lock to the one generated from the prepared input.
+pub fn verify_lock(expected: &Value, actual: &Value) -> Result<()> {
+    let expected = expected
+        .as_object()
+        .ok_or_else(|| invalid("Expected a dataset lock object"))?;
+    let actual = actual
+        .as_object()
+        .ok_or_else(|| invalid("Expected a prepared dataset lock object"))?;
+    let fields: BTreeSet<_> = expected.keys().chain(actual.keys()).collect();
+    let differences: Vec<_> = fields
+        .into_iter()
+        .filter(|&key| expected.get(key) != actual.get(key))
+        .map(String::as_str)
+        .collect();
+    if !differences.is_empty() {
+        return Err(invalid(format!(
+            "Dataset lock mismatch in fields {}",
+            differences.join(", ")
+        )));
+    }
+    Ok(())
 }
 
 /// Apply a validated selection to its prepared source. Only roles and the
@@ -306,24 +364,18 @@ pub(crate) fn prepare_selection(
         .map(|path| -> Result<Value> { Ok(serde_json::from_slice(&std::fs::read(path)?)?) })
         .transpose()?;
     let selected = if let Some(lock) = &expected {
-        if lock["schema"] != LOCK || lock["dataset_id"] != id || request != Selection::default() {
-            return Err(invalid("A matching dataset lock replaces all selectors"));
+        if request != Selection::default() {
+            return Err(invalid("A dataset lock replaces all selectors"));
         }
-        let choice: Selection = serde_json::from_value(lock["selection"].clone())?;
-        if choice != resolve(id, &choice)? {
-            return Err(invalid("Lock requires resolved catalog IDs"));
-        }
-        choice
+        resolve_locked(id, lock)?
     } else {
         resolve(id, &request)?
     };
     let mut prepared =
         crate::table::prepare_source(id, selected.source.as_deref().unwrap(), options, http)?;
     let lock = configure(id, &selected, &mut prepared)?;
-    if expected.as_ref().is_some_and(|previous| previous != &lock) {
-        return Err(invalid(
-            "Dataset lock mismatch: input, recipe, IO specification or output changed",
-        ));
+    if let Some(previous) = &expected {
+        verify_lock(previous, &lock)?;
     }
     Ok((prepared, lock))
 }
@@ -332,6 +384,38 @@ pub(crate) fn prepare_selection(
 mod tests {
     use super::*;
     use crate::browser::BrowserFile;
+
+    #[test]
+    fn info_reports_the_complete_known_original_download_size() {
+        assert_eq!(
+            info("sugar_scans").unwrap()["download_bytes"],
+            5_310_910_565_u64
+        );
+        assert_eq!(
+            info("papaya_snapscan_patch_means").unwrap()["download_bytes"],
+            2_501_263_913_u64,
+        );
+        assert!(info("canopy_treatment_2009_2016_to_cedar_ecosis")
+            .unwrap()
+            .get("download_bytes")
+            .is_none());
+    }
+
+    #[test]
+    fn lock_comparison_lists_only_the_fields_that_differ() {
+        let expected = json!({"selection":{"source":"X"},"profile":"origin","inputs":[],
+            "io_spec_sha256":"spec", "csv_sha256": "output"});
+        verify_lock(&expected, &expected).unwrap();
+        let mut actual = expected.clone();
+        actual["csv_sha256"] = json!("updated output");
+        actual.as_object_mut().unwrap().remove("inputs");
+        actual["recipe_sha256"] = Value::Null;
+        let error = verify_lock(&expected, &actual).unwrap_err().to_string();
+        assert!(
+            error.ends_with("csv_sha256, inputs, recipe_sha256"),
+            "{error}"
+        );
+    }
 
     #[test]
     fn installed_catalog_resolves_stable_names_positions_and_defaults() {

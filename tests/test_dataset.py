@@ -328,6 +328,18 @@ def test_to_io_spec_exposes_canonical_parquet_bridge(canonical_dataset: Any) -> 
     assert by_id["split_original"]["columns"] == [{"role": "metadata", "select": ["partition"]}]
 
 
+def test_io_spec_unknown_dataset_exits_cleanly(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from nirs4all_datasets.cli import app
+
+    out = tmp_path / "spec.json"
+    result = CliRunner().invoke(app, ["io-spec", "absent_dataset", "--root", str(tmp_path), "--out", str(out)])
+    assert result.exit_code == 1
+    assert "unknown dataset 'absent_dataset'" in result.output
+    assert not out.exists()
+
+
 def test_io_spec_command_writes_what_core_reads(canonical_dataset: Any, monkeypatch: Any, tmp_path: Path) -> None:
     from typer.testing import CliRunner
 

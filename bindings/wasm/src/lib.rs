@@ -115,6 +115,29 @@ pub fn get_selected_table(
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let selected =
         selection::resolve(id, &request).map_err(|error| JsValue::from_str(&error.to_string()))?;
+    prepare_selected(id, selected, files, None)
+}
+
+/// Reapply a lock to host-supplied files. Verify all digests before releasing the table.
+#[wasm_bindgen(js_name = replaySelectedTable)]
+pub fn replay_selected_table(
+    id: &str,
+    lock_json: &str,
+    files: JsValue,
+) -> Result<JsValue, JsValue> {
+    let expected =
+        serde_json::from_str(lock_json).map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let selected = selection::resolve_locked(id, &expected)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    prepare_selected(id, selected, files, Some(&expected))
+}
+
+fn prepare_selected(
+    id: &str,
+    selected: Selection,
+    files: JsValue,
+    expected: Option<&serde_json::Value>,
+) -> Result<JsValue, JsValue> {
     let source = selected
         .source
         .as_deref()
@@ -144,6 +167,9 @@ pub fn get_selected_table(
     .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let lock = selection::configure(id, &selected, &mut prepared)
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    if let Some(expected) = expected {
+        selection::verify_lock(expected, &lock).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    }
     let output = to_js(prepared)?;
     js_sys::Reflect::set(
         &output,

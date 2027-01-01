@@ -225,3 +225,40 @@ def test_external_manifest_registration(tmp_path, canonical_dataset):
         get(desc.id, root=root, cache_dir=cache)
     with pytest.raises(ValueError, match="Unverified"):
         register_local(desc.id, directory, root=root, cache_dir=cache)
+
+
+def test_importing_a_bundle_again_repairs_a_damaged_copy(tmp_path, canonical_dataset):
+    _, desc = canonical_dataset("bundle_spectra", blocks=("X",))
+    root = tmp_path / "registry"
+    _write_descriptor(root, desc)
+    cfg = {"root": root, "cache_dir": tmp_path / "external"}
+    bundle = tmp_path / "src/bundle_spectra"
+    first = get(desc.id, path=bundle, **cfg)
+    (first._dir / "canonical/sources/X.parquet").write_bytes(b"broken")
+    with pytest.raises(ValueError, match="Registered copy"):
+        get(desc.id, **cfg)
+    assert get(desc.id, path=bundle, **cfg)._dir == first._dir
+    assert get(desc.id, **cfg).x().shape == (2, 2)
+
+
+def test_registered_copy_checks_data_and_reports_missing_directory(tmp_path, canonical_dataset):
+    from nirs4all_datasets import register_local
+
+    directory, desc = canonical_dataset("external_spectra", blocks=("X",))
+    root, cache = tmp_path / "registry", tmp_path / "external"
+    _write_descriptor(root, desc)
+    receipt = register_local(desc.id, directory, root=root, cache_dir=cache)
+    assert get(desc.id, root=root, cache_dir=cache).sources() == ["X"]
+    path = directory / "canonical/sources/X.parquet"
+    with path.open("r+b") as output:
+        byte = output.read(1)[0]
+        output.seek(0)
+        output.write(bytes([byte ^ 1]))
+    with pytest.raises(ValueError, match=r"Unverified canonical file canonical/sources/X.parquet"):
+        get(desc.id, root=root, cache_dir=cache)
+
+    directory.rename(tmp_path / "moved")
+    with pytest.raises(ValueError, match="remove receipt") as error:
+        get(desc.id, root=root, cache_dir=cache)
+    assert str(receipt) in str(error.value)
+    assert str(directory) in str(error.value)

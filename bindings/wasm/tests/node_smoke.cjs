@@ -134,6 +134,12 @@ const signalRequest = JSON.stringify({
   view: "signals",
 });
 const signals = wasm.getSelectedTable(canopy, signalRequest, originals);
+const replay = wasm.replaySelectedTable(canopy, JSON.stringify(signals.lock), originals);
+assert.deepStrictEqual(replay, signals);
+for (const field of ["dataset_id", "datasets_version", "csv_sha256", "io_spec_sha256", "recipe_sha256"]) {
+  const changed = {...signals.lock, [field]: "changed"};
+  assert.throws(() => wasm.replaySelectedTable(canopy, JSON.stringify(changed), originals));
+}
 assert.strictEqual(signals.lock.schema, "nirs4all.datasets.lock.v1");
 assert.strictEqual(signals.lock.dataset_id, canopy);
 assert.deepStrictEqual(signals.lock.selection, {...choices.default, view: "signals"});
@@ -168,6 +174,19 @@ try {
     { cwd: repoRoot, encoding: "utf8" },
   );
   assert.deepStrictEqual(JSON.parse(cliOut), resolved);
+  const file = path.join(tmp, originals[0].name);
+  writeFileSync(file, original);
+  const out = path.join(tmp, "native");
+  const cli = (...args) => execFileSync("cargo",
+    ["run", "--quiet", "-p", "nirs4all-datasets-cli", "--", "get", canopy, "--path", file, ...args],
+    { cwd: repoRoot, encoding: "utf8" });
+  cli("--view", "signals", "--out", out);
+  const nativeLock = readFileSync(path.join(out, "dataset.lock.json"), "utf8");
+  assert.deepStrictEqual(wasm.replaySelectedTable(canopy, nativeLock, originals), signals);
+  const wasmLock = path.join(tmp, "browser.lock.json");
+  writeFileSync(wasmLock, JSON.stringify(signals.lock));
+  cli("--locked", wasmLock, "--out", path.join(tmp, "replay"));
+  assert.deepStrictEqual(JSON.parse(nativeLock), signals.lock);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

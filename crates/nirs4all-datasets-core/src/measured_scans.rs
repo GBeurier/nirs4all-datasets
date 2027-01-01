@@ -9,6 +9,7 @@ use crate::{
 use nirs4all_io_core::materialize::loaders::read_delimited_records;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
+use std::io::{Read, Seek};
 type Row = Vec<String>;
 
 pub(crate) fn supports(id: &str) -> bool {
@@ -352,11 +353,17 @@ fn droplets(d: &Value, f: &BrowserFile) -> Result<Vec<BrowserFile>> {
     out.finish()
 }
 
-fn sugar(d: &Value, f: &BrowserFile) -> Result<Vec<BrowserFile>> {
-    let mut z = archive(&f.bytes)?;
+pub(crate) fn project_sugar_zip<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    d: &Value,
+) -> Result<Vec<BrowserFile>> {
+    require(
+        d["id"] == "sugar_scans" && d["tier"] == "public",
+        "Unexpected scan descriptor",
+    )?;
     let base =
         "Raw data/Experimental data from sugar mixtures/Raw data files/Sugar_Concentration_Test";
-    let parts = members(&mut z, |n| {
+    let parts = members(zip, |n| {
         n.starts_with(base) && n.ends_with(".csv") && n.contains("_ALL_")
     })?;
     let mut out = Projection::new(
@@ -379,7 +386,7 @@ fn sugar(d: &Value, f: &BrowserFile) -> Result<Vec<BrowserFile>> {
             let key = parts
                 .get(&n)
                 .ok_or_else(|| invalid("Missing sugar aggregate file"))?;
-            read(&member(&mut z, *key)?, ',')
+            read(&member(zip, *key)?, ',')
         };
         let meta = get("metadata")?;
         let (head, labels) = table(&meta)?;
@@ -448,7 +455,77 @@ pub(crate) fn project(id: &str, files: &[BrowserFile], d: &Value) -> Result<Vec<
         "oxygen_ice_series" => oxygen(d, f),
         "plastic_fractions" => fractions(d, f),
         "droplet_maps" => droplets(d, f),
-        "sugar_scans" => sugar(d, f),
+        "sugar_scans" => project_sugar_zip(&mut archive(&f.bytes)?, d),
         _ => Err(Error::UnknownDataset(id.into())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::io::Write;
+
+    #[test]
+    fn sugar_zip_file_and_byte_inputs_project_identical_measurements() {
+        let variables = [
+            "Sucrose [ul]",
+            "Fructose [ul]",
+            "Maltose [ul]",
+            "Glucose [ul]",
+            "Water [ul]",
+        ]
+        .map(|name| json!({"name":name,"role":"target"}));
+        let descriptor = json!({
+            "id":"sugar_scans", "tier":"public",
+            "sources":[
+                {"name":"standard","source_id":"X1","n_variables":2,"n_observations":1},
+                {"name":"fast","source_id":"X2","n_variables":2,"n_observations":1},
+            ],
+            "variables": variables,
+        });
+        let storage = tempfile::tempdir().unwrap();
+        let path = storage.path().join("sugar.zip");
+        let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        let prefix = "Raw data/Experimental data from sugar mixtures/Raw data files/Sugar_Concentration_Test";
+        for (suffix, scan) in [("", "standard_scan"), ("_Fast", "fast_scan")] {
+            let options = zip::write::SimpleFileOptions::default();
+            writer
+                .start_file(format!("{prefix}{suffix}_ALL_metadata.csv"), options)
+                .unwrap();
+            writeln!(writer, "samp,row,col,plate,round,meas,rep,filename,Sucrose [ul],Fructose [ul],Maltose [ul],Glucose [ul],Water [ul],Total Volume [ul]").unwrap();
+            writeln!(writer, "1,A,2,3,1,1,1,{scan},1,2,3,4,5,15").unwrap();
+            writer
+                .start_file(format!("{prefix}{suffix}_ALL_spectra.csv"), options)
+                .unwrap();
+            writeln!(writer, "Wavenumber [cm-1],{scan}\n101,0.2\n102,0.3").unwrap();
+        }
+        writer.finish().unwrap();
+
+        let mut zip = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let streamed = project_sugar_zip(&mut zip, &descriptor).unwrap();
+        let buffered = project(
+            "sugar_scans",
+            &[BrowserFile {
+                name: "sugar.zip".into(),
+                bytes: std::fs::read(path).unwrap(),
+            }],
+            &descriptor,
+        )
+        .unwrap();
+        assert_eq!(streamed.len(), 4);
+        assert_eq!(streamed.len(), buffered.len());
+        for (disk, memory) in streamed.iter().zip(buffered) {
+            assert_eq!(disk.name, memory.name);
+            assert_eq!(disk.bytes, memory.bytes);
+        }
+        assert_eq!(
+            streamed[0].bytes.as_slice(),
+            b"observation_id;101;102\nstandard_scan;0.2;0.3\n"
+        );
+        assert_eq!(
+            streamed[1].bytes.as_slice(),
+            b"observation_id;101;102\nfast_scan;0.2;0.3\n"
+        );
     }
 }

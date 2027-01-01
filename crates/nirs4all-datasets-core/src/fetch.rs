@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::cache::{default_cache_dir, safe_join};
-use crate::download::Download;
+use crate::download::{read_only_cache, Download, LockedDestination};
 use crate::error::{Error, Result};
 use crate::hash::sha256_hex_file;
 use crate::http::HttpClient;
@@ -97,39 +97,22 @@ pub fn fetch(
         .clone()
         .unwrap_or_else(|| resolved.instance.clone());
 
-    // Validate every relpath (it must not escape the cache dir) and classify each file
-    // as already-cached (present + verified) or needing a download — in one pass.
-    let mut plans: Vec<(&crate::model::FileContract, std::path::PathBuf, bool)> =
-        Vec::with_capacity(resolved.files.len());
+    // Validate the entire contract before making any request or cache change.
+    let mut plans = Vec::with_capacity(resolved.files.len());
     for f in &resolved.files {
-        let dest = safe_join(&dataset_dir, &f.relpath)?;
-        let cached = dest.exists()
-            && sha256_hex_file(&dest)
-                .map(|s| s == f.sha256.to_lowercase())
-                .unwrap_or(false);
-        plans.push((f, dest, cached));
-    }
-    let all_cached = plans.iter().all(|(_, _, cached)| *cached);
-
-    // Token gate (mirrors Python): a private/anonymized dataset needs a token unless
-    // every file is already cached locally.
-    if resolved.tier().needs_token() && opts.token.is_none() && !all_cached {
-        return Err(Error::TokenRequired(format!(
-            "{:?} is tier {:?}: a Dataverse token is required to fetch it (pass a token, set NIRS4ALL_DATAVERSE_TOKEN, or configure ~/.config/nirs4all-datasets/config.toml).",
-            resolved.id, resolved.tier
-        )));
+        plans.push((f, safe_join(&dataset_dir, &f.relpath)?));
     }
 
-    // Only resolve download locations if at least one file must be fetched.
-    let locations: HashMap<String, FileLocation> = if all_cached {
-        HashMap::new()
-    } else {
-        locate(resolved, &instance, opts.token.as_deref(), http)?
-    };
-
+    let mut locations: Option<HashMap<String, FileLocation>> = None;
     let mut statuses = Vec::with_capacity(resolved.files.len());
-    for (f, dest, cached) in &plans {
-        if *cached {
+    for (f, dest) in &plans {
+        // A pre-populated read-only cache may not have writable lock files.
+        // Allow a verified hit, but require the lock before any transfer.
+        let locked = LockedDestination::acquire(&cache_root, dest);
+        if (locked.is_ok() || locked.as_ref().is_err_and(read_only_cache))
+            && dest.exists()
+            && sha256_hex_file(dest).is_ok_and(|s| s.eq_ignore_ascii_case(&f.sha256))
+        {
             statuses.push(FileStatus {
                 name: f.name.clone(),
                 relpath: f.relpath.clone(),
@@ -138,6 +121,21 @@ pub fn fetch(
             });
             continue;
         }
+        let locked = locked?;
+        // Resolve once, on the first locked miss. A cached private dataset
+        // remains available offline without sending or requiring credentials.
+        let locations = match &locations {
+            Some(locations) => locations,
+            None => {
+                if resolved.tier().needs_token() && opts.token.is_none() {
+                    return Err(Error::TokenRequired(format!(
+                        "{:?} is tier {:?}: a Dataverse token is required to fetch it (pass a token, set NIRS4ALL_DATAVERSE_TOKEN, or configure ~/.config/nirs4all-datasets/config.toml).",
+                        resolved.id, resolved.tier
+                    )));
+                }
+                locations.insert(locate(resolved, &instance, opts.token.as_deref(), http)?)
+            }
+        };
         let loc = locations.get(&f.relpath).ok_or_else(|| {
             Error::NotFetchable(format!("no download location for {}", f.relpath))
         })?;
@@ -145,7 +143,7 @@ pub fn fetch(
             url: &loc.url,
             token: loc.token.as_deref(),
             name: &f.name,
-            dest,
+            dest: &locked,
             expected_sha: Some(&f.sha256),
             expected_size: Some(f.size),
         }

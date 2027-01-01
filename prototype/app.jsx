@@ -1976,37 +1976,37 @@ function CodeExample({ code }) {
         </div>
     );
 }
-function OriginalFiles({ id }) {
+function OriginalFiles({ id, budget }) {
     const arg = JSON.stringify(id);
     return (
         <>
             <h4>Original files with the Rust CLI</h4>
-            <CodeExample code={`n4ds originals ${arg}`} />
+            <CodeExample code={`n4ds originals ${arg}${budget.cli}`} />
             <p>
                 Read the returned paths and check <code>verified</code> for agreement with pinned checksums.
             </p>
             <Disclosure title="Get originals in R or Octave">
                 <h4>R</h4>
-                <CodeExample code={`library(nirs4alldatasets)\n\nfiles <- n4ds_originals(${arg})`} />
+                <CodeExample code={`library(nirs4alldatasets)\n\nfiles <- n4ds_originals(${arg}${budget.r})`} />
                 <h4>Octave</h4>
-                <CodeExample code={`files = n4ds_originals(${arg});`} />
+                <CodeExample code={`files = n4ds_originals(${arg}${budget.octave});`} />
             </Disclosure>
         </>
     );
 }
-function TableBindings({ id, source, local, nativeOnly }) {
+function TableBindings({ id, source, local, nativeOnly, budget }) {
     const args = JSON.stringify(id) + ", " + JSON.stringify(source);
     const rPath = local ? ', path = "./standard-tables"' : "";
     const octavePath = local ? ', "./standard-tables"' : "";
     return (
         <>
             <h4>R</h4>
-            <CodeExample code={`library(nirs4alldatasets)\n\nds <- n4ds_get(${args}${rPath})\nhead(ds$data)\nds$io_spec`} />
+            <CodeExample code={`library(nirs4alldatasets)\n\nds <- n4ds_get(${args}${rPath}${budget?.r || ""})\nhead(ds$data)\nds$io_spec`} />
             <p>
                 With the nirs4all R package, use <code>nirs4all::nirs4all_dataset(ds$io_spec)</code>.
             </p>
             <h4>Octave</h4>
-            <CodeExample code={`ds = n4ds_get(${args}, "./prepared"${octavePath});\ndisp(ds.io_spec);`} />
+            <CodeExample code={`ds = n4ds_get(${args}, "./prepared"${octavePath}${budget?.octave || ""});\ndisp(ds.io_spec);`} />
             {nativeOnly ? <p>This archive exceeds the WASM32 file size limit. Prepare it on disk with the CLI, R or Octave.</p> : <>
             <h4>JavaScript · WASM</h4>
             <p>
@@ -2024,7 +2024,7 @@ function TableBindings({ id, source, local, nativeOnly }) {
         </>
     );
 }
-function PrepareOriginal({ id, sources, download, formats, nativeOnly }) {
+function PrepareOriginal({ id, sources, download, formats, nativeOnly, budget }) {
     const [selected, setSelected] = useState(sources[0]);
     const source = sources.includes(selected) ? selected : sources[0];
     const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
@@ -2037,11 +2037,11 @@ function PrepareOriginal({ id, sources, download, formats, nativeOnly }) {
                 contains a CSV, an IO specification and provenance.
             </p>
             {!download && <CodeExample code={`n4ds origin-plan ${args}`} />}
-            {download && <CodeExample code={`n4ds get ${args} --out ./prepared`} />}
+            {download && <CodeExample code={`n4ds get ${args}${budget.cli} --out ./prepared`} />}
             <p>Keep the provider’s filenames together and use <code>--path</code> for offline preparation.</p>
             <CodeExample code={`n4ds get ${args} --path ./originals --out ./prepared`} />
             {download ? (
-                <TableBindings id={id} source={source} nativeOnly={nativeOnly?.includes(source)} />
+                <TableBindings id={id} source={source} nativeOnly={nativeOnly?.includes(source)} budget={budget} />
             ) : (
                 <p>
                     See the <a href={nativeGuide} target="_blank" rel="noreferrer">native Datasets examples</a> for
@@ -2127,7 +2127,12 @@ function Command({ r, d }) {
     const nativeSources = offline.includes("originals") ? ids : showNative ? d.native?.sources || [] : [];
     const canonical = offline.includes("canonical");
     const standardSources = (showNative && r.tier === "public") || canonical || offline.includes("standard_tables") ? ids : [];
-    const large = size >= 1024 ** 3;
+    const large = size > 1_000_000_000;
+    const budget = {
+        cli: large ? ` --max-total-bytes ${size}` : "",
+        r: large ? `, max_total_bytes = ${size}` : "",
+        octave: large ? `, "", struct("max_total_bytes", ${size})` : "",
+    };
     return (
         <>
             <p>
@@ -2166,6 +2171,7 @@ function Command({ r, d }) {
                     ) : (
                         "Download size unknown."
                     )}{" "}
+                    {large && nativeOriginals && "The examples raise the 1 GB transfer limit to the listed size. "}
                     Check available storage before downloading. Unpacking and conversion require additional space.
                 </Notice>
             )}
@@ -2182,7 +2188,7 @@ function Command({ r, d }) {
             )}
             {r.inputs && <p><b>Accepted input</b> · {inputSummary(r)}. {r.inputs.length > 1 &&
                 "A complete set of provider files takes priority when both editions are in the same folder."}</p>}
-            {nativeOriginals && <OriginalFiles id={r.id} />}
+            {nativeOriginals && <OriginalFiles id={r.id} budget={budget} />}
             <div className="actions">
                 {url && (
                     <a className="btn" target="_blank" rel="noreferrer" href={url}>
@@ -2200,7 +2206,7 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
-            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} formats={d.native?.formats} nativeOnly={d.native?.nativeOnly} download={nativeOriginals} />}
+            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} formats={d.native?.formats} nativeOnly={d.native?.nativeOnly} download={nativeOriginals} budget={budget} />}
             {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} editions={d.native?.editions} canonical={canonical} />}
             {showNative && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>

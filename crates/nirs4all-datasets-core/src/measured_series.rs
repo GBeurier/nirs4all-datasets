@@ -2,7 +2,7 @@
 //! Original-source projections for pinned measurement series.
 
 use std::collections::{BTreeMap, HashMap};
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Seek};
 use std::path::{Component, Path};
 
 use nirs4all_formats::open_bytes;
@@ -53,8 +53,8 @@ pub(crate) fn archive(bytes: &[u8]) -> Result<Archive<'_>> {
     ZipArchive::new(Cursor::new(bytes)).map_err(invalid)
 }
 
-pub(crate) fn members(
-    zip: &mut Archive<'_>,
+pub(crate) fn members<R: Read + Seek>(
+    zip: &mut ZipArchive<R>,
     include: impl Fn(&str) -> bool,
 ) -> Result<BTreeMap<String, usize>> {
     let mut files = BTreeMap::new();
@@ -82,7 +82,7 @@ pub(crate) fn members(
     Ok(files)
 }
 
-pub(crate) fn member(zip: &mut Archive<'_>, index: usize) -> Result<Vec<u8>> {
+pub(crate) fn member<R: Read + Seek>(zip: &mut ZipArchive<R>, index: usize) -> Result<Vec<u8>> {
     let mut entry = zip.by_index(index).map_err(invalid)?;
     let mut bytes = Vec::new();
     entry.read_to_end(&mut bytes).map_err(invalid)?;

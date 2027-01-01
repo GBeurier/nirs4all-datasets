@@ -67,10 +67,57 @@ fn parse_content_range(value: &str) -> Option<(u64, u64, u64)> {
     Some((start, end, total))
 }
 
+/// Hold one native lock from cache inspection through publication. Never unlink
+/// the lock file: processes already waiting on it must share the same inode.
+pub(super) struct LockedDestination<'a> {
+    path: &'a Path,
+    #[cfg(not(target_os = "emscripten"))]
+    _lock: fs::File,
+}
+
+pub(super) fn read_only_cache(err: &Error) -> bool {
+    matches!(err, Error::Io(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem))
+}
+
+impl<'a> LockedDestination<'a> {
+    pub(super) fn acquire(cache_root: &Path, path: &'a Path) -> Result<Self> {
+        let parent = path.parent().ok_or_else(|| {
+            Error::InvalidArgument("download destination must have a parent".into())
+        })?;
+        fs::create_dir_all(parent)?;
+        // WebR uses a local virtual filesystem and has no blocking HTTP client.
+        #[cfg(target_os = "emscripten")]
+        {
+            let _ = cache_root;
+            Ok(Self { path })
+        }
+        #[cfg(not(target_os = "emscripten"))]
+        {
+            // Mirror the relative path outside the dataset. Raw preparation
+            // and canonical manifests recursively enumerate payload files.
+            let relative = parent.strip_prefix(cache_root).map_err(|_| {
+                Error::InvalidArgument("download destination is outside the cache".into())
+            })?;
+            let locks = cache_root.join(".n4ds-locks").join(relative);
+            fs::create_dir_all(&locks)?;
+            let mut name = path.file_name().unwrap_or_default().to_owned();
+            name.push(".lock");
+            let lock = fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .create(true)
+                .truncate(false)
+                .open(locks.join(name))?;
+            lock.lock()?;
+            Ok(Self { path, _lock: lock })
+        }
+    }
+}
+
 pub(super) struct Download<'a> {
     pub url: &'a str,
     pub token: Option<&'a str>,
-    pub dest: &'a Path,
+    pub dest: &'a LockedDestination<'a>,
     pub name: &'a str,
     pub expected_sha: Option<&'a str>,
     pub expected_size: Option<u64>,
@@ -116,10 +163,7 @@ impl Download<'_> {
         limit: u64,
         total: &mut u64,
     ) -> Result<(u64, String)> {
-        if let Some(parent) = self.dest.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let tmp = part_path(self.dest);
+        let tmp = part_path(self.dest.path);
         let sidecar = sidecar_path(&tmp);
         let expected = self.expected_sha.map(str::to_ascii_lowercase);
         let url_hash = sha256_hex_bytes(self.url.as_bytes());
@@ -136,6 +180,10 @@ impl Download<'_> {
             .ok()
             .filter(|m| m.is_file())
             .map_or(0, |m| m.len());
+        // Keep previous resources charged. Each attempt replaces this resource's
+        // contribution with its retained prefix plus newly accepted bytes.
+        let previous = *total;
+        let remaining = limit.saturating_sub(previous);
         let mut retries = 0;
         loop {
             if offset == 0 || saved.is_none() {
@@ -143,12 +191,10 @@ impl Download<'_> {
                 offset = 0;
                 saved = None;
             }
-            let remaining = limit.saturating_sub(*total);
-            // On a reconnect the accepted prefix is already charged to this call.
-            let charged = if retries == 0 { 0 } else { offset };
-            if self.expected_size.unwrap_or(offset).saturating_sub(charged) > remaining {
+            let needed = self.expected_size.unwrap_or(offset);
+            if needed > remaining {
                 remove_partial(&tmp, &sidecar);
-                return Err(byte_limit(limit));
+                return Err(byte_limit(limit, previous, needed));
             }
             let etag = saved.as_ref().and_then(|s| s.etag.as_deref());
             let response = self.request(http, offset, etag)?;
@@ -185,14 +231,12 @@ impl Download<'_> {
                 }
             }
             let promised = self.expected_size.or(representation_size);
-            let extra = if retries == 0 { offset } else { 0 };
-            if extra > remaining
-                || promised.is_some_and(|n| n.saturating_sub(offset) > remaining - extra)
-            {
+            let needed = promised.unwrap_or(offset).max(offset);
+            if needed > remaining {
                 remove_partial(&tmp, &sidecar);
-                return Err(byte_limit(limit));
+                return Err(byte_limit(limit, previous, needed));
             }
-            *total += extra;
+            *total = previous + offset;
             let tag = response.etag.filter(|tag| is_strong_etag(tag));
             let can_resume = tag.is_some() || expected.is_some();
             if can_resume {
@@ -257,7 +301,7 @@ impl Download<'_> {
                     self.name
                 )));
             }
-            fs::rename(&tmp, self.dest)?;
+            fs::rename(&tmp, self.dest.path)?;
             let _ = fs::remove_file(&sidecar);
             return Ok((bytes, actual));
         }
@@ -320,9 +364,10 @@ fn transient(kind: io::ErrorKind) -> bool {
     )
 }
 
-fn byte_limit(limit: u64) -> Error {
+fn byte_limit(limit: u64, previous: u64, needed: u64) -> Error {
+    let minimum = u128::from(previous) + u128::from(needed);
     Error::NotFetchable(format!(
-        "download exceeds the configured byte limit ({limit} bytes)"
+        "download exceeds the configured byte limit ({limit} bytes). This request requires at least {minimum} bytes. Set max_total_bytes (CLI --max-total-bytes) to allow that volume"
     ))
 }
 
@@ -346,8 +391,9 @@ fn copy_limited<R: Read, W: Write>(
             return Ok(());
         }
         if n as u64 > remaining {
+            let error = byte_limit(limit, *total, n as u64);
             *total = limit;
-            return Err(byte_limit(limit));
+            return Err(error);
         }
         writer.write_all(&buf[..n])?;
         *total += n as u64;
@@ -363,10 +409,11 @@ mod tests {
     fn known_size_is_checked_before_network_and_unknown_length_is_bounded() {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("raw");
+        let locked = LockedDestination::acquire(dir.path(), &dest).unwrap();
         let mut job = Download {
             url: "https://example.test/data",
             token: None,
-            dest: &dest,
+            dest: &locked,
             name: "raw",
             expected_sha: None,
             expected_size: Some(5),
@@ -377,7 +424,9 @@ mod tests {
             r
         });
         let mut total = 2;
-        assert!(job.transfer(&http, 6, &mut total).is_err());
+        let message = job.transfer(&http, 6, &mut total).unwrap_err().to_string();
+        assert!(message.contains("at least 7 bytes"));
+        assert!(message.contains("max_total_bytes") && message.contains("--max-total-bytes"));
         assert_eq!(http.call_count(), 0);
         job.expected_size = None;
         assert!(job.transfer(&http, 6, &mut total).is_err());
@@ -389,11 +438,12 @@ mod tests {
     fn stale_range_restarts_once_without_appending() {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("raw");
+        let locked = LockedDestination::acquire(dir.path(), &dest).unwrap();
         let digest = sha256_hex_bytes(b"abcdef");
         let job = Download {
             url: "https://example.test/data",
             token: None,
-            dest: &dest,
+            dest: &locked,
             name: "raw",
             expected_sha: Some(&digest),
             expected_size: Some(6),
@@ -421,10 +471,11 @@ mod tests {
     fn a_denied_resume_does_not_consume_a_different_identity() {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("protected");
+        let locked = LockedDestination::acquire(dir.path(), &dest).unwrap();
         let job = Download {
             url: "https://example.test/data",
             token: Some("example-key"),
-            dest: &dest,
+            dest: &locked,
             name: "protected",
             expected_sha: None,
             expected_size: Some(6),

@@ -189,16 +189,6 @@ class PullContext:
                 raise ValueError(f"invalid Figshare article: {locator}")
             data = self.get_json(f"https://api.figshare.com/v2/articles/{match[1]}")
             return [{"name": f["name"], "url": f["download_url"], "size": f.get("size")} for f in data.get("files", [])]
-        if provider == "dataverse":
-            doi = re.search(r"10\.\d{4,9}/[^\s?#]+", locator)
-            if doi is None:
-                raise ValueError(f"invalid Dataverse DOI: {locator}")
-            origin = "https://dataverse.harvard.edu" if doi[0].startswith("10.7910/") else "https://entrepot.recherche.data.gouv.fr"
-            if doi[0].startswith("10.18167/"):
-                origin = "https://dataverse.cirad.fr"
-            data = self.get_json(f"{origin}/api/datasets/:persistentId/", persistentId="doi:" + doi[0])
-            files = data["data"]["latestVersion"]["files"]
-            return [{"name": f["dataFile"]["filename"], "url": f"{origin}/api/access/datafile/{f['dataFile']['id']}?format=original", "size": f["dataFile"].get("filesize")} for f in files if not f.get("restricted")]
         if provider == "dryad":
             doi = re.search(r"10\.5061/[^\s?#]+", locator)
             if doi is None:

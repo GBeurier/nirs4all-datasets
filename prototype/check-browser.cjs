@@ -315,7 +315,9 @@ async function smoke(root, browser) {
     await fits();
 
     await record("cocoa_scenes", "Access");
+    await page.getByText('n4ds originals "cocoa_scenes" --max-total-bytes 7542692914', {exact: true}).waitFor();
     await page.getByText("Prepare the provider’s originals", { exact: true }).click();
+    await page.getByText('n4ds get "cocoa_scenes" --source "X1" --max-total-bytes 7542692914 --out ./prepared', {exact: true}).waitFor();
     await page.getByText("This archive exceeds the WASM32 file size limit.", { exact: false }).waitFor();
     await fits();
 

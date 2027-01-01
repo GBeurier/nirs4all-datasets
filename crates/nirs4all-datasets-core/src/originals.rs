@@ -76,7 +76,24 @@ pub fn originals(
     opts: &OriginalOptions,
     http: &dyn HttpClient,
 ) -> Result<RetrieveResult> {
-    let req: RetrieveRequest = serde_json::from_value(original_request(id)?)?;
+    let request = match original_request(id) {
+        Err(Error::UnknownDataset(_))
+            if crate::browser::local_descriptor(id).is_some() || crate::delegates::contains(id) =>
+        {
+            let choices = crate::selection::info(id)?;
+            let hint = if choices["inputs"]
+                .as_array()
+                .is_some_and(|inputs| inputs.iter().any(|kind| kind == "originals"))
+            {
+                format!("See n4ds origin-plan {id} for the required files and n4ds get {id} --path for preparation")
+            } else {
+                format!("See n4ds info {id} for supported inputs")
+            };
+            return Err(Error::NotFetchable(format!("{id} is local-only. {hint}")));
+        }
+        result => result?,
+    };
+    let req: RetrieveRequest = serde_json::from_value(request)?;
     let Some(local) = &opts.path else {
         return request_files(&req, &opts.retrieval, http);
     };
@@ -136,4 +153,28 @@ pub fn originals(
         route_id: req.route.id,
         resources,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::http::testing::MockHttp;
+
+    #[test]
+    fn local_only_originals_point_to_the_origin_plan() {
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let options = OriginalOptions {
+            path: Some(dir.path().into()),
+            ..Default::default()
+        };
+        let error = originals("corn_eigenvector_nir", &options, &http).unwrap_err();
+        assert!(matches!(error, Error::NotFetchable(message)
+            if message.contains("n4ds origin-plan corn_eigenvector_nir")));
+        assert!(matches!(
+            originals("unknown-dataset", &options, &http),
+            Err(Error::UnknownDataset(_))
+        ));
+        assert_eq!(http.call_count(), 0);
+    }
 }

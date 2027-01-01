@@ -39,6 +39,27 @@ def available(dataset_id: str) -> bool:
     return True
 
 
+def _recipe_fingerprint(descriptor: DatasetDescriptor, module: Any = None) -> str:
+    """Identify the descriptor, package version and conversion sources used by this recipe."""
+    from nirs4all_datasets import __version__
+
+    if module is None:
+        module = _recipe(descriptor.id)
+    fingerprint = hashlib.sha256(descriptor.model_dump_json().encode())
+    fingerprint.update(__version__.encode())
+    module_path = Path(getattr(module, "__file__", __file__))
+    package_root = Path(__file__).parent.parent
+    paths = {Path(__file__), Path(__file__).with_name("common.py"), module_path, package_root / "canonical.py", package_root / "curation.py", package_root / "curation_contracts.json"}
+    paths.update(module_path.parent.glob(module_path.stem + "*.json"))
+    if module_path.stem == "measured":
+        # These readers dispatch into separate provider-specific helpers.
+        for pattern in ("measured_*.py", "priority_*.py", "wave[45]_*.py", "recover_*.py", "read_bark_v2.py"):
+            paths.update(module_path.parent.glob(pattern))
+    for path in sorted(paths):
+        fingerprint.update(path.read_bytes())
+    return fingerprint.hexdigest()
+
+
 def pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None, guestbook_response: dict[str, Any] | None = None, timeout_secs: int | None = None, max_total_bytes: int | None = None, local_path: Path | None = None, reference: Path | None = None) -> tuple[Path, DatasetDescriptor]:
     """Materialize a public dataset, serializing concurrent writers to its cache."""
     base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "nirs4all-datasets"
@@ -62,21 +83,8 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
         raise ValueError("automatic public-origin assembly is restricted to public datasets")
     module = _recipe(descriptor.id)
     base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "nirs4all-datasets"
-    fingerprint = hashlib.sha256(descriptor.model_dump_json().encode())
-    from nirs4all_datasets import __version__
-
-    fingerprint.update(__version__.encode())
-    module_path = Path(getattr(module, "__file__", __file__))
-    package_root = Path(__file__).parent.parent
-    paths = {Path(__file__), Path(__file__).with_name("common.py"), module_path, package_root / "canonical.py", package_root / "curation.py", package_root / "curation_contracts.json"}
-    paths.update(module_path.parent.glob(module_path.stem + "*.json"))
-    if module_path.stem == "measured":
-        # These readers dispatch into separate provider-specific helpers.
-        for pattern in ("measured_*.py", "priority_*.py", "wave[45]_*.py", "recover_*.py", "read_bark_v2.py"):
-            paths.update(module_path.parent.glob(pattern))
-    for path in sorted(paths):
-        fingerprint.update(path.read_bytes())
-    destination = base / "public" / descriptor.id / fingerprint.hexdigest()[:24]
+    fingerprint = _recipe_fingerprint(descriptor, module)
+    destination = base / "public" / descriptor.id / fingerprint[:24]
     # Local files never replace or authenticate a public download.
     if local_path is not None:
         destination = destination.parent / "imports" / destination.name
@@ -164,7 +172,7 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
             from nirs4all_datasets.manifest import build_manifest, write_manifest
 
             manifest = build_manifest(descriptor, dataset_dir=output, converter_name=result.converter_name, converter_version=result.converter_version,
-                                      converter_config={"recipe": fingerprint.hexdigest()}, row_counts=result.row_counts, conversion_status=result.status,
+                                      converter_config={"recipe": fingerprint}, row_counts=result.row_counts, conversion_status=result.status,
                                       conversion_warnings=result.warnings)
             write_manifest(manifest, output / "manifest.json")
             files = {file.path: file.sha256 for file in manifest.files}
@@ -177,9 +185,11 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
             digest = hashlib.sha256(json.dumps([context.downloads, files], sort_keys=True).encode()).hexdigest()
             destination = destination / digest
             destination.parent.mkdir(exist_ok=True)
-            if destination.exists():
-                if any(sha256_file(destination / rel) != sha for rel, sha in files.items()):
-                    raise ValueError("Previously imported canonical files changed")
+            from nirs4all_datasets.local import _intact_import
+
+            # A damaged import is replaced below with the files just prepared.
+            marker = destination / "origin-pull.json"
+            if _intact_import(destination, manifest) and marker.is_file() and sha256_file(marker) == sha256_file(output / "origin-pull.json"):
                 return destination, runtime
         if destination.exists():
             import shutil

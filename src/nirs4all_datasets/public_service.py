@@ -20,6 +20,10 @@ _ID = r"[0-9a-f]{32}"
 _SHA = r"[0-9a-f]{64}"
 
 
+class _SendTimeout(TimeoutError):
+    """The client did not accept a response message within its deadline."""
+
+
 async def _worker(call: Any, *, cancelled_result: Any = None) -> Any:
     """Do not abandon a thread holding a file when its request is cancelled."""
     task = asyncio.create_task(asyncio.to_thread(call))
@@ -146,7 +150,10 @@ class PublicDatasetApp:
             nonlocal started
             if message["type"] == "http.response.start":
                 started = True
-            await send(message)
+            try:
+                await asyncio.wait_for(send(message), timeout=self.send_timeout)
+            except TimeoutError as exc:
+                raise _SendTimeout from exc
 
         async def disconnected() -> None:
             while True:
@@ -168,15 +175,14 @@ class PublicDatasetApp:
         work = asyncio.create_task(serve())
         watch = asyncio.create_task(disconnected())
         try:
-            done, _ = await asyncio.wait({work, watch}, timeout=self.send_timeout, return_when=asyncio.FIRST_COMPLETED)
+            done, _ = await asyncio.wait({work, watch}, return_when=asyncio.FIRST_COMPLETED)
             if work in done:
-                await work
+                with suppress(_SendTimeout):
+                    await work
             else:
                 work.cancel()
                 with suppress(asyncio.CancelledError):
                     await work
-                if not done and not started:
-                    await asyncio.wait_for(self._json(tracked_send, 408, {"error": {"code": "request_timeout"}}), self.send_timeout)
         finally:
             watch.cancel()
             with suppress(asyncio.CancelledError):

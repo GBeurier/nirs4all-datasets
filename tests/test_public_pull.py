@@ -63,6 +63,55 @@ def test_public_pull_refuses_private_before_download(tmp_path: Path) -> None:
         public_pull.pull(desc, cache_dir=tmp_path)
 
 
+def test_registered_originals_refuse_old_recipe_until_reimport(tmp_path: Path, monkeypatch: Any) -> None:
+    desc = _descriptor()
+    monkeypatch.setattr(access, "_read_descriptor", lambda _root, _name: desc)
+    original = tmp_path / "original.csv"
+    original.write_text("observation_id,1100,protein\na,0.1,4.5\n")
+    cache = tmp_path / "cache"
+    recipe = tmp_path / "example_recipe.py"
+
+    def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+        frame = pd.read_csv(context.download("https://origin.example/original.csv"))
+        return context.write_tables({"X": frame[["observation_id", "1100"]]}, frame[["observation_id", "protein"]])
+
+    monkeypatch.setattr(public_pull, "_recipe", lambda _: types.SimpleNamespace(build=build, __file__=str(recipe)))
+    recipe.write_text("# First revision\n")
+    first = access.get(desc.id, root=tmp_path, cache_dir=cache, path=original)
+    assert access.get(desc.id, root=tmp_path, cache_dir=cache)._dir == first._dir
+    recipe.write_text("# Revised reader\n")
+    with pytest.raises(ValueError, match="origin recipe.*changed"):
+        access.get(desc.id, root=tmp_path, cache_dir=cache)
+    revised = access.get(desc.id, root=tmp_path, cache_dir=cache, path=original)
+    assert revised._dir != first._dir
+    assert access.get(desc.id, root=tmp_path, cache_dir=cache)._dir == revised._dir
+
+
+@pytest.mark.parametrize("damaged", ["canonical/sources/X.parquet", "canonical/dataset.json", "manifest.json", "origin-pull.json"])
+def test_importing_originals_again_repairs_a_damaged_copy(tmp_path: Path, monkeypatch: Any, damaged: str) -> None:
+    desc = _descriptor()
+    monkeypatch.setattr(access, "_read_descriptor", lambda _root, _name: desc)
+    original = tmp_path / "original.csv"
+    original.write_text("observation_id,1100,protein\na,0.1,4.5\n")
+    cfg = {"root": tmp_path, "cache_dir": tmp_path / "cache"}
+
+    def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
+        frame = pd.read_csv(context.download("https://origin.example/original.csv"))
+        return context.write_tables({"X": frame[["observation_id", "1100"]]}, frame[["observation_id", "protein"]])
+
+    monkeypatch.setattr(public_pull, "_recipe", lambda _: types.SimpleNamespace(build=build))
+    first = access.get(desc.id, path=original, **cfg)
+    manifest = (first._dir / "manifest.json").read_bytes()
+    assert access.get(desc.id, path=original, **cfg)._dir == first._dir
+    assert (first._dir / "manifest.json").read_bytes() == manifest  # An intact import is reused.
+    (first._dir / damaged).write_bytes(b"broken")
+    with pytest.raises(ValueError, match="import the originals again"):
+        access.get(desc.id, **cfg)
+    repaired = access.get(desc.id, path=original, **cfg)
+    assert repaired._dir == first._dir
+    assert access.get(desc.id, **cfg).y()["protein"].tolist() == [4.5]
+
+
 def test_public_recipe_missing_target_cannot_publish_cache(tmp_path: Path, monkeypatch: Any) -> None:
     def build(descriptor: DatasetDescriptor, context: PullContext) -> Path:
         return context.write_tables({"X": pd.DataFrame({"observation_id": ["a"], "1100": [0.1]})})

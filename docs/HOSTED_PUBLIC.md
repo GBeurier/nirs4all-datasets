@@ -136,6 +136,8 @@ List pagination accepts limit 1..100 and opaque cursors. Resolve accepts `code`
 plus optional exact `version`/`record_id`. Unknown/withdrawn resources return 404;
 errors expose only safe codes. File replies use bounded streaming, octet-stream
 attachment, exact content length and `Cache-Control: no-store`.
+The `send_timeout` option defaults to 300 seconds for each response header or
+body chunk. A download can run longer while the client continues accepting chunks.
 
 Metadata reads validate manifest identity and metadata without rehashing every
 payload. File opening verifies the selected anchored regular file before yield;

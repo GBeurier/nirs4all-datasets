@@ -61,6 +61,8 @@ folder = bank.export_standard(dataset, "citrus-export")
 
 The same origin reader runs for local and downloaded inputs. After a successful import the library registers the verified canonical copy in the chosen cache. A subsequent call without a path first checks the registry root's own canonical dataset, then the registered copy. An explicit path takes precedence over both. A structured record can also accept a matching standardized v2 bundle with `dataset_card.json`, X tables and the associated variables. No source scripts are executed.
 
+On reuse, the library checks the registered manifest and canonical file sizes and SHA-256 hashes. Within one process it can reuse a digest while the file identity, size and timestamps match. For imported original files it also compares the recipe fingerprint in the pinned manifest with the current descriptor, package version and recipe sources. If the recipe changed, repeat `get(key, path=...)` with the originals. If the registered directory was moved or deleted, restore it, register its new location with `register_local()`, or remove the receipt named in the error to resume normal lookup.
+
 For other layouts, give IO an explicit specification. Each source input is a relative file inside the selected directory. Without a local path, inputs must match unique filenames among the selected original resources. The following example describes a file that contains only wavelength columns with comma delimiters. Adapt the roles and identifiers to the actual files.
 
 ```python
