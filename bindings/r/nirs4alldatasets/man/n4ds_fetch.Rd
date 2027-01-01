@@ -2,7 +2,7 @@
 % Please edit documentation in R/n4ds.R
 \name{n4ds_fetch}
 \alias{n4ds_fetch}
-\title{Download + SHA-256-verify a resolved dataset into the cache (JSON status string).}
+\title{Reuse verified canonical cache files or fetch from a hosted canonical route}
 \usage{
 n4ds_fetch(resolved_json, opts_json = "")
 }
@@ -17,5 +17,6 @@ The fetch status as a JSON string
 (\code{dir, files:[{name, relpath, path, status}]}).
 }
 \description{
-Download + SHA-256-verify a resolved dataset into the cache (JSON status string).
+The shipped index has no hosted canonical routes. Use \code{\link{n4ds_originals}}
+or \code{\link{n4ds_get}} for supported public original sources.
 }

@@ -106,7 +106,8 @@ vendored dependencies, then link `tests/emscripten_smoke.c` with that static
 library using Emscripten. From this directory:
 
 ```sh
-emcc tests/emscripten_smoke.c -I../../crates/nirs4all-datasets-capi/include \
+emcc -fwasm-exceptions -sSTACK_SIZE=8388608 -sSTACK_OVERFLOW_CHECK=2 \
+  tests/emscripten_smoke.c -I../../crates/nirs4all-datasets-capi/include \
   /path/to/wasm32-unknown-emscripten/release/libnirs4all_datasets_capi.a \
   -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -o /tmp/n4ds-webr-smoke.js
 node /tmp/n4ds-webr-smoke.js

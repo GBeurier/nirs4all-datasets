@@ -80,10 +80,13 @@ The low-level MEX calls `n4ds('table_catalog')` and
 addpath('bindings/matlab');                 % n4ds + the +nirs4all_datasets package
 index   = fileread('catalog/index.json');
 contract = nirs4all_datasets.resolve(index, 'corn_eigenvector_nir');
-opts     = jsonencode(struct('token', getenv('NIRS4ALL_DATAVERSE_TOKEN')));
-status   = jsondecode(nirs4all_datasets.fetch(contract, opts));
-report   = nirs4all_datasets.verify_cached(contract, status.dir);
+cached   = '/path/to/existing/cache/corn_eigenvector_nir';
+report   = jsondecode(nirs4all_datasets.verify_cached(contract, cached));
+disp(report.ok);
 ```
+
+The shipped index does not provide hosted canonical downloads. For public
+originals and native table preparation, use `n4ds_originals` and `n4ds_get`.
 
 ## Build
 

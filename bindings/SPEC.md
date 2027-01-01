@@ -59,10 +59,11 @@ Python writer in
 
 The workspace enables serde_json's `preserve_order` + `float_roundtrip` so *input*
 object order is preserved on the way in, while the canonical *output* sorts keys
-EXPLICITLY rather than relying on the map type. The index is **version-pinned**:
-the committed `catalog/index.json` at a release tag — together with each entry's
-`dataset_version` and every file's `sha256` — re-fetches the exact bytes of that
-release. The bundled index MUST carry only the **tier-sanitized public
+EXPLICITLY rather than relying on the map type. The index pins canonical files
+by `sha256` and records `dataset_version` when hosted. `fetch` can reuse a
+verified canonical cache and requires a hosted canonical route on a cache miss.
+The bundled index ships no such route. `originals` and `get_table` handle
+supported original sources. The bundled index MUST carry only the **tier-sanitized public
 descriptor** (`public_descriptor`): anonymized variable names masked, identifying
 free text removed — the index leaks nothing (`index.py`, `migration_ABI_C.md` §7).
 
@@ -86,8 +87,9 @@ than linking to the Python provider package.
 The resolved contract is also the neutral hand-off to `nirs4all-io` for hosts that
 want an assembled `DatasetPackage` without importing the Python provider:
 
-1. Call `resolve(index_json, dataset_id)` and `fetch(...)` / `verify_cached(...)`.
-2. Treat the fetch result's dataset directory as the IO `base_dir`; every payload
+1. Call `resolve(index_json, dataset_id)` and verify the existing canonical
+   directory with `verify_cached(...)`. An empty canonical contract is refused.
+2. Treat the verified dataset directory as the IO `base_dir`; every payload
    path comes from `files[].relpath`, not from hard-coded absolute paths.
 3. Use `descriptor.ids`, `descriptor.sources`, `descriptor.variables`, and
    `descriptor.splits` for sample identity, source ids, target/metadata roles, and
@@ -129,7 +131,8 @@ host-read Parquet schemas.
 Ownership is symmetric: the caller frees what it allocated; the core frees what it
 allocated. The only core-allocated outputs a caller receives ownership of are the
 JSON strings returned by value (`n4ds_abi_version`, and the `*out` of `n4ds_resolve`
-/ `n4ds_fetch` / `n4ds_retrieve_raw` / `n4ds_prepare_raw` / `n4ds_verify_cached`) and the opaque context. Each such string
+/ `n4ds_fetch` / `n4ds_retrieve_raw` / `n4ds_prepare_raw` / `n4ds_verify_cached` /
+`n4ds_table_catalog` / `n4ds_originals` / `n4ds_get_table`) and the opaque context. Each such string
 MUST be released with `n4ds_string_free`; the context with `n4ds_context_destroy`.
 The `const char*` from `n4ds_context_last_error` is context-owned and MUST NOT be
 freed. **Never free a core pointer with the host allocator.**
@@ -151,11 +154,14 @@ the host reads the verified Parquet natively (§1).
   versioned independently of the [workspace package version](../Cargo.toml).
   Bump the ABI version only on an ABI change. The
   [release train](../release/train-v1.toml) pins the owner dependencies.
-- Bindings MUST call `n4ds_check_abi_compatibility(header_major, header_minor)`
-  before any other call and fail loudly on skew: the header MAJOR MUST equal the
-  library MAJOR (`N4DS_ERR_ABI_MISMATCH`); the library MINOR MUST be `>=` the
-  header MINOR (forward-compatible additive changes; otherwise
-  `N4DS_ERR_VERSION_INCOMPATIBLE`).
+- C ABI bindings MUST call
+  `n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR)`
+  before using the library. R checks during registration and MATLAB/Octave
+  before dispatching a MEX command. The header major MUST equal the library
+  major (`N4DS_ERR_ABI_MISMATCH`) and the library minor MUST be at least the
+  header minor (`N4DS_ERR_VERSION_INCOMPATIBLE`). The macros come from the
+  generated C header. Python and WASM link the Rust core directly and expose
+  their package version.
 
 ## 7. Symbol governance
 

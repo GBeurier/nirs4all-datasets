@@ -47,6 +47,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mexErrMsgIdAndTxt("n4ds:nargout", "at most one output argument is returned");
     if (nrhs < 1 || !mxIsChar(prhs[0]))
         mexErrMsgIdAndTxt("n4ds:arg", "first argument must be a command string");
+    enum n4ds_status_t abi =
+        n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR);
+    if (abi != N4DS_OK)
+        mexErrMsgIdAndTxt("n4ds:abi", "incompatible library ABI for header %u.%u (status %d)",
+                          (unsigned)N4DS_ABI_VERSION_MAJOR, (unsigned)N4DS_ABI_VERSION_MINOR, (int)abi);
     char *cmd = mxArrayToString(prhs[0]);
 
     struct n4ds_context_t *ctx = NULL;

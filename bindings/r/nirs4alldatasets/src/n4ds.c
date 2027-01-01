@@ -105,6 +105,11 @@ static const R_CallMethodDef call_methods[] = {
     {NULL, NULL, 0}};
 
 void R_init_nirs4alldatasets(DllInfo *info) {
+    enum n4ds_status_t status =
+        n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR);
+    if (status != N4DS_OK)
+        Rf_error("n4ds: incompatible library ABI for header %u.%u (status %d)",
+                 (unsigned)N4DS_ABI_VERSION_MAJOR, (unsigned)N4DS_ABI_VERSION_MINOR, (int)status);
     R_registerRoutines(info, NULL, call_methods, NULL, NULL);
     R_useDynamicSymbols(info, FALSE);
 }

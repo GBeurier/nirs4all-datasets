@@ -23,6 +23,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+// Major version expected by this header.
+#define N4DS_ABI_VERSION_MAJOR 0
+
+// Minimum library minor version expected by this header.
+#define N4DS_ABI_VERSION_MINOR 4
+
 // Status code returned by every fallible call. `N4DS_OK == 0`.
 typedef enum n4ds_status_t {
   // Success.

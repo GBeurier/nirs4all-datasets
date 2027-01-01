@@ -1,7 +1,15 @@
 /* SPDX-License-Identifier: CECILL-2.1 OR AGPL-3.0-or-later
- * Run against the actual WebR-target static library, not a native mock:
- * emcc emscripten_smoke.c -I../nirs4alldatasets/src path/to/libnirs4all_datasets_capi.a \
- *   -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -o smoke.js && node smoke.js
+ * Run from the repository root with the Emscripten SDK active.
+ * Optimize rds2rust to exclude its browser debug logging. The unoptimized
+ * readers need more stack space than the Emscripten default.
+ * cargo rustc --locked --target wasm32-unknown-emscripten \
+ *   --config 'profile.dev.package.rds2rust.opt-level=2' \
+ *   -p nirs4all-datasets-capi --lib --crate-type staticlib
+ * emcc -fwasm-exceptions -sSTACK_SIZE=8388608 -sSTACK_OVERFLOW_CHECK=2 \
+ *   bindings/r/tests/emscripten_smoke.c -Icrates/nirs4all-datasets-capi/include \
+ *   "${CARGO_TARGET_DIR:-target}/wasm32-unknown-emscripten/debug/libnirs4all_datasets_capi.a" \
+ *   -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -o /tmp/n4ds-webr-smoke.js
+ * node /tmp/n4ds-webr-smoke.js
  */
 #include "nirs4all_datasets.h"
 #include <assert.h>
@@ -28,8 +36,15 @@ int main(void) {
         "\"tier\":\"public\",\"dataverse\":{\"instance\":\"https://dv.example\",\"doi\":\"10.70112/ABC\",\"dataset_version\":\"1.0\"},"
         "\"files\":[{\"name\":\"data.txt\",\"relpath\":\"data.txt\",\"directory_label\":\"\","
         "\"sha256\":\"d79d9fd44ad034758fbdc3b2fa305894e98f111aae32efeb2c70a3b97cd0a456\",\"size\":10,\"file_id\":42}],\"origins\":[]}}}";
+    assert(n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR) == N4DS_OK);
+    assert(n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR + 1, N4DS_ABI_VERSION_MINOR) == N4DS_ERR_ABI_MISMATCH);
+    assert(n4ds_check_abi_compatibility(N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR + 1) == N4DS_ERR_VERSION_INCOMPATIBLE);
+    char *version = n4ds_abi_version();
+    unsigned major, minor;
+    assert(version && sscanf(version, "%u.%u", &major, &minor) == 2);
+    assert(major == N4DS_ABI_VERSION_MAJOR && minor == N4DS_ABI_VERSION_MINOR);
+    n4ds_string_free(version);
     assert(n4ds_context_create(&ctx) == N4DS_OK);
-    assert(n4ds_check_abi_compatibility(0, 3) == N4DS_OK);
     assert(n4ds_resolve(ctx, index, "demo", &contract) == N4DS_OK);
     mkdir("/cache", 0700);
     mkdir("/cache/demo", 0700);

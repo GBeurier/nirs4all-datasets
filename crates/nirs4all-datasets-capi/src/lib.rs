@@ -22,8 +22,10 @@ use nirs4all_datasets_core::{fetch, resolve_json, retrieve_raw, verify_cached, E
 
 /// ABI version string. Independent of crate semver; bump on an ABI change.
 pub const N4DS_ABI_VERSION: &str = "0.4.0";
-const ABI_MAJOR: u32 = 0;
-const ABI_MINOR: u32 = 4;
+/// Major version expected by this header.
+pub const N4DS_ABI_VERSION_MAJOR: u32 = 0;
+/// Minimum library minor version expected by this header.
+pub const N4DS_ABI_VERSION_MINOR: u32 = 4;
 
 /// Status code returned by every fallible call. `N4DS_OK == 0`.
 #[repr(C)]
@@ -88,9 +90,9 @@ pub extern "C" fn n4ds_check_abi_compatibility(
     header_major: u32,
     header_minor: u32,
 ) -> n4ds_status_t {
-    if header_major != ABI_MAJOR {
+    if header_major != N4DS_ABI_VERSION_MAJOR {
         n4ds_status_t::N4DS_ERR_ABI_MISMATCH
-    } else if header_minor > ABI_MINOR {
+    } else if header_minor > N4DS_ABI_VERSION_MINOR {
         n4ds_status_t::N4DS_ERR_VERSION_INCOMPATIBLE
     } else {
         n4ds_status_t::N4DS_OK

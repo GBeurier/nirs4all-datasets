@@ -4,6 +4,7 @@
 //! *built* cdylib's exported symbols against these snapshots on each platform.
 
 use std::collections::BTreeSet;
+use std::ffi::CStr;
 use std::path::Path;
 
 /// The canonical public C ABI surface (source of truth for this test).
@@ -70,4 +71,49 @@ fn committed_header_declares_every_symbol() {
             assert!(text.contains(sym), "generated header is missing {sym}");
         }
     }
+}
+
+#[test]
+fn header_version_matches_the_native_library() {
+    use nirs4all_datasets_capi::{
+        n4ds_abi_version, n4ds_string_free, N4DS_ABI_VERSION_MAJOR, N4DS_ABI_VERSION_MINOR,
+    };
+
+    let header = include_str!("../include/nirs4all_datasets.h");
+    let expected = [
+        ("N4DS_ABI_VERSION_MAJOR", N4DS_ABI_VERSION_MAJOR),
+        ("N4DS_ABI_VERSION_MINOR", N4DS_ABI_VERSION_MINOR),
+    ];
+    for (name, value) in expected {
+        let declaration = format!("#define {name} {value}");
+        assert!(header.lines().any(|line| line == declaration));
+    }
+    let pointer = n4ds_abi_version();
+    let version = unsafe {
+        let version = CStr::from_ptr(pointer).to_string_lossy().into_owned();
+        n4ds_string_free(pointer);
+        version
+    };
+    assert!(version.starts_with(&format!(
+        "{N4DS_ABI_VERSION_MAJOR}.{N4DS_ABI_VERSION_MINOR}."
+    )));
+}
+
+#[test]
+fn compatibility_check_accepts_older_headers_and_rejects_skew() {
+    use nirs4all_datasets_capi::{
+        n4ds_check_abi_compatibility as check, n4ds_status_t, N4DS_ABI_VERSION_MAJOR as MAJOR,
+        N4DS_ABI_VERSION_MINOR as MINOR,
+    };
+
+    assert_eq!(check(MAJOR, MINOR), n4ds_status_t::N4DS_OK);
+    assert_eq!(check(MAJOR, 0), n4ds_status_t::N4DS_OK);
+    assert_eq!(
+        check(MAJOR, MINOR + 1),
+        n4ds_status_t::N4DS_ERR_VERSION_INCOMPATIBLE
+    );
+    assert_eq!(
+        check(MAJOR + 1, MINOR),
+        n4ds_status_t::N4DS_ERR_ABI_MISMATCH
+    );
 }

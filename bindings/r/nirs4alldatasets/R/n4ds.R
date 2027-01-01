@@ -11,7 +11,10 @@ n4ds_resolve <- function(index_json, dataset_id) {
   .Call("r_n4ds_resolve", index_json, dataset_id)
 }
 
-#' Download + SHA-256-verify a resolved dataset into the cache (JSON status string).
+#' Reuse verified canonical cache files or fetch from a hosted canonical route
+#'
+#' The shipped index has no hosted canonical routes. Use \code{\link{n4ds_originals}}
+#' or \code{\link{n4ds_get}} for supported public original sources.
 #'
 #' @param resolved_json A resolved contract (from \code{n4ds_resolve}) as JSON.
 #' @param opts_json Options as JSON: \code{{cache_dir?, token?, instance?, timeout_secs?}};
