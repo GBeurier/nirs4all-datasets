@@ -80,3 +80,24 @@ def test_embedded_raw_manifest_routes_do_not_require_nirs_db(tmp_path: Path) -> 
     assert retrieval["status"] == "raw_reproducible"
     assert retrieval["routes"][0]["id"] == "nirs_db_raw_manifest"
     assert retrieval["routes"][0]["resources"]
+
+
+def test_published_manifests_do_not_reveal_workstation_paths() -> None:
+    """Only origin URLs and portable filenames belong in the tracked resource inventory."""
+    import csv
+    import re
+    import subprocess
+
+    local_path = re.compile(r"^(?:[A-Za-z]:[\\/]|/(?:home|mnt|Users|media|tmp)/|\\\\)")
+    if not (ROOT / ".git").exists():
+        import pytest
+
+        pytest.skip("Requires the tracked file inventory")
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "datasets/*/raw/raw_manifest.csv"], cwd=ROOT)
+    for name in tracked.decode().split("\0"):
+        path = ROOT / name
+        if path.is_file():
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                for row_no, row in enumerate(csv.reader(stream, delimiter=";"), 1):
+                    if any(local_path.match(value.strip()) for value in row):
+                        raise AssertionError(f"Local path in {path.parent.parent.name} raw manifest row {row_no}")
