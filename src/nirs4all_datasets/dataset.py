@@ -349,6 +349,14 @@ class NirsDataset:
             return {"schema_version": report["schema_version"], "grain": report["grain"], "view_counts": {name: len(columns) for name, columns in report["views"].items()}, "mapping": "withheld for anonymized tier"}
         return report
 
+    def _excluded_metadata(self) -> set[str]:
+        from nirs4all_datasets.curation import _declared_dependencies, _target_dependents
+
+        variables = self._descriptor.variables
+        excluded = _target_dependents(_declared_dependencies(variables), {v.name for v in self._descriptor.targets})
+        excluded.update(v.name for v in variables if v.semantic_role in {"provenance", "derived", "target_copy"})
+        return excluded
+
     def curated(self, view: str = "M", *, source: str | None = None) -> pd.DataFrame:
         """Read an observation-level M/Y, structure, passport or original source view.
 
@@ -364,6 +372,12 @@ class NirsDataset:
             # raw mappings, original tables and hierarchy fields must not leak.
             raise RuntimeError("Curated source views are withheld for anonymized datasets; use masked y()/metadata().")
         frame = pd.read_parquet(config["tables"][view])
+        if view == "M":
+            from nirs4all_datasets.curation import canonical_name
+
+            excluded = self._excluded_metadata()
+            excluded.update(canonical_name(name) for name in tuple(excluded))
+            frame = frame.drop(columns=[name for name in frame if name not in _ID_COLS and name in excluded])
         if source is not None:
             order = self._read_source(source)[[_OBS_KEY]]
             if _OBS_KEY not in frame or not frame[_OBS_KEY].is_unique:
@@ -575,7 +589,8 @@ class NirsDataset:
             return None
         variables, name_map = framed
         target_cols = [name_map[n] for n in self._names_for(VariableRole.TARGET) if name_map.get(n) in variables.columns]
-        metadata_cols = [name_map[n] for n in self._names_for(VariableRole.METADATA) if name_map.get(n) in variables.columns]
+        excluded = self._excluded_metadata()
+        metadata_cols = [name_map[n] for n in self._names_for(VariableRole.METADATA) if n not in excluded and name_map.get(n) in variables.columns]
         join_key = variables_entry.get("join_key", _SAMPLE_KEY)
         selected = {join_key, *target_cols, *metadata_cols}
         ignored = [c for c in variables.columns if c not in selected]

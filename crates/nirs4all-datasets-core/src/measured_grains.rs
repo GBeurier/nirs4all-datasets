@@ -4,7 +4,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use csv::{ByteRecord, Writer, WriterBuilder};
-use nirs4all_formats::{visit_xlsx_cells, XlsxCellValue, XlsxDecodeError, XlsxDecodeLimits};
+use nirs4all_formats::{
+    visit_xlsx_cells_with_fill, XlsxCellValue, XlsxDecodeError, XlsxDecodeLimits, XlsxFill,
+};
 use serde_json::Value;
 
 use crate::browser::BrowserFile;
@@ -101,7 +103,7 @@ struct WorkbookRow {
     sheet: String,
     index: u32,
     cells: Vec<XlsxCellValue>,
-    red_fill: bool,
+    first_cell_fill: XlsxFill,
 }
 
 impl WorkbookRow {
@@ -119,7 +121,7 @@ fn visit_rows(
 ) -> Result<()> {
     let mut row = WorkbookRow::default();
     let decode_error = |error: Error| XlsxDecodeError::Decode(error.to_string());
-    visit_xlsx_cells(
+    visit_xlsx_cells_with_fill(
         &file.bytes,
         XlsxDecodeLimits::unlimited(),
         |sheet, cell, fill| {
@@ -136,7 +138,7 @@ fn visit_rows(
                 row.sheet.push_str(sheet);
                 row.index = index;
                 row.cells.clear();
-                row.red_fill = false;
+                row.first_cell_fill = XlsxFill::NoFill;
             }
             if column >= columns {
                 return if permit_extra || matches!(cell.value, XlsxCellValue::Empty) {
@@ -148,7 +150,7 @@ fn visit_rows(
                 };
             }
             if column == 0 {
-                row.red_fill = fill == Some("FFFF0000");
+                row.first_cell_fill = fill.clone();
             }
             row.cells.resize_with(column + 1, || XlsxCellValue::Empty);
             row.cells[column] = cell.value;
@@ -288,13 +290,22 @@ fn wheat(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> 
                 )?;
                 let don_censored = values[3] == "<3.9";
                 let total_censored = values[4] == "<3.9";
+                let red_fill = match &row.first_cell_fill {
+                    XlsxFill::SolidRgb(rgb) => rgb.eq_ignore_ascii_case("FFFF0000"),
+                    XlsxFill::NoFill | XlsxFill::NonSolid => false,
+                    fill => {
+                        return Err(invalid(format!(
+                            "Unresolved solid fill for DON lot {key:?} in {filename}: {fill:?}"
+                        )))
+                    }
+                };
                 let as_censored = |value| if value { "True" } else { "False" };
                 let current = [
                     values[1],
                     values[2],
                     values[3],
                     values[4],
-                    as_censored(row.red_fill),
+                    as_censored(red_fill),
                     as_censored(don_censored),
                     as_censored(total_censored),
                 ];

@@ -70,7 +70,8 @@ function smoke_table()
   groups = signal_spec.sources.columns;
   assert(strcmp(signals.selection.view, 'signals') && ~any(strcmp({groups.role}, 'targets')));
   ignored = groups(strcmp({groups.role}, 'ignore'));
-  assert(isscalar(ignored) && any(strcmp(ignored.select, 'Treatment')));
+  assert(any(arrayfun(@(g) any(strcmp(g.select, 'Treatment')), ignored)));
+  assert(any(arrayfun(@(g) any(strcmp(g.select, 'raw_Treatment')), ignored)));
   expect_rejection(@() n4ds_get(id, 'X', dest, original));
   assert(strcmp(fileread(csv_path), csv), 'existing export must remain intact');
   bad = fullfile(root, 'bad');

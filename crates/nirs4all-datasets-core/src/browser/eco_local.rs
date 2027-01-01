@@ -80,6 +80,11 @@ pub(super) fn plan(dataset_id: &str, source_id: &str) -> Option<Result<Value>> {
             proof["source_sentinels"] = sentinels.clone();
             proof["sentinel_policy"] = json!("mask-declared-target-codes");
         }
+        if dataset_id == "ecosis_leaf_traits_compilation_reflectance_nirs" {
+            proof["target_mask_policy"] = json!({"reason":"original field-specific source sentinels",
+                "scope":"pinned original CSV", "historical_conflict_mask_applied":false,
+                "identity_limit":"Original observation ordinals have no registered mapping to the reviewed historical observation hashes."});
+        }
         if generated_identity {
             proof["identity_policy"] = json!("observation-ordinal-only");
             proof["catalog_declared_ids"] = catalog_ids;

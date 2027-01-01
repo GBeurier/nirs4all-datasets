@@ -131,6 +131,21 @@ matching row counts. Replace older local copies of the revised Y and M files
 as a unit using the hashes returned by the standard plan. Check `target_alignment`,
 `independently_verified_target_ids` and `identity_policy` in the provenance before modelling.
 An observation key used when physical identity is unavailable does not establish sample independence.
+A positive ID-verification flag requires a nonempty review containing only explicit
+source-ID or source-spectrum matches for this representation. A generic source check, shared
+array index (`source_index`), published row order, missing review or partial conflict
+does not qualify. Rice amylose pairs calibration and test arrays by published row order,
+as does the UCPH wheat-kernel reader for its paired values.
+Prepared CSVs retain excluded response copies, derivatives and provenance columns.
+Their IO role is `ignore`; `excluded_metadata` names those columns for inspection.
+An excluded split label becomes metadata only when its published partition is requested.
+
+LeafTraits standard M and Y tables carry a review keyed to those exact files and historical
+observation IDs. Its 106 conflict masks cover 68 LMA, 16 Chla+b, 12 EWT and 10 Ccar cells.
+The original CSV uses independently generated observation ordinals. Its reader masks the
+declared Chla+b, Ccar and EWT sentinel codes and retains the published LMA values.
+Preparation provenance records this difference in `target_mask_policy`.
+
 The exported shape follows the measured table. `matches_declared_dimensions` flags disagreements
 with the source descriptor, listed in the [review register](../prototype/DATASETS_TO_REVIEW.md).
 

@@ -319,8 +319,88 @@ pub(crate) fn project(
 ) -> Result<BrowserPrepared> {
     let descriptor = crate::browser::local_descriptor(id)
         .unwrap_or_else(|| &metadata()["datasets"][id]["descriptor"]);
-    let plan = base_plan(id, source)?;
+    let mut plan = base_plan(id, source)?;
+    // Historical table reviews apply to their pinned inputs. An original reader
+    // must supply its own evidence, even when both editions use observation IDs.
+    plan["identity"]["target_review"] = match id {
+        "data_in_brief_rice_amylose_transflection_nir_matio" | "guo_food_oils_raman" => {
+            json!(["published_order_only"])
+        }
+        _ => Value::Null,
+    };
     project_with_contract(id, source, files, proof, descriptor, &plan)
+}
+
+fn independent_target_review(review: &Value) -> bool {
+    review.as_array().is_some_and(|checks| {
+        !checks.is_empty()
+            && checks
+                .iter()
+                .all(|check| matches!(check.as_str(), Some("source_id" | "source_spectrum")))
+    })
+}
+
+/// Names unavailable as predictive metadata. Follow declared derivations and
+/// both directions of an equivalence, including original column aliases.
+pub(crate) fn excluded_metadata(descriptor: &Value) -> HashSet<&str> {
+    let vars = descriptor["variables"].as_array().unwrap();
+    let mut excluded = vars
+        .iter()
+        .filter(|v| v["role"] == "target")
+        .filter_map(|v| v["name"].as_str())
+        .collect::<HashSet<_>>();
+    loop {
+        let before = excluded.len();
+        for v in vars {
+            let Some(name) = v["name"].as_str() else {
+                continue;
+            };
+            let alias = v["original_name"].as_str();
+            let equivalent = v["equivalent_to"].as_str();
+            if excluded.contains(name)
+                || alias.is_some_and(|n| excluded.contains(n))
+                || equivalent.is_some_and(|n| excluded.contains(n))
+                || v["derived_from"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .any(|n| excluded.contains(n))
+            {
+                excluded.insert(name);
+                excluded.extend(alias);
+                excluded.extend(equivalent);
+            }
+        }
+        if before == excluded.len() {
+            break;
+        }
+    }
+    for v in vars {
+        if matches!(
+            v["semantic_role"].as_str(),
+            Some("derived" | "provenance" | "target_copy")
+        ) {
+            excluded.extend(v["name"].as_str());
+            excluded.extend(v["original_name"].as_str());
+        }
+    }
+    excluded
+}
+
+pub(crate) fn ignore_metadata(spec: &mut Value, ignored: &[String]) {
+    if ignored.is_empty() {
+        return;
+    }
+    let columns = spec["sources"][0]["columns"].as_array_mut().unwrap();
+    for group in columns.iter_mut().filter(|g| g["role"] == "metadata") {
+        group["select"].as_array_mut().unwrap().retain(|name| {
+            !ignored
+                .iter()
+                .any(|other| name.as_str() == Some(other.as_str()))
+        });
+    }
+    columns.push(json!({"role":"ignore","select":ignored}));
 }
 
 pub(crate) fn project_with_contract(
@@ -419,6 +499,10 @@ pub(crate) fn project_with_contract(
             .flatten()
             .map(|p| (p[0].as_str().unwrap(), p[1].as_str().unwrap()))
             .collect();
+        if !masks.is_empty() {
+            proof["target_mask_policy"] = json!({"reason":"reviewed historical reference conflicts",
+                "scope":"pinned standard M and Y tables", "identified_cells":masks.len()});
+        }
         let names = raw_y[0].clone();
         for (i, row) in raw_y.iter_mut().enumerate() {
             let obs = &m[i][key];
@@ -473,6 +557,8 @@ pub(crate) fn project_with_contract(
         ));
     }
     let mut metadata_names = vec![OBS.to_owned(), SAMPLE.to_owned()];
+    let excluded = excluded_metadata(descriptor);
+    let mut ignored = Vec::new();
     let mut extra = Vec::new();
     for (index, label) in m[0].iter().enumerate() {
         if label == OBS
@@ -486,20 +572,20 @@ pub(crate) fn project_with_contract(
         while !names.insert(name.clone()) {
             name = format!("raw_{name}");
         }
+        if excluded.contains(label.as_str()) {
+            ignored.push(name.clone());
+        }
         metadata_names.push(name);
         extra.push(index);
     }
     // Descriptive fields moved out of Y may still live in its source file.
-    // Preserve them as metadata only, without admitting excluded response derivatives.
+    // Preserve their values and apply the same predictive exclusions as for M.
     let mut descriptive = Vec::new();
+    let mut unkeyed = Vec::new();
     if let Some(header) = raw_y.first() {
+        let keyed = header.iter().any(|name| name == OBS);
         for variable in descriptor["variables"].as_array().unwrap() {
-            if variable["role"] != "metadata"
-                || matches!(
-                    variable["semantic_role"].as_str(),
-                    Some("derived" | "provenance")
-                )
-            {
+            if variable["role"] != "metadata" {
                 continue;
             }
             let label = variable["name"]
@@ -512,8 +598,15 @@ pub(crate) fn project_with_contract(
                 .iter()
                 .position(|k| k == label || Some(k.as_str()) == variable["original_name"].as_str())
             {
+                if !keyed && excluded.contains(label) {
+                    unkeyed.push(label);
+                    continue;
+                }
                 if !names.insert(label.to_owned()) {
                     return Err(invalid("duplicate descriptive field"));
+                }
+                if excluded.contains(label) {
+                    ignored.push(label.to_owned());
                 }
                 descriptive.push(col);
                 metadata_names.push(label.to_owned());
@@ -575,6 +668,11 @@ pub(crate) fn project_with_contract(
     if id == crate::other_origin::PLASTICS {
         spec["sample_index"]["group_id"] = json!("group_id");
     }
+    ignore_metadata(&mut spec, &ignored);
+    proof["excluded_metadata"] = json!(ignored);
+    if !unkeyed.is_empty() {
+        proof["unprojected_unkeyed_metadata"] = json!(unkeyed);
+    }
     DatasetSpec::from_value(&spec).map_err(invalid)?;
     proof["identity_policy"] = plan["identity"].clone();
     proof["source_id"] = json!(source);
@@ -596,15 +694,8 @@ pub(crate) fn project_with_contract(
     } else {
         "observation_id"
     });
-    let independent = contract["target_review"].as_array().is_none_or(|checks| {
-        checks.iter().all(|check| {
-            matches!(
-                check.as_str(),
-                Some("source_id" | "source_index" | "source_spectrum" | "source_verified")
-            )
-        })
-    });
-    proof["independently_verified_target_ids"] = json!(!targets.is_empty() && independent);
+    proof["independently_verified_target_ids"] =
+        json!(!targets.is_empty() && independent_target_review(&contract["target_review"]));
     for (field, key) in [("target_types", "type"), ("target_units", "unit")] {
         proof[field] = Value::Object(
             targets
@@ -758,6 +849,110 @@ mod tests {
         BrowserFile {
             name: name.into(),
             bytes: data.as_bytes().to_vec(),
+        }
+    }
+
+    #[test]
+    fn independent_ids_require_positive_evidence_for_every_review() {
+        for review in [
+            Value::Null,
+            json!([]),
+            json!(["source_index"]),
+            json!(["published_order_only"]),
+            json!(["partial_conflict"]),
+            json!(["source_verified"]),
+            json!(["source_id", "partial_conflict"]),
+        ] {
+            assert!(!independent_target_review(&review), "{review}");
+        }
+        assert!(independent_target_review(&json!([
+            "source_id",
+            "source_spectrum"
+        ])));
+        let rice = plan("data_in_brief_rice_amylose_transflection_nir_matio", "X").unwrap();
+        assert!(!independent_target_review(
+            &rice["identity"]["target_review"]
+        ));
+        let files = [
+            file("X.csv", "observation_id;500\na;0.1\n"),
+            file("M.csv", "observation_id;sample_id\na;s\n"),
+            file("Y.csv", "observation_id;amylose_percent\na;12\n"),
+        ];
+        let original = project(
+            "data_in_brief_rice_amylose_transflection_nir_matio",
+            "X",
+            &files,
+            json!({}),
+        )
+        .unwrap();
+        assert_eq!(
+            original.provenance["identity_policy"]["target_review"],
+            json!(["published_order_only"])
+        );
+        assert_eq!(
+            original.provenance["independently_verified_target_ids"],
+            false
+        );
+        let source = crate::browser::local_descriptor("ucph_wheat_kernel_nit").unwrap()["sources"]
+            [0]["source_id"]
+            .as_str()
+            .unwrap();
+        let wheat = crate::curated_sources::plan("ucph_wheat_kernel_nit", source)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            wheat["provenance"]["source_target_alignment"],
+            "published_order_only"
+        );
+    }
+
+    #[test]
+    fn metadata_policy_preserves_original_cells_without_admitting_responses() {
+        let descriptor = json!({"variables":[{"name":"response","role":"target","type":"numeric"},
+            {"name":"mean","role":"metadata","semantic_role":"derived"},
+            {"name":"encoded","role":"metadata","derived_from":["response"]},
+            {"name":"second","role":"metadata","derived_from":["encoded"]}]});
+        let plan = json!({"source":{"signal_type":"auto","axis_unit":"nm"},"identity":{"sample_status":"unavailable"}});
+        for (m, y) in [
+            (
+                "observation_id;mean;encoded;second;site\no;3;A;7;lab\n",
+                "observation_id;response\no;3\n",
+            ),
+            (
+                "observation_id;site\no;lab\n",
+                "observation_id;response;mean;encoded;second\no;3;3;A;7\n",
+            ),
+        ] {
+            let files = [
+                file("X.csv", "observation_id;500\no;0.1\n"),
+                file("M.csv", m),
+                file("Y.csv", y),
+            ];
+            let result =
+                project_with_contract("example", "X", &files, json!({}), &descriptor, &plan)
+                    .unwrap();
+            let columns = &result.spec["sources"][0]["columns"];
+            assert_eq!(
+                columns[2]["select"],
+                json!(["observation_id", "sample_id", "site"])
+            );
+            assert_eq!(
+                columns[3],
+                json!({"role":"ignore","select":["mean","encoded","second"]})
+            );
+            assert_eq!(
+                result.provenance["independently_verified_target_ids"],
+                false
+            );
+            let mut reader = csv::Reader::from_reader(result.files[0].bytes.as_slice());
+            let names = reader.headers().unwrap().clone();
+            let row = reader.records().next().unwrap().unwrap();
+            for (name, value) in [("mean", "3"), ("encoded", "A"), ("second", "7")] {
+                assert_eq!(
+                    row.get(names.iter().position(|n| n == name).unwrap()),
+                    Some(value)
+                );
+            }
         }
     }
 

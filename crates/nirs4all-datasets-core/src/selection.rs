@@ -122,13 +122,12 @@ pub fn info(id: &str) -> Result<Value> {
     };
     let sources:Vec<_>=d["sources"].as_array().unwrap().iter().enumerate()
         .map(|(i,s)| {
-            let effective;
+            let standard = crate::standard::effective_source(id, s);
             let original = crate::curated_sources::plan(id, s["source_id"].as_str().unwrap_or_default()).transpose()?;
             let s = if let Some(plan) = &original {
                 &plan["source"]
             } else if inputs == ["standard_tables"] {
-                effective = crate::standard::effective_source(id, s);
-                effective.as_ref()
+                standard.as_ref()
             } else {
                 s
             };
@@ -136,6 +135,14 @@ pub fn info(id: &str) -> Result<Value> {
                 "index":i+1, "id":s["source_id"],"name":s["name"],"modality":s["modality"],
                 "observations":s["n_observations"],"variables":s["n_variables"],"axis_unit":s["axis_unit"]
             });
+            // The primary values describe the preferred input. State both units
+            // when the same selection has a different historical axis.
+            if inputs.contains(&"standard_tables") && s["axis_unit"] != standard["axis_unit"] {
+                source["axis_units_by_input"] = json!({
+                    "originals": s["axis_unit"],
+                    "standard_tables": standard["axis_unit"],
+                });
+            }
             if let Some(format) = provider_format(id, s) {
                 source["provider_format"] = json!(format);
             }
@@ -309,6 +316,27 @@ pub fn configure(id: &str, request: &Selection, prepared: &mut BrowserPrepared) 
         .as_deref()
         .and_then(|name| available_partition(id, name))
     {
+        // A split label can be provenance, hence excluded from predictors. IO
+        // needs it as metadata only when this partition is explicitly requested.
+        let column = &mapping["column"];
+        if prepared.provenance["excluded_metadata"]
+            .as_array()
+            .is_some_and(|fields| fields.contains(column))
+        {
+            for group in columns.iter_mut().filter(|c| c["role"] == "ignore") {
+                if let Some(fields) = group["select"].as_array_mut() {
+                    fields.retain(|field| field != column);
+                }
+            }
+            columns.retain(|c| c["role"] != "ignore" || c["select"] != json!([]));
+            if let Some(fields) = columns
+                .iter_mut()
+                .find(|c| c["role"] == "metadata")
+                .and_then(|c| c["select"].as_array_mut())
+            {
+                fields.push(column.clone());
+            }
+        }
         if !columns.iter().any(|c| {
             c["role"] == "metadata"
                 && c["select"]
@@ -323,6 +351,13 @@ pub fn configure(id: &str, request: &Selection, prepared: &mut BrowserPrepared) 
     }
     DatasetSpec::from_value(&spec).map_err(invalid)?;
     let proof = &mut prepared.provenance;
+    if let Some(fields) = proof
+        .get_mut("excluded_metadata")
+        .and_then(Value::as_array_mut)
+    {
+        let partition = &spec["partitions"]["column"];
+        fields.retain(|field| field != partition);
+    }
     let inputs: Vec<_> = proof["downloads"]
         .as_array()
         .ok_or_else(|| invalid("Missing input inventory"))?
@@ -384,6 +419,21 @@ pub(crate) fn prepare_selection(
 mod tests {
     use super::*;
     use crate::browser::BrowserFile;
+
+    #[test]
+    fn reports_axis_units_for_the_actual_input_edition() {
+        let id = "ohpl_soil_nir";
+        let info = info(id).unwrap();
+        let source = &info["sources"][0];
+        let units = &source["axis_units_by_input"];
+        assert_eq!(units["originals"], "index");
+        assert_eq!(units["standard_tables"], "nm");
+        assert_eq!(
+            units["standard_tables"],
+            crate::standard::plan(id, "X").unwrap()["source"]["axis_unit"]
+        );
+        assert_eq!(source["axis_unit"], units["originals"]);
+    }
 
     #[test]
     fn info_reports_the_complete_known_original_download_size() {
@@ -491,7 +541,13 @@ mod tests {
                 "split_original" | "oil_partition" => vec![("train", "train"), ("test", "test")],
                 _ => panic!("Missing reference membership fixture for {id}"),
             };
-            for unknown in [false, true] {
+            // The oil split label is provenance in the installed descriptor.
+            assert_eq!(
+                crate::standard::excluded_metadata(d).contains(column),
+                id == "guo_food_oils_raman",
+                "{id}"
+            );
+            for (unknown, excluded) in [(false, false), (false, true), (true, false)] {
                 let mut csv = format!("500,501,observation_id,sample_id,{column}\n");
                 for (i, (value, _)) in labels.iter().enumerate() {
                     let tag = if unknown && i == 0 {
@@ -513,6 +569,10 @@ mod tests {
                         "sources":[{"input":"sample.csv","id":d["sources"][0]["source_id"],"role":"mixed",
                         "columns":[{"role":"features","select":["500","501"]},{"role":"metadata","select":["observation_id","sample_id",column]}]}]}),
                 };
+                if excluded {
+                    crate::standard::ignore_metadata(&mut prepared.spec, &[column.to_owned()]);
+                    prepared.provenance["excluded_metadata"] = json!([column]);
+                }
                 configure(
                     id,
                     &Selection {
@@ -522,6 +582,13 @@ mod tests {
                     &mut prepared,
                 )
                 .unwrap();
+                if excluded {
+                    assert_eq!(prepared.provenance["excluded_metadata"], json!([]));
+                    assert_eq!(
+                        prepared.spec["sources"][0]["columns"][1]["select"],
+                        json!(["observation_id", "sample_id", column])
+                    );
+                }
                 let result = prepared.assemble();
                 if unknown {
                     assert!(result.is_err(), "{id}");

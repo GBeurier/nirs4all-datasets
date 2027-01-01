@@ -124,7 +124,7 @@ table_smoke <- function() {
     identical(names(x)[1:5], c("485", "560", "660", "830", "1650")),
     is.na(x[1L, "660"]), x[2L, "660"] == 0.8,
     identical(proof$target_types$Treatment, "categorical"),
-    identical(x$Treatment, c("1", "3")), identical(x$raw_Treatment, c("Control", "Insecticide")),
+    identical(x$Treatment, c("1", "3")), !("raw_Treatment" %in% names(x)),
     identical(x$observation_id, paste0(id, c("_000001", "_000002"))),
     identical(x$sample_id, x$observation_id), identical(x$PLOT, c("1", "2")),
     identical(ds$spec$sources[[1L]]$input, basename(ds$csv)),
@@ -157,7 +157,7 @@ table_smoke <- function() {
   signals <- n4ds_get(id, path = root, output_dir = file.path(root, "signals"), view = "signals")
   columns <- signals$spec$sources[[1L]]$columns
   stopifnot(signals$selection$view == "signals", !("Treatment" %in% names(signals$data)),
-            identical(signals$data$raw_Treatment, x$raw_Treatment),
+            !("raw_Treatment" %in% names(signals$data)),
             any(vapply(columns, function(group) {
               group$role == "ignore" && "Treatment" %in% group$select
             }, logical(1))))

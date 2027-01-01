@@ -1396,13 +1396,35 @@ fn prepare_declared_table(
         .into_inner()
         .map_err(|error| refuse(error.to_string()))?;
     let prepared_name = format!("{dataset_id}-{source_id}-origin.csv");
-    let spec = json!({"name": dataset_id, "signal_type": source["signal_type"],
+    let excluded = crate::standard::excluded_metadata(descriptor);
+    let response_columns: HashSet<_> = targets.values().filter_map(Value::as_str).collect();
+    let mut ignored: Vec<String> = metadata_names
+        .iter()
+        .filter(|name| {
+            !matches!(name.as_str(), "observation_id" | "sample_id")
+                && excluded.contains(name.as_str())
+        })
+        .cloned()
+        .collect();
+    for (name, original) in metadata_columns
+        .iter()
+        .filter_map(|(name, raw)| Some((name, raw.as_str()?)))
+        .chain(extra.iter().map(|(name, raw)| (name, raw.as_str())))
+    {
+        if (excluded.contains(original) || response_columns.contains(original))
+            && !ignored.contains(name)
+        {
+            ignored.push(name.to_owned());
+        }
+    }
+    let mut spec = json!({"name": dataset_id, "signal_type": source["signal_type"],
         "sample_index": {"by": "id", "key": "sample_id", "observation_id": "observation_id"},
         "params": {"delimiter": ",", "has_header": true, "header_unit": source["axis_unit"], "na": {"policy": "ignore"}},
         "sources": [{"id": source_id, "role": "mixed", "input": prepared_name,
             "columns": [{"role": "features", "select": axis.iter().map(|(label, _)| label).collect::<Vec<_>>()},
                         {"role": "targets", "select": targets.keys().collect::<Vec<_>>()},
                         {"role": "metadata", "select": metadata_names}]}]});
+    crate::standard::ignore_metadata(&mut spec, &ignored);
     nirs4all_io_core::spec::dataset_spec::DatasetSpec::from_value(&spec).map_err(|error| {
         refuse(format!(
             "{dataset_id}: invalid owner IO declaration: {error}"
@@ -1410,6 +1432,8 @@ fn prepare_declared_table(
     })?;
     let mut provenance = plan["provenance"].clone();
     provenance["downloads"] = json!(downloads);
+    provenance["excluded_metadata"] = json!(ignored);
+    provenance["independently_verified_target_ids"] = json!(false);
     if !join_audits.is_empty() {
         provenance["joins"] = json!(join_audits);
     }
@@ -1806,10 +1830,7 @@ mod tests {
             [format!("{CANOPY}_000001"), format!("{CANOPY}_000002")]
         );
         assert_eq!(metadata.str_column("Experiment"), ["e244", "e244"]);
-        assert_eq!(
-            metadata.str_column("raw_Treatment"),
-            ["Control", "Insecticide"]
-        );
+        assert!(!metadata.has_column("raw_Treatment"));
         assert_eq!(metadata.numeric_column_f64("PLOT"), [1.0, 2.0]);
         assert_eq!(provenance["ids"]["sample_id_available"], false);
         assert_eq!(provenance["alignment_level"], "observation");

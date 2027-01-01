@@ -11,7 +11,20 @@ from conftest import make_v2_leaf
 from nirs4all_datasets.bootstrap import build_descriptor_from_card
 from nirs4all_datasets.canonical import build_canonical
 from nirs4all_datasets.curation import consumer_views, curate_bundle
+from nirs4all_datasets.dataset import NirsDataset
 from nirs4all_datasets.schema import Variable
+
+
+def test_camel_target_encodings_remain_inspectable_outside_predictive_views() -> None:
+    from nirs4all_datasets.access import _read_descriptor
+
+    descriptor = _read_descriptor(Path(__file__).resolve().parents[1], "camel_meat_adulteration_atr")
+    frame = pd.DataFrame({"sample_id": ["s1", "s2"], "class_label": ["a", "b"], "ratio": [0.2, 0.3],
+                          "adulterant": ["a", "b"], "class_id": ["1", "2"], "file_name": ["a20.csv", "b30.csv"]})
+    views = consumer_views(frame, descriptor)
+    assert list(views["M"]) == ["sample_id"]
+    assert set(views["Y"]) == {"sample_id", "class_label", "ratio"}
+    pd.testing.assert_frame_equal(views["original"], frame)
 
 
 def test_declared_missing_tokens_sentinels_and_name_apply_to_both_views(tmp_path: Path) -> None:
@@ -71,6 +84,19 @@ def test_static_curated_metadata_also_excludes_indirect_target_derivations(tmp_p
     columns = pd.read_parquet(out / "canonical/curation/M.parquet").columns
     assert "first" not in columns and "second" not in columns
     assert "temperature" in columns
+
+    def variable_roles() -> dict[str, list[str]]:
+        spec = NirsDataset(out, descriptor).to_io_spec()
+        variables = next(source for source in spec["sources"] if source["id"] == "variables")
+        return {group["role"]: group["select"] for group in variables["columns"]}
+
+    roles = variable_roles()
+    assert {"first", "second"} <= set(roles["ignore"])
+    assert "temperature" in roles["metadata"] and roles["targets"] == ["response"]
+    # A cache built before a derivation was declared must follow the current descriptor.
+    next(variable for variable in descriptor.variables if variable.name == "temperature").derived_from = ["second"]
+    assert "temperature" not in NirsDataset(out, descriptor).curated_metadata()
+    assert "temperature" in variable_roles()["ignore"]
 
 
 def test_dependency_cycles_terminate_without_excluding_unrelated_columns(tmp_path: Path) -> None:
@@ -177,3 +203,18 @@ def test_declared_target_stored_in_metadata_still_excludes_its_descendants(tmp_p
     roles = {item["original_name"]: item["semantic_role"] for item in result.report["mapping"] if item["source_resource"] == "M.csv"}
     assert roles["child"] == "target_copy" and "child" not in result.metadata
     assert roles["raw_response"] != "target_copy" and "temperature" in result.metadata
+
+
+@pytest.mark.parametrize(("dataset_id", "fields"), [
+    ("wheat_don_nir", ["don_raw", "total_don_raw", "don_censored", "total_don_censored"]),
+    ("grappe_raman_oils", ["evoo_raw", "sunflower_raw"]),
+    *[(f"{name}_cereals_nir", ["moisture_raw", "protein_raw"]) for name in ("cordoba", "craw", "grainit")],
+])
+def test_raw_assays_stay_out_of_predictive_metadata(dataset_id: str, fields: list[str]) -> None:
+    from nirs4all_datasets.access import _read_descriptor
+
+    descriptor = _read_descriptor(Path(__file__).resolve().parents[1], dataset_id)
+    frame = pd.DataFrame({name: ["1", "2"] for name in fields})
+    views = consumer_views(frame, descriptor)
+    assert set(fields).isdisjoint(views["M"])
+    pd.testing.assert_frame_equal(views["original"], frame)

@@ -175,6 +175,16 @@ pub(super) fn prepare(
     if key.is_some() {
         metadata.push("sample_id".into());
     }
+    // Retain a record of every field we could not reconstruct from the
+    // selected original files. No placeholder column is invented.
+    let unmapped: Vec<_> = descriptor["variables"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|field| field["role"] == "metadata")
+        .filter_map(|field| field["name"].as_str())
+        .filter(|name| !metadata.iter().any(|column| column == name))
+        .collect();
     let annotation_names: Vec<_> = auxiliary
         .into_iter()
         .map(|(_, raw)| raw)
@@ -234,5 +244,8 @@ pub(super) fn prepare(
     )?;
     let mut proof = plan["provenance"].clone();
     proof["downloads"] = json!(downloads);
+    if !unmapped.is_empty() {
+        proof["unmapped_metadata"] = json!(unmapped);
+    }
     crate::standard::project(id, source, &projection.finish()?, proof)
 }

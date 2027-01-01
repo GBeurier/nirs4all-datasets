@@ -65,10 +65,18 @@ pub(crate) fn plan(id: &str, source: &str) -> Option<Result<Value>> {
             block[key] = value.clone();
         }
     }
+    let alignment = if matches!(
+        id,
+        MARZIPAN | KERNEL | "ohpl_beer_nir" | "ohpl_soil_nir" | "ohpl_wheat_nir"
+    ) {
+        "published_order_only"
+    } else {
+        "source_index"
+    };
     Some(Ok(
         json!({"schema":PROFILE,"dataset_id":id,"source_id":source,"source":block,"access":"local_only",
         "resources":entry["resources"],"provenance":{"profile":PROFILE,"acquisition":"local","representation":"author-files",
-        "catalog_source":catalog,"source_axis_evidence":entry["axis_evidence"],"dataset_version":descriptor["versions"]["content"],"canonical_identity_claimed":false,
+        "catalog_source":catalog,"source_target_alignment":alignment,"source_axis_evidence":entry["axis_evidence"],"dataset_version":descriptor["versions"]["content"],"canonical_identity_claimed":false,
         "owner_version":env!("CARGO_PKG_VERSION")}}),
     ))
 }
@@ -132,14 +140,7 @@ pub(crate) fn prepare(
     let mut proof = plan["provenance"].clone();
     proof["downloads"] = plan["resources"].clone();
     let mut contract = json!({"source":plan["source"],"identity":{"sample_status":if descriptor["ids"]["sample_id_available"]==true {"available"} else {"unavailable"},
-        "identity":"column","columns":["sample_id"],"preserve_sample_tokens":true,"target_review":["source_index"]}});
-    if matches!(
-        id,
-        MARZIPAN | KERNEL | "ohpl_beer_nir" | "ohpl_soil_nir" | "ohpl_wheat_nir"
-    ) {
-        contract["identity"]["target_review"] = json!(["published_order_only"]);
-        proof["source_target_alignment"] = json!("published_order_only");
-    }
+        "identity":"column","columns":["sample_id"],"preserve_sample_tokens":true,"target_review":[proof["source_target_alignment"]]}});
     if matches!(id, GRANULE_AMBIENT | GRANULE_CONTROLLED) {
         contract["identity"]["identity"] = json!("granule_vial");
         proof["source_target_alignment"] = json!("Published position-paired MATLAB arrays, verified against the DSO concentration design column");
@@ -985,16 +986,23 @@ fn texts(field: &Mat5Field, count: usize) -> Result<&[String]> {
 }
 
 fn dso_classes<'a>(codes: &[f64], lookup: &'a Mat5Field) -> Result<Vec<&'a str>> {
-    let rows = cells(lookup)?;
-    require(
-        !rows.is_empty() && rows.len().is_multiple_of(2),
-        "Invalid MATLAB class lookup",
-    )?;
-    let count = rows.len() / 2;
+    // Each row of the column-major DSO table pairs one code with one label.
+    let Mat5Field::Cells { shape, .. } = lookup else {
+        return Err(invalid("Expected a MATLAB class lookup"));
+    };
+    let &[count, 2] = shape.as_slice() else {
+        return Err(invalid("Expected two MATLAB class lookup columns"));
+    };
+    require(count > 0, "Empty MATLAB class lookup")?;
     let mut mapping = BTreeMap::new();
     for index in 0..count {
-        let code = dso_numbers(&rows[index], &[1, 1])?[0];
-        let label = texts(&rows[count + index], 1)?[0].trim();
+        let entry = |column| {
+            lookup
+                .cell_at(&[index, column])
+                .ok_or_else(|| invalid("Missing MATLAB class entry"))
+        };
+        let code = dso_numbers(entry(0)?, &[1, 1])?[0];
+        let label = texts(entry(1)?, 1)?[0].trim();
         require(
             code.is_finite() && code == code as i64 as f64 && !label.is_empty(),
             "Invalid MATLAB class key",
@@ -1017,6 +1025,27 @@ fn dso_classes<'a>(codes: &[f64], lookup: &'a Mat5Field) -> Result<Vec<&'a str>>
                 .ok_or_else(|| invalid("Unknown MATLAB class value"))
         })
         .collect()
+}
+
+#[test]
+fn dso_class_lookup_pairs_columns_by_row() {
+    let codes = [4.0, 9.0, 3.0].map(|code| Mat5Field::Numbers {
+        shape: vec![1, 1],
+        values: vec![code],
+    });
+    let labels = ["four", "nine", "three"].map(|text| Mat5Field::TextRows(vec![text.into()]));
+    let mut lookup = Mat5Field::Cells {
+        shape: vec![3, 2],
+        values: codes.into_iter().chain(labels).collect(),
+    };
+    assert_eq!(
+        dso_classes(&[9., 3., 4.], &lookup).unwrap(),
+        ["nine", "three", "four"]
+    );
+    if let Mat5Field::Cells { shape, .. } = &mut lookup {
+        shape.reverse();
+    }
+    assert!(dso_classes(&[4.], &lookup).is_err());
 }
 
 fn bread(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {

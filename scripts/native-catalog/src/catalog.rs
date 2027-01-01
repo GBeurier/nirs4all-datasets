@@ -47,7 +47,14 @@ pub fn check(root: &Path, index: &Value) -> Result<()> {
         for (collection, keys) in [
             (
                 "variables",
-                &["name", "type", "role", "unit", "semantic_role"][..],
+                &[
+                    "name",
+                    "type",
+                    "role",
+                    "unit",
+                    "semantic_role",
+                    "derived_from",
+                ][..],
             ),
             (
                 "sources",
@@ -70,6 +77,12 @@ pub fn check(root: &Path, index: &Value) -> Result<()> {
             }
             for (field, stored) in fields.iter().zip(projected) {
                 for &key in keys {
+                    if key == "derived_from"
+                        && field[key].as_array().is_some_and(Vec::is_empty)
+                        && stored[key].is_null()
+                    {
+                        continue;
+                    }
                     if field.get(key).is_some_and(|value| *value != stored[key]) {
                         return Err(invalid(format!("{id} differs at {collection}.{key}")).into());
                     }

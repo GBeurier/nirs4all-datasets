@@ -56,7 +56,8 @@ def test_export_csv_preserves_roles_identity_and_observed_hashes(original: Path,
     assert source["input"] == str(table.csv)
     assert source["columns"][0] == {"role": "features", "select": ["485", "560", "660", "830", "1650"]}
     assert source["columns"][1] == {"role": "targets", "select": ["Treatment"]}
-    assert "raw_Treatment" in source["columns"][2]["select"]
+    assert "raw_Treatment" not in source["columns"][2]["select"]
+    assert any(group["role"] == "ignore" and "raw_Treatment" in group["select"] for group in source["columns"])
     source["input"] = table.csv.name
     assert json.loads(table.io_spec.read_text(encoding="utf-8")) == host_spec
     with table.csv.open(newline="", encoding="utf-8") as file:
@@ -129,10 +130,16 @@ def test_biotron_native_join_matches_public_pull_recipe(tmp_path: Path) -> None:
     spec = table.to_io_spec()
     assert spec["params"]["header_unit"] == "nm"
     assert spec["sources"][0]["id"] == "X"
-    for column_spec in spec["sources"][0]["columns"]:
-        role = column_spec["role"]
-        columns = column_spec["select"]
+    groups = {group["role"]: group["select"] for group in spec["sources"][0]["columns"]}
+    ignored = {"Ev", "PLSR_Leaf_Temp_degC", "species", "Vcmax_PLSR_Temperature", "Geo_Species_Info"}
+    assert set(groups.pop("ignore")) == ignored
+    assert ignored.isdisjoint(groups["metadata"])
+    # The physical CSV keeps the original join, including the excluded columns.
+    assert groups.keys() == frames.keys()
+    for role, columns in groups.items():
         expected = frames[role]
+        if role == "metadata":
+            columns = [*columns, *sorted(ignored)]
         assert set(columns) == set(expected.columns) - ({"observation_id"} if role != "metadata" else set())
         assert frame["observation_id"].tolist() == expected["observation_id"].tolist()
         pd.testing.assert_frame_equal(frame[columns], expected[columns], check_dtype=False)
@@ -181,7 +188,7 @@ def test_rust_selection_and_locked_replay(original: Path, tmp_path: Path) -> Non
     replayed = native.get(CANOPY, locked=table.lock, path=original, output_dir=tmp_path / "replay")
     assert replayed.lock.read_bytes() == table.lock.read_bytes()
     assert json.loads(table.lock.read_text())["selection"]["source"] == "X"
-    assert [group["role"] for group in replayed.to_io_spec()["sources"][0]["columns"]] == ["features", "ignore", "metadata"]
+    assert [group["role"] for group in replayed.to_io_spec()["sources"][0]["columns"]] == ["features", "ignore", "metadata", "ignore"]
 
 
 def test_io_materializes_the_object_and_relocated_spec(original: Path, tmp_path: Path) -> None:
