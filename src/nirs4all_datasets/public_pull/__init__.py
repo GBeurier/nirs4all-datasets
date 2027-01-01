@@ -54,7 +54,7 @@ def _recipe_fingerprint(descriptor: DatasetDescriptor, module: Any = None) -> st
     fingerprint.update(__version__.encode())
     module_path = Path(getattr(module, "__file__", __file__))
     package_root = Path(__file__).parent.parent
-    paths = {Path(__file__), Path(__file__).with_name("common.py"), module_path, package_root / "canonical.py", package_root / "curation.py", package_root / "curation_contracts.json"}
+    paths = {Path(__file__), Path(__file__).with_name("common.py"), module_path, package_root / "canonical.py", package_root / "curation.py", package_root / "variable_roles.py", package_root / "curation_contracts.json"}
     paths.update(module_path.parent.glob(module_path.stem + "*.json"))
     if module_path.stem == "measured":
         # These readers dispatch into separate provider-specific helpers.

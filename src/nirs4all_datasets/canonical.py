@@ -43,12 +43,13 @@ import pyarrow.parquet as pq
 
 from nirs4all_datasets import __version__ as _PKG_VERSION
 from nirs4all_datasets.bootstrap import _metadata_aliases, _original_sample_alias, _spectral_blocks, _v2_axis_scale
-from nirs4all_datasets.curation import CURATION_VERSION, is_provenance_column, normalize_variable
+from nirs4all_datasets.curation import CURATION_VERSION, normalize_variable
 from nirs4all_datasets.manifest import sha256_file
-from nirs4all_datasets.schema import AlignmentLevel, ConversionStatus, DatasetDescriptor, VarType
+from nirs4all_datasets.schema import AlignmentLevel, ConversionStatus, DatasetDescriptor, Variable, VarType
+from nirs4all_datasets.variable_roles import is_source_provenance
 
 CONVERTER_NAME = "nirs4all-datasets-canonical"
-CONVERTER_VERSION = (_PKG_VERSION or "2.0") + f"+curation.{CURATION_VERSION}"
+CONVERTER_VERSION = (_PKG_VERSION or "2.0") + f"+curation.{CURATION_VERSION}.2"
 CANONICAL_FORMAT_VERSION = "1.1"
 JOIN_KEY = "sample_id"
 _OBS_KEY = "observation_id"
@@ -246,11 +247,9 @@ def _to_float(value: str) -> float | None:
         return None
 
 
-def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_sample: str, spectral_samples: set[str], numeric_cols: set[str], text_cols: set[str], metadata_mapping: dict[str, str], target_mapping: dict[str, str]) -> tuple[pd.DataFrame | None, list[str]]:
-    """Build the per-sample variables table (Y columns UNION extra M columns), one row per sample_id.
+def _read_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_sample: str, spectral_samples: set[str], text_cols: set[str], metadata_mapping: dict[str, str], target_mapping: dict[str, str]) -> tuple[pd.DataFrame | None, list[str]]:
+    """Merge raw Y and non-structural M columns by observation_id and attach sample_id.
 
-    Y.csv columns and non-structural M columns are merged on ``observation_id``, then collapsed to one
-    row per ``sample_id`` (the first value wins; a divergent value within a sample emits a warning).
     ``spectral_samples`` is the set of sample_ids backed by at least one X source; a variables row whose
     sample_id is *not* in it is a phantom (Y/M without spectra) and is warned about (kept, not dropped).
     Returns ``(variables_df, warnings)`` — ``variables_df`` is ``None`` when there is nothing to write.
@@ -283,7 +282,7 @@ def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_s
     if m is not None:
         # Drop structural plumbing + the standardization script's `source_*` provenance-tracking columns
         # (file paths, repo refs, grouped-export notes): these are bookkeeping, not sample measurements.
-        keep = [_OBS_KEY] + [c for c in m.columns if c not in _M_STRUCTURAL and c != _OBS_KEY and c != ids_sample and not (str(c).startswith("source_") and is_provenance_column(str(c)))]
+        keep = [_OBS_KEY] + [c for c in m.columns if c not in _M_STRUCTURAL and c != _OBS_KEY and c != ids_sample and not is_source_provenance(str(c))]
         m_extra = m[keep].rename(columns=metadata_mapping)
         if m_extra.columns.duplicated().any():
             raise ValueError("declared variable mapping creates duplicate metadata columns")
@@ -302,33 +301,32 @@ def _build_variables(leaf: Path, m: pd.DataFrame | None, has_sample: bool, ids_s
         merged = merged.merge(extra, on=_OBS_KEY, how="outer")
 
     merged[JOIN_KEY], _ = _sample_for(merged[_OBS_KEY], m, has_sample, ids_sample)
-    value_cols = [c for c in merged.columns if c not in (_OBS_KEY, JOIN_KEY)]
-    distinct = merged.groupby(JOIN_KEY, dropna=False)[value_cols].nunique(dropna=True) if value_cols else pd.DataFrame()
-    varying_cols = [col for col in value_cols if (distinct[col] > 1).any()]
-    varying = bool(varying_cols)
-    warnings.extend(f"variables: column {col!r} varies within a sample_id; retained at observation grain." for col in varying_cols)
-    merged.attrs["observation_variables"] = merged.copy()
-    grouped = merged[[_OBS_KEY, JOIN_KEY, *value_cols]].copy() if varying else merged.groupby(JOIN_KEY, dropna=False, sort=False)[value_cols].first().reset_index()
-    grouped[JOIN_KEY] = grouped[JOIN_KEY].astype(str)
-    # Coerce comma-decimal float columns (European locales export "12,5") to real floats -- but ONLY for
-    # columns the descriptor declares NUMERIC, so a genuinely numeric target/metadata is not stranded as an
-    # unparseable string while a declared-categorical code (e.g. "001") is never silently turned into a float.
-    for col in value_cols:
-        if col not in numeric_cols or pd.api.types.is_numeric_dtype(grouped[col]):
-            continue
-        text = grouped[col].astype("string").str.strip()
-        nonblank = text[text.notna() & (text != "") & (text.str.lower() != "nan")]
-        if nonblank.empty:
-            continue
-        as_num = pd.to_numeric(nonblank.str.replace(",", ".", regex=False), errors="coerce")
-        if as_num.notna().all():
-            grouped[col] = pd.to_numeric(text.str.replace(",", ".", regex=False), errors="coerce")
-    phantom = sorted(set(grouped[JOIN_KEY]) - spectral_samples)
+    phantom = sorted(set(merged[JOIN_KEY]) - spectral_samples)
     if phantom:
         warnings.append(f"variables: {len(phantom)} sample_id(s) have Y/metadata but no spectra in any source (e.g. {phantom[:3]}); kept.")
-    result = grouped[([_OBS_KEY] if varying else []) + [JOIN_KEY] + value_cols]
-    result.attrs["observation_variables"] = merged.attrs["observation_variables"]
-    return result, warnings
+    return merged, warnings
+
+
+def _group_variables(merged: pd.DataFrame, observations: pd.DataFrame, specifications: list[Variable]) -> tuple[pd.DataFrame, list[str]]:
+    """Compare measurements numerically while keeping source tokens for the audit."""
+    value_cols = [c for c in merged.columns if c not in (_OBS_KEY, JOIN_KEY)]
+    if merged[JOIN_KEY].is_unique:
+        return merged[[JOIN_KEY, *value_cols]].copy(), []
+    comparison = merged.copy(deep=False)
+    for variable in specifications:
+        if variable.type is VarType.NUMERIC and variable.name in value_cols:
+            values = observations[variable.name]
+            # Distinct censored bounds, invalid tokens and explicit missing markers
+            # must not disappear behind a common null when deciding table grain.
+            comparison[variable.name] = values.astype(object).where(values.notna(), merged[variable.name]) if values.hasnans else values
+    distinct = comparison.groupby(JOIN_KEY, dropna=False)[value_cols].nunique(dropna=True) if value_cols else pd.DataFrame()
+    varying_cols = [col for col in value_cols if (distinct[col] > 1).any()]
+    if varying_cols:
+        warnings = [f"variables: column {col!r} varies within a sample_id; retained at observation grain." for col in varying_cols]
+        return merged[[_OBS_KEY, JOIN_KEY, *value_cols]].copy(), warnings
+    grouped = merged.groupby(JOIN_KEY, dropna=False, sort=False)[value_cols].first().reset_index()
+    grouped[JOIN_KEY] = grouped[JOIN_KEY].astype(str)
+    return grouped, []
 
 
 def _build_split(m: pd.DataFrame | None, has_sample: bool, ids_sample: str) -> tuple[pd.DataFrame | None, str | None, list[str]]:
@@ -392,8 +390,10 @@ def build_canonical(leaf_dir: str | Path, descriptor: DatasetDescriptor, out_dir
     column_mapping = {v.original_name: v.name for v in descriptor.variables if v.original_name and v.original_name != v.name}
     if len(column_mapping) != sum(bool(v.original_name and v.original_name != v.name) for v in descriptor.variables):
         raise ValueError("original variable names must map unambiguously")
-    text_cols = {v.name for v in descriptor.variables if v.type is not VarType.NUMERIC}
-    text_cols.update(v.original_name for v in descriptor.variables if v.original_name and v.type is not VarType.NUMERIC)
+    # Keep every declared token intact until the per-resource dialect and
+    # missing-value rules have been resolved, including leading and trailing zeros.
+    text_cols = {v.name for v in descriptor.variables}
+    text_cols.update(v.original_name for v in descriptor.variables if v.original_name)
     text_cols.update(name for name, alias in aliases.items() if alias in text_cols)
     m, has_sample, m_warnings = _read_obs_to_sample(leaf, ids_sample, text_cols, descriptor.id, source_context)
     warnings.extend(m_warnings)
@@ -465,8 +465,6 @@ def build_canonical(leaf_dir: str | Path, descriptor: DatasetDescriptor, out_dir
         (canonical / "dataset.json").write_text(json.dumps(config, indent=2, sort_keys=True), encoding="utf-8")
         return CanonicalResult(out, canonical, config, CONVERTER_NAME, CONVERTER_VERSION, ConversionStatus.FAILED, hashes, row_counts, warnings)
 
-    numeric_cols = {v.name for v in descriptor.variables if v.type is VarType.NUMERIC}
-    numeric_cols.update(item["canonical_name"] for item in curated.report["enrichments"] if item["canonical_name"] in {"longitude", "latitude", "location_error_m"})
     # A renamed M field can share its original spelling with a Y target.
     # Apply the same resource preference as curate_bundle to the unified view.
     targets = {v.name for v in descriptor.targets}
@@ -479,24 +477,28 @@ def build_canonical(leaf_dir: str | Path, descriptor: DatasetDescriptor, out_dir
             new = next((name for name in (old, aliases.get(old, old)) if name in described), new)
         metadata_mapping[old] = new
     target_mapping = {old: new for old, new in column_mapping.items() if old not in curated.original_metadata or new in targets}
-    variables, var_warnings = _build_variables(leaf, m, has_sample, ids_sample, spectral_samples, numeric_cols, text_cols, metadata_mapping, target_mapping)
+    variables, var_warnings = _read_variables(leaf, m, has_sample, ids_sample, spectral_samples, text_cols, metadata_mapping, target_mapping)
     warnings.extend(var_warnings)
     variables_path: str | None = None
     if variables is not None:
-        observation_variables = variables.attrs.pop("observation_variables", None)
-        variables.attrs.clear()
-        if observation_variables is not None:
-            observation_variables.attrs.clear()
+        observation_variables = variables.copy()
+        specifications = [curated.normalization.get(v.name, v) for v in descriptor.variables]
+        for item in curated.report["enrichments"]:
+            name = item["canonical_name"]
+            if name in {"longitude", "latitude", "location_error_m"} and name not in described:
+                specifications.append(Variable(name=name, type=VarType.NUMERIC))
+        specifications = [v for v in specifications if v.name in observation_variables]
+        for variable in specifications:
+            observation_variables[variable.name], _ = normalize_variable(variables[variable.name], variable)
+        variables, grain_warnings = _group_variables(variables, observation_variables, specifications)
+        warnings.extend(grain_warnings)
         normalization = []
-        for variable in descriptor.variables:
+        for variable in specifications:
             if variable.name in variables:
                 variables[variable.name], record = normalize_variable(variables[variable.name], variable)
                 normalization.append(record)
-            if observation_variables is not None and variable.name in observation_variables:
-                observation_variables[variable.name], _ = normalize_variable(observation_variables[variable.name], variable)
-        if observation_variables is not None:
-            hashes["observations.parquet"] = _write_table(pa.Table.from_pandas(observation_variables, preserve_index=False), canonical / "observations.parquet")
-            row_counts["observation_variables"] = len(observation_variables)
+        hashes["observations.parquet"] = _write_table(pa.Table.from_pandas(observation_variables, preserve_index=False), canonical / "observations.parquet")
+        row_counts["observation_variables"] = len(observation_variables)
         (canonical / "curation.json").write_text(json.dumps({"protocol_version": CURATION_VERSION, "variables": normalization}, indent=2, allow_nan=False), encoding="utf-8")
         out_var = canonical / "variables.parquet"
         hashes["variables.parquet"] = _write_table(pa.Table.from_pandas(variables, preserve_index=False), out_var)

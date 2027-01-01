@@ -1,10 +1,13 @@
 """Regression coverage for descriptor-driven curation cache identity."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 from conftest import make_v2_leaf
 
+from nirs4all_datasets import public_pull
 from nirs4all_datasets.bootstrap import build_descriptor_from_card
 from nirs4all_datasets.manifest import processing_hash
 from nirs4all_datasets.organize import organize
@@ -72,3 +75,34 @@ def test_descriptor_roundtrip_preserves_source_overrides(tmp_path):
         assert original.variables[0].model_fields_set & {"type", "decimal_separator", "thousands_separator", "missing_values", "numeric_sentinels"} == restored.variables[0].model_fields_set & {"type", "decimal_separator", "thousands_separator", "missing_values", "numeric_sentinels"}
         assert curate_bundle(leaf, "synthetic", variable_specs=restored.variables).metadata.dose.dropna().tolist() == expected
     assert processing_hash(implicit) != processing_hash(explicit)
+
+
+def test_rebuild_before_resource_specific_normalization(tmp_path):
+    import json
+
+    from nirs4all_datasets.canonical import CONVERTER_VERSION
+
+    leaf = make_v2_leaf(tmp_path / "sample", targets={"protein": [1, 2]})
+    descriptor, _ = build_descriptor_from_card(leaf)
+    result = organize(leaf, descriptor, tmp_path / "datasets")
+    manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
+    manifest["converter_version"] = CONVERTER_VERSION.split("+")[0] + "+curation.1.2"
+    result.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    refreshed = organize(leaf, descriptor, tmp_path / "datasets")
+    assert not refreshed.skipped
+    assert any("converter version changed" in reason for reason in refreshed.reasons)
+    assert organize(leaf, descriptor, tmp_path / "datasets").skipped
+
+
+def test_public_recipe_tracks_variable_role_rules(tmp_path, monkeypatch):
+    leaf = make_v2_leaf(tmp_path / "sample", targets={"protein": [1, 2]})
+    descriptor, _ = build_descriptor_from_card(leaf)
+    original = public_pull._recipe_fingerprint(descriptor, public_pull)
+    read_bytes = Path.read_bytes
+
+    def changed_roles(path):
+        source = read_bytes(path)
+        return source + b"\n" if path.name == "variable_roles.py" else source
+
+    monkeypatch.setattr(Path, "read_bytes", changed_roles)
+    assert public_pull._recipe_fingerprint(descriptor, public_pull) != original

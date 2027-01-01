@@ -92,3 +92,16 @@ def test_private_report_distinguishes_governance_and_retrieval(registry: Path) -
     assert "does not imply that the original source is inaccessible" in report
     assert "needs a delegate for canonical assembly" in report
     assert "cannot `get()` their bytes" not in report
+
+
+def test_private_report_hides_anonymized_names_and_origins(registry: Path) -> None:
+    from nirs4all_datasets.catalog import build_catalog
+
+    path = registry / "catalog/datasets/corn.yaml"
+    descriptor = yaml.safe_load(path.read_text(encoding="utf-8"))
+    descriptor.update(tier="anonymized", name="SecretLab wheat", origin_sources=[{"kind": "url", "locator": "https://example.org/SecretLab"}])
+    path.write_text(yaml.safe_dump(descriptor), encoding="utf-8")
+    build_catalog(registry)
+    report = status.build_reports(registry)["private"].read_text(encoding="utf-8")
+    assert "SecretLab" not in report
+    assert "| `corn` | corn | anonymized | CC-BY-4.0 | — | `token_required` |" in report

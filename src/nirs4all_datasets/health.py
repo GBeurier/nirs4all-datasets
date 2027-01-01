@@ -69,7 +69,9 @@ def probe_origin(origin: OriginSource, *, session: HttpSession, timeout: float =
 
 def check_dataset(descriptor: DatasetDescriptor, *, session: HttpSession, timeout: float = 10.0, now: datetime | None = None) -> dict[str, Any]:
     """Probe all of a dataset's origins; flag ``degraded`` when a PUBLIC dataset's open origins are all dead."""
-    origins = [probe_origin(o, session=session, timeout=timeout, now=now) for o in descriptor.origin_sources]
+    from nirs4all_datasets.qualify.anonymize import public_descriptor
+
+    origins = [probe_origin(o, session=session, timeout=timeout, now=now) for o in public_descriptor(descriptor).origin_sources]
     probed = [o for o in origins if o["alive"] is not None]
     all_open_dead = bool(probed) and all(not o["alive"] for o in probed)
     any_alive: bool | None = any(o["alive"] for o in probed) if probed else None
@@ -79,8 +81,8 @@ def check_dataset(descriptor: DatasetDescriptor, *, session: HttpSession, timeou
 def run_health_check(root: str | Path, *, session: HttpSession | None = None, timeout: float = 10.0, only: list[str] | None = None, now: datetime | None = None) -> dict[str, Any]:
     """Probe every (or ``only``) descriptor's origins and write ``catalog/health.json``.
 
-    With ``only``, the other datasets keep their previous probes; entries of datasets no longer in
-    the catalog are dropped. Returns ``{checked_at, n_datasets, n_degraded, datasets: {id: ...}}``.
+    With ``only``, retain other probes unless their dataset was removed or anonymized.
+    Returns ``{checked_at, n_datasets, n_degraded, datasets: {id: ...}}``.
     """
     root = Path(root)
     session = session or _default_session()
@@ -88,14 +90,17 @@ def run_health_check(root: str | Path, *, session: HttpSession | None = None, ti
     paths = sorted((root / "catalog" / "datasets").glob("*.yaml"))
     health_path = root / "catalog" / "health.json"
     datasets: dict[str, Any] = {}
-    if only is not None:
-        wanted = set(only)
-        previous = json.loads(health_path.read_text(encoding="utf-8")).get("datasets", {}) if health_path.is_file() else {}
-        datasets = {p.stem: previous[p.stem] for p in paths if p.stem in previous and p.stem not in wanted}
-        paths = [p for p in paths if p.stem in wanted]
+    wanted = set(only) if only is not None else None
+    previous = json.loads(health_path.read_text(encoding="utf-8")).get("datasets", {}) if wanted is not None and health_path.is_file() else {}
     for path in paths:
+        retained = wanted is not None and path.stem not in wanted
+        if retained and path.stem not in previous:
+            continue
         descriptor = DatasetDescriptor(**(yaml.safe_load(path.read_text(encoding="utf-8")) or {}))
-        datasets[descriptor.id] = check_dataset(descriptor, session=session, timeout=timeout, now=now)
+        if retained and descriptor.tier is not Tier.ANONYMIZED:
+            datasets[path.stem] = previous[path.stem]
+        else:
+            datasets[descriptor.id] = check_dataset(descriptor, session=session, timeout=timeout, now=now)
     report = {
         "checked_at": checked_at,
         "n_datasets": len(datasets),

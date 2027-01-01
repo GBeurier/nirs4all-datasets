@@ -7,6 +7,9 @@ surface is stable in shape but may still change before `1.0`.
 
 ## Unreleased
 
+- Replace ZIP extractions as a unit and prepare only members of the selected archive.
+- Preserve numeric tokens until resource-specific normalization. Keep response dependencies through anonymization and withhold source links and class names.
+- Exclude target copies in both UCPH granule editions and QIB from predictive metadata.
 - Serialize native downloads by destination, verify bytes at use, repair damaged imports and support lock replay in WASM. Expose download sizes and reject misspelled retrieval options.
 - Require affirmative target identity checks. Keep raw assay values, target aliases and derived responses available for inspection outside predictive metadata. Report the axis unit of each edition when units differ.
 - Use Formats 0.8.0 with IO 0.9.0 across native, Python, R and WASM builds. Reject duplicate reader versions.

@@ -393,13 +393,21 @@ def test_private_no_byte_download_but_full_metadata(tmp_path: Path) -> None:
 
 
 def test_anonymized_leaks_no_original_name_or_description(tmp_path: Path) -> None:
-    out = build_site(_build_fixture(tmp_path), tmp_path / "site")
+    root = _build_fixture(tmp_path)
+    # Older anonymized cards kept the origin and publication links.
+    path = root / "datasets" / "grass_secret" / "card.json"
+    card = json.loads(path.read_text())
+    card["provenance"]["origin_sources"] = [{"kind": "url", "locator": "https://example.org/SecretLab/assays"}]
+    card["provenance"]["publications"] = [{"doi": "10.1234/secretpaper"}]
+    path.write_text(json.dumps(card))
+    out = build_site(root, tmp_path / "site")
     page = (out / "dataset" / "grass_secret.html").read_text(encoding="utf-8")
     # the original variable name, description text, contributor, and keyword must never appear
     assert "MOISTURE_SECRET" not in page
     assert "Top secret grass description" not in page
     assert "Secret Lab" not in page
     assert "nir-secret-keyword" not in page
+    assert "SecretLab" not in page and "secretpaper" not in page
     # masked structure is shown instead
     assert "var_001" in page
     assert "Anonymized" in page

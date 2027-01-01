@@ -358,10 +358,13 @@ class NirsDataset:
 
     def _excluded_metadata(self) -> set[str]:
         from nirs4all_datasets.curation import _response_fields
+        from nirs4all_datasets.variable_roles import resolved_role
 
-        variables = self._descriptor.variables
         excluded = _response_fields(self._descriptor)
-        excluded.update(v.name for v in variables if v.semantic_role in {"provenance", "governance", "derived"})
+        for variable in self._descriptor.variables:
+            role = resolved_role(variable) if self.tier is Tier.ANONYMIZED else variable.semantic_role
+            if role in {"provenance", "governance", "derived"}:
+                excluded.add(variable.name)
         return excluded
 
     def curated(self, view: str = "M", *, source: str | None = None) -> pd.DataFrame:

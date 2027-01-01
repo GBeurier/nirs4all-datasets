@@ -113,6 +113,7 @@ def test_anonymize_card_numeric_stats_are_range_free(canonical_dataset: Any) -> 
         assert stats[field] is None
     assert stats["mean"] in (None, 0.0)
     assert stats["std"] in (None, 1.0)
+    assert "cv" not in numeric.get("shape", {})
 
 
 def test_anonymize_card_redacts_alignment_identity() -> None:
@@ -140,3 +141,14 @@ def test_missing_or_reordered_columns_keep_descriptor_slots(canonical_dataset: A
     card = anonymize_card({"variables": [{"name": "variety"}]}, descriptor=descriptor)
     assert list(partial.columns) == [card["variables"][0]["name"]] == ["var_002"]
     assert anonymize_card(card)["variables"] == card["variables"]
+
+
+def test_refresh_keeps_only_known_curve_slots(canonical_dataset: Any) -> None:
+    _, descriptor = canonical_dataset("corn", blocks=("X1",), sample_of={"o1": "s1", "o2": "s2"})
+    xy = [{"target": name} for name in ("var_001", "variety", "private", "var_999")]
+    refreshed = anonymize_card({
+        "variables": [{"name": "variety"}, {"name": "Moisture"}],
+        "sources": [{"source_id": "X1", "spectral": {"xy": xy}}],
+    }, descriptor=descriptor)
+    curves = refreshed["sources"][0]["spectral"]["xy"]
+    assert [curve["target"] for curve in curves] == ["var_001", "var_002", "---", "---"]

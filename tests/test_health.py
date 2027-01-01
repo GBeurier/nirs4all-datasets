@@ -208,6 +208,19 @@ def test_check_dataset_private_dead_not_degraded() -> None:
     assert result["degraded"] is False
 
 
+def test_anonymized_health_omits_acquisition_pointers(tmp_path: Path) -> None:
+    descriptor = _descriptor("opaque", Tier.PRIVATE, [_origin(SourceKind.URL, "https://example.org/SecretLab")])
+    _write_descriptor(tmp_path, descriptor)
+    run_health_check(tmp_path, session=FakeSession(), now=_NOW)
+    descriptor.tier = Tier.ANONYMIZED
+    _write_descriptor(tmp_path, descriptor)
+    session = FakeSession()
+    report = run_health_check(tmp_path, session=session, only=[], now=_NOW)
+    assert report["datasets"]["opaque"]["origins"] == []
+    assert "SecretLab" not in (tmp_path / "catalog/health.json").read_text()
+    assert not session.head_calls
+
+
 def test_check_dataset_no_probeable_origin_not_degraded() -> None:
     # A public dataset whose only origin is token-gated has nothing to probe -> not degraded, alive None.
     descriptor = _descriptor("rye", Tier.PUBLIC, [_origin(SourceKind.DATAVERSE, "10.18167/p", access=SourceAccess.TOKEN)])

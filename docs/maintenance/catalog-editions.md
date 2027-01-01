@@ -68,6 +68,13 @@ An edition review covers the sample count only. Target statistics, identity
 verification, access rights and historical qualification results require
 their own evidence.
 
+## Target copy review on 1 January 2027
+
+The two UCPH granule descriptors mark `api_concentration_design_percent`
+as a copy of the response. QIB (`new_dec26_s0492`) does the same for `label`.
+Only the variable role changed. The historical count remains 216 in each
+granule edition and unknown in QIB. No archive was reprocessed for this review.
+
 ## Reading a card
 
 `nirs4all_datasets.card(id)` and `n4a-datasets card <id>` include

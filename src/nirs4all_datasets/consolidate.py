@@ -162,13 +162,13 @@ def _same_value(left: str, right: str) -> bool:
 
 
 def _merge_values(target: _Observation, values: dict[str, str], member_id: str, conflicts: list[str]) -> None:
-    from nirs4all_datasets.curation import _PASSPORT, canonical_name, is_provenance_column
+    from nirs4all_datasets.variable_roles import is_provenance_column
 
     for column, value in values.items():
         current = target.values.get(column)
         if current is None:
             target.values[column] = value
-        elif not _same_value(current, value) and not (is_provenance_column(column) or canonical_name(column) in _PASSPORT):
+        elif not _same_value(current, value) and not is_provenance_column(column):
             # Passport fields describe how each member leaf was exported; the first member's are kept.
             conflicts.append(f"{member_id}: {column}={value!r} conflicts with {current!r}")
 

@@ -26,7 +26,6 @@ from urllib.parse import urlparse
 
 import yaml
 
-from nirs4all_datasets.curation import is_provenance_column
 from nirs4all_datasets.manifest import metadata_hash
 from nirs4all_datasets.schema import (
     _OPEN_LICENSES,
@@ -52,6 +51,7 @@ from nirs4all_datasets.schema import (
     VarType,
     Versions,
 )
+from nirs4all_datasets.variable_roles import is_provenance_column, is_source_provenance
 
 GENERATOR = "bootstrap-v2"
 GENERATOR_VERSION = "2"
@@ -357,7 +357,7 @@ def _metadata_aliases(leaf_dir: Path) -> dict[str, str]:
     """
     y_path, m_path = leaf_dir / "Y.csv", leaf_dir / "M.csv"
     y_header, m_header = _csv_header(y_path), _csv_header(m_path)
-    overlaps = [c for c in m_header if c in y_header and c not in _ID_COLUMNS and c not in _M_STRUCTURAL and not (c.startswith("source_") and is_provenance_column(c))]
+    overlaps = [c for c in m_header if c in y_header and c not in _ID_COLUMNS and c not in _M_STRUCTURAL and not is_source_provenance(c)]
     if not overlaps:
         return {}
     import pandas as pd
@@ -407,7 +407,7 @@ def _sample_conflicts(leaf_dir: Path) -> list[str]:
     if not repeated.any():
         return []
     m = pd.read_csv(m_path, sep=";", dtype=str)
-    cols = [c for c in m.columns if c not in _ID_COLUMNS and c not in _M_STRUCTURAL and not (c.startswith("source_") and is_provenance_column(c))]
+    cols = [c for c in m.columns if c not in _ID_COLUMNS and c not in _M_STRUCTURAL and not is_source_provenance(c)]
     if "split_original" in m.columns:
         cols.append("split_original")
     data = m.loc[repeated, ["sample_id", *cols]]
@@ -539,7 +539,7 @@ def _build_variables(card: dict[str, Any], leaf_dir: Path) -> list[Variable]:
     for name in m_fields:
         # Only declare a metadata variable that is actually a column in M.csv (no phantom "absent" vars);
         # skip id/structural plumbing + the standardization script's source_* provenance-tracking columns.
-        if name in _ID_COLUMNS or name in _M_STRUCTURAL or (name in seen and name not in aliases) or (name.startswith("source_") and is_provenance_column(name)):
+        if name in _ID_COLUMNS or name in _M_STRUCTURAL or (name in seen and name not in aliases) or is_source_provenance(name):
             continue
         if name not in m_header:  # a metadata variable must be a real M.csv column (none if M.csv is absent)
             continue
@@ -549,7 +549,10 @@ def _build_variables(card: dict[str, Any], leaf_dir: Path) -> list[Variable]:
             vtype = VarType.CATEGORICAL
         else:
             vtype = VarType.NUMERIC if m_numeric.get(_norm_key(name)) is True else VarType.CATEGORICAL
-        variables.append(Variable(name=output_name, role=VariableRole.METADATA, type=vtype))
+        variable = Variable(name=output_name, role=VariableRole.METADATA, type=vtype)
+        if output_name != name and is_provenance_column(name):
+            variable.original_name = name
+        variables.append(variable)
     return variables
 
 

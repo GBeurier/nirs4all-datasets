@@ -11,7 +11,6 @@ import hashlib
 import json
 import math
 import re
-import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -22,32 +21,20 @@ import numpy as np
 import pandas as pd
 
 from nirs4all_datasets.schema import DatasetDescriptor, Variable, VariableRole, VarType
+from nirs4all_datasets.variable_roles import canonical_name as canonical_name
+from nirs4all_datasets.variable_roles import is_provenance_column as is_provenance_column
+from nirs4all_datasets.variable_roles import resolved_role
+from nirs4all_datasets.variable_roles import semantic_role as semantic_role
 
 CURATION_VERSION = "1.2"
 _OBS = "observation_id"
 _SAMPLE = "sample_id"
 _IDS = {"sample_id", "id_sample", "sampleid", "observation_id", "dataset_id"}
-_PASSPORT = {
-    "dataset", "dataset_title", "dataset_owner", "dataset_slug", "dataset_code", "collection_name",
-    "notes", "license", "license_url", "rights_status", "usage_scope", "public_release_allowed",
-    "source_file", "source_url", "source_root", "source_relative_dir", "source_resource", "source_script_reference",
-    "source_package_url", "source_dataset_url", "source_dataset_doi", "official_source_url",
-    "n_points_original", "axis_unit", "axis_min", "axis_max", "feature_count_per_dimension", "dimensions",
-    "wavelength_note", "manual_download", "manual_download_file", "manual_download_source_dir",
-    "standardization_batch", "ecosis_resource_id", "target_file", "trait_header", "trait_header_original",
-    "task_type", "active_status", "replaces_dataset_id", "source_grouped_y_exports",
-}
 _GROUPING = {"subject_id", "source_sample_id", "source_label", "batch_number", "plot_id", "site_id", "leaf_id", "original_sample_id"}
 _ACQUISITION = {"spectral_rep", "spectralrep", "replicate_index_within_subject_aspect", "replicate_index", "scan_index"}
 _MISSING = {"", "nan", "null", "<na>", "nat", "n/a", "nodata", "no data", "missing", "unknown", "not measured", "not provided", "not available", "-", "--"}
 _CENSORED = re.compile(r"^\s*(<=|>=|<|>|≤|≥)\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?)\s*$", re.I)
 _API_DATASETS = {"ucph_granules_ambient_moisture_api_nir", "ucph_granules_moisture_controlled_api_nir"}
-
-
-def canonical_name(name: str) -> str:
-    text = unicodedata.normalize("NFKC", str(name)).strip()
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
-    return re.sub(r"[^\w]+", "_", text.casefold(), flags=re.UNICODE).strip("_") or "unnamed"
 
 
 def _target_dependents(dependencies: dict[str, set[str]], targets: set[str]) -> set[str]:
@@ -170,7 +157,7 @@ def _semantic_role(name: str, source_role: str, declared: dict[str, Any]) -> str
         return "identifier"
     if normalized in _ACQUISITION or normalized in {"split_original", "split_source", "original_split", "source_sample_index"}:
         return "acquisition_index"
-    if normalized in _PASSPORT or normalized.startswith("manual_download_"):
+    if is_provenance_column(name) or (declared.get("name") and is_provenance_column(declared["name"])):
         return "provenance"
     return str(declared.get("semantic_role") or ("measured_trait" if source_role == "Y" else "experimental_context"))
 
@@ -313,6 +300,7 @@ class CuratedTables:
     original_metadata: pd.DataFrame
     original_targets: pd.DataFrame
     warnings: list[str] = field(default_factory=list)
+    normalization: dict[str, Variable] = field(default_factory=dict)
 
 
 def curate_tables(
@@ -358,6 +346,7 @@ def curate_tables(
     bases = pd.DataFrame(index=universe)
     outputs = {name: bases.copy() for name in ["M", "Y", "passport", "measurements"]}
     entries: list[dict[str, Any]] = []
+    specifications: dict[str, Variable] = {}
     policy = contract_for(dataset_id)
     numeric_names = numeric_names or set()
     categorical_names = categorical_names or set()
@@ -431,11 +420,17 @@ def curate_tables(
                 raise ValueError(f"{role}:{original}: numeric sentinel rules require explicit source confirmation")
             normalization = rule.get("normalization")
             values = frame[original].copy() if normalization is not None else normalize_missing(frame[original], tokens=missing.get("tokens"), sentinels=missing.get("sentinels"), identifier=semantic == "identifier")
-            numeric = original in numeric_names or name in numeric_names
-            categorical = (not is_target and semantic in {"identifier", "acquisition_index"}) or original in categorical_names or name in categorical_names or rule.get("statistical_type") == "categorical"
+            # A resource-specific declaration wins over hints shared by M and Y.
+            # Their original names can coincide even when the two types differ.
+            declared_type = rule.get("statistical_type")
+            type_name = normalization["name"] if normalization is not None else original
+            numeric = type_name in numeric_names or name in numeric_names
+            categorical = (not is_target and semantic in {"identifier", "acquisition_index"}) or declared_type == "categorical"
+            if declared_type is None:
+                categorical |= type_name in categorical_names or name in categorical_names
             if categorical:
                 numeric = False
-            elif rule.get("statistical_type") == "numeric":
+            elif declared_type == "numeric":
                 numeric = True
             elif not numeric and semantic not in {"identifier", "acquisition_index", "provenance"}:
                 nonempty = values.dropna()
@@ -446,11 +441,18 @@ def curate_tables(
                 # forms in these source views; typed model values live in variables.parquet.
                 specification = Variable(**normalization) if normalization is not None else Variable(name=name, unit=rule.get("unit"), decimal_separator=rule.get("decimal_separator", ","), thousands_separator=rule.get("thousands_separator"))
                 specification.type = VarType.NUMERIC if numeric else VarType.CATEGORICAL
+                if normalization is not None:
+                    specifications[specification.name] = specification
                 normalized, dialect_audit = normalize_variable(values, specification)
                 values = pd.Series([
                     original_value if record["status"] in {"invalid", "censored"} else None if pd.isna(value) else str(value)
                     for original_value, value, record in zip(values, normalized, dialect_audit["rows"], strict=True)
                 ], index=values.index, dtype="string")
+                if role == "M" and semantic in {"identifier", "acquisition_index"} and specification.numeric_sentinels:
+                    # The hierarchy also exposes these source keys for grouping.
+                    key = canonical_name(original)
+                    if key in _GROUPING or key in _ACQUISITION:
+                        structure[key] = structure[key].mask(structure[_OBS].map(values).isna())
             stats = variable_stats(values, numeric=numeric)
             if numeric and not stats.get("n_invalid") and not stats.get("n_censored"):
                 values = pd.to_numeric(values.astype("string").str.replace(",", ".", regex=False), errors="raise").astype("Float64")
@@ -518,7 +520,7 @@ def curate_tables(
         entry["variable_id"] = f"{dataset_id}:{entry['canonical_name']}"
         entry["mapping_version"] = CURATION_VERSION
     report = {"schema_version": CURATION_VERSION, "dataset_id": dataset_id, "contract_sha256": contract_hash(dataset_id), "grain": "observation", "identity": identity, "views": {name: [column for column in output if column not in {_OBS, _SAMPLE}] for name, output in outputs.items()}, "mapping": entries, "variables": variable_sections, "enrichments": enrichments, "warnings": warnings, "missing_policy": "Whole-token text rules; NA/ND/none preserved unless a column rule says otherwise; no unconfirmed numeric sentinels or implicit imputation.", "source_values": "Immutable original M/Y tables retained separately; mappings do not make many-to-one NA normalization reversible."}
-    return CuratedTables(outputs["M"], outputs["Y"], structure, outputs["passport"], outputs["measurements"], report, metadata, originals[0], originals[1], warnings)
+    return CuratedTables(outputs["M"], outputs["Y"], structure, outputs["passport"], outputs["measurements"], report, metadata, originals[0], originals[1], warnings, specifications)
 
 
 def read_bundle(leaf: Path, *, assume_paired_y: bool = False, allow_unaligned_y: bool = False, verify_spectral_order: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, list[str], bool]:
@@ -655,12 +657,17 @@ def curate_bundle(leaf: Path, dataset_id: str, *, soilsite: Path | None = None, 
                 field_rule.update(name=variable.name, descriptor_name=True)
             # The curated descriptor carries the reviewed scientific type. Source
             # CSV schemas can label measured numbers as strings (UCPH Granules).
-            if "type" in variable.model_fields_set and variable.type in {VarType.NUMERIC, VarType.CATEGORICAL}:
-                field_rule["statistical_type"] = variable.type.value
+            # Canonical conversion supplies numeric_names for the descriptor's
+            # default numeric variables. Standalone source inference can still
+            # preserve string codes when there is no such type instruction.
+            if "type" in variable.model_fields_set or (numeric_names and variable.name in numeric_names):
+                field_rule["statistical_type"] = "numeric" if variable.type is VarType.NUMERIC else "categorical"
             for key in ["unit", "semantic_role", "equivalent_to", "derived_from"]:
                 value = getattr(variable, key)
                 if value:
                     field_rule[key] = value
+            if variable.original_name and resolved_role(variable) == "provenance":
+                field_rule["semantic_role"] = "provenance"
             for key in ["decimal_separator", "thousands_separator"]:
                 if key in variable.model_fields_set:
                     field_rule[key] = getattr(variable, key)
@@ -752,25 +759,6 @@ def curate_tree(source_tree: Path, output: Path, *, soilsite: Path | None = None
 # Descriptor-driven adapters preserve typed original-name/dialect contracts.
 CURATION_PROTOCOL = CURATION_VERSION
 _ID_ALIASES = ("sample_id", "id_sample", "ID_sample", "SampleID", "source_sample_id")
-_DESCRIPTOR_PASSPORT = frozenset({"dataset_id", "observation_id", "sample_id", "notes", "note", "license", "license_id", "license_url", "rights_status", "usage_scope", "source_file", "source_file_spectra", "source_file_metadata", "source_dataset_title", "source_dataset_url", "source_dataset_doi", "source_package_url", "source_resource", "source_relative_dir", "source_root", "source_grouped_y_exports", "source_member", "source_subset", "target_file", "source_url", "source_page", "sample_id_available", "public_release_allowed", "n_points_original", "axis_unit", "axis_min", "axis_max", "official_source_url", "official_data_url", "official_package_url", "standardization_batch", "ecosis_resource_id", "dataset", "dataset_slug", "dataset_title", "dataset_owner", "task_type", "trait_header", "trait_header_original", "target_original_name", "spectroscopy_type", "signal_type", "dimensions", "wavelength_note", "source_label", "split_original", "split_source", "original_split"})
-
-
-def is_provenance_column(name: str) -> bool:
-    """Known passport fields only; source_temperature remains experimental context."""
-    lower = name.lower()
-    return lower in _DESCRIPTOR_PASSPORT or lower.startswith(("manual_download", "license_", "doi_"))
-
-
-def semantic_role(name: str, *, target: bool = False) -> str:
-    """Classify known plumbing exactly; scientific API/reference names stay measured."""
-    lower = name.lower()
-    if target:
-        return "measured_trait"
-    if is_provenance_column(name):
-        return "provenance"
-    if lower.endswith("_id") or lower.endswith("_identifier") or lower in {"spectralrep", "class_index", "replicate", "compound_rep_index", "batch_number", "pot_number", "acquisition_index"}:
-        return "identifier"
-    return "experimental_context"
 
 
 def normalize_variable(values: pd.Series, variable: Variable) -> tuple[pd.Series, dict[str, Any]]:
@@ -786,7 +774,8 @@ def normalize_variable(values: pd.Series, variable: Variable) -> tuple[pd.Series
     normalized = values.copy()
     normalized.loc[missing] = None
     invalid = pd.Series(False, index=values.index)
-    if variable.type.value == "numeric":
+    numeric = variable.type is VarType.NUMERIC
+    if numeric or variable.numeric_sentinels:
         numeric_text = text
         if variable.thousands_separator:
             # Reject malformed groups instead of turning 0.1 into 1 under a
@@ -801,15 +790,20 @@ def normalize_variable(values: pd.Series, variable: Variable) -> tuple[pd.Series
             numeric_text = numeric_text.str.replace(variable.thousands_separator, "", regex=False)
         if variable.decimal_separator != ".":
             numeric_text = numeric_text.str.replace(variable.decimal_separator, ".", regex=False)
-        censored = numeric_text.str.match(_CENSORED, na=False) | numeric_text.str.match(r"^below\s+(?:lod|loq)(?:\s.*)?$", case=False, na=False)
+        if numeric:
+            censored = numeric_text.str.match(_CENSORED, na=False) | numeric_text.str.match(r"^below\s+(?:lod|loq)(?:\s.*)?$", case=False, na=False)
         parsed = pd.to_numeric(numeric_text.mask(missing | censored), errors="coerce")
         sentinel = parsed.isin(variable.numeric_sentinels)
         missing |= sentinel
         reasons.loc[sentinel] = "declared_sentinel"
-        invalid = ~missing & ~censored & (parsed.isna() | ~np.isfinite(parsed))
-        reasons.loc[invalid] = "invalid"
-        reasons.loc[censored] = "censored"
-        normalized = parsed.mask(missing | censored | invalid)
+        if numeric:
+            invalid = ~missing & ~censored & (parsed.isna() | ~np.isfinite(parsed))
+            reasons.loc[invalid] = "invalid"
+            reasons.loc[censored] = "censored"
+            normalized = parsed.mask(missing | censored | invalid)
+        else:
+            # Identifiers can have numeric sentinels while "01" and "1" are distinct keys.
+            normalized.loc[sentinel] = None
     audit: dict[str, Any] = {
         "protocol_version": CURATION_PROTOCOL, "original_name": variable.original_name or variable.name,
         "name": variable.name, "total": len(values), "present": int((~missing & ~invalid & ~censored).sum()),
@@ -854,7 +848,7 @@ def consumer_views(frame: pd.DataFrame, descriptor: DatasetDescriptor, *, target
         name = variable.name
         if name not in frame or name in y or name in keys:
             continue
-        role = variable.semantic_role or semantic_role(name, target=variable.role.value == "target")
+        role = resolved_role(variable)
         if name in target_dependents:
             passport.append(name)
             reason = "unselected_declared_target" if variable.role is VariableRole.TARGET else "target_copy_or_declared_derivation"

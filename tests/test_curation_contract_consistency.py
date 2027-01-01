@@ -49,6 +49,149 @@ def test_declared_missing_tokens_sentinels_and_name_apply_to_both_views(tmp_path
     assert field["stats"]["min"] == 1.5
 
 
+@pytest.mark.parametrize("from_source", [False, True])
+def test_grouping_is_applied_once_on_unmodified_target_tokens(tmp_path: Path, from_source: bool) -> None:
+    leaf = make_v2_leaf(tmp_path / "grouped", targets={"raw": "numeric"})
+    (leaf / "Y.csv").write_text("observation_id;raw\no1;1,000\no2;2,000\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    if from_source:
+        fields = [{"name": "raw", "type": "number", "decimalChar": ".", "groupChar": ","}]
+        (leaf / "datapackage.json").write_text(json.dumps({"resources": [{"path": "Y.csv", "schema": {"fields": fields}}]}))
+        target = Variable(name="response", original_name="raw", role="target", type="numeric")
+    else:
+        target = Variable(name="response", original_name="raw", role="target", type="numeric", decimal_separator=".", thousands_separator=",")
+    descriptor.variables = [target]
+    out = tmp_path / "out"
+    build_canonical(leaf, descriptor, out)
+    dataset = NirsDataset(out, descriptor)
+    for frame in (dataset.y(), dataset.curated_y(), dataset.observation_variables()):
+        assert frame["response"].tolist() == [1000, 2000]
+    assert dataset.curated("original_Y")["raw"].tolist() == ["1,000", "2,000"]
+    audit = json.loads((out / "canonical/curation.json").read_text())
+    assert [row["raw"] for row in audit["variables"][0]["rows"]] == ["1,000", "2,000"]
+
+
+def test_default_numeric_metadata_uses_declared_decimal_in_card_and_views(tmp_path: Path) -> None:
+    from nirs4all_datasets.qualify.profile import build_card
+
+    leaf = make_v2_leaf(tmp_path / "temperature", targets={}, block_obs={"X": ["o1", "o2", "o3"]})
+    (leaf / "M.csv").write_text("observation_id;temperature\no1;12\no2;12,5\no3;13\n")
+    field = {"name": "temperature", "type": "string", "decimalChar": ","}
+    (leaf / "datapackage.json").write_text(json.dumps({"resources": [{"path": "M.csv", "schema": {"fields": [field]}}]}))
+    descriptor, _ = build_descriptor_from_card(leaf)
+    descriptor.variables = [Variable(name="temperature")]
+    out = tmp_path / "out"
+    build_canonical(leaf, descriptor, out)
+    dataset = NirsDataset(out, descriptor)
+    for frame in (dataset.metadata(), dataset.observation_variables(), dataset.curated_metadata()):
+        assert frame["temperature"].tolist() == [12, 12.5, 13]
+    card = build_card(out, descriptor, assessment_mode="shared", compute_assets=False, compute_pca=False)
+    stats = next(entry["stats"] for entry in card["variables"] if entry["name"] == "temperature")
+    assert stats["n"] == 3 and stats["n_missing"] == 0
+
+
+def test_default_numeric_target_overrides_source_storage_in_canonical_conversion(tmp_path: Path) -> None:
+    from nirs4all_datasets.qualify.profile import build_card
+
+    leaf = make_v2_leaf(tmp_path / "protein", targets={"raw": "numeric"}, block_obs={"X": ["o1", "o2", "o3"]})
+    (leaf / "Y.csv").write_text("observation_id;raw\no1;12\no2;12,5\no3;13\n")
+    (leaf / "M.csv").write_text("observation_id;raw\no1;01\no2;02\no3;03\n")
+    fields = [{"name": "raw", "type": "string", "decimalChar": ","}]
+    (leaf / "datapackage.json").write_text(json.dumps({"resources": [{"path": f"{role}.csv", "schema": {"fields": fields}} for role in ("Y", "M")]}))
+    descriptor, _ = build_descriptor_from_card(leaf)
+    descriptor.variables = [Variable(name="protein", original_name="raw", role="target"), Variable(name="raw", type="categorical")]
+    out = tmp_path / "out"
+    build_canonical(leaf, descriptor, out)
+    dataset = NirsDataset(out, descriptor)
+    for frame in (dataset.y(), dataset.observation_variables(), dataset.curated_y()):
+        assert frame["protein"].tolist() == [12, 12.5, 13]
+    assert dataset.metadata()["raw"].tolist() == ["01", "02", "03"]
+    assert dataset.curated("original_Y")["raw"].tolist() == ["12", "12,5", "13"]
+    card = build_card(out, descriptor, assessment_mode="shared", compute_assets=False, compute_pca=False)
+    stats = next(entry["stats"] for entry in card["variables"] if entry["name"] == "protein")
+    assert stats["n"] == 3 and stats["n_missing"] == 0
+
+
+def test_source_provenance_uses_canonical_spelling_without_dropping_group_keys(tmp_path: Path) -> None:
+    leaf = make_v2_leaf(tmp_path / "provenance", targets={})
+    (leaf / "M.csv").write_text("observation_id;Source Script Reference;source_label;source_temperature\no1;a.py;01;20\no2;b.py;1;21\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    assert [v.name for v in descriptor.variables] == ["source_temperature"]
+    out = tmp_path / "out"
+    build_canonical(leaf, descriptor, out)
+    dataset = NirsDataset(out, descriptor)
+    assert dataset.curated("structure")["source_label"].tolist() == ["01", "1"]
+    assert dataset.curated("passport")["source_script_reference"].tolist() == ["a.py", "b.py"]
+    assert dataset.curated_metadata()["source_temperature"].tolist() == [20, 21]
+    assert "Source Script Reference" not in dataset.observation_variables()
+
+
+def test_categorical_homonym_preserves_numeric_target_sentinel(tmp_path: Path) -> None:
+    leaf = make_v2_leaf(tmp_path / "homonym", targets={"raw": "numeric"}, block_obs={"X": ["o1", "o2", "o3"]})
+    (leaf / "M.csv").write_text("observation_id;raw\no1;control\no2;treated\no3;control\n")
+    (leaf / "Y.csv").write_text("observation_id;raw\no1;-999\no2;1\no3;2\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    descriptor.variables = [
+        Variable(name="response", original_name="raw", role="target", type="numeric", numeric_sentinels=[-999]),
+        Variable(name="raw", type="categorical", semantic_role="experimental_context"),
+    ]
+    out = tmp_path / "out"
+    build_canonical(leaf, descriptor, out)
+    dataset = NirsDataset(out, descriptor)
+    for frame in (dataset.y(), dataset.curated_y(), dataset.observation_variables()):
+        assert pd.isna(frame["response"].iloc[0])
+        assert frame["response"].iloc[1:].tolist() == [1, 2]
+    assert dataset.curated_metadata()["raw"].tolist() == ["control", "treated", "control"]
+    assert dataset.curated("original_Y")["raw"].tolist() == ["-999", "1", "2"]
+
+
+def test_numeric_identifier_masks_declared_sentinel_without_merging_lexical_keys(tmp_path: Path) -> None:
+    samples = {"o1": "a", "o2": "a", "o3": "b"}
+    leaf = make_v2_leaf(tmp_path / "plots", targets={}, block_obs={"X": list(samples)}, sample_of=samples, extra_meta=["plot_id"])
+    (leaf / "M.csv").write_text("observation_id;sample_id;plot_id\no1;a;01\no2;a;1\no3;b;-999,0\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    descriptor.variables = [Variable(name="plot_id", type="numeric", numeric_sentinels=[-999])]
+    out = tmp_path / "out"
+    result = build_canonical(leaf, descriptor, out)
+    assert result.config["variables"]["join_key"] == "observation_id"
+    dataset = NirsDataset(out, descriptor)
+    for frame in (pd.read_parquet(out / "canonical/variables.parquet"), dataset.observation_variables(), dataset.curated("passport"), dataset.curated("structure")):
+        assert frame["plot_id"].iloc[:2].tolist() == ["01", "1"]
+        assert pd.isna(frame["plot_id"].iloc[2])
+    assert dataset.curated("original_M")["plot_id"].tolist() == ["01", "1", "-999,0"]
+    audit = json.loads((out / "canonical/curation.json").read_text())
+    assert audit["variables"][0]["rows"][2] == {"raw": "-999,0", "status": "declared_sentinel"}
+
+
+@pytest.mark.parametrize(("first", "second", "expected"), [("1.0", "1", 1), ("1,000", "1000.0", 1000)])
+def test_equivalent_numeric_spellings_keep_sample_grain(tmp_path: Path, first: str, second: str, expected: int) -> None:
+    leaf = make_v2_leaf(tmp_path / "repeats", targets={"response": "numeric"}, sample_of={"o1": "a", "o2": "a"})
+    (leaf / "Y.csv").write_text(f"observation_id;response\no1;{first}\no2;{second}\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    descriptor.variables = [Variable(name="response", role="target", type="numeric", decimal_separator=".", thousands_separator=",")]
+    out = tmp_path / "out"
+    result = build_canonical(leaf, descriptor, out)
+    assert result.config["variables"]["join_key"] == "sample_id"
+    dataset = NirsDataset(out, descriptor)
+    assert dataset.y()["response"].tolist() == [expected]
+    assert dataset.observation_variables()["response"].tolist() == [expected, expected]
+    assert dataset.curated("original_Y")["response"].tolist() == [first, second]
+    audit = json.loads((out / "canonical/curation.json").read_text())
+    assert audit["variables"][0]["total"] == 1
+    assert audit["variables"][0]["rows"][0]["raw"] == first
+
+
+def test_distinct_censor_bounds_keep_observation_grain(tmp_path: Path) -> None:
+    leaf = make_v2_leaf(tmp_path / "censored", targets={"response": "numeric"}, sample_of={"o1": "a", "o2": "a"})
+    (leaf / "Y.csv").write_text("observation_id;response\no1;<1\no2;<2\n")
+    descriptor, _ = build_descriptor_from_card(leaf)
+    out = tmp_path / "out"
+    result = build_canonical(leaf, descriptor, out)
+    assert result.config["variables"]["join_key"] == "observation_id"
+    audit = json.loads((out / "canonical/curation.json").read_text())
+    assert [row["censoring"]["bound"] for row in audit["variables"][0]["rows"]] == [1, 2]
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_target_descendants_are_excluded_independently_of_descriptor_order(tmp_path: Path, reverse: bool) -> None:
     leaf = make_v2_leaf(tmp_path / "dependencies", targets={"response": "numeric"})

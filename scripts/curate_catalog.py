@@ -66,7 +66,7 @@ def refresh_views(root: Path, leaf: Path) -> dict[str, Any]:
         card["variables"] = [_variable_section(var, variables[var.name], warnings, compute_histogram=True) for var in descriptor.variables if var.name in variables]
     card["curation"] = card_curation(result.report)
     card["integrity"] = _integrity(dataset_dir, descriptor, [])
-    card = _jsonify(anonymize.public_card(card, descriptor.tier))
+    card = _jsonify(anonymize.public_card(card, descriptor.tier, descriptor=descriptor))
     public_descriptor = anonymize.public_descriptor(descriptor)
     write_card(card, dataset_dir / "card.json")
     (dataset_dir / "card.md").write_text(datasheet.render_datasheet(card, public_descriptor), encoding="utf-8")

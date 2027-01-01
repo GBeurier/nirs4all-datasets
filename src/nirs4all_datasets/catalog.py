@@ -249,7 +249,7 @@ def _catalog_entry(root: Path, descriptor: DatasetDescriptor, health: dict[str, 
     review = card.get("qualification_provenance") or {}
     if (card_fresh or historical) and review.get("assessment_mode") == "source_review":
         entry["analysis_scope"] = review["scope"]
-    if health is not None:
+    if health is not None and pub.tier is not Tier.ANONYMIZED:
         entry["health"] = health
     curation = card.get("curation") if card_fresh else None
     if curation and curation.get("views"):

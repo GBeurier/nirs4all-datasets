@@ -1,7 +1,7 @@
 """The anonymized-tier transform: opaque variable names + z-scored numeric targets.
 
 The ``anonymized`` :class:`~nirs4all_datasets.schema.Tier` keeps a dataset usable for benchmarking
-while leaking no identifying information: every variable column is renamed to a generic ``var_NNN``
+with opaque structural keys supplied by the curator. Each variable is renamed to a generic ``var_NNN``
 slot (order preserved), every NUMERIC target is z-scored (deterministic ``(x-mean)/std``), and any
 identifying free text in the card (descriptions, contributor, origin/publication titles) is masked.
 
@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import copy
 from typing import TYPE_CHECKING, Any
+
+from nirs4all_datasets.variable_roles import resolved_role
 
 if TYPE_CHECKING:  # keep the module import-light; pandas is only needed by anonymize_variables
     import pandas as pd
@@ -38,19 +40,13 @@ def _descriptor_slots(descriptor: DatasetDescriptor) -> dict[str, str]:
     return {v.name: _generic_name(i) for i, v in enumerate(descriptor.variables)}
 
 
-def _numeric_target_names(descriptor: DatasetDescriptor) -> set[str]:
-    """Names of variables that are NUMERIC prediction targets (the only columns that get z-scored)."""
-    from nirs4all_datasets.schema import VariableRole, VarType
-
-    return {v.name for v in descriptor.variables if v.role is VariableRole.TARGET and v.type is VarType.NUMERIC}
-
-
 def anonymize_variables(df: pd.DataFrame, descriptor: DatasetDescriptor) -> tuple[pd.DataFrame, dict[str, str]]:
     """Anonymize a canonical ``variables.parquet`` frame: z-score numeric targets, mask all names.
 
     Every NUMERIC target column is replaced by its z-score ``(x - mean) / std`` computed over the
     finite values (population std; when ``std == 0`` the column becomes all-zeros — a constant carries
-    no distributional information to leak). Every variable column is then renamed to a generic
+    no distributional information to leak). Response-related or derived metadata, provenance, governance and
+    undeclared fields keep their slots with values withheld. Every variable column is renamed to a generic
     ``var_NNN`` slot in descriptor order. The ``sample_id`` join key is kept verbatim
     (it is structural, not a variable) and is **not** counted in the ``var_NNN`` numbering.
 
@@ -62,11 +58,26 @@ def anonymize_variables(df: pd.DataFrame, descriptor: DatasetDescriptor) -> tupl
         ``(df_out, name_map)`` — a new frame (the input is not mutated) and the ``{original: generic}``
         map for every renamed variable column (``sample_id`` is not in the map).
     """
-    targets = _numeric_target_names(descriptor)
+    from nirs4all_datasets.curation import _response_fields
+    from nirs4all_datasets.schema import VariableRole, VarType
+
+    slots = _descriptor_slots(descriptor)
+    targets = {v.name for v in descriptor.variables if v.role is VariableRole.TARGET and v.type is VarType.NUMERIC}
+    responses = _response_fields(descriptor)
+    withheld = {
+        v.name for v in descriptor.variables
+        if v.role is VariableRole.METADATA and (v.name in responses or resolved_role(v) in {"provenance", "governance", "derived"})
+    }
     out = df.copy()
 
     for col in out.columns:
-        if col in {_JOIN_KEY, "observation_id"} or col not in targets:
+        if col in {_JOIN_KEY, "observation_id"}:
+            continue
+        if col in withheld or col not in slots:
+            # Replace the entire series so even categorical dictionaries cannot reveal raw labels.
+            out[col] = float("nan")
+            continue
+        if col not in targets:
             continue
         series = out[col].astype("float64")
         finite = series[series.notna()]
@@ -74,7 +85,6 @@ def anonymize_variables(df: pd.DataFrame, descriptor: DatasetDescriptor) -> tupl
         std = float(finite.std(ddof=0)) if len(finite) else 0.0
         out[col] = (series - mean) / std if std > 0.0 else (series - mean) * 0.0
 
-    slots = _descriptor_slots(descriptor)
     name_map: dict[str, str] = {}
     for col in out.columns:
         if col not in {_JOIN_KEY, "observation_id"}:
@@ -141,8 +151,8 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
     sources and publications, and the free-text governance fields) is masked. The card's ``warnings``
     (top-level, per-source, per-variable) are **emptied**: they routinely quote original variable names
     and authored free text (e.g. ``variable 'Moisture' declared numeric ...``) and would otherwise leak.
-    DOIs/years/locators are kept (they are not personal and are needed for the anonymized tier's
-    provenance), but their titles are removed. The input card is not mutated. Deterministic; no network.
+    Origin and publication links can identify a dataset directly and are withheld.
+    The input card is not mutated.
     """
     out = copy.deepcopy(card)
     if "curation" in out:
@@ -164,6 +174,9 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
         out["qualification_provenance"]["diagnostic_domain"] = None
     out.pop("assessment_selection", None)  # Population/context selectors may identify private groups.
     name_map = _variable_index_map(out, descriptor)
+    # A curation-only refresh combines raw variable sections with previously masked curves.
+    xy_names = {slot: slot for slot in name_map.values()}
+    xy_names.update(name_map)
     out["warnings"] = []  # warnings quote original variable names / authored free text -> drop wholesale
     if "assessments" in out:
         from nirs4all_datasets.qualify.assessments import public_assessments
@@ -193,16 +206,20 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
                         profile["signature_metadata"]["domain_context"] = None
                 for xy in spectral.get("xy") or []:
                     if isinstance(xy, dict) and xy.get("target") is not None:
-                        xy["target"] = name_map.get(str(xy.get("target")), str(xy.get("target")))
+                        xy["target"] = xy_names.get(str(xy.get("target")), _MASK)
 
     for var in out.get("variables") or []:
         if not isinstance(var, dict):
             continue
         var.pop("normalization", None)  # original names/raw parsing rules belong to private provenance
         var.pop("histogram", None)  # the raw-value histogram would leak the real distribution/range
+        var.pop("warnings", None)
         if var.get("type") == "numeric":
             var.pop("class_stats", None)
             var.pop("balance", None)
+            if isinstance(var.get("shape"), dict):
+                # The original std/abs(mean) for a target and a shifted copy can reveal both quantities.
+                var["shape"].pop("cv", None)
         if "assets" in var:
             var["assets"] = _mask_variable_assets(var.get("assets") or [], name_map)
         original = str(var.get("name"))
@@ -211,6 +228,8 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
         stats = var.get("stats")
         if var.get("type") == "numeric" and isinstance(stats, dict) and stats:
             var["stats"] = _anonymize_numeric_stats(stats)
+        elif isinstance(stats, dict):
+            stats.pop("top_classes", None)  # labels can contain names of sites, products or participants
 
     assets = out.get("assets")
     if isinstance(assets, dict) and "variables" in assets:
@@ -229,12 +248,8 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
         provenance["contributor"] = _MASK
         provenance["reference_method"] = None
         provenance["warnings"] = []  # provenance warnings may quote authored free text
-        for origin in provenance.get("origin_sources") or []:
-            if isinstance(origin, dict):
-                origin["title"] = None
-        for pub in provenance.get("publications") or []:
-            if isinstance(pub, dict):
-                pub["title"] = None
+        provenance["origin_sources"] = []
+        provenance["publications"] = []
 
     return out
 
@@ -259,18 +274,25 @@ def public_descriptor(descriptor: DatasetDescriptor) -> DatasetDescriptor:
     accessors, the datasheet/Croissant renderers and Dataverse publication all derive their descriptor
     fields from this, so no path can leak an anonymized identity.
     """
-    from nirs4all_datasets.schema import Tier
+    from nirs4all_datasets.schema import DataverseRef, Governance, Provenance, Retrieval, RetrievalStatus, Tier
 
     if descriptor.tier is not Tier.ANONYMIZED:
         return descriptor
     names = _descriptor_slots(descriptor)
-    variables = [v.model_copy(update={"name": names[v.name], "unit": None, "original_name": None, "equivalent_to": names.get(v.equivalent_to) if v.equivalent_to else None, "derived_from": [names[name] for name in v.derived_from if name in names]}) for v in descriptor.variables]
-    provenance = descriptor.provenance.model_copy(update={"contributor": _MASK, "reference_method": None})
-    publications = [p.model_copy(update={"title": None}) for p in descriptor.publications]
-    # A DOI / origin locator / Dataverse version resolves to the *named* dataset, so for the
-    # anonymized tier they are dropped (not just title-masked): the acquisition pointers are
-    # re-identifying. Fetching still works from the maintainer's real local descriptor.
-    dataverse = descriptor.dataverse.model_copy(update={"doi": None, "dataset_version": None})
+    # Resolve source aliases before removing them. As in _declared_dependencies,
+    # an explicitly named variable owns its name even when it also occurs as an alias.
+    references = {v.original_name: names[v.name] for v in descriptor.variables if v.original_name}
+    references.update(names)
+    variables = [
+        v.model_copy(update={
+            "name": names[v.name], "unit": None, "original_name": None,
+            "semantic_role": resolved_role(v),
+            "classes": None, "missing_values": [], "numeric_sentinels": [],
+            "equivalent_to": references.get(v.equivalent_to) if v.equivalent_to else None,
+            "derived_from": [references[name] for name in v.derived_from if name in references],
+        })
+        for v in descriptor.variables
+    ]
     return descriptor.model_copy(
         update={
             "name": descriptor.id,
@@ -278,11 +300,17 @@ def public_descriptor(descriptor: DatasetDescriptor) -> DatasetDescriptor:
             "keywords": [],
             "domain": None,
             "citation": None,
+            "sources": [source.model_copy(update={"name": source.source_id, "vendor": None, "instrument_name": None}) for source in descriptor.sources],
+            "splits": [split.model_copy(update={"documented_origin": None, "path": None}) for split in descriptor.splits],
             "variables": variables,
-            "provenance": provenance,
-            "publications": publications,
+            "provenance": Provenance(contributor=_MASK, conversion_status=descriptor.provenance.conversion_status),
+            "governance": Governance(license=descriptor.governance.license),
+            "publications": [],
             "origin_sources": [],
-            "dataverse": dataverse,
+            "dataverse": DataverseRef(instance=""),
             "datacite": None,
+            "retrieval": Retrieval(status=RetrievalStatus.TOKEN_REQUIRED, public_retrievable=False, public_redistributable=False),
+            "generation": None,
+            "reproducibility": {},
         }
     )

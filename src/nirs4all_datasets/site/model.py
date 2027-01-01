@@ -132,7 +132,13 @@ def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any] | Non
         if card is not None:
             from nirs4all_datasets.card_tasks import card_task_kinds, project_card_tasks
 
-            if tier != ANONYMIZED:
+            if tier == ANONYMIZED:
+                # Previously qualified cards may still carry public origin links.
+                from nirs4all_datasets.qualify.anonymize import public_card
+                from nirs4all_datasets.schema import Tier
+
+                card = public_card(card, Tier.ANONYMIZED)
+            else:
                 card = project_card_tasks(card)
             tasks = card_task_kinds(card, entry.get("targets") or [])
             if tasks is not None:

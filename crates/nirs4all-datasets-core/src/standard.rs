@@ -377,7 +377,10 @@ pub(crate) fn excluded_metadata(descriptor: &Value) -> HashSet<&str> {
         }
     }
     for v in vars {
-        if matches!(v["semantic_role"].as_str(), Some("derived" | "provenance")) {
+        if matches!(
+            v["semantic_role"].as_str(),
+            Some("derived" | "provenance" | "governance")
+        ) {
             excluded.extend(v["name"].as_str());
             excluded.extend(v["original_name"].as_str());
         }
@@ -959,17 +962,27 @@ mod tests {
             {"name":"temperature","role":"target","derived_from":["condition"]},
             {"name":"encoded","role":"metadata","derived_from":["condition"]},
             {"name":"condition","role":"metadata","semantic_role":"target_copy"},
+            {"name":"terms","role":"metadata","semantic_role":"governance"},
             {"name":"site","role":"metadata"}
         ]});
         assert_eq!(
             excluded_metadata(&descriptor),
-            HashSet::from(["temperature", "condition", "encoded"])
+            HashSet::from(["temperature", "condition", "encoded", "terms"])
         );
     }
 
     #[test]
     fn embedded_response_encodings_remain_in_csv_with_ignore_role() {
         let mut cases: Vec<(&str, &[&str])> = vec![
+            ("new_dec26_s0492", &["label"]),
+            (
+                "ucph_granules_moisture_controlled_api_nir",
+                &["api_concentration_design_percent"],
+            ),
+            (
+                "ucph_granules_ambient_moisture_api_nir",
+                &["api_concentration_design_percent"],
+            ),
             ("blend_transfer", &["reported_class"]),
             ("powder_blend", &["label"]),
             ("mango_dmc_f750", &["legacy_DM"]),

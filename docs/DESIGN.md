@@ -77,8 +77,10 @@ We **catalog everything**. What varies is what we **show** and what we **export*
 
 - Datasets whose **source cannot be automated** go into a **private Dataverse**, retrievable with a
   token (no open publication from us).
-- Anonymization (the most protected tier) masks variable names and normalizes Y: metrics are published
-  **without revealing** real values/identities.
+- Anonymized views replace variable names with stable slots and standardize numeric
+  targets. They withhold values of response-linked metadata and provenance fields.
+  Public cards omit origin links, publications and class labels. Structural keys
+  used for joins must already be opaque. Review them before assigning this tier.
 
 ---
 

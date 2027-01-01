@@ -64,3 +64,26 @@ def test_retrieval_audit_marks_private_without_open_source_as_token_required(tmp
     pending = tmp_path / "docs" / "DATAVERSE_PENDING.md"
     assert pending.exists()
     assert "private_demo" in pending.read_text(encoding="utf-8")
+
+
+def test_anonymized_audit_hides_origins_routes_and_script_details(tmp_path):
+    url = "https://example.test/SecretLab/raw.csv"
+    _write_descriptor(tmp_path, _descriptor(
+        tier="anonymized", name="SecretLab wheat",
+        origin_sources=[{"kind": "url", "mode": "raw", "access": "open", "locator": url}],
+        retrieval={"routes": [{"id": "SecretLab", "locator": url}]},
+    ))
+    tree = tmp_path / "SecretLab"
+    script = tree / "v2.0" / "demo" / "source_to_standard.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(f"URL = '{url}'\n", encoding="utf-8")
+
+    report = build_retrieval_audit(tmp_path, source_tree=tree)
+    row = report["datasets"][0]
+    assert row["origins"] == row["existing_routes"] == []
+    assert row["script"] is None and row["script_family"] is None
+    assert row["proposed_route_type"] == row["retrieval_status"] == "token_required"
+    assert report["summary"]["n_with_script"] == report["summary"]["n_with_existing_routes"] == 0
+    assert "SecretLab" not in (tmp_path / "catalog/retrieval_audit.json").read_text(encoding="utf-8")
+    pending = (tmp_path / "docs/DATAVERSE_PENDING.md").read_text(encoding="utf-8")
+    assert "| `demo` | anonymized | none |" in pending

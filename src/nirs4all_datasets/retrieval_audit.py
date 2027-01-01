@@ -15,7 +15,8 @@ from typing import Any
 import yaml
 
 from nirs4all_datasets.catalog import descriptor_paths
-from nirs4all_datasets.schema import DatasetDescriptor, SourceAccess, SourceKind, SourceMode
+from nirs4all_datasets.qualify.anonymize import public_descriptor
+from nirs4all_datasets.schema import DatasetDescriptor, SourceAccess, SourceKind, SourceMode, Tier
 
 AUDIT_SCHEMA = "1.0"
 _URL_RE = re.compile(r"https?://[^\s'\"<>]+")
@@ -107,7 +108,9 @@ def audit_entry(root: str | Path, descriptor: DatasetDescriptor, *, source_tree:
     """Build one static retrieval audit row."""
     root = Path(root)
     source_root = Path(source_tree) if source_tree is not None else (root / "NIRS DB" if (root / "NIRS DB").exists() else None)
-    script = _script_path(source_root, descriptor.id)
+    descriptor = public_descriptor(descriptor)
+    # Conversion scripts also carry origin URLs, DOIs and local paths.
+    script = None if descriptor.tier is Tier.ANONYMIZED else _script_path(source_root, descriptor.id)
     proposed_route_type, blockers = _propose_route(descriptor, script)
     existing_routes = [
         {
@@ -155,7 +158,7 @@ def build_retrieval_audit(
     report = {
         "schema": AUDIT_SCHEMA,
         "n_datasets": len(rows),
-        "source_tree": str(source_root) if source_root is not None else None,
+        "source_tree": str(source_root) if source_root is not None and any(row["tier"] != Tier.ANONYMIZED.value for row in rows) else None,
         "summary": {
             "by_proposed_route_type": dict(sorted(by_route.items())),
             "by_script_family": dict(sorted(by_family.items())),

@@ -21,6 +21,8 @@ from typing import Any
 import yaml
 
 from nirs4all_datasets.catalog import descriptor_paths, load_catalog
+from nirs4all_datasets.qualify.anonymize import public_descriptor
+from nirs4all_datasets.schema import DatasetDescriptor, Tier
 
 VALIDATION_STATES = ("pending", "reviewed", "approved")
 _VALIDATION_PATH = ("catalog", "validation.yaml")
@@ -189,10 +191,14 @@ def render_private_md(root: str | Path, rows: list[dict[str, Any]]) -> str:
         "|----|------|------|---------|-----------|-----------|--------:|------------|",
     ]
     for r in private:
-        d = yaml.safe_load((desc_dir / f"{r['id']}.yaml").read_text(encoding="utf-8")) or {}
-        name = str(d.get("name") or r["id"])
-        lic = str((d.get("governance") or {}).get("license") or "—")
-        origins = ", ".join(sorted({str(o.get("kind")) for o in (d.get("origin_sources") or []) if isinstance(o, dict)})) or "—"
+        descriptor = DatasetDescriptor.model_validate(yaml.safe_load((desc_dir / f"{r['id']}.yaml").read_text(encoding="utf-8")))
+        # A stale catalog must not weaken either source's anonymization decision.
+        if r["tier"] == Tier.ANONYMIZED.value:
+            descriptor.tier = Tier.ANONYMIZED
+        d = public_descriptor(descriptor)
+        name = d.name or r["id"]
+        lic = d.governance.license or "—"
+        origins = ", ".join(sorted({origin.kind.value for origin in d.origin_sources})) or "—"
         lines.append(f"| `{r['id']}` | {name} | {r['tier']} | {lic} | {origins} | `{r['retrieval']}` | {r['n_samples'] if r['n_samples'] is not None else '—'} | {_VAL_ICON[r['validation']]} |")
     return "\n".join(lines) + "\n"
 
