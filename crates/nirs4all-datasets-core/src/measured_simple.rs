@@ -180,6 +180,28 @@ pub(crate) struct Projection {
 }
 
 impl Projection {
+    /// Use when records append responses in a fixed order instead of looking
+    /// up each source column by the corresponding descriptor target name.
+    pub(crate) fn positional(
+        descriptor: &Value,
+        metadata: Row,
+        target_order: &[&str],
+    ) -> Result<Self> {
+        let projection = Self::new(descriptor, metadata)?;
+        if !projection
+            .targets
+            .iter()
+            .map(String::as_str)
+            .eq(target_order.iter().copied())
+        {
+            return Err(invalid(format!(
+                "Target order mismatch for {}: loader emits {target_order:?}, descriptor declares {:?}",
+                descriptor["id"], projection.targets
+            )));
+        }
+        Ok(projection)
+    }
+
     pub(crate) fn new(descriptor: &Value, metadata: Row) -> Result<Self> {
         let variables = descriptor["variables"]
             .as_array()
@@ -293,6 +315,36 @@ impl Projection {
         self.spectra
             .extend([output(m, "M.csv")?, output(y, "Y.csv")?]);
         Ok(self.spectra)
+    }
+}
+
+/// Check, without original data, that a positional reader accepts the declared
+/// target order and refuses every adjacent swap before decoding its input.
+#[cfg(test)]
+pub(crate) fn assert_target_order_is_checked(
+    descriptor: &Value,
+    project: impl Fn(&Value) -> Result<Vec<BrowserFile>>,
+) {
+    let id = &descriptor["id"];
+    let error = project(descriptor).unwrap_err().to_string();
+    assert!(!error.contains("Target order mismatch"), "{id}: {error}");
+    let positions = descriptor["variables"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+        .filter(|(_, variable)| variable["role"] == "target")
+        .map(|(index, _)| index)
+        .collect::<Vec<_>>();
+    assert!(positions.len() > 1, "{id}: expected several targets");
+    for pair in positions.windows(2) {
+        let mut swapped = descriptor.clone();
+        swapped["variables"]
+            .as_array_mut()
+            .unwrap()
+            .swap(pair[0], pair[1]);
+        let error = project(&swapped).unwrap_err().to_string();
+        assert!(error.contains("Target order mismatch"), "{id}: {error}");
     }
 }
 

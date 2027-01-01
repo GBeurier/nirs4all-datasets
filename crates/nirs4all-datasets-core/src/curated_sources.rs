@@ -282,16 +282,7 @@ fn transposed_abs(
 }
 
 fn honey(id: &str, original: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
-    let rows = delimited(&original.bytes, ';', true)?;
-    let (header, data) = table(&rows)?;
-    require(
-        header[0] == "Sample ID/Wavenumber (nm)" && data[0][0] == "Sample ID/Wavelengh (c-1)",
-        "Unexpected honey dual-axis labels",
-    )?;
-    let concentrations = Regex::new(r"(>=|<=|>|<)?\s*(\d+(?:\.\d+)?)\s*%").map_err(invalid)?;
-    let codes = Regex::new(r"\b(GLU|RS|JMAF|HONEY)\b").map_err(invalid)?;
-    let groups = Regex::new(r"\(([GM])\)\s*([a-z])?\s*$").map_err(invalid)?;
-    let mut out = Projection::new(
+    let mut out = Projection::positional(
         descriptor,
         strings(&[
             "sample_id",
@@ -306,7 +297,21 @@ fn honey(id: &str, original: &BrowserFile, descriptor: &Value) -> Result<Vec<Bro
             "secondary_axis_min",
             "secondary_axis_max",
         ]),
+        &[
+            "sample_class",
+            "adulterant_code",
+            "adulteration_percent_value",
+        ],
     )?;
+    let rows = delimited(&original.bytes, ';', true)?;
+    let (header, data) = table(&rows)?;
+    require(
+        header[0] == "Sample ID/Wavenumber (nm)" && data[0][0] == "Sample ID/Wavelengh (c-1)",
+        "Unexpected honey dual-axis labels",
+    )?;
+    let concentrations = Regex::new(r"(>=|<=|>|<)?\s*(\d+(?:\.\d+)?)\s*%").map_err(invalid)?;
+    let codes = Regex::new(r"\b(GLU|RS|JMAF|HONEY)\b").map_err(invalid)?;
+    let groups = Regex::new(r"\(([GM])\)\s*([a-z])?\s*$").map_err(invalid)?;
     let secondary = data[0][1..]
         .iter()
         .map(|v| number(v))
@@ -698,12 +703,16 @@ fn mat_strings(values: &[f64]) -> Row {
 }
 
 fn marzipan(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut out = Projection::positional(
+        descriptor,
+        strings(&["sample_id", "source_file"]),
+        &["ref_sugar", "ref_moisture"],
+    )?;
     let name = "marzipanWEBdata.mat";
     let doc = mat_file(&data.bytes, name)?;
     let samples = mat_texts(&doc, "samples", 32)?;
     let sugar = mat_numbers(&doc, "ref_sugar", &[32, 1])?;
     let moisture = mat_numbers(&doc, "ref_moisture", &[32, 1])?;
-    let mut out = Projection::new(descriptor, strings(&["sample_id", "source_file"]))?;
     // The IA260 measurements use a separate set of samples.
     let instruments = [
         ("nit", "nitaxis", 100),
@@ -801,6 +810,18 @@ fn kernels(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
 }
 
 fn tablets(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut out = Projection::positional(
+        descriptor,
+        strings(&[
+            "sample_id",
+            "batch",
+            "replicate",
+            "scale",
+            "source_sample_id",
+            "source_file",
+        ]),
+        &["active_w_w", "tablet_type"],
+    )?;
     let name = "NIRdata_tablets.MAT";
     let doc = mat_file(&archived(&data.bytes, "Tablets_matlab.zip")?, name)?;
     let spectra = mat_numbers(&doc, "Matrix", &[310, 407])?;
@@ -814,17 +835,6 @@ fn tablets(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
     )?;
     let axis = columns.split_off(3);
     let samples = mat_texts(&doc, "ObjLabels", 310)?;
-    let mut out = Projection::new(
-        descriptor,
-        strings(&[
-            "sample_id",
-            "batch",
-            "replicate",
-            "scale",
-            "source_sample_id",
-            "source_file",
-        ]),
-    )?;
     out.add(
         descriptor,
         source_name(descriptor)?,
@@ -1046,6 +1056,24 @@ fn dso_class_lookup_pairs_columns_by_row() {
         shape.reverse();
     }
     assert!(dso_classes(&[4.], &lookup).is_err());
+}
+
+#[test]
+fn positional_curated_targets_refuse_a_swapped_descriptor() {
+    let original = BrowserFile {
+        name: "empty".into(),
+        bytes: Vec::new(),
+    };
+    for id in [HONEY, MARZIPAN, TABLET] {
+        crate::measured_simple::assert_target_order_is_checked(
+            local_descriptor(id).unwrap(),
+            |descriptor| match id {
+                HONEY => honey(id, &original, descriptor),
+                MARZIPAN => marzipan(&original, descriptor),
+                _ => tablets(&original, descriptor),
+            },
+        );
+    }
 }
 
 fn bread(data: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {

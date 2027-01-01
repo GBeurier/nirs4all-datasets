@@ -313,6 +313,19 @@ fn honey(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> 
 }
 
 fn chicken(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut out = Projection::positional(
+        descriptor,
+        strings(&["sample_id", "ratio", "chroma", "hue", "fillet_code"]),
+        &[
+            "ph",
+            "lightness",
+            "quality",
+            "redness",
+            "yellowness",
+            "whc",
+            "texture",
+        ],
+    )?;
     let rows = sheet(file(files, "Dados spectra frango.xlsx")?, None, None)?;
     require(
         rows.len() == 164
@@ -332,10 +345,6 @@ fn chicken(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
             "4 = DFD",
         ]),
         "Unexpected chicken class labels",
-    )?;
-    let mut out = Projection::new(
-        descriptor,
-        strings(&["sample_id", "ratio", "chroma", "hue", "fillet_code"]),
     )?;
     let (mut counts, mut observed, mut duplicates) =
         (HashMap::new(), HashSet::new(), HashSet::new());
@@ -447,6 +456,11 @@ fn coconut(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
 }
 
 fn tomato(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut out = Projection::positional(
+        descriptor,
+        strings(&["sample_id", "native_number", "source_sheet"]),
+        &["ssc", "malic", "citric", "glutamic", "fructose", "glucose"],
+    )?;
     let decoded = book(file(files, "Data Journal of Food Engineering 2019_Non-destructive determination of taste-related compounds in tomato using NIR.xlsx")?)?;
     let sheets = decoded
         .sheets
@@ -502,10 +516,6 @@ fn tomato(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>>
     require(
         checks.values().all(|count| *count == 0),
         "The combined tomato worksheets disagree with their source sheets",
-    )?;
-    let mut out = Projection::new(
-        descriptor,
-        strings(&["sample_id", "native_number", "source_sheet"]),
     )?;
     let mut unique = HashSet::new();
     out.add(
@@ -763,5 +773,28 @@ pub(crate) fn project(
         GLEHNIA => glehnia(files, descriptor),
         POWDER => powder(files, descriptor),
         _ => Err(Error::UnknownDataset(id.into())),
+    }
+}
+
+#[test]
+fn positional_assays_refuse_swapped_numeric_targets_before_reading_the_workbook() {
+    for id in [CHICKEN, TOMATO] {
+        let mut descriptor = crate::browser::metadata()["datasets"][id]["descriptor"].clone();
+        let missing = project(id, &[], &descriptor).unwrap_err();
+        assert!(missing.to_string().contains("Missing "), "{missing}");
+        let variables = descriptor["variables"].as_array_mut().unwrap();
+        let positions = variables
+            .iter()
+            .enumerate()
+            .filter(|(_, variable)| variable["role"] == "target" && variable["type"] == "numeric")
+            .take(2)
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        variables.swap(positions[0], positions[1]);
+        let error = project(id, &[], &descriptor).unwrap_err();
+        assert!(
+            error.to_string().contains("Target order mismatch"),
+            "{error}"
+        );
     }
 }

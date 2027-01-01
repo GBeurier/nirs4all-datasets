@@ -241,6 +241,19 @@ fn oil(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
 }
 
 fn aqueous(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let targets = ["nitrate", "nitrite", "sulphate"];
+    let mut project = Projection::positional(
+        descriptor,
+        strings(&[
+            "sample_id",
+            "Spectra ID",
+            "Counterions",
+            "Mixture type",
+            "Concentration ratio",
+            "Replicate number",
+        ]),
+        &targets,
+    )?;
     let spectra = csv(
         &file(files, "all_spectra_dataset_CSV.csv")?.bytes,
         ',',
@@ -282,15 +295,13 @@ fn aqueous(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
         values(&head[1..1020])? == values(&spectral_xlsx[0][1..1020])?,
         "Aqueous Raman grids disagree",
     )?;
-    let references = strings(&[
+    let mut references = strings(&[
         "Counterions",
         "Mixture type",
         "Concentration ratio",
         "Replicate number",
-        "nitrate",
-        "nitrite",
-        "sulphate",
     ]);
+    references.extend(strings(&targets));
     let joined = join_reference(
         &["Spectra ID"],
         &references,
@@ -349,17 +360,6 @@ fn aqueous(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
         groups.len() == 70 && ids == (0..694).collect(),
         "Unexpected aqueous preparation groups",
     )?;
-    let mut project = Projection::new(
-        descriptor,
-        strings(&[
-            "sample_id",
-            "Spectra ID",
-            "Counterions",
-            "Mixture type",
-            "Concentration ratio",
-            "Replicate number",
-        ]),
-    )?;
     add(
         &mut project,
         descriptor,
@@ -371,6 +371,25 @@ fn aqueous(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
 }
 
 fn chicken(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut project = Projection::positional(
+        descriptor,
+        strings(&[
+            "source_row",
+            "roi_code",
+            "storage_time",
+            "WB",
+            "SM",
+            "reading",
+            "chicken_group",
+            "myopathy",
+        ]),
+        &[
+            "wooden_breast_grade",
+            "spaghetti_meat_grade",
+            "storage_stage",
+            "roi_myopathy",
+        ],
+    )?;
     let waveform = csv(&file(files, "HSI_wavelength.txt")?.bytes, '\t', false)?;
     require(
         waveform.len() == 1 && waveform[0].len() == 301 && waveform[0][0] == "wavelength",
@@ -416,19 +435,6 @@ fn chicken(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>
             .ok_or_else(|| invalid("Missing original chicken group"))?;
         Ok(format!("{mode}-{}", &code[1]))
     };
-    let mut project = Projection::new(
-        descriptor,
-        strings(&[
-            "source_row",
-            "roi_code",
-            "storage_time",
-            "WB",
-            "SM",
-            "reading",
-            "chicken_group",
-            "myopathy",
-        ]),
-    )?;
     for (source, view, data) in [
         ("Source-labelled absorbance", "Absorbance", storage),
         ("ROI spectra", "ROI", roi),
@@ -991,4 +997,14 @@ fn milk(files: &[BrowserFile], descriptor: &Value) -> Result<Vec<BrowserFile>> {
         add(&mut project, descriptor, name, &axis, rows)?;
     }
     project.finish()
+}
+
+#[test]
+fn positional_produce_targets_refuse_a_swapped_descriptor() {
+    for id in ["water_ions_nominal_raman", "chicken_myopathy_hsi"] {
+        crate::measured_simple::assert_target_order_is_checked(
+            &crate::browser::metadata()["datasets"][id]["descriptor"],
+            |descriptor| project(id, &[], descriptor),
+        );
+    }
 }

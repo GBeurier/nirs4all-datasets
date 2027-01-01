@@ -110,6 +110,20 @@ fn export(
 }
 
 fn sers(file: &BrowserFile, descriptor: &Value, dye: bool) -> Result<Vec<BrowserFile>> {
+    let target_order: &[&str] = if dye {
+        &["ID", "Mix"]
+    } else {
+        &["Brand", "Type", "Color"]
+    };
+    let mut projection = Projection::positional(
+        descriptor,
+        if dye {
+            strings(&["Label", "material", "formulation", "curve_group"])
+        } else {
+            strings(&["Label", "curve_group"])
+        },
+        target_order,
+    )?;
     let data = read_delimited_records(&file.bytes, ',', true, None).map_err(invalid)?;
     let (header, data) = table(&data)?;
     let prefix = if dye { 3 } else { 4 };
@@ -118,14 +132,6 @@ fn sers(file: &BrowserFile, descriptor: &Value, dye: bool) -> Result<Vec<Browser
         "Unexpected SERS column count",
     )?;
     let label = fields(header, &["Label"])?[0];
-    let mut projection = Projection::new(
-        descriptor,
-        if dye {
-            strings(&["Label", "material", "formulation", "curve_group"])
-        } else {
-            strings(&["Label", "curve_group"])
-        },
-    )?;
     let rows = if dye {
         let [id, mix]: [usize; 2] = fields(header, &["ID", "Mix"])?
             .try_into()
@@ -294,6 +300,11 @@ fn axis_bits(axis: &[String]) -> Result<Vec<u64>> {
 }
 
 fn ice(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut projection = Projection::positional(
+        descriptor,
+        strings(&["sample_id", "condition_label"]),
+        &["temperature_k", "exposure_min"],
+    )?;
     let mut zip = archive(&file.bytes)?;
     let selection = members(&mut zip, |name| {
         name.to_ascii_lowercase().ends_with(".csv") && !name.contains("__MACOSX")
@@ -352,7 +363,6 @@ fn ice(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
         empty == 2 && groups.len() == 5,
         "Unexpected number of ice axes or intentionally empty spectra",
     )?;
-    let mut projection = Projection::new(descriptor, strings(&["sample_id", "condition_label"]))?;
     let mut widths = HashMap::<_, usize>::new();
     for group in groups {
         let width = group.axis.len();
@@ -391,6 +401,11 @@ fn capture_number(pattern: &Regex, label: &str) -> String {
 }
 
 fn lightning(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
+    let mut projection = Projection::positional(
+        descriptor,
+        strings(&["sample_id", "particle", "spot", "mineral_code"]),
+        &["mineral", "current_ka"],
+    )?;
     let re = Regex::new(r"^([A-Za-z]+)(25|40) R(\d+)(?:\.(\d+))?$").map_err(invalid)?;
     let mut groups = Vec::<SpectralGrid>::new();
     for sheet in decode(file)?.sheets {
@@ -453,10 +468,6 @@ fn lightning(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>>
         }
     }
     require(groups.len() == 5, "Unexpected lightning axis inventory")?;
-    let mut projection = Projection::new(
-        descriptor,
-        strings(&["sample_id", "particle", "spot", "mineral_code"]),
-    )?;
     for (index, group) in groups.into_iter().enumerate() {
         export(
             &mut projection,
@@ -695,4 +706,23 @@ fn peg(file: &BrowserFile, descriptor: &Value) -> Result<Vec<BrowserFile>> {
         export(&mut projection, descriptor, name, &table[0][1..], rows)?;
     }
     projection.finish()
+}
+
+#[test]
+fn positional_raman_targets_refuse_a_swapped_descriptor() {
+    let original = BrowserFile {
+        name: "empty".into(),
+        bytes: Vec::new(),
+    };
+    for id in [
+        "dyespy_sers",
+        "hair_brand_sers",
+        "ice_ir_series",
+        "lightning_raman",
+    ] {
+        crate::measured_simple::assert_target_order_is_checked(
+            &crate::browser::metadata()["datasets"][id]["descriptor"],
+            |descriptor| project(id, std::slice::from_ref(&original), descriptor),
+        );
+    }
 }
