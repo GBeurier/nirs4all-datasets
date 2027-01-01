@@ -170,11 +170,11 @@ fn write_json(path: &Path, value: &Value, private: &Regex) -> Result<()> {
     check_and_write(path, &serde_json::to_vec(value)?, private)
 }
 
-fn project_statistics(spectral: &mut Value, tier: &Value, access: &str) {
+fn project_statistics(spectral: &mut Value, tier: &Value, restricted: bool) {
     let scores = &spectral["score_plot"];
-    if truth(scores) && (tier == "private" || access == "private") {
+    if truth(scores) && (matches!(tier.as_str(), Some("private" | "public_origin")) || restricted) {
         let mut aggregate = select(scores, &["explained_variance_ratio"]);
-        if access != "private" && scores["grid"] == 32 && scores["projected"].is_i64() {
+        if !restricted && scores["grid"] == 32 && scores["projected"].is_i64() {
             let cells = list(&scores["points"])
                 .iter()
                 .filter(|cell| cell["count"].as_i64().is_some_and(|count| count > 1))
@@ -188,7 +188,7 @@ fn project_statistics(spectral: &mut Value, tier: &Value, access: &str) {
         }
         spectral["score_plot"] = Value::Object(aggregate);
     }
-    if access == "private" {
+    if restricted {
         if let Some(profile) = spectral.get_mut("profile") {
             remove(profile, &["diagnostics"]);
         }
@@ -211,18 +211,26 @@ fn project_statistics(spectral: &mut Value, tier: &Value, access: &str) {
     }
 }
 
-fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -> Result<()> {
+fn project_card(card: &mut Value, tier: &Value, restricted: bool, private: &Regex) -> Result<()> {
+    // Historical cards retain their original qualification metadata on disk.
+    if tier == "public_origin" {
+        for section in ["identity", "governance"] {
+            if card[section]["tier"] == "private" {
+                card[section]["tier"] = tier.clone();
+            }
+        }
+    }
     if let Some(sources) = card.get_mut("sources").and_then(Value::as_array_mut) {
         for source in sources {
             if truth(&source["spectral"]) {
-                project_statistics(&mut source["spectral"], tier, access);
+                project_statistics(&mut source["spectral"], tier, restricted);
             }
-            if access == "private" {
+            if restricted {
                 remove(source, &["assets", "warnings"]);
             }
         }
     }
-    if access == "private" {
+    if restricted {
         remove(
             card,
             &["curation", "variable_join_key", "assets", "warnings"],
@@ -236,7 +244,7 @@ fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -
     }
     if let Some(variables) = card.get_mut("variables").and_then(Value::as_array_mut) {
         for variable in variables {
-            if access == "private" {
+            if restricted {
                 // Restricted previews include the dictionary, edition flag and
                 // counts. Histogram endpoints and quartiles can identify values.
                 let unverified = variable["statistics_status"] == "unverified_for_this_edition";
@@ -268,11 +276,11 @@ fn project_card(card: &mut Value, tier: &Value, access: &str, private: &Regex) -
     Ok(())
 }
 
-fn project_descriptor(descriptor: &mut Value, access: &str) {
+fn project_descriptor(descriptor: &mut Value, restricted: bool) {
     if let Some(reproducibility) = descriptor.get_mut("reproducibility") {
         remove(reproducibility, &["source_script_references"]);
     }
-    if access == "private" {
+    if restricted {
         remove(descriptor, &["ids"]);
         if let Some(variables) = descriptor
             .get_mut("variables")
@@ -593,11 +601,11 @@ fn access_info(
     let (mode, action) = if matches!(study_access, "Duplicate" | "Embargo" | "Withdrawn") {
         ("archive", study_access)
     } else if plan["status"] == "token_required" {
-        ("private", "Token")
-    } else if review["originReview"] == "restricted" {
-        ("private", "Provider")
+        ("gated", "Token")
+    } else if review["originReview"] == "restricted" || index["descriptor"]["tier"] == "private" {
+        ("gated", "Provider")
     } else if study_access == "Request access" {
-        ("external", "Request")
+        ("gated", "Request")
     } else if let Some(route) = recipe {
         if direct
             && plan["status"] == "raw_reproducible"
@@ -607,7 +615,7 @@ fn access_info(
         {
             ("direct", "Recipe")
         } else if plan["status"] == "manual_only" {
-            ("external", "Guestbook")
+            ("gated", "Guestbook")
         } else {
             ("external", "Provider")
         }
@@ -617,7 +625,7 @@ fn access_info(
         ("external", "Provider")
     };
     json!({
-        "access": action, "accessMode": mode, "localRecipe": local && matches!(mode, "direct" | "external"),
+        "access": action, "accessMode": mode, "retrievalStatus": plan["status"], "localRecipe": local && (matches!(mode, "direct" | "external") || action == "Guestbook"),
         "recipeVersion": recipe.map(|route| &route["canonicalization"]["recipe_version"]),
     })
 }
@@ -641,7 +649,7 @@ fn catalog_entries(bank: &Value, studies: &[Value]) -> Result<Map<String, Value>
                 continue;
             }
             entries.entry(sid.to_owned()).or_insert_with(|| json!({
-                "id": sid, "name": study["title"], "tier": "private",
+                "id": sid, "name": study["title"], "tier": "public_origin",
                 "domain": study["domain"], "spectro_family": study["technique"],
                 "n_sources": if truth(&study["blocks"]) { &study["blocks"] } else { &Value::Null },
             }))
@@ -688,7 +696,7 @@ fn validated_availability(value: &Value) -> Result<()> {
 
 fn image_credit(
     tier: &Value,
-    access: &str,
+    restricted: bool,
     study: &Value,
     descriptor: &Value,
     review: &Value,
@@ -703,8 +711,8 @@ fn image_credit(
         .filter(|(scheme, _)| matches!(*scheme, "http" | "https"))
         .map(|(_, rest)| rest.split(['/', '?', '#']).next().unwrap_or_default())
         .filter(|host| !host.is_empty() && !host.contains(['@', ' ']));
-    if tier == "private"
-        || access == "private"
+    if matches!(tier.as_str(), Some("private" | "public_origin"))
+        || restricted
         || review["originLicense"] != "CC-BY-4.0"
         || declared != "CC-BY-4.0"
         || !truth(&study["title"])
@@ -761,7 +769,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
     let availability = read(&display_dir.join("native.json"))?;
     let local_inputs = read(&display_dir.join("local-inputs.json"))?;
     for (id, inputs) in object(&local_inputs)? {
-        if index["datasets"][id]["descriptor"]["tier"] != "private"
+        if index["datasets"][id]["descriptor"]["tier"] != "public_origin"
             || availability.get(id).is_some()
             || !inputs.as_array().is_some_and(|kinds| {
                 !kinds.is_empty()
@@ -838,8 +846,10 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         if !identifier.is_match(&slug) || matches!(slug.as_str(), "audit" | "catalog" | "landing") {
             return Err(format!("invalid public record identifier {slug}").into());
         }
-        if !matches!(entry["tier"].as_str(), Some("public" | "private"))
-            || truth(&entry["is_stale"])
+        if !matches!(
+            entry["tier"].as_str(),
+            Some("public" | "public_origin" | "private")
+        ) || truth(&entry["is_stale"])
         {
             return Err(format!("{slug} has an unsupported tier or stale catalog metadata").into());
         }
@@ -895,6 +905,10 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         } else {
             &null
         };
+        let restricted = tier == "private"
+            || access["access"] == "Token"
+            || review["originReview"] == "restricted"
+            || (tier == "public_origin" && access["retrievalStatus"] == "documented_only");
         let original_sources = list(&card["sources"]);
         let declared_channels = &entry["n_features_total"];
         let total_channels = if !original_sources.is_empty()
@@ -938,13 +952,13 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         if entry["qualification"]["status"] == "reviewed_historical" {
             card["qualification_status"] = json!("reviewed_historical");
         }
-        project_card(&mut card, tier, access_mode, &private)?;
-        project_descriptor(&mut descriptor, access_mode);
+        project_card(&mut card, tier, restricted, &private)?;
+        project_descriptor(&mut descriptor, restricted);
         let mut visual = display["blocks"].clone();
         let selected = truth(&visual) && !truth(&card);
         if let Some(sources) = visual.as_array_mut() {
             for source in sources {
-                project_statistics(&mut source["spectral"], tier, access_mode);
+                project_statistics(&mut source["spectral"], tier, restricted);
             }
         }
         let sources = if selected {
@@ -954,7 +968,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
         };
         let modes = &display["modes"];
         let (images, credit) = if display.get("images").is_some() {
-            let credit = image_credit(tier, access_mode, study, &descriptor, review)?;
+            let credit = image_credit(tier, restricted, study, &descriptor, review)?;
             copy_images(root, out, &slug, display, sources)?;
             (&display["images"], credit)
         } else {
@@ -1057,7 +1071,7 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
             detail["originUpdate"] = note.clone();
         }
         if let Some(reviewed) = literature.get(&slug) {
-            let public_citation = access_mode == "private"
+            let public_citation = restricted
                 && list(&reviewed["papers"]).iter().all(|p| {
                     !truth(&p["reported"])
                         && truth(&p["doi"])
@@ -1065,7 +1079,8 @@ pub fn project(root: &Path, out: &Path) -> Result<()> {
                             .iter()
                             .any(|d| d["doi"] == p["doi"])
                 });
-            if (matches!(access_mode, "direct" | "external") || public_citation)
+            if access_mode != "archive"
+                && (!restricted || public_citation)
                 && if truth(resolved) {
                     reviewed["content"] == resolved["descriptor"]["versions"]["content"]
                 } else {
@@ -1464,6 +1479,38 @@ mod tests {
     }
 
     #[test]
+    fn guestbook_preserves_local_preparation_and_public_origin_preserves_aggregation() {
+        let index = json!({"descriptor":{"tier":"public"},"retrieval":{"status":"manual_only",
+            "routes":[{"id":"public_origin_recipe","method":"delegate","access":"manual","automated_download_allowed":false}]}});
+        let route = access_info(
+            &json!({}),
+            &index,
+            &Value::Null,
+            &Value::Null,
+            Some(&json!({})),
+        );
+        assert_eq!(route["accessMode"], "gated");
+        assert_eq!(route["access"], "Guestbook");
+        assert_eq!(route["localRecipe"], true);
+        let mut card = json!({"identity":{"tier":"private"},"governance":{"tier":"private"},
+              "sources":[{"spectral":{"score_plot":{"grid":32,"projected":3,
+              "points":[{"x":0,"y":1,"count":1},{"x":1,"y":1,"count":2}]}}}]});
+        project_card(
+            &mut card,
+            &json!("public_origin"),
+            false,
+            &Regex::new("!").unwrap(),
+        )
+        .unwrap();
+        assert_eq!(card["identity"]["tier"], "public_origin");
+        assert_eq!(card["governance"]["tier"], "public_origin");
+        assert_eq!(
+            card["sources"][0]["spectral"]["score_plot"]["points"],
+            json!([{"x":1,"y":1,"count":2}])
+        );
+    }
+
+    #[test]
     fn restricted_preview_retains_counts_and_omits_reference_distributions() {
         let mut card = json!({"variables":[{"name":"trait","role":"target","class_stats":{"A":1},
             "statistics_status":"unverified_for_this_edition",
@@ -1471,8 +1518,8 @@ mod tests {
             "histogram":{"edges":[1,3,5],"counts":[1,5]}},{"name":"other","statistics_status":{"min":1}}]});
         project_card(
             &mut card,
-            &json!("private"),
-            "private",
+            &json!("public_origin"),
+            true,
             &Regex::new("!").unwrap(),
         )
         .unwrap();

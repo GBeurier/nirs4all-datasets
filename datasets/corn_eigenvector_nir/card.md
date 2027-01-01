@@ -70,7 +70,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
+- **Tier:** public_origin — Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.
 - **Redistribution rights:** Eigenvector page says the data are available for download but no explicit redistribution license was detected.
 - **DOI:** *Not specified.*
 
@@ -78,4 +78,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `fad668163949b7af553784388bfaa896eec3b9482f81df360b0d9957e430d671`
-- **Processing hash:** `f7050a1f4da0271292b2c323010550cc688ce830c94a24b7035c4e1491f916c8` | **metadata hash:** `b148c50d1d24b7a6a8e6775a89f779e60a3a0e2db9d3527ccd76d678ab525c21`
+- **Processing hash:** `f7050a1f4da0271292b2c323010550cc688ce830c94a24b7035c4e1491f916c8` | **metadata hash:** `4ce4144a0d52284ab662e7361f265c51908e28715ecbe61fd4906d7cd1ec2336`

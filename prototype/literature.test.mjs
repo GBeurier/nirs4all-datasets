@@ -97,7 +97,7 @@ test("public artifact binds literature to content editions and carries article f
         const descriptor = datasets[id]?.descriptor;
         if (descriptor) {
             assert.equal(record.content, descriptor.versions.content);
-            assert.ok(["public", "private"].includes(descriptor.tier));
+            assert.ok(["public", "public_origin"].includes(descriptor.tier));
         } else {
             const study = read("../catalog/studies.json").studies.find(
                 (s) => s.id === id,

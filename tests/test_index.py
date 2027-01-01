@@ -547,7 +547,19 @@ def test_manifest_file_url_preferred_and_missing_required_file_is_reported(tmp_p
     assert resources[0]["sha256"] == "a" * 64
 
 
-@pytest.mark.parametrize("tier", ["public", "private"])
+@pytest.mark.parametrize("converters", [[], ["convert_x.py"]])
+def test_public_origin_without_actionable_source_does_not_imply_token(tmp_path, converters):
+    desc = _descriptor(tier="public_origin", origin_sources=[{"kind": "script", "mode": "raw", "locator": "source_to_standard.py", "access": "manual"}], retrieval={})
+    _write_dataset(tmp_path, desc, None)
+    audit = {"datasets": [{"id": "demo", "missing_shared_converters": converters}]}
+    (tmp_path / "catalog" / "source_audit.json").write_text(json.dumps(audit), encoding="utf-8")
+    retrieval = resolve(build_index(tmp_path), "demo")["retrieval"]
+    assert retrieval["status"] == "documented_only"
+    assert retrieval["public_redistributable"] is False
+    assert retrieval["blockers"] == [f"missing shared conversion script: {name}" for name in converters]
+
+
+@pytest.mark.parametrize("tier", ["public", "public_origin", "private"])
 def test_manual_origin_produces_explicit_manual_route(tmp_path, tier):
     desc = _descriptor(tier=tier, origin_sources=[{"kind": "manual", "mode": "raw", "locator": "https://example.test/request", "access": "manual"}], retrieval={})
     manifest = _manifest("demo", file_id=678)

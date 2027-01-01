@@ -75,7 +75,7 @@ def check_dataset(descriptor: DatasetDescriptor, *, session: HttpSession, timeou
     probed = [o for o in origins if o["alive"] is not None]
     all_open_dead = bool(probed) and all(not o["alive"] for o in probed)
     any_alive: bool | None = any(o["alive"] for o in probed) if probed else None
-    return {"origins": origins, "alive": any_alive, "degraded": descriptor.tier is Tier.PUBLIC and all_open_dead}
+    return {"origins": origins, "alive": any_alive, "degraded": descriptor.tier in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN} and all_open_dead}
 
 
 def run_health_check(root: str | Path, *, session: HttpSession | None = None, timeout: float = 10.0, only: list[str] | None = None, now: datetime | None = None) -> dict[str, Any]:

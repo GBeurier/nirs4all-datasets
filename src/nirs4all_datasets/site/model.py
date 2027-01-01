@@ -5,7 +5,7 @@ per dataset, *which* card to serve and *what* may be shown:
 
 * ``public``  -> the full ``card.json``; per-source/per-variable plots, value stats, and byte-free
   metadata downloads (``card.json`` / ``croissant.json``) are exposed.
-* ``private`` -> the full ``card.json`` (it holds no bytes), plots, and stats — but **no** byte
+* ``public_origin`` and ``private`` -> the full ``card.json`` (it holds no bytes), plots, and stats — but **no** byte
   download, and no card/croissant download buttons that imply open bytes.
 * ``anonymized`` -> ``card.json`` (the qualify stage writes it already anonymized: masked ``var_NNN``
   names, normalized Y). Per-variable PNG assets are **never** served (their filenames embed real names)
@@ -25,7 +25,8 @@ import yaml
 
 from nirs4all_datasets.catalog import bank_summary, withheld_ids
 
-PUBLIC, PRIVATE, ANONYMIZED = "public", "private", "anonymized"
+PUBLIC, PUBLIC_ORIGIN, PRIVATE, ANONYMIZED = "public", "public_origin", "private", "anonymized"
+TIER_LABELS = {PUBLIC: "Open redistribution", PUBLIC_ORIGIN: "Public · provider terms", PRIVATE: "Private", ANONYMIZED: "Anonymized"}
 
 
 def family_label(value: str) -> str:
@@ -71,7 +72,8 @@ class DatasetView:
         declared = self.entry.get("retrieval_public_retrievable")
         if isinstance(declared, bool):
             return declared
-        return self.entry.get("retrieval_status") in {"raw_reproducible", "canonical_verified"}
+        status = self.entry.get("retrieval_status")
+        return status == "raw_reproducible" or (self.tier == PUBLIC and status == "canonical_verified")
 
     @property
     def description(self) -> str:
@@ -132,13 +134,13 @@ def _dataset_view(root: Path, entry: dict[str, Any], index: dict[str, Any] | Non
         if card is not None:
             from nirs4all_datasets.card_tasks import card_task_kinds, project_card_tasks
 
-            if tier == ANONYMIZED:
+            if tier in (PUBLIC_ORIGIN, ANONYMIZED):
                 # Previously qualified cards may still carry public origin links.
                 from nirs4all_datasets.qualify.anonymize import public_card
                 from nirs4all_datasets.schema import Tier
 
-                card = public_card(card, Tier.ANONYMIZED)
-            else:
+                card = public_card(card, Tier(tier))
+            if tier != ANONYMIZED:
                 card = project_card_tasks(card)
             tasks = card_task_kinds(card, entry.get("targets") or [])
             if tasks is not None:

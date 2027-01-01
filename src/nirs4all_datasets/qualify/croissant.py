@@ -64,6 +64,7 @@ _PARQUET_FORMAT = "application/vnd.apache.parquet"
 # Tier -> a short usage note appended to the dataset description (the SPDX license stays the legal fact).
 _TIER_USAGE = {
     "public": "Open tier: freely usable and redistributable under the stated license.",
+    "public_origin": "Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.",
     "private": "Private material is not openly redistributable. Check access conditions with the original provider.",
     "anonymized": "Anonymized tier: variable names are masked and numeric targets are normalized (z-scored).",
 }

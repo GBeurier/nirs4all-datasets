@@ -6,8 +6,8 @@ descriptor YAML under ``catalog/datasets/<id>.yaml`` plus a real ``card.json`` +
 ``manifest.json``. No network. The fleet is three datasets:
 
 * ``wheat`` — multi-source (X1+X2), public tier, one numeric target, native split.
-* ``barley`` — single-source, private tier, one numeric target.
-* ``soil`` — single-source, private tier, metadata-only (no declared target).
+* ``barley`` — single-source, provider terms, one numeric target.
+* ``soil`` — single-source, provider terms, metadata-only (no declared target).
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _author(root: Path, name: str, **leaf_kwargs: Any) -> DatasetDescriptor:
 
 @pytest.fixture
 def fleet(tmp_path: Path) -> tuple[Path, dict[str, DatasetDescriptor]]:
-    """A temp registry with three real datasets: a multi-source public one, a private one, and a
+    """A temp registry with three real datasets: a multi-source public one, one under provider terms, and a
     metadata-only one. Returns ``(root, {id: descriptor})``."""
     descriptors = {
         "wheat": _author(
@@ -133,12 +133,25 @@ def test_catalog_entry_metadata_only(fleet: tuple[Path, dict[str, DatasetDescrip
     entry = catalog_entry(root, descriptors["soil"])
     assert entry["n_targets"] == 0
     assert entry["targets"] == []
-    assert entry["tier"] == "private"
+    assert entry["tier"] == "public_origin"
     assert entry["has_card"] is True
     assert entry["is_stale"] is False
-    # publication_blockers only gates the public tier; private/anonymized descriptors are valid
-    # catalog entries with no blockers (they are token-gated at fetch, never openly published).
-    assert entry["publishable"] is True
+    assert entry["publishable"] is False
+    assert entry["retrieval_public_retrievable"] is True
+    assert entry["retrieval_public_redistributable"] is False
+
+
+def test_provider_tier_projects_historical_card_without_rewriting_it(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
+    root, _ = fleet
+    path = root / "datasets" / "barley" / "card.json"
+    card = json.loads(path.read_text())
+    card["identity"]["tier"] = card["governance"]["tier"] = "private"
+    path.write_text(json.dumps(card))
+    displayed = get_card(root, "barley")
+    assert displayed is not None
+    assert displayed["identity"]["tier"] == displayed["governance"]["tier"] == "public_origin"
+    assert displayed["integrity"] == card["integrity"]
+    assert json.loads(path.read_text()) == card
 
 
 def test_catalog_entry_health_passthrough(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> None:
@@ -281,7 +294,7 @@ def test_bank_summary_aggregates(fleet: tuple[Path, dict[str, DatasetDescriptor]
     summary = bank_summary(entries)
 
     assert summary["n_datasets"] == 3
-    assert summary["by_tier"] == {"private": 2, "public": 1}
+    assert summary["by_tier"] == {"public_origin": 2, "public": 1}
     assert summary["by_retrieval_status"] == {"raw_reproducible": 3}
     assert summary["n_multi_source"] == 1  # only wheat (X1+X2)
     assert summary["n_with_targets"] == 2  # wheat + barley
@@ -353,14 +366,14 @@ def test_search_filters(fleet: tuple[Path, dict[str, DatasetDescriptor]]) -> Non
 
     assert {e["id"] for e in search(root)} == {"wheat", "barley", "soil"}
     assert {e["id"] for e in search(root, tier="public")} == {"wheat"}
-    assert {e["id"] for e in search(root, tier="private")} == {"barley", "soil"}
+    assert {e["id"] for e in search(root, tier="public_origin")} == {"barley", "soil"}
     assert {e["id"] for e in search(root, domain="wheat")} == {"wheat"}
     assert {e["id"] for e in search(root, spectro_family="NIR")} == {"wheat", "barley", "soil"}
     assert search(root, spectro_family="MIR") == []
     assert {e["id"] for e in search(root, has_target=True)} == {"wheat", "barley"}
     assert {e["id"] for e in search(root, has_target=False)} == {"soil"}
     # combined filters intersect.
-    assert {e["id"] for e in search(root, tier="private", has_target=True)} == {"barley"}
+    assert {e["id"] for e in search(root, tier="public_origin", has_target=True)} == {"barley"}
 
 
 def test_search_uses_bundled_snapshot_and_preserves_partial_index(
@@ -416,14 +429,14 @@ def test_get_card_masks_anonymized_tier_and_withholds_study(
 
     root, descriptors = fleet
     monkeypatch.setattr(studies, "match", lambda name, _root: {"id": "S9999", "dataset": name, "title": "Identifying title"})
-    private = get_card(root, "barley")
-    assert private is not None and private["study"]["id"] == "S9999"
+    provider = get_card(root, "barley")
+    assert provider is not None and provider["study"]["id"] == "S9999"
 
     anonymized = descriptors["barley"].model_copy(update={"tier": Tier.ANONYMIZED})
     (root / "catalog/datasets/barley.yaml").write_text(
         yaml.safe_dump(anonymized.model_dump(mode="json", exclude_none=True), sort_keys=False), encoding="utf-8"
     )
-    # The card on disk still holds the full private-tier content.
+    # The card on disk still holds the full provider content.
     masked = get_card(root, "barley")
     assert masked is not None
     assert masked["qualification"]["status"] == "stale"

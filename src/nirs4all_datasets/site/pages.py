@@ -19,7 +19,7 @@ from . import charts
 from . import components as C
 from .escape import esc, inline_json, locator_link, num
 from .explanations import COMPUTED_METRIC_HELP, GUIDE_SECTIONS, METRIC_HELP, PROFILE_HELP
-from .model import Catalog, DatasetView
+from .model import TIER_LABELS, Catalog, DatasetView
 from .previews import preview_view
 from .theme import SITE_URL, page
 
@@ -168,11 +168,11 @@ def _dataviz(summary: dict[str, Any], datasets: list[DatasetView]) -> str:
     if by_tier:
         cards.append(C.viz_card(
             "Redistribution tier", "Rights classification, independent of whether original-source downloads are open",
-            charts.donut_chart(list(by_tier.items()), title="Datasets by access tier", width=HALF),
+            charts.donut_chart([(TIER_LABELS[t], n) for t, n in by_tier.items()], title="Datasets by redistribution tier", width=HALF),
         ))
     if by_retrieval:
         cards.append(C.viz_card(
-            "Retrieval status", "Open origin routes versus token-gated private uploads",
+            "Retrieval status", "Open, manual and authorized routes to original files",
             charts.donut_chart(list(by_retrieval.items()), title="Datasets by retrieval status", width=HALF),
         ))
 
@@ -378,7 +378,7 @@ def render_catalog(catalog: Catalog, *, local: list[dict[str, Any]] | None = Non
     entries = catalog_entries([v.entry for v in catalog.datasets], records)
     extra = [e for e in entries if e.get("source_only")] + [dict(c, local_cohort=True) for c in local or []]
     datasets = catalog.datasets + [
-        DatasetView(e, "private", None, False, False, False, False, False, "") for e in extra
+        DatasetView(e, e["tier"], None, False, False, False, False, False, "") for e in extra
     ]
     modalities = sorted({m for v in datasets for m in v.entry.get("modalities", ["spectroscopy"])})
     cards = "".join(C.dataset_card(v) for v in datasets)
@@ -405,7 +405,7 @@ def render_catalog(catalog: Catalog, *, local: list[dict[str, Any]] | None = Non
     <div class="controls">
       <input id="q" type="search" placeholder="Search name, id, source collection, target…" aria-label="Search datasets">
       <select id="f-access" aria-label="Filter by source access"><option value="">any source access</option><option value="open">open original source</option><option value="conditional">manual, token or undocumented</option></select>
-      <select id="f-tier" aria-label="Filter by redistribution tier"><option value="">all redistribution tiers</option>{''.join(f'<option value="{esc(t)}">{esc({"public": "open redistribution", "private": "restricted redistribution", "anonymized": "anonymized"}.get(t, t))}</option>' for t in tiers)}</select>
+      <select id="f-tier" aria-label="Filter by redistribution tier"><option value="">all redistribution tiers</option>{''.join(f'<option value="{esc(t)}">{esc(TIER_LABELS[t].lower())}</option>' for t in tiers)}</select>
       <select id="f-modality" aria-label="Filter by modality"><option value="">all modalities</option>{opts(modalities)}</select>
       <select id="f-family" aria-label="Filter by family"><option value="">all families</option>{family_options}</select>
       <select id="f-domain" aria-label="Filter by source collection"><option value="">all source collections</option>{opts(domains)}</select>
@@ -1269,7 +1269,7 @@ def _governance_integrity_panel(view: DatasetView) -> str:
         gov = {"license": view.entry.get("license")}
         versions = {"content": view.entry.get("content_version"), "schema_protocol": view.entry.get("schema_protocol")}
     rows: list[tuple[str, Any]] = [
-        ("Tier", gov.get("tier") or view.tier),
+        ("Tier", TIER_LABELS[view.tier]),
         ("License", gov.get("license")),
         ("Permitted use", gov.get("permitted_use")),
         ("Access policy", gov.get("access_policy")),
@@ -1289,17 +1289,21 @@ def _governance_integrity_panel(view: DatasetView) -> str:
 
 
 def _tier_note(view: DatasetView) -> str:
-    if view.tier == "private":
+    if view.tier in {"public_origin", "private"}:
         if view.has_open_retrieval:
             return (
                 '<div class="tier-note"><div><strong>Original source available without a Dataverse token.</strong> '
-                'The catalog uses the private tier for restricted or uncleared redistribution rights. '
-                'You can obtain original resources from the source; their license still applies. '
-                'Raw retrieval and automatic assembly are separate; use the loading example below.</div></div>'
+                'The provider retains rights over copies. The listing grants no redistribution rights. '
+                'See the loading example below for available retrieval and assembly steps.</div></div>'
             )
         provenance = (view.card or {}).get("provenance") or {}
         links = [locator_link(origin["locator"]) for origin in provenance.get("origin_sources") or [] if origin.get("locator") and origin.get("kind") != "script"]
         access = "Request access from the provider at " + ", ".join(links) + ". " if links else "Check the citation for author contact details. "
+        if view.tier == "public_origin":
+            return (
+                '<div class="tier-note"><div><strong>Public listing under provider terms.</strong> '
+                f"{access}The provider retains rights over copies. The listing grants no redistribution rights.</div></div>"
+            )
         return (
             '<div class="tier-note private"><span class="ico">&#128274;</span><div>'
             "<strong>No automatic open retrieval route is recorded.</strong> Current catalog metadata is shown. "
@@ -1320,7 +1324,7 @@ def _downloads(view: DatasetView, rel: str) -> str:
     """Metadata downloads — only for public datasets (the card itself holds no bytes; bytes never served)."""
     if not view.show_metadata_downloads or not view.has_card:
         if view.has_card:
-            return '<p class="dl-note">Metadata downloads are available for public datasets only. The dataset bytes are never served here — fetch them from the origin / DOI above.</p>'
+            return '<p class="dl-note">Metadata downloads are available for the open redistribution tier only. The dataset bytes are never served here — fetch them from the origin / DOI above.</p>'
         return ""
     return (
         '<div class="dl-row">'
@@ -1436,7 +1440,7 @@ def render_dataset(view: DatasetView, *, review: str = "", studies: bool = False
     {analysis_note}
     {review if view.tier != "anonymized" else ""}
     <div style="margin-top:26px">{content}</div>
-    <section class="panel wide" style="margin-top:20px"><h2>Load this dataset</h2><div class="panel-body">{C.panel_intro("Load this dataset")}{C.load_snippet(view.id, view.tier, open_retrieval=view.has_open_retrieval, retrieval_status=e.get("retrieval_status"), raw_route_available=bool(e.get("retrieval_route_count")))}<div style="margin-top:16px">{_downloads(view, rel)}</div></div></section>
+    <section class="panel wide" style="margin-top:20px"><h2>Load this dataset</h2><div class="panel-body">{C.panel_intro("Load this dataset")}{C.load_snippet(view.id, view.tier, doi=e.get("doi"), open_retrieval=view.has_open_retrieval, retrieval_status=e.get("retrieval_status"), raw_route_available=bool(e.get("retrieval_route_count")))}<div style="margin-top:16px">{_downloads(view, rel)}</div></div></section>
   </div>
 </section>
 {C.footer(rel)}

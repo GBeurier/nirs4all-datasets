@@ -64,19 +64,17 @@ numbers of spectra**; they are **not row-aligned**. Implications:
 
 ---
 
-## 3. Governance & visibility — 3 tiers
+## 3. Governance and visibility
 
-We **catalog everything**. What varies is what we **show** and what we **export**. The **right token**
-(in the consumer binding/package) unlocks full access.
-
-| Tier | Website — metadata & metrics | Byte export (consumer binding/package) |
+| Tier | Website metadata and metrics | Access and redistribution |
 |---|---|---|
-| **public** | everything, named | **yes, for everyone** (from the origin) |
-| **private** | everything, named | **token required** (private Dataverse) |
-| **anonymized** | **unnamed** metadata + **normalized Y** (metrics on anonymized data) | **token required** |
+| `public` | Full metadata and metrics | Open origin, open license and documented release governance |
+| `public_origin` | Full metadata and metrics | Publicly listed provider route. Provider terms govern access and reuse. Listing grants no redistribution rights for the assembled copy. |
+| `private` | Named metadata, when displayed | Reserved for records without a public access path. A configured private service requires authorization. |
+| `anonymized` | Masked metadata and metrics, with normalized numeric targets | Any configured protected download requires authorization. |
 
-- Datasets whose **source cannot be automated** go into a **private Dataverse**, retrievable with a
-  token (no open publication from us).
+- A provider may require a token, an access request or a guestbook response. The catalog displays
+  those requirements independently of the redistribution tier.
 - Anonymized views replace variable names with stable slots and standardize numeric
   targets. They withhold values of response-linked metadata and provenance fields.
   Public cards omit origin links, publications and class labels. Structural keys
@@ -88,7 +86,7 @@ We **catalog everything**. What varies is what we **show** and what we **export*
 
 ```text
   origin sources (DOI / URL / private Dataverse)
-                    |  (tested regularly; if an origin goes down -> switch to private Dataverse)
+                    |  (probe supported open origins and report availability)
                     v
   +-------------------------------------------------------------+
   |  add / qualification PIPELINE (re-runnable script)           |

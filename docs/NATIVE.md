@@ -70,9 +70,9 @@ Datasets code to regenerate the IO inputs from author files.
 
 ## Check the operation first
 
-Datasets 0.9.0 includes 332 registered public datasets and 442
-local-only datasets. The public catalog lists the former. Use `info ID` for
-either tier. The following counts describe the public subset.
+The catalog lists 333 `public` datasets and 442 `public_origin` datasets, each with a provider
+access path. Use `info ID` to inspect the available operations and accepted inputs. The following
+native operation counts describe the `public` subset measured for Datasets 0.9.0.
 
 | Operation | Declared coverage | What to check |
 | --- | ---: | --- |
@@ -167,15 +167,16 @@ with the source descriptor, listed in the [review register](../prototype/DATASET
 Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
 and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
 Access to standardized copies is independent of the ability to recreate them from the originals.
-The [curated input register](maintenance/curated-inputs-required.csv) lists the 5 public and 132 local-only
+The [curated input register](maintenance/curated-inputs-required.csv) lists the 5 open-tier and 132 public-origin
 datasets that still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
 
-## Prepare authorized originals from the private edition
+## Prepare authorized originals for public-origin datasets
 
-Each of the 442 non-public structured cards has a local input plan. With no
-path, the native client reports the access page when available. It makes no
-download request. An access page does not guarantee a particular file layout.
+Each of the 442 `public_origin` datasets has a local input plan. Without
+a local path, the native client reports the provider access page and leaves
+acquisition to the caller. Check the provider's terms and compare the files
+you obtain with the input plan.
 
 | Input in `info` | Datasets | Files to supply |
 | --- | ---: | --- |

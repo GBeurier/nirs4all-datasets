@@ -21,7 +21,7 @@ def raw_files(name: str, *, root: str | Path, path: str | Path | None, cache_dir
         slug = resolve_study(name, root)
         if available(slug):
             descriptor = _read_descriptor(Path(root), slug)
-            if descriptor.tier is Tier.PUBLIC:
+            if descriptor.tier in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN}:
                 return originals(descriptor, cache_dir=cache_dir, guestbook_response=guestbook_response, max_total_bytes=max_total_bytes,
                                  local_path=Path(path).resolve(strict=True) if path is not None else None, reference=Path(reference) if reference else None)
     if path is not None:

@@ -448,7 +448,7 @@ def _card_qualification(
                             return {**reviewed, "edition": review}, Tier(tier)
                     elif "qualification" not in row and _is_current_card(card, row.get("processing_hash"), row.get("metadata_hash")):
                         status = "current"
-    return {"status": status, **hashes}, Tier.ANONYMIZED if tier == Tier.ANONYMIZED else None
+    return {"status": status, **hashes}, Tier(tier) if tier in (Tier.PUBLIC_ORIGIN, Tier.ANONYMIZED) else None
 
 
 def get_card(root: str | Path, dataset_id: str) -> dict[str, Any] | None:

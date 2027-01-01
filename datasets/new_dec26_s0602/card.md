@@ -68,7 +68,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-LocalOnly
-- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
+- **Tier:** public_origin — Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.
 - **Redistribution rights:** No redistribution grant for the assembled material.
 - **DOI:** *Not specified.*
 
@@ -76,4 +76,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.0.0 | **schema/protocol:** 2.0
 - **Content hash:** `*Not specified.*`
-- **Processing hash:** `3e6c73db5185877bab39ec384fb2949488bcc5b666561e8618806883c81bb457` | **metadata hash:** `a829605e1881ac970b4da1942fb540b04d8d80545f6b1b345185dbfc5d0a9efe`
+- **Processing hash:** `3e6c73db5185877bab39ec384fb2949488bcc5b666561e8618806883c81bb457` | **metadata hash:** `9569e1995d997c18c51ce26a36f855d3e3f9550220b87b4aa24d191c25d48f4a`

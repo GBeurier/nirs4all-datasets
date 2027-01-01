@@ -50,9 +50,11 @@ can consume native assessments with `n4a-datasets qualify --native`.
   targets are flagged; everything else is kept as metadata, with full per-variable dataviz either way.
 - **Splits — documented, never auto-applied.** Native train/test/fold partitions are recorded so you can
   reproduce a paper's split, but `get()` never silently applies one.
-- **Tiers** govern display and redistribution. The public and private tiers show full metadata.
-  The anonymized tier masks variable names and normalizes targets. An origin can allow individual
-  downloads even when redistribution is restricted. Git and the site contain metadata only.
+- **Tiers** govern display and redistribution. The `public` tier meets open publication
+  requirements. The `public_origin` tier identifies publicly listed datasets governed by provider
+  terms and grants no redistribution rights for an assembled copy. The `private` tier is reserved
+  for records without a public access path. The `anonymized` tier masks variable names and
+  normalizes targets. Git and the site contain metadata only.
 - **Versions — two axes.** A **content** version (bumps when the dataset bytes change) and a
   **metric-protocol** version (lets the cards be re-qualified under a new protocol without rebuilding the
   data).
@@ -144,11 +146,11 @@ ds.to_nirs4all()                         # a SpectroDataset, to change it before
 ds.to_nirs4all(apply_split=True)         # the same, with the native train and test parts applied
 ```
 
-The published catalog includes 774 structured cards and 244 source records, including 18 archive notices.
-The [native API](docs/NATIVE.md) accepts an authorized local representation for all 774 structured cards.
-Of 332 public datasets, 329 have an original-file request and 327 have an original-to-table recipe.
-The 442 local-only datasets include 310 original-file recipes and 132 that need the exact curated edition.
-Use `n4ds info ID` to see which inputs are accepted before requesting access.
+The structured catalog contains 333 `public` and 442 `public_origin` datasets. Every dataset is
+publicly listed with its own access path. The catalog also includes 244 source records, including
+18 archive notices. Some providers require a token, an access request or a guestbook response. The [native API](docs/NATIVE.md) also accepts authorized local files.
+For the 442 `public_origin` entries, 310 have a local original-file recipe and 132 need the exact
+curated edition for native preparation. Use `n4ds info ID` to see the accepted inputs.
 The [December review](docs/maintenance/december-2026.md) explains the revised observation keys,
 the FTIR and Manitoba profiles, and the scope of published performance values.
 For the malaria database, provide your own guestbook responses or the files you obtained from Harvard.

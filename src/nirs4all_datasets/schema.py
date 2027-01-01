@@ -127,10 +127,11 @@ class Modality(StrEnum):
 
 # --- this package's own domain --------------------------------------------------------------------
 class Tier(StrEnum):
-    """Visibility / access tier (replaces the prior visibility + confidentiality split)."""
+    """Catalog visibility and rights. Provider access is specified by individual routes."""
 
-    PUBLIC = "public"  # everything shown + exportable by all (from the origin)
-    PRIVATE = "private"  # everything shown; export requires a token (Dataverse)
+    PUBLIC = "public"  # open redistribution subject to publication checks
+    PUBLIC_ORIGIN = "public_origin"  # public listing, provider terms govern access and reuse
+    PRIVATE = "private"  # no public download
     ANONYMIZED = "anonymized"  # metadata names masked + Y normalized; export requires a token
 
 
@@ -804,12 +805,14 @@ class DatasetDescriptor(BaseModel):
         return [v for v in self.variables if v.role is VariableRole.METADATA]
 
     def publication_blockers(self) -> list[str]:
-        """Reasons this dataset must not be published *openly* (empty == publishable).
+        """Reasons this dataset cannot be published under its declared tier.
 
-        Only the ``public`` tier is gated: it requires an open license, open origin sources (no
+        The ``public_origin`` tier grants no permission to host a copy. The ``public`` tier is gated: it requires an open license, open origin sources (no
         re-hosting non-open data as open), and the responsible-release governance fields. ``private``
         and ``anonymized`` are valid catalog entries — they are token-gated, never published openly.
         """
+        if self.tier is Tier.PUBLIC_ORIGIN:
+            return ["public_origin permits catalog listing only. Redistribution requires explicit clearance."]
         if self.tier is not Tier.PUBLIC:
             return []
         blockers: list[str] = []

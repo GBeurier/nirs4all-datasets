@@ -95,9 +95,19 @@ def test_text_summary_fields_are_accepted(tmp_path: Path, v2_leaf: Any) -> None:
 
 def test_tier_public_only_when_open_and_cleared(tmp_path: Path, v2_leaf: Any) -> None:
     pub = v2_leaf(tmp_path / "pub", public=True, sample_of={"o1": "s1", "o2": "s2"})
-    priv = v2_leaf(tmp_path / "priv", public=False, sample_of={"o1": "s1", "o2": "s2"})
+    provider = v2_leaf(tmp_path / "priv", public=False, sample_of={"o1": "s1", "o2": "s2"})
     assert build_descriptor_from_card(pub)[0].tier is Tier.PUBLIC
-    assert build_descriptor_from_card(priv)[0].tier is Tier.PRIVATE
+    assert build_descriptor_from_card(provider)[0].tier is Tier.PUBLIC_ORIGIN
+
+
+def test_local_card_without_provider_stays_private(tmp_path: Path, v2_leaf: Any) -> None:
+    leaf = v2_leaf(tmp_path / "local")
+    path = leaf / "dataset_card.json"
+    card = json.loads(path.read_text())
+    card.pop("source_summary")
+    card.pop("detected_sources")
+    path.write_text(json.dumps(card))
+    assert build_descriptor_from_card(leaf)[0].tier is Tier.PRIVATE
 
 
 def test_restricted_creative_commons_is_not_open(tmp_path: Path, v2_leaf: Any) -> None:
@@ -106,7 +116,7 @@ def test_restricted_creative_commons_is_not_open(tmp_path: Path, v2_leaf: Any) -
     card = json.loads(path.read_text())
     card["license_summary"] = {"public_release_allowed": True, "license_name": "CC-BY-NC-4.0"}
     path.write_text(json.dumps(card))
-    assert build_descriptor_from_card(leaf)[0].tier is Tier.PRIVATE
+    assert build_descriptor_from_card(leaf)[0].tier is Tier.PUBLIC_ORIGIN
 
 
 def test_sample_id_availability(tmp_path: Path, v2_leaf: Any) -> None:

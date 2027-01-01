@@ -255,13 +255,19 @@ def anonymize_card(card: dict[str, Any], *, descriptor: DatasetDescriptor | None
 
 
 def public_card(card: dict[str, Any], tier: Any, *, descriptor: DatasetDescriptor | None = None) -> dict[str, Any]:
-    """The public-safe card for a ``tier``: :func:`anonymize_card` for ``ANONYMIZED``, else unchanged.
+    """The public-safe card for a ``tier``: :func:`anonymize_card` for ``ANONYMIZED``, current tier for historical provider cards.
 
     The single chokepoint every reader of ``card.json`` (the CLI ``card``, the catalog, the site) goes
     through, so an anonymized card can never be served raw.
     """
     from nirs4all_datasets.schema import Tier
 
+    if tier is Tier.PUBLIC_ORIGIN:
+        # Keep the qualified artifact and its integrity hashes intact.
+        card = dict(card)
+        for key in ("identity", "governance"):
+            if (card.get(key) or {}).get("tier") == Tier.PRIVATE:
+                card[key] = {**card[key], "tier": tier.value}
     return anonymize_card(card, descriptor=descriptor) if tier is Tier.ANONYMIZED else card
 
 

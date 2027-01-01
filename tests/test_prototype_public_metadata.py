@@ -10,23 +10,23 @@ from prototype import public_metadata as metadata
 
 
 @pytest.mark.parametrize(
-    ("tier", "access", "review_license", "study_license", "descriptor_license", "allowed"),
+    ("tier", "restricted", "review_license", "study_license", "descriptor_license", "allowed"),
     [
-        ("public", "direct", "CC-BY-4.0", None, "CC-BY-4.0", True),
-        (None, "external", "CC-BY-4.0", "CC-BY-4.0", None, True),
-        (None, "external", "CC-BY-4.0", None, None, False),
-        (None, "external", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-4.0", False),
-        (None, "external", "CC-BY-3.0", "CC-BY-4.0", None, False),
-        ("private", "external", "CC-BY-4.0", "CC-BY-4.0", None, False),
-        ("public", "private", "CC-BY-4.0", "CC-BY-4.0", None, False),
+        ("public", False, "CC-BY-4.0", None, "CC-BY-4.0", True),
+        (None, False, "CC-BY-4.0", "CC-BY-4.0", None, True),
+        (None, False, "CC-BY-4.0", None, None, False),
+        (None, False, "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-4.0", False),
+        (None, False, "CC-BY-3.0", "CC-BY-4.0", None, False),
+        ("public_origin", False, "CC-BY-4.0", "CC-BY-4.0", None, False),
+        ("public", True, "CC-BY-4.0", "CC-BY-4.0", None, False),
     ],
 )
-def test_image_credit_requires_reviewed_and_declared_rights(tier, access, review_license, study_license, descriptor_license, allowed):
+def test_image_credit_requires_reviewed_and_declared_rights(tier, restricted, review_license, study_license, descriptor_license, allowed):
     study = {"title": "Original study", "url": "https://example.org/study", "source_license": study_license}
-    result = metadata.image_credit(tier, access, review_license, study, {"governance": {"license": descriptor_license}})
+    result = metadata.image_credit(tier, restricted, review_license, study, {"governance": {"license": descriptor_license}})
     assert result == ({"title": study["title"], "url": study["url"]} if allowed else None)
     if allowed:
-        assert metadata.image_credit(tier, access, review_license, {**study, "url": ""}, {"governance": {"license": descriptor_license}}) is None
+        assert metadata.image_credit(tier, restricted, review_license, {**study, "url": ""}, {"governance": {"license": descriptor_license}}) is None
 
 
 @pytest.mark.parametrize("kind", ["blocks", "images", "modes"])
@@ -67,18 +67,18 @@ def test_preview_is_renamed_and_copied_only_when_digest_matches(tmp_path, monkey
         metadata.copy_images("S123", display, out)
 
 
-def test_private_pca_only_retains_reviewed_multi_observation_cells():
+def test_public_origin_pca_only_retains_reviewed_multi_observation_cells():
     scores = {
         "explained_variance_ratio": [0.8, 0.1],
         "points": [{"x": 1, "y": 2, "count": 1}, {"x": 2, "y": 3, "count": 3}],
         "projected": 4,
         "grid": 32,
     }
-    external = metadata.public_statistics({"score_plot": scores}, "private", "external")["score_plot"]
+    external = metadata.public_statistics({"score_plot": scores}, "public_origin", False)["score_plot"]
     assert external["points"] == [{"x": 2, "y": 3, "count": 3}]
     native = {"explained_variance_ratio": [0.8, 0.1], "points": [{"x": 1, "y": 2}]}
-    assert metadata.public_statistics({"score_plot": native}, "private", "external") == {"score_plot": {"explained_variance_ratio": [0.8, 0.1]}}
-    assert metadata.public_statistics({"score_plot": scores}, "public", "direct")["score_plot"] == scores
+    assert metadata.public_statistics({"score_plot": native}, "public_origin", False) == {"score_plot": {"explained_variance_ratio": [0.8, 0.1]}}
+    assert metadata.public_statistics({"score_plot": scores}, "public", False)["score_plot"] == scores
 
 
 def test_restricted_card_preserves_sources_and_aggregate_counts():
@@ -92,8 +92,8 @@ def test_restricted_card_preserves_sources_and_aggregate_counts():
         "variables": [{"name": "group", "stats": {"n_classes": 2, "top_classes": [{"name": "one"}]}}],
     }
     descriptor = {"ids": {"sample_id": "leaf"}, "variables": [{"name": "group", "classes": ["one", "two"]}]}
-    metadata.project_card(card, "private", "private")
-    metadata.project_descriptor(descriptor, "private")
+    metadata.project_card(card, "public_origin", True)
+    metadata.project_descriptor(descriptor, True)
     assert card["alignment"] == {"n_observations_total": 3}
     assert "curation" not in card
     assert card["variables"] == [{"name": "group", "stats": {"n_classes": 2}}]
@@ -101,3 +101,20 @@ def test_restricted_card_preserves_sources_and_aggregate_counts():
         "source_id": "X", "spectral": {"curve": {"axis": [800], "median": [0.1]}, "score_plot": {"explained_variance_ratio": [0.9]}},
     }]
     assert descriptor == {"variables": [{"name": "group"}]}
+
+
+def test_restricted_preview_follows_source_review_independently_of_access_gate():
+    assert metadata.restricted_preview("public_origin", "Provider", None, "documented_only")
+    assert metadata.restricted_preview("public_origin", "Provider", "restricted", "manual_only")
+    assert metadata.restricted_preview("public_origin", "Token", None, "token_required")
+    assert not metadata.restricted_preview("public", "Guestbook", None, "manual_only")
+    assert not metadata.restricted_preview(None, "Request", None, None)
+
+
+def test_display_binds_historical_card_before_projection():
+    original = {"identity": {"tier": "private"}, "sources": [], "variables": []}
+    projected = {**original, "identity": {"tier": "public_origin"}}
+    display = {"card": metadata.digest(original)}
+    assert metadata.apply_display("example", projected, display, {}, original_card=original) == []
+    with pytest.raises(ValueError, match="Refresh display summaries"):
+        metadata.apply_display("example", projected, display, {}, original_card={**original, "variables": [{}]})

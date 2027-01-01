@@ -22,7 +22,7 @@ pub struct FetchOptions {
     /// Cache root (defaults to the OS cache dir).
     #[serde(default)]
     pub cache_dir: Option<String>,
-    /// Dataverse token for private / anonymized datasets.
+    /// Dataverse token for a protected hosted copy.
     #[serde(default)]
     pub token: Option<String>,
     /// Override the dataset's Dataverse instance.
@@ -132,7 +132,13 @@ pub fn fetch(
                         "no hosted canonical files are available. Provide a verified cache or use get or originals for supported original-source routes".into(),
                     ));
                 }
-                if resolved.tier().needs_token() && opts.token.is_none() {
+                // The original provider may expose files openly even when
+                // hosting the assembled copy requires authorization.
+                let protected = match resolved.tier() {
+                    crate::model::Tier::PublicOrigin => resolved.doi.is_some(),
+                    tier => tier.needs_token(),
+                };
+                if protected && opts.token.is_none() {
                     return Err(Error::TokenRequired(format!(
                         "{:?} is tier {:?}: a Dataverse token is required to fetch it (pass a token, set NIRS4ALL_DATAVERSE_TOKEN, or configure ~/.config/nirs4all-datasets/config.toml).",
                         resolved.id, resolved.tier
@@ -403,27 +409,29 @@ mod tests {
             locator: "10.5281/zenodo.42".into(),
             access: "open".into(),
         }];
-        let resolved = resolved_with(vec![f], None, "public", origins);
-        let body2 = body.clone();
-        let http = MockHttp::new(move |call| {
-            if call.url == "https://zenodo.org/api/records/42" {
-                MockResponse::ok(br#"{"files":[{"key":"X.parquet","links":{"self":"https://zenodo.org/dl/X.parquet"}}]}"#.to_vec())
-            } else {
-                assert_eq!(call.url, "https://zenodo.org/dl/X.parquet");
-                MockResponse::ok(body2.clone())
-            }
-        });
-        let dir = tempfile::tempdir().unwrap();
-        let opts = FetchOptions {
-            cache_dir: Some(dir.path().to_string_lossy().into()),
-            ..Default::default()
-        };
-        let res = fetch(&resolved, &opts, &http).unwrap();
-        assert_eq!(res.files[0].status, "downloaded");
-        assert_eq!(
-            std::fs::read(dir.path().join("demo/canonical/sources/X.parquet")).unwrap(),
-            body
-        );
+        for tier in ["public", "public_origin"] {
+            let resolved = resolved_with(vec![f.clone()], None, tier, origins.clone());
+            let body2 = body.clone();
+            let http = MockHttp::new(move |call| {
+                if call.url == "https://zenodo.org/api/records/42" {
+                    MockResponse::ok(br#"{"files":[{"key":"X.parquet","links":{"self":"https://zenodo.org/dl/X.parquet"}}]}"#.to_vec())
+                } else {
+                    assert_eq!(call.url, "https://zenodo.org/dl/X.parquet");
+                    MockResponse::ok(body2.clone())
+                }
+            });
+            let dir = tempfile::tempdir().unwrap();
+            let opts = FetchOptions {
+                cache_dir: Some(dir.path().to_string_lossy().into()),
+                ..Default::default()
+            };
+            let res = fetch(&resolved, &opts, &http).unwrap();
+            assert_eq!(res.files[0].status, "downloaded");
+            assert_eq!(
+                std::fs::read(dir.path().join("demo/canonical/sources/X.parquet")).unwrap(),
+                body
+            );
+        }
     }
 
     #[test]

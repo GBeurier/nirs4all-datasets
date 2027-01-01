@@ -5,7 +5,7 @@ use crate::browser::{
 };
 
 #[test]
-fn local_inventory_matches_the_private_edition_and_stays_out_of_public_downloads() {
+fn local_inventory_matches_the_provider_edition_and_stays_out_of_public_downloads() {
     let index: Value =
         serde_json::from_str(include_str!("../../../../catalog/index.json")).unwrap();
     let public = browser_catalog();
@@ -29,7 +29,7 @@ fn local_inventory_matches_the_private_edition_and_stays_out_of_public_downloads
         assert!(!ids.contains(id.as_str()));
         assert!(original_request(id).is_err());
         let item = &index["datasets"][id];
-        assert_eq!(item["tier"], "private", "{id}");
+        assert_eq!(item["tier"], "public_origin", "{id}");
         let descriptor = &item["descriptor"];
         assert_eq!(descriptor["versions"]["content"], recipe["version"]);
         assert_eq!(descriptor["splits"], json!([]));

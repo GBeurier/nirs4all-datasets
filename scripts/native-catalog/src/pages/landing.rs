@@ -261,7 +261,7 @@ impl Landing {
             (self.recipes, "direct imports"),
             (
                 self.tiers.get("public").copied().unwrap_or_default(),
-                "public datasets",
+                "open redistribution",
             ),
             (self.reported_values, "literature results"),
         ];
@@ -304,9 +304,19 @@ impl Landing {
         );
         chart(
             &mut charts,
-            "Redistribution tier",
-            "Package rights classification. Provider access follows the origin’s terms.",
-            ordered(self.tiers, None),
+            "Assembled copy rights",
+            "Public records can require an access step. Provider terms give no redistribution grant for an assembled copy.",
+            ordered(self.tiers, None)
+                .into_iter()
+                .map(|(key, value)| {
+                    let label = match key.as_str() {
+                        "public" => "Public · Open license",
+                        "public_origin" => "Public · Provider terms",
+                        "private" => "Private",
+                        _ => "Unspecified",
+                    };
+                    (label.to_owned(), value)
+                }).collect(),
             true,
             false,
         );

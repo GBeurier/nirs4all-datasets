@@ -109,7 +109,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
+- **Tier:** public_origin — Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.
 - **Redistribution rights:** EcoSIS license is missing or unclear; private/internal conversion only by v0.5 policy.
 - **DOI:** *Not specified.*
 
@@ -117,4 +117,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `7f5e1c06cfd26712afa93f0fb64b1f777ecfafcf4c9c80a4299805508e66673e`
-- **Processing hash:** `8fe68175f0073afa9701b38537c54213d5bac8accda64c9412732084740d5e57` | **metadata hash:** `e06bf53357c6aa41bc0349cd4c51e9c32519dd71250934314db7f6ed237dfe95`
+- **Processing hash:** `8fe68175f0073afa9701b38537c54213d5bac8accda64c9412732084740d5e57` | **metadata hash:** `99adc44240e072d49b414c3af81bbd61c8a5f46d90608a5bf048025be5a7a37d`

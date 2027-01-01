@@ -53,6 +53,11 @@ def test_retrieval_audit_detects_nirs_db_script_without_executing_it(tmp_path):
     assert row["proposed_route_type"] == "raw_retrieve"
 
 
+def test_script_alone_does_not_establish_manual_or_token_access(tmp_path):
+    _write_descriptor(tmp_path, _descriptor(tier="public_origin", origin_sources=[{"kind": "script", "mode": "raw", "locator": "source_to_standard.py", "access": "manual"}]))
+    assert build_retrieval_audit(tmp_path)["datasets"][0]["proposed_route_type"] == "documented_only"
+
+
 def test_retrieval_audit_marks_private_without_open_source_as_token_required(tmp_path):
     _write_descriptor(tmp_path, _descriptor(id="private_demo", tier="private", origin_sources=[]))
 

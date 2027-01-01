@@ -246,6 +246,7 @@ def test_json_schema_export() -> None:
     assert js["title"] == "DatasetDescriptor" and "properties" in js
     # The published schema must accept the variable fields and roles used by the catalog.
     published = json.loads((Path(__file__).resolve().parents[1] / "catalog/schema/dataset_v1.json").read_text(encoding="utf-8"))
+    assert published["$defs"]["Tier"]["enum"] == js["$defs"]["Tier"]["enum"]
     assert published["$defs"]["Variable"]["properties"] == js["$defs"]["Variable"]["properties"]
 
 

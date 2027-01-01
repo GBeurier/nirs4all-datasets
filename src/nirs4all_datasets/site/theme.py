@@ -67,6 +67,7 @@ CSS = """
 
   /* tier accents (authored) */
   --tier-public:     #10b981;
+  --tier-origin:     #0284c7;
   --tier-private:    #d97706;
   --tier-anonymized: #4f46e5;
 }
@@ -337,6 +338,7 @@ svg .barm:hover, svg .seg:hover, svg .pt:hover { opacity: .86; filter: drop-shad
 }
 .badge .b-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .badge.tier-public { color: #047857; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.3); }
+.badge.tier-public_origin { color: #075985; background: rgba(2,132,199,.1); border-color: rgba(2,132,199,.3); }
 .badge.tier-private { color: #b45309; background: rgba(217,119,6,.12); border-color: rgba(217,119,6,.3); }
 .badge.tier-anonymized { color: #4338ca; background: rgba(79,70,229,.12); border-color: rgba(79,70,229,.3); }
 .badge.neutral { color: var(--text-2); background: var(--bg-alt); border-color: var(--border); }

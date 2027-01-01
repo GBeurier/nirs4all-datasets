@@ -40,11 +40,11 @@ score. Q/SPE measures residual variation outside the retained subspace; Hotellin
 H describe distance within PCA space. The p95/median ratios describe the upper tail relative to the
 center, not a validated rejection threshold.
 
-Source availability and the catalog's redistribution tier are independent. A `private` entry can
-have an open original-source route. The catalog labels that tier “Restricted redistribution” and
-shows retrieval separately. A missing dataset-specific converter does not imply a token is needed
-to retrieve raw resources. Manual-origin procedures are retained as manual routes. A Dataverse token
-only enables a hosted canonical download when a DOI has actually been configured.
+Source availability and the catalog's redistribution tier are independent. A `public_origin` entry
+links to the provider, whose terms govern access and reuse. Some resources are available as originals
+even where the catalog lacks a dataset-specific converter. Manual procedures stay documented as
+provider routes. A Dataverse token enables a protected hosted canonical download only when a DOI
+is configured.
 
 ## Interpretation, measured values and possible causes
 

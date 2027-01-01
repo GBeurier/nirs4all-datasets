@@ -93,7 +93,7 @@ def _propose_route(descriptor: DatasetDescriptor, script: Path | None) -> tuple[
     if any(origin.access is SourceAccess.TOKEN for origin in descriptor.origin_sources) or descriptor.tier.value in {"private", "anonymized"}:
         blockers.append("requires token-gated hosted fallback or source credential")
         return "token_required", blockers
-    if any(origin.access is SourceAccess.MANUAL for origin in descriptor.origin_sources):
+    if any(origin.access is SourceAccess.MANUAL and origin.kind is not SourceKind.SCRIPT for origin in descriptor.origin_sources):
         blockers.append("manual or click-through access must be represented explicitly")
         return "manual", blockers
     if script is not None:

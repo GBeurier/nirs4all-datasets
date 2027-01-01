@@ -87,3 +87,21 @@ The API keeps the card content when the status is `stale` or `unverified`.
 `stale` indicates a failed freshness or edition check. `unverified` indicates
 that the descriptor or an applicable bundled catalog row is unavailable.
 Only a verified `reviewed_historical` card includes an `edition` binding.
+
+
+## Provider terms review on 1 January 2027
+
+Relative to `5ff3d59a`, 442 descriptors change only the tier from `private`
+to `public_origin`. This public listing retains the provider's conditions.
+The access route remains independent of rights to an assembled copy.
+No content, identity, sample count, license or processing hash changed.
+
+The display refresh updated the two tier fields on each JSON card and the
+usage text in Markdown and Croissant. For 301 current qualifications it
+also updated the display metadata hash. For 141 previously reviewed
+historical qualifications it retained the original qualification hashes,
+manifest and approved count. Each of those reviews was verified against
+its prior descriptor and card before rebinding the descriptor digest,
+current metadata hash and display card digest. The display summaries
+were rebound only after comparing every other card field with the
+previous Git revision. No scientific result was recomputed.

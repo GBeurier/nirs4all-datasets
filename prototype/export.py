@@ -28,9 +28,9 @@ from nirs4all_datasets.site.pages import _dataviz, _index_kpis
 from nirs4all_datasets.studies import catalog_entries
 
 if __package__:
-    from .public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics
+    from .public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics, restricted_preview
 else:
-    from public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics
+    from public_metadata import META, apply_display, copy_images, image_credit, project_card, project_descriptor, public_statistics, restricted_preview
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "prototype/out/data"
@@ -56,7 +56,10 @@ def access_info(entry: dict, index: dict, study_record: dict, rights: dict) -> d
     study = entry.get("access")
     plan = index.get("retrieval", {})
     routes = plan.get("routes", [])
-    recipe = next((r for r in routes if r["id"] == "public_origin_recipe" and r["method"] == "delegate"), None)
+    recipe = next(
+        (r for r in routes if r["id"] == "public_origin_recipe" and (r["method"] == "delegate" or (r["method"] == "raw_retrieve" and (r.get("canonicalization") or {}).get("engine") == "rust_recipe"))),
+        None,
+    )
     descriptor_tier = (index.get("descriptor") or {}).get("tier")
     local_recipe = descriptor_tier == "public" and public_pull.available(entry["id"])
     # The raw API resolves study-only originals from the bundled study registry.
@@ -75,16 +78,18 @@ def access_info(entry: dict, index: dict, study_record: dict, rights: dict) -> d
     if study in ("Duplicate", "Embargo", "Withdrawn"):
         mode, action = "archive", study
     elif plan.get("status") == "token_required":
-        mode, action = "private", "Token"
-    elif rights.get("category") == "restricted":
-        mode, action = "private", "Provider"
+        mode, action = "gated", "Token"
+    elif rights.get("category") == "restricted" or descriptor_tier == "private":
+        mode, action = "gated", "Provider"
     elif study == "Request access":
-        action = "Request"
+        mode, action = "gated", "Request"
     elif recipe:
         if local_recipe and plan.get("status") == "raw_reproducible" and plan.get("public_retrievable") and recipe["access"] == "open" and recipe.get("automated_download_allowed"):
             mode, action = "direct", "Recipe"
+        elif plan.get("status") == "manual_only":
+            mode, action = "gated", "Guestbook"
         else:
-            action = "Guestbook" if plan.get("status") == "manual_only" else "Provider"
+            action = "Provider"
     elif not local_recipe and has_open_originals:
         action = "Files"
     else:
@@ -92,7 +97,8 @@ def access_info(entry: dict, index: dict, study_record: dict, rights: dict) -> d
     return {
         "access": action,
         "accessMode": mode,
-        "localRecipe": local_recipe and mode in ("direct", "external"),
+        "retrievalStatus": plan.get("status"),
+        "localRecipe": local_recipe and (mode in ("direct", "external") or action == "Guestbook"),
         "recipeVersion": (recipe["canonicalization"] or {}).get("recipe_version") if recipe else None,
     }
 
@@ -427,7 +433,8 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
         desc = index.get(slug, {})
         if entry.get("is_stale"):
             raise ValueError(f"{slug} has a stale descriptor, manifest or card")
-        card = public_card(read(ROOT / "datasets" / slug / "card.json"), Tier(entry["tier"])) if entry.get("has_card") else {}
+        original_card = read(ROOT / "datasets" / slug / "card.json") if entry.get("has_card") else {}
+        card = public_card(original_card, Tier(entry["tier"])) if original_card else {}
         descriptor = desc.get("descriptor") or {}
         if descriptor and not card and descriptor.get("reproducibility", {}).get("qualification_status") != "not_run":
             raise ValueError(f"{slug} has no qualification card or documented reason")
@@ -442,7 +449,7 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
         block = card.get("sources") or []
         access = access_info(entry, desc, study, terms.get(review_key, {}))
         tier = entry["tier"] if desc else None
-        access_mode = access["accessMode"]
+        restricted = restricted_preview(tier, access["access"], terms.get(review_key, {}).get("category"), access["retrievalStatus"])
         declared_channels = entry.get("n_features_total")
         if block and all(src.get("n_variables") is not None for src in block):
             # Report the analyzed grid in both the landing charts and the catalog.
@@ -455,18 +462,18 @@ def export(source: Path | None, scene_root: Path | None, scenes: dict[str, str],
             review_data = {"blocks": [], "references": [], "registry": {}}
             display = displays.get(slug, {})
             mode_summary = display.get("modes")
-            block = apply_display(slug, card, display, study)
+            block = apply_display(slug, card, display, study, original_card=original_card)
             selected = bool(block and not card)
-            project_card(card, tier, access_mode)
-            project_descriptor(descriptor, access_mode)
+            project_card(card, tier, restricted)
+            project_descriptor(descriptor, restricted)
             if selected:
                 block = [
-                    {**s, "spectral": public_statistics(s["spectral"], tier, access_mode)}
+                    {**s, "spectral": public_statistics(s["spectral"], tier, restricted)}
                     for s in block
                 ]
             images = {}
             if "images" in display:
-                credit = image_credit(tier, access_mode, record["originLicense"], study, descriptor)
+                credit = image_credit(tier, restricted, record["originLicense"], study, descriptor)
                 if not credit or display["images"].keys() - {s["source_id"] for s in block}:
                     raise ValueError(f"{slug} has an unauthorized or unbound preview")
                 images = copy_images(slug, display, OUT)

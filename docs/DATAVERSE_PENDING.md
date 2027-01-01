@@ -8,14 +8,7 @@ use the [private client](PROJECT_CLIENT.md) with its server URL and project toke
 A protected Dataverse copy requires its own DOI, version, file IDs and Dataverse credential.
 Verify redistribution rights before any publication.
 
-## Pending (7)
+## Pending (0)
 
 | dataset_id | tier | current origins | blockers |
 |------------|------|-----------------|----------|
-| `cgl_nir_grain_eigenvector` | private | url:manual, url:manual, script:manual | requires token-gated hosted fallback or source credential |
-| `corn_eigenvector_nir` | private | url:manual, url:manual, url:manual, url:manual, script:manual | requires token-gated hosted fallback or source credential |
-| `diesel_fuels_nir_eigenvector` | private | url:manual, url:manual, script:manual | requires token-gated hosted fallback or source credential |
-| `github_grapevine_chloride_nir` | private | url:manual | requires token-gated hosted fallback or source credential |
-| `grapevine_leaftraits_multisensor_nir` | private | script:manual | requires token-gated hosted fallback or source credential |
-| `pharmaceutical_tablets_nir_shootout_eigenvector` | private | url:manual, url:manual, script:manual | requires token-gated hosted fallback or source credential |
-| `ucph_tablet_nir` | private | url:manual, url:manual, script:manual | requires token-gated hosted fallback or source credential |

@@ -35,13 +35,18 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def public_statistics(spectral, tier, access):
+def restricted_preview(tier, action, review, status):
+    """Keep redaction independent of provider forms and access requests."""
+    return tier == "private" or action == "Token" or review == "restricted" or (tier == "public_origin" and status == "documented_only")
+
+
+def public_statistics(spectral, tier, restricted):
     """Keep summary statistics and apply the source policy to existing PCA scores."""
     result = dict(spectral)
     scores = result.get("score_plot")
-    if scores and (tier == "private" or access == "private"):
+    if scores and (tier in ("public_origin", "private") or restricted):
         aggregate = select(scores, ("explained_variance_ratio",))
-        if access != "private" and scores.get("grid") == 32 and isinstance(scores.get("projected"), int):
+        if not restricted and scores.get("grid") == 32 and isinstance(scores.get("projected"), int):
             cells = [
                 select(cell, ("x", "y", "count"))
                 for cell in scores.get("points", [])
@@ -50,7 +55,7 @@ def public_statistics(spectral, tier, access):
             if cells:
                 aggregate.update(grid=scores["grid"], projected=scores["projected"], points=cells)
         result["score_plot"] = aggregate
-    if access == "private":
+    if restricted:
         # The profile's numeric sections are aggregate metrics. Diagnostics can carry evidence references.
         profile = result.get("profile")
         if profile:
@@ -60,12 +65,12 @@ def public_statistics(spectral, tier, access):
     return result
 
 
-def project_card(card, tier, access):
+def project_card(card, tier, restricted):
     """Remove restricted observation metadata before any public metrics are counted."""
     for source in card.get("sources", []):
         if source.get("spectral"):
-            source["spectral"] = public_statistics(source["spectral"], tier, access)
-    if access != "private":
+            source["spectral"] = public_statistics(source["spectral"], tier, restricted)
+    if not restricted:
         return
     for key in ("curation", "variable_join_key", "assets", "warnings"):
         card.pop(key, None)
@@ -83,18 +88,18 @@ def project_card(card, tier, access):
             variable["stats"].pop("top_classes", None)
 
 
-def project_descriptor(descriptor, access):
+def project_descriptor(descriptor, restricted):
     """Keep declared sources and variable definitions without restricted class values and IDs."""
-    if access == "private" and descriptor:
+    if restricted and descriptor:
         descriptor.pop("ids", None)
         for variable in descriptor.get("variables", []):
             variable.pop("classes", None)
 
 
-def image_credit(tier, access, origin_license, study, descriptor):
+def image_credit(tier, restricted, origin_license, study, descriptor):
     """Require independent CC BY evidence and an attributable study."""
     declared = study.get("source_license") or ((descriptor or {}).get("governance") or {}).get("license")
-    if tier == "private" or access == "private" or origin_license != OPEN_LICENSE or declared != OPEN_LICENSE:
+    if tier in ("public_origin", "private") or restricted or origin_license != OPEN_LICENSE or declared != OPEN_LICENSE:
         return None
     title, url = study.get("title"), study.get("url")
     if title and url and (parsed := urlsplit(url)).scheme in ("https", "http") and parsed.hostname:
@@ -163,7 +168,8 @@ def refresh():
     for row in read(private / "catalog.json"):
         slug = row["id"]
         detail = read(private / f"{slug}.json")
-        tier, access = row["tier"], row["accessMode"]
+        tier = row["tier"]
+        restricted = restricted_preview(tier, row["access"], row["originReview"], row["retrievalStatus"])
         if tier == "anonymized":
             raise ValueError(slug)
         records[slug] = {
@@ -180,18 +186,18 @@ def refresh():
                 {
                     **select(s, SOURCE),
                     "source_id": f"Block {i}",
-                    "spectral": public_statistics(select(s["spectral"], SPECTRAL), tier, access),
+                    "spectral": public_statistics(select(s["spectral"], SPECTRAL), tier, restricted),
                 }
                 for i, s in enumerate(detail["visualSources"], 1)
             ]
         elif detail["supplement"]:
             original = read(ROOT / "datasets" / slug / "card.json")
             card = detail["card"]
-            if tier not in ("private", "public"):
+            if tier not in ("public_origin", "private", "public"):
                 raise ValueError(slug)
             display["card"] = digest(original)
-            project_card(original, tier, access)
-            project_card(card, tier, access)
+            project_card(original, tier, restricted)
+            project_card(card, tier, restricted)
             before = {s["source_id"]: s["spectral"] for s in original["sources"]}
             sources = {}
             for s in card["sources"]:
@@ -202,7 +208,7 @@ def refresh():
             existing = {v["name"] for v in original["variables"] if v.get("histogram")}
             targets = {v["name"]: v["histogram"] for v in card["variables"] if v.get("histogram") and v["role"] == "target" and v["name"] not in existing}
             display.update(sources=sources, targets=targets)
-        if detail["images"] and image_credit(tier, access, row["originLicense"], study, detail["descriptor"]):
+        if detail["images"] and image_credit(tier, restricted, row["originLicense"], study, detail["descriptor"]):
             display.update(select_images(private, slug, detail, assets))
             if detail["card"] and "card" not in display:
                 display["card"] = digest(read(ROOT / "datasets" / slug / "card.json"))
@@ -222,7 +228,7 @@ def refresh():
             (META / "images" / name).write_bytes(content)
 
 
-def apply_display(slug, card, display, study):
+def apply_display(slug, card, display, study, *, original_card=None):
     """Bind the selected display to the current source edition."""
     if any(key in display for key in ("blocks", "modes", "images")) and (not study or digest(study) != display.get("study")):
         raise ValueError(f"Review the display summaries for the new study edition of {slug}")
@@ -231,7 +237,7 @@ def apply_display(slug, card, display, study):
             raise ValueError(f"{slug} has a new card. Review the selected blocks.")
         return display["blocks"]
     if "card" in display:
-        if digest(card) != display["card"]:
+        if digest(card if original_card is None else original_card) != display["card"]:
             raise ValueError(f"Refresh display summaries for the new edition of {slug}")
         sources = {s["source_id"]: s["spectral"] for s in card["sources"]}
         for key, patch in display.get("sources", {}).items():

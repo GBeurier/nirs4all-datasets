@@ -53,6 +53,11 @@ def test_assert_publishable_passes_for_clean_public() -> None:
     assert_publishable(_descriptor())  # clean public-tier open-license descriptor
 
 
+def test_public_listing_does_not_allow_redistribution() -> None:
+    with pytest.raises(PublicationBlocked, match="public_origin"):
+        assert_publishable(_descriptor(tier="public_origin"))
+
+
 def test_assert_publishable_blocks_public_with_non_open_license() -> None:
     with pytest.raises(PublicationBlocked):
         assert_publishable(_descriptor(governance_over={"license": "CC-BY-NC-4.0"}))

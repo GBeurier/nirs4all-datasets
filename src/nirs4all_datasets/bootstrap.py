@@ -639,8 +639,8 @@ def _build_governance(card: dict[str, Any], source_name: str, license_spdx: str 
         redistribution_rights=str(rights_notes) if rights_notes else ("Open redistribution permitted by the source license." if license_id in _OPEN_LICENSES else "Redistribution not cleared; verify source terms before release."),
         consent_ethics_status="Not assessed (auto-generated from v2.0 package; verify before release).",
         anonymization_status="Not assessed (auto-generated from v2.0 package; verify before release).",
-        permitted_use="Research and benchmarking." if public_ok else "Research and benchmarking; private use only.",
-        access_policy="Open per source license." if license_id in _OPEN_LICENSES else "Manual download / private-use-only per source.",
+        permitted_use="Research and benchmarking." if license_id in _OPEN_LICENSES else "Check permitted uses with the original provider.",
+        access_policy="Open per source license." if license_id in _OPEN_LICENSES else "Follow the original provider’s access conditions.",
     )
 
 
@@ -703,12 +703,14 @@ def build_descriptor_from_card(leaf_dir: Path) -> tuple[DatasetDescriptor, list[
 
     public_ok = _public_release_allowed(card)
     license_spdx = _open_spdx(card)
-    tier = Tier.PUBLIC if (public_ok and license_spdx is not None) else Tier.PRIVATE
+    origins, publications = _harvest_origins(card, leaf_dir, warnings)
+    tier = Tier.PUBLIC_ORIGIN if any(origin.kind is not SourceKind.SCRIPT for origin in origins) else Tier.PRIVATE
+    if public_ok and license_spdx is not None:
+        tier = Tier.PUBLIC
 
     source_summary = card.get("source_summary") or {}
     source_name = str((source_summary.get("source_name") if isinstance(source_summary, dict) else source_summary) or "NIRS DB v2.0 collection")
     governance = _build_governance(card, source_name, license_spdx, public_ok)
-    origins, publications = _harvest_origins(card, leaf_dir, warnings)
 
     repro = card.get("reproducibility_assessment") or {}
     reproducibility = {str(k): str(v) for k, v in repro.items() if v is not None} if isinstance(repro, dict) else {"assessment": str(repro)}

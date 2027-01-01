@@ -107,7 +107,7 @@ async function smoke(root, browser) {
         number.format(rows.filter((row) => row.accessMode === "direct").length),
     );
     assert.equal(
-        await page.locator(".kpis div", { hasText: "public datasets" }).locator("b").innerText(),
+        await page.locator(".kpis div", { hasText: "open redistribution" }).locator("b").innerText(),
         number.format(rows.filter((row) => row.tier === "public").length),
     );
     await page.getByRole("link", { name: "Use the Rust CLI" }).waitFor();
@@ -126,6 +126,20 @@ async function smoke(root, browser) {
     );
     assert.equal(await page.locator(".catalog .pager").count(), 0);
     await fits();
+
+    const rights = page.getByLabel("Dataset rights", { exact: true });
+    assert.equal(await rights.locator('option[value="private"]').count(), 0);
+    for (const tier of ["public", "public_origin"]) {
+        await rights.selectOption(tier);
+        await count(cardSelector, active.filter(row => row.tier === tier).length);
+    }
+    await rights.selectOption("");
+    const gated = active.filter(row => row.accessMode === "gated");
+    await page.locator("aside .radio", { hasText: "Gated access" }).click();
+    await count(cardSelector, gated.length);
+    assert.deepEqual(new Set(await cards.evaluateAll(links => links.map(link => link.id.slice(6)))), new Set(gated.map(row => row.id)));
+    await page.locator("aside .radio", { hasText: "All records" }).click();
+    await count(cardSelector, active.length);
 
     assert.equal(rows.filter(row => row.inputs?.length).length, 774);
     const inputFilter = page.getByLabel("Accepted input", {exact: true});
@@ -266,17 +280,22 @@ async function smoke(root, browser) {
     await page.waitForURL(root + "#/catalog");
     await cards.first().waitFor();
     await fits();
-    const projected = example(rows, (row) => row.tier === "private" && row.pcaCount, "restricted PCA projection");
+    const projected = example(rows, (row) => row.tier === "public_origin" && row.pcaCount, "restricted PCA projection");
     await record(projected.id);
     await page.getByText("Cells containing one spectrum are omitted.", { exact: false }).waitFor();
     await fits();
-    for (const restricted of rows.filter((row) => row.accessMode === "private")) {
+    for (const restricted of rows.filter((row) => row.originReview === "restricted" || row.access === "Token" || (row.tier === "public_origin" && row.retrievalStatus === "documented_only"))) {
         await record(restricted.id);
+        assert.match(await page.locator(".mast").innerText(), /Public · Provider terms/);
+        const detail = await readJson(page, root, restricted.id);
+        assert.equal(detail.card.identity.tier, "public_origin");
+        assert.equal(detail.card.governance.tier, "public_origin");
+        assert.equal(detail.descriptor.ids, undefined);
         assert.equal(await page.locator(".n4viz-pca").count(), 0);
         await fits();
     }
 
-    for (const tier of ["private", null]) {
+    for (const tier of ["public_origin", null]) {
         const original = example(rows, (row) => row.access === "Files" && row.tier === tier, `provider original (${tier})`);
         await record(original.id, "Access");
         await page.getByRole("link", { name: /Provider page|Open original file/ }).first().waitFor();
@@ -342,7 +361,10 @@ async function smoke(root, browser) {
     }
 
     for (const action of ["Guestbook", "Request", "Provider", "Token", "Embargo", "Withdrawn", "Duplicate"]) {
+        if (action === "Token" && !rows.some(row => row.access === action)) continue;
         const external = example(rows, (row) => row.access === action, action);
+        if (["Guestbook", "Request", "Token"].includes(action)) assert.equal(external.accessMode, "gated");
+        if (action === "Guestbook") assert.equal(external.localRecipe, true);
         await record(external.id, "Access");
         assert.equal(await page.locator(".codebox pre").count(), 0, external.id);
         if (action === "Token") {
@@ -359,6 +381,9 @@ async function smoke(root, browser) {
         }
         await fits();
     }
+    await record("grapevine_leaftraits_multisensor_nir", "Access");
+    await page.getByText("no download route has been verified", { exact: false }).waitFor();
+    assert.equal(await page.getByText("Read an authorized project record", { exact: true }).count(), 0);
     await page.goto(`${root}dataset/${butter}.html`);
     await page.getByRole("link", { name: "Dataset overview" }).waitFor();
     await fits();

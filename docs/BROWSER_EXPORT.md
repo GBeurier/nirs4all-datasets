@@ -33,9 +33,9 @@ applied, and no split is invented.
 
 The exporter refuses any of the following **before any acquisition**:
 
-- a tier other than `public` (`private` and `anonymized` are never exported);
+- a tier other than `public` (`public_origin`, `private` and `anonymized`);
 - a public descriptor with
-  [publication blockers](DESIGN.md#3-governance--visibility--3-tiers) (no open SPDX licence,
+  [publication blockers](DESIGN.md#3-governance-and-visibility) (no open SPDX licence,
   non-open origins, or missing release-governance fields);
 - an installed `nirs4all_io` without the native `assembled_full` operation, such as a
   Python-only MVP build (there is no fallback materialization);

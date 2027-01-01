@@ -7,6 +7,7 @@ surface is stable in shape but may still change before `1.0`.
 
 ## Unreleased
 
+- Distinguish public provider terms (`public_origin`) from open redistribution (`public`). The website labels provider forms and authorization steps as gated access. Reserve `private` for records without a public download.
 - Replace ZIP extractions as a unit and prepare only members of the selected archive.
 - Preserve numeric tokens until resource-specific normalization. Keep response dependencies through anonymization and withhold source links and class names.
 - Exclude target copies in both UCPH granule editions and QIB from predictive metadata.

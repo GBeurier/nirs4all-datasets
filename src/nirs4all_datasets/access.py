@@ -146,7 +146,7 @@ def get(
         source: Forwarded to the returned dataset's accessors (validated against the dataset's sources).
         split: Forwarded similarly (the named native split to apply downstream).
         token: Dataverse API token for private/anonymized downloads; auto-resolved from settings if
-            omitted for a non-public dataset.
+            omitted for a private or anonymized dataset.
         instance: Dataverse instance override (else the descriptor's instance).
         cache_dir: Download cache (defaults to the native core's OS cache).
         guestbook_response: Optional explicit Harvard guestbook answers, required for the two malaria
@@ -182,7 +182,7 @@ def get(
             raise ValueError("References apply to original files only")
         if (original / "dataset_card.json").is_file():
             directory = import_bundle(descriptor, original, cache_dir)
-        elif descriptor.tier is Tier.PUBLIC and available(name):
+        elif descriptor.tier in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN} and available(name):
             directory, descriptor = pull(descriptor, cache_dir=cache_dir, local_path=original, reference=Path(reference) if reference else None)
         else:
             raise ValueError(f"{name!r} requires a standardized dataset_card.json bundle or an explicit io_spec with output='io'.")
@@ -194,7 +194,7 @@ def get(
     if (dataset_dir / "canonical" / "dataset.json").exists():
         local_descriptor = _read_descriptor(root, name)
         current = True
-        if local_descriptor.tier is Tier.PUBLIC:
+        if local_descriptor.tier in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN}:
             from nirs4all_datasets.public_pull import available
 
             if available(name):
@@ -229,7 +229,7 @@ def get(
         if marker.is_file():
             descriptor = DatasetDescriptor(**json.loads(marker.read_text(encoding="utf-8"))["descriptor"])
         return _wrap(external, descriptor, source=source, split=split, concat=concat)
-    if descriptor.tier is Tier.PUBLIC:
+    if descriptor.tier in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN}:
         from nirs4all_datasets.public_pull import available, pull
 
         if available(name):
@@ -267,8 +267,9 @@ def get(
                 return ds  # type: ignore[no-any-return]  # a nirs4all SpectroDataset (reproduction, not byte-pinned)
         raise ValueError(_origin_message(name, descriptor))
 
-    # 2. Token gate (private/anonymized): resolve a token, and refuse before any network without one.
-    needs_token = descriptor.tier is not Tier.PUBLIC
+    # A provider's open route needs no project credential. A separately
+    # hosted Dataverse copy of that dataset still needs authorization.
+    needs_token = descriptor.tier in {Tier.PRIVATE, Tier.ANONYMIZED} or (descriptor.tier is Tier.PUBLIC_ORIGIN and bool(contract["doi"]))
     resolved_instance = instance or descriptor.dataverse.instance
     resolved_token = token
     if needs_token and resolved_token is None:

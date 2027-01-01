@@ -27,6 +27,7 @@ def test_state_origin_distribution() -> None:
     assert status._origin(_entry(health={"alive": False, "degraded": True})) == "degraded"
 
     assert status._distribution(_entry(tier="public")) == "open"
+    assert status._distribution(_entry(tier="public_origin")) == "provider"
     assert status._distribution(_entry(tier="private", doi=None)) == "upload_pending"
     assert status._distribution(_entry(tier="private", doi="10.70112/x")) == "on_dataverse"
     assert status._distribution(_entry(tier="anonymized", doi=None)) == "upload_pending"
@@ -89,7 +90,7 @@ def test_private_report_distinguishes_governance_and_retrieval(registry: Path) -
     report = status.render_private_md(registry, rows)
     assert descriptor.exists()
     assert "`missing_delegate`" in report
-    assert "does not imply that the original source is inaccessible" in report
+    assert "A private record has no public download" in report
     assert "needs a delegate for canonical assembly" in report
     assert "cannot `get()` their bytes" not in report
 

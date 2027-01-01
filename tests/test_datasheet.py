@@ -34,7 +34,7 @@ def test_render_datasheet_has_sections_variables_and_tier(canonical_dataset: Any
         assert var.name in md  # Moisture, variety
     # Tier wording: the visibility tier and its one-line distribution policy.
     assert desc.tier.value in md
-    assert "redistributable" in md  # from the tier-wording line
+    assert "No redistribution of the assembled copy is granted." in md
 
 
 def test_render_datasheet_links_publications(canonical_dataset: Any) -> None:

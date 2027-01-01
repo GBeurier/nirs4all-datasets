@@ -5,15 +5,16 @@ automatically from the catalog + health probe; **validation** is the human revie
 `catalog/validation.yaml` (hand-edited, never overwritten by `bootstrap`)._
 
 ## Summary
-- **773 datasets** — 442 private, 331 public
-- **Processing:** 1 described, 296 profiled, 476 qualified (qualified = metrics computed, profiled = scoped aggregate review)
-- **Origin:** 10 unreachable, 539 unverified, 224 verified
-- **Validation (human):** 773 pending
-- **Distribution:** 331 public tier, 442 no personal DOI
-- **Retrieval:** 2 blocked_parser, 1 documented_only, 147 manual_only, 205 missing_delegate, 417 raw_reproducible, 1 token_required
+- **775 datasets** — 333 public, 442 public_origin
+- **Processing:** 1 described, 279 profiled, 238 qualified, 257 reviewed_historical (qualified = metrics computed, profiled = scoped aggregate review)
+- **Origin:** 10 unreachable, 541 unverified, 224 verified
+- **Validation (human):** 775 pending
+- **Distribution:** 333 open redistribution, 442 original provider terms
+- **Retrieval:** 2 blocked_parser, 2 documented_only, 147 manual_only, 205 missing_delegate, 419 raw_reproducible
 
 ## Legend
 - **state** — `described` → `canonical` → **`qualified`** (per-source/per-variable metrics computed). **`profiled`** records a source review with its analysis scope on the card.
+- **`reviewed_historical`** — the qualification describes an earlier edition. The catalog retains its reviewed sample count where available.
 - **mat.** — ✅ canonical bytes materialized + SHA-256 in the manifest (download-verifiable)
 - **origin** — ✅ reachable · ⚠️ degraded (public, all open origins dead) · ❌ unreachable · — not probed
 - **validation** — ⏳ pending · 👁 reviewed · ✅ approved (human sign-off)
@@ -23,776 +24,778 @@ automatically from the catalog + health probe; **validation** is the human revie
 ## Datasets
 | id | tier | state | mat. | origin | validation | distribution | retrieval | samples |
 |----|------|-------|:----:|:------:|------------|--------------|-----------|--------:|
-| `acetylated_pine` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `acetylated_pine_decay` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
-| `adenine_interlab` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1744 |
-| `aerosol_deposition` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
-| `afm_polymers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `agricultural_particles` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `al_substituted_iron_oxides` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `alberts_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16 |
-| `algal_filters` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `amazon_charcoal` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 69 |
-| `apple_bolzano` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 12 |
-| `apple_pesticide_spikes_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `apple_ssc_mpa` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `aqueous_hcl_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `aramo_native_spectra` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 904 |
-| `asc_native_grids` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `asr_omnic_query_plots` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `astragalus_raman_uv` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `atr_pairs` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
-| `au_formulations_ir` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 49 |
-| `auravle_binary_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `austrian_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2131 |
-| `badong_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 139 |
-| `baltic_bark_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `bath_hollow_core_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `bath_hydrogel_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `bath_nanohelix_linear` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 6 |
-| `bath_shifted_excitation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `bath_violet_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `beef_protein_patties` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 240 |
-| `beehive_panels` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `beijing_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `beta_glucan_extracts_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `betalactam_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 17 |
-| `beverage_stains` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 580 |
-| `biochar_residues` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 3 |
-| `black_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
-| `blend_transfer` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `blueberry_taste_linksquare` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 150 |
-| `boglosa` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `boreal_lichens` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 83 |
-| `boreal_sphagnum_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 90 |
-| `bosentan_mill` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `brazil_gap_species` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 53 |
-| `brejui_technosols` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 120 |
-| `broiler_tissue_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 775 |
-| `bssl_v002` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 16084 |
-| `caco_nigella_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 6 |
-| `calcium_polymorph_points` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `camel_meat_adulteration_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 749 |
-| `canopy_treatment_2009_2016_to_cedar_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `carbyne_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `carp_collagen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
-| `cartilage_spectroscopy_scientificdata_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 869 |
-| `cell_nutrients` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 17 |
-| `cellulose_lacquer` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `cervical_tissue_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `cgl_nir_grain_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 231 |
-| `charcoal_furnace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 66 |
-| `cheese_sticks_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chembl_ir_raman_multiblock` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chicken_myopathy_hsi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chickpea_salt_channels` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chilli_sudan_iv_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chiloe_marine_debris_tir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 76 |
-| `chitin_laccase_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `chitosan_peg` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 15 |
-| `chocolate_bars_milk_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `cinnamon_adulteration` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1950 |
-| `cinzas_isotopes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 144 |
-| `cirad_madagascar_organic_resources_asd_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1000 |
-| `coal_multiangle` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
-| `cocoa_scenes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
-| `coffee_defects_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `coffee_husk` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `coffee_parchment_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 36 |
-| `coffee_silverskin_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `cordoba_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `corn_eigenvector_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 80 |
-| `cotton_immersion` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
-| `cotton_redye` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 11 |
-| `craw_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `cryptogam_mask_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 29 |
-| `dairy_carbohydrates_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `dalecarlia` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `daly_fuels` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 236 |
-| `data_in_brief_rice_amylose_transflection_nir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 313 |
-| `diesel_cleaner_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
-| `diesel_fuels_nir_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 784 |
-| `diffuse_tissue_absorption` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 102 |
-| `dom_plant_residues` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `dreamer_qcl_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 18 |
-| `drone_context_regions` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `drone_polymer_regions` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 5 |
-| `droplet_maps` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `dryad_avocado_felix_handheld_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1139 |
-| `dryad_avocado_oo_benchtop_snv_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 199 |
-| `dryad_beech_leaf_second_derivative_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `dryad_beetle_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 56 |
-| `dryad_beetle_transmittance_top_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 56 |
-| `dryad_beetle_transmittance_ventral_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 56 |
-| `dryad_bird_nh_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 42 |
-| `dryad_bird_nn_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 45 |
-| `dryad_dragon_lizard_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `dryad_drosophila_spc_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 266 |
-| `dryad_frogs_spectraldata_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `dryad_gastropods_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 197 |
-| `dryad_grassland_hyspex_species_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 104 |
-| `dryad_guava_leaf_infestation_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 15 |
-| `dryad_herbarium_resurvey_nirs_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1229 |
-| `dryad_rice_leaf_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2700 |
-| `dryad_scarab_reflectance_firstbatch_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 236 |
-| `dryad_sea_cucumber_representative_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 61 |
-| `dryad_tree_leaf_girdling_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2722 |
-| `dryad_tree_tissue_nsc_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 180 |
-| `dryad_walnut_moisture_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 136 |
-| `dtpa_soil_metals` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `dyespy_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `easylift_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_2008_university_of_wisconsin_biotron_fresh_leaf_spectra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 87 |
-| `ecosis_2014_cedar_creek_esr_grassland_biodiversity_experiment_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 831 |
-| `ecosis_2018_cedar_creek_pressed_leaves_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 332 |
-| `ecosis_2018_talladega_national_forest_leaf_level_reflectance_s_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 156 |
-| `ecosis_2019_plosone_wheat_hessian_fly_ms_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ecosis_3d_canopy_level_spectra_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 59 |
-| `ecosis_3d_leaf_level_spectra_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ecosis_cabo_2018_2019_leaf_level_spectra_v2_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1971 |
-| `ecosis_calcareous_grassland_species_over_growing_season_at_the_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 1100 |
-| `ecosis_canopy_spectra_of_boreal_tree_species_from_alberta_pott_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2550 |
-| `ecosis_common_milkweed_leaf_responses_to_water_stress_and_elev_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 735 |
-| `ecosis_cucurbita_pepo_two_stresses_leaf_canopy_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_dessain_project_reflectance_spectra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 200 |
-| `ecosis_fab_leaf_spectra_across_a_light_gradient_at_cedar_creek_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_fine_scale_vnir_hyperspectral_canopy_reflectances_from_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ecosis_freeze_dried_leaf_spectra_and_measured_traits_from_the_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 82 |
-| `ecosis_fresh_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 609 |
-| `ecosis_fresh_leaf_spectra_and_measured_traits_from_the_sierra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 35 |
-| `ecosis_fresh_leaf_spectra_to_estimate_leaf_morphology_and_bioc_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 2363 |
-| `ecosis_fresh_leaf_vswir_spectra_leaf_traits_california_reflectance_nirs` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 285 |
-| `ecosis_greater_cape_floristic_region_leaf_spectral_library_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_ground_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 607 |
-| `ecosis_hyperspectral_leaf_reflectance_biochemistry_and_physiol_leaf_spectra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 665 |
-| `ecosis_hyperspectral_leaf_reflectance_biochemistry_and_physiol_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_intact_and_ground_leaf_litter_spectra_from_cedar_creek_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 322 |
-| `ecosis_leaf_optical_properties_experiment_database_lopex93_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `blocked_parser` | 330 |
-| `ecosis_leaf_reflectance_and_traits_of_plants_sampled_along_a_w_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 190 |
-| `ecosis_leaf_reflectance_and_tratis_of_floating_and_emergent_ma_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 325 |
-| `ecosis_leaf_spectra_of_4_plant_species_from_belgian_dune_grass_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2399 |
-| `ecosis_leaf_spectra_of_boreal_tree_species_from_alberta_potted_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 3235 |
-| `ecosis_leaf_spectra_structural_and_biochemical_leaf_traits_of_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 184 |
-| `ecosis_leaf_traits_compilation_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 47393 |
-| `ecosis_nasa_fft_project_leaf_reflectance_morphology_and_bioche_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1382 |
-| `ecosis_nasa_fft_project_leaf_transmittance_morphology_and_bioc_transmittance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 765 |
-| `ecosis_ngee_arctic_2017_canopy_spectral_reflectance_seward_pen_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 511 |
-| `ecosis_ngee_arctic_2017_leaf_spectral_reflectance_teller_water_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 163 |
-| `ecosis_ngee_arctic_leaf_spectral_reflectance_and_transmittance_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 199 |
-| `ecosis_ngee_arctic_leaf_spectral_reflectance_and_transmittance_transmittance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 31 |
-| `ecosis_ngee_arctic_leaf_spectral_reflectance_utqiagvik_barrow_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 69 |
-| `ecosis_ngee_tropics_february_2017_leaf_spectral_reflectance_me_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 249 |
-| `ecosis_ngee_tropics_gliht_puerto_rico_campaign_leaf_spectral_r_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 302 |
-| `ecosis_ngee_tropics_gliht_puerto_rico_campaign_leaf_spectral_r_transmittance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 222 |
-| `ecosis_ngee_tropics_leaf_spectral_reflectance_measured_in_pana_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 708 |
-| `ecosis_oven_dried_leaf_spectra_and_measured_traits_from_the_si_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 83 |
-| `ecosis_potato_virus_y_detection_in_solanum_tuberosum_greenhouse_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `blocked_parser` | 80 |
-| `ecosis_pressed_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 614 |
-| `ecosis_productivity_and_characterization_of_soybean_foliar_tra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ecosis_purdue_leaf_spectral_functional_traits_plsr_v2_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 987 |
-| `ecosis_seasonal_canopy_spectra_and_traits_blackhawk_island_wi_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 80 |
-| `ecosis_seasonal_measurements_of_photosynthesis_and_leaf_traits_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 48 |
-| `ecosis_spectra_from_in_situ_deciduous_leaves_and_leaves_collec_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ecosis_spectral_characterization_of_multiple_corn_varieties_we_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 288 |
-| `ecosis_tabletop_leaf_drydowns_to_relate_leaf_spectra_and_leaf_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 48 |
-| `ecosis_urban_materials_spectral_library_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 60 |
-| `ecosis_urban_reflectance_spectra_from_santa_barbara_ca_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ecosis_uw_bnl_nasa_hyspiri_airborne_campaign_leaf_and_canopy_s_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2181 |
-| `ecosis_uw_bnl_nasa_hyspiri_california_airborne_campaign_ground_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 64 |
-| `ecosis_varietal_discrimination_and_detection_of_pvy_in_solanum_reflectance_nirs` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 761 |
-| `ecostress_lunar_tir_2124points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 17 |
-| `ecostress_manmade_all_491points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 14 |
-| `ecostress_manmade_all_536points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 22 |
-| `ecostress_manmade_all_551points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 6 |
-| `ecostress_manmade_all_561points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 3 |
-| `ecostress_manmade_tir_2223points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 10 |
-| `ecostress_manmade_tir_2256points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 16 |
-| `ecostress_meteorites_tir_2287points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 55 |
-| `ecostress_mineral_all_2231points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_mineral_all_2752points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 16 |
-| `ecostress_mineral_tir_2256points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 150 |
-| `ecostress_mineral_tir_2287points_113rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 113 |
-| `ecostress_mineral_tir_2287points_14rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 10 |
-| `ecostress_mineral_tir_2287points_207rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 125 |
-| `ecostress_mineral_tir_2287points_2rows_mineral_oxide_none_fine_tir_chromite` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_mineral_tir_2287points_2rows_mineral_silicate_phyllosilicate_fine_tir_illsmec` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_mineral_tir_2287points_5rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 5 |
-| `ecostress_mineral_vswir_2101points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 148 |
-| `ecostress_mineral_vswir_826points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 160 |
-| `ecostress_nonphotosyntheticvegetation_tir_1736points_47rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 47 |
-| `ecostress_nonphotosyntheticvegetation_tir_1736points_4rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_nonphotosyntheticvegetation_tir_1737points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 7 |
-| `ecostress_nonphotosyntheticvegetation_vswir_2151points_4rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_nonphotosyntheticvegetation_vswir_2151points_57rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 54 |
-| `ecostress_rock_all_2227points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 9 |
-| `ecostress_rock_all_2231points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 27 |
-| `ecostress_rock_all_2257points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 83 |
-| `ecostress_rock_all_2530points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 30 |
-| `ecostress_rock_all_2826points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 35 |
-| `ecostress_rock_all_2844points_29rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 29 |
-| `ecostress_rock_all_2844points_2rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_rock_all_2844points_46rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 46 |
-| `ecostress_rock_all_2844points_4rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_rock_all_2844points_8rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 8 |
-| `ecostress_rock_all_2868points_14rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 14 |
-| `ecostress_rock_all_2868points_28rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 28 |
-| `ecostress_rock_all_2868points_2rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_rock_all_2868points_41rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 39 |
-| `ecostress_rock_all_2868points_4rows_rock_metamorphic_gneis_coarse_all_gneiss4` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_rock_all_2868points_4rows_rock_metamorphic_schist_fine_all_schist1` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_rock_tir_2148points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 5 |
-| `ecostress_rock_vswir_2101points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 83 |
-| `ecostress_soil_all_2844points_13rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 13 |
-| `ecostress_soil_all_2844points_2rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_soil_all_2844points_3rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 3 |
-| `ecostress_soil_all_2844points_7rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 7 |
-| `ecostress_soil_all_2868points_2rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2 |
-| `ecostress_soil_all_2868points_4rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_soil_all_2868points_6rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 6 |
-| `ecostress_soil_tir_2223points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 11 |
-| `ecostress_vegetation_all_550points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 3 |
-| `ecostress_vegetation_tir_1736points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `ecostress_vegetation_tir_1737points_138rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 138 |
-| `ecostress_vegetation_tir_1737points_342rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 324 |
-| `ecostress_vegetation_vswir_2151points_210rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 210 |
-| `ecostress_vegetation_vswir_2151points_343rows` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 325 |
-| `ecostress_water_all_965points` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 4 |
-| `eeocm_pellets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
-| `enoki_powder_absorbance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `epfl_lab_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 3 |
-| `essential_antibiotic_powders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `european_maize_mycotoxins` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 259 |
-| `ev_temperature_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `evoo_ageing_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 30 |
-| `excipient_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 75 |
-| `exciton_phonon_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `faecal_bwspec` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `fairdata_bovine_knee_ligament_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 50 |
-| `ferrierite_operando` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `fertigation_dso` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 26 |
-| `figshare_uva_illicit_drugs_avg_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 599 |
-| `finland_branch_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `finland_broadleaf_views` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `fityk_sers_fingerprints` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 63 |
-| `flanagan_api_compounds_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 32 |
-| `forest_floor` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 135 |
-| `formula_retail_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `fortified_milk_tablets` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ftir_material_references` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ftpo_lorber_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ganoderma_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `garlic_raman_pls` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
-| `german_urban_hymap` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ghorai_coastal_debris` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 23 |
-| `github_grapevine_chloride_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 556 |
-| `github_streptanthus_leaf_reflectance_visnir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 51 |
-| `glehnia_counterfeits` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 148 |
-| `globaldkd_ir` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `glucose_sequences` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
-| `gold_titania_modulation` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 30 |
-| `grainit_cereals_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `granada_olive_blends_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `grape_trays_specim` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `grapevine_leaftraits_multisensor_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `token_required` | 2079 |
-| `graphene_bias` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `grappe_raman_oils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `grazing_invertebrates` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `guo_food_oils_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `hair_brand_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `hair_burial` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
-| `harvard_dataverse_forage_quality_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `harvard_dataverse_malaria_anopheles_gambiae_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `manual_only` | — |
-| `helicity_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `helsinki_boreal_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 708 |
-| `hemiboreal_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 465 |
-| `heritage_stones_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `hesperidin_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
-| `hfq_infrared` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `high_order_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `hnl_raman_series` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 40 |
-| `household_fuel_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `hsdos` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5490 |
-| `huelva_citrus_leaf_nitrogen` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 684 |
-| `huila_dry_coffee_mir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
-| `hydrous_glass` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
-| `hyrank_land_cover` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
-| `hyytiala_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 540 |
-| `ice_ir_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 23 |
-| `icos_understory` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `igneous_rock_reff` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `igrins_k_stellar_atlas` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 77 |
-| `ilmenite_vials` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
-| `immune_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `infrared_reference_exports` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ingv_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 8 |
-| `insulin_aggregate_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 169 |
-| `interface_condensation_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ir_archive_grid` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `irradiated_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `italian_poplar_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `jeon_group1_residual` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
-| `jeon_training_pixels` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 8905 |
-| `kiruna` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `knotweed_uvc_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `kraft_pulp` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `kristianopel` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `lake_sediment_loi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 536 |
-| `laminar_chlorophyll` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `latvia_atr_honey` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `leaf_sample_category_fresh_dry_ecosis` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 74 |
-| `led_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 15 |
-| `lena_delta` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 26 |
-| `lif_scan_series_a` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5 |
-| `lif_scan_series_b` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 7 |
-| `lightning_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 43 |
-| `lignin_char` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `liquid_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `locust_hemolymph` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 377 |
-| `lunar_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 25 |
-| `lunar_nwa12279` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `maaninka_raw_milk_mems_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 295 |
-| `magoss_standards` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 42 |
-| `mango_dmc_f750` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `marine_flights` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 3 |
-| `martian_kaolinite` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 56 |
-| `martin_regolith` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `mean_raman_polymer_series` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `medicinal_edible_herbs_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `mendeley_agricultural_soil_fertility_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 40 |
-| `mendeley_animal_feed_quality_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 25 |
-| `mendeley_black_pmma_transmissivity_uvvisnir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `mendeley_chicken_meat_authenticity_handheld_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 153 |
-| `mendeley_cocoa_beans_moisture_fat_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 72 |
-| `mendeley_coffee_drying_ftnir_moisture` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 20 |
-| `mendeley_cucurbitaceae_fruits_visnir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 300 |
-| `mendeley_diesel_biodiesel_ftmir_opus` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 30 |
-| `mendeley_eliquid_alpha_mid_opus_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 26 |
-| `mendeley_eliquid_invenio_fir_mid_nir_opus_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 27 |
-| `mendeley_homemade_soil_om_tc_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 190 |
-| `mendeley_human_arm_muscle_vis_swir_reflectance` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 40 |
-| `mendeley_intact_mango_raw_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 186 |
-| `mendeley_intact_mango_ta_vitc_raw_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 58 |
-| `mendeley_specialty_coffee_green_roasted_ftnir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 64 |
-| `mendeley_tobacco_leaf_chemical_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 347 |
-| `metabeau_single_berry` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 153 |
-| `metformin_variogram` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
-| `methane_ice_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `methanol_ices` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 51 |
-| `microfibres_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `microplastic_scene` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
-| `milk_greenfeed` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 155 |
-| `milk_impurities_photodiodes` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `milk_water_levels_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `minced_chicken_quality_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 156 |
-| `mineral_vtir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
-| `mineral_water` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
-| `mineral_zenith` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
-| `mlnir_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 208 |
-| `montesinho` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 313 |
-| `mos2_gold_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `munsell_color_chips` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 443 |
-| `murine_bones` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 47 |
-| `mushroom_caps` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 250 |
-| `mwir_plastic_masks` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 11 |
-| `mxene_rhodium_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `nanhu_soils` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 457 |
-| `naturally_aged_oils_ir_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `new_dec26_s0001` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0009` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0010` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0011` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 2304 |
-| `new_dec26_s0019` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0022` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0030` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0035` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0036` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1747 |
-| `new_dec26_s0039` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 407 |
-| `new_dec26_s0045` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0046` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 70 |
-| `new_dec26_s0054` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0057` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0061` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 453 |
-| `new_dec26_s0062` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 9 |
-| `new_dec26_s0065` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0067` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0068` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0077` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0078` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0087` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0095` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0096` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0098` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 687 |
-| `new_dec26_s0104` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0108` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 4896 |
-| `new_dec26_s0109` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1578 |
-| `new_dec26_s0110` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 4131 |
-| `new_dec26_s0112` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 61502 |
-| `new_dec26_s0113` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 361 |
-| `new_dec26_s0119` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0120` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0121` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0128` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0137` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 427 |
-| `new_dec26_s0141` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 30 |
-| `new_dec26_s0154` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0155` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0157` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 20 |
-| `new_dec26_s0160` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 308 |
-| `new_dec26_s0163` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0170` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0172` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 110 |
-| `new_dec26_s0177` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0181` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0187` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0188` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0189` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0194` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0195` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 640 |
-| `new_dec26_s0198` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0199` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0202` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0203` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0205` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 134 |
-| `new_dec26_s0211` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 55 |
-| `new_dec26_s0224` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 504 |
-| `new_dec26_s0227` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 285 |
-| `new_dec26_s0231` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 153 |
-| `new_dec26_s0236` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0238` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5 |
-| `new_dec26_s0241` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 36 |
-| `new_dec26_s0244` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 425 |
-| `new_dec26_s0253` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0255` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0270` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0278` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 274 |
-| `new_dec26_s0279` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0280` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 280 |
-| `new_dec26_s0281` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0282` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0283` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0286` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 148 |
-| `new_dec26_s0290` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0295` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 78 |
-| `new_dec26_s0305` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 5867 |
-| `new_dec26_s0306` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0307` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0308` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 155 |
-| `new_dec26_s0310` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0324` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1114 |
-| `new_dec26_s0325` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 160 |
-| `new_dec26_s0336` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 41 |
-| `new_dec26_s0337` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0367` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 785 |
-| `new_dec26_s0370` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 437 |
-| `new_dec26_s0372` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 74 |
-| `new_dec26_s0392` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 572 |
-| `new_dec26_s0395` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 127 |
-| `new_dec26_s0399` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 273 |
-| `new_dec26_s0400` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0412` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 21 |
-| `new_dec26_s0413` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 127 |
-| `new_dec26_s0426` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0434` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0435` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0436` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0440` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 14 |
-| `new_dec26_s0441` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0442` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 137 |
-| `new_dec26_s0444` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0445` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0448` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 19 |
-| `new_dec26_s0456` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1085 |
-| `new_dec26_s0458` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 177461 |
-| `new_dec26_s0462` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0463` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0464` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 760 |
-| `new_dec26_s0467` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0468` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 36 |
-| `new_dec26_s0470` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0473` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0474` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 573 |
-| `new_dec26_s0475` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 789345 |
-| `new_dec26_s0478` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1045 |
-| `new_dec26_s0480` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0482` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0484` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0492` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0498` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0503` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 7223 |
-| `new_dec26_s0504` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0505` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 80 |
-| `new_dec26_s0507` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0509` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 35 |
-| `new_dec26_s0510` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0513` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0517` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 50 |
-| `new_dec26_s0519` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 129 |
-| `new_dec26_s0521` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0523` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0524` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0525` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0526` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0527` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0528` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0529` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0530` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0531` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0532` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0538` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0539` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0544` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0545` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0547` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0548` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0552` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0554` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0555` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0556` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0557` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 20 |
-| `new_dec26_s0558` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0560` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0561` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0562` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0563` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0564` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0566` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0567` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0568` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0570` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0571` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0572` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0575` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0576` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0583` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0584` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0588` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0589` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0590` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0592` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0595` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0599` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0601` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0602` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 79 |
-| `new_dec26_s0604` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0607` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0608` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0610` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0616` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0617` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0620` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 9 |
-| `new_dec26_s0621` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 33 |
-| `new_dec26_s0624` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `new_dec26_s0625` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0629` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 117 |
-| `new_dec26_s0631` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `new_dec26_s0670` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 18 |
-| `new_dec26_s0673` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 559 |
-| `new_dec26_s0714` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 9537 |
-| `new_dec26_s0729` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 65 |
-| `new_dec26_s0753` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 20 |
-| `nir_atr_archive` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `nirpy_abs_plastic_frc_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
-| `nirpy_avocado_whittaker_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 100 |
-| `nirpy_black_foam_entropy_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 500 |
-| `nirpy_coffee_classification_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 70 |
-| `nirpy_honey_adulteration_nir_aquagram` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 165 |
-| `nirpy_incombustible_material_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 62 |
-| `nirpy_milk_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `nirpy_milk_powder_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `nirpy_mineral_mixture_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 303 |
-| `nirpy_peach_brix_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 50 |
-| `nirpy_plums_brix_firmness_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
-| `nirpy_plums_outlier_pca_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
-| `npk_preparations` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 200 |
-| `oasis_soil_vnir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `ohpl_beer_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `ohpl_soil_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `ohpl_wheat_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `openspecy_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `openspecy_raman` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `optical_text_grid` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `ossl_afsis1_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1904 |
-| `ossl_afsis2_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 151 |
-| `ossl_cassl_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1578 |
-| `ossl_garrett_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 184 |
-| `ossl_icraf_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 3776 |
-| `ossl_jovic_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 135 |
-| `ossl_kellogg_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 85669 |
-| `ossl_lucas_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 40175 |
-| `ossl_lucas_woodwell_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 589 |
-| `ossl_neospectra_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2106 |
-| `ossl_schiedung_visnir_soil_all_y` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 259 |
-| `oxide_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `oxygen_ice_series` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 28 |
-| `padua_butter_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 99 |
-| `paired_fluids_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 59 |
-| `palladium_titania_ftir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
-| `pani_bath` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `papaya_snapscan_patch_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 102 |
-| `paprika_specim_fx10_fx17` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `paraguay_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `pe_raman_reference` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
-| `peatland_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 446 |
-| `peg_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `pelagic_sargassum_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 37 |
-| `perten_cereals_nir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 450 |
-| `pga_batches` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
-| `pharmaceutical_tablets_nir_shootout_eigenvector` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 655 |
-| `phbv_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `philpot_soil_drying` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `pigment_qcl` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 38 |
-| `pill_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `pitaya_storage` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 140 |
-| `pla_lignin` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 7 |
-| `plant_milk_austria_croatia_ir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 153 |
-| `plastic_fractions` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 48 |
-| `plastic_lif_nir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `plastic_mixtures` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 229 |
-| `plastic_polymer_name_grouped_flopp_e_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 195 |
-| `plastic_polymer_name_grouped_flopp_ftir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 186 |
-| `plastic_trace` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 515 |
-| `plastictrace_raman_standards` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `pnnl_quant_ir` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | — |
-| `polyethylene_weathering` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 3 |
-| `polymer_pellets_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `polyoxometalate_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `porous_stone_saturation` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 36 |
-| `portugal_grassland_reflectance` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `potato_manitoba` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 60 |
-| `powder_blend` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `pressed_soil_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `probefield` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 214 |
-| `profile_imaging_swir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 200 |
-| `protein_titration` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 2 |
-| `pvdf_phases_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `qcl_ftir_lines` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 1 |
-| `raman_grid_1376` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `raman_map_averages` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `raman_native_axes` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `rampi_annotated_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 34 |
-| `rap_binders` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 14 |
-| `rdc_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `recherche_data_gouv_fresh_dried_manure_nir_jigo8r` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 332 |
-| `recherche_data_gouv_grapevine_leaf_wvapol` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 2427 |
-| `recherche_data_gouv_oilseed_rape_tissue_ftnir_6vyuqn` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 2427 |
-| `recherche_data_gouv_raw_manure_nir_e1ji8u` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `missing_delegate` | 490 |
-| `red_clover_broomrape_reflectance` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `rewetspecs` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 407 |
-| `rex_pet_products` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `rhenium_alloys_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `riotinto_rocks` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 32 |
-| `river_ice` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 381 |
-| `rocha_ceot_2019` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `rocha_ceot_2021` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `rod_raman_native_axis_1925points_13194863` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 17 |
-| `rod_raman_native_axis_2023points` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 48 |
-| `rod_raman_native_axis_2478points_f5432ef0` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 11 |
-| `rod_raman_native_axis_2515points_4efbe55b` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 15 |
-| `rod_raman_native_axis_2542points_f4e30a51` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 27 |
-| `rod_raman_native_axis_3071points_8b265991` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 10 |
-| `rod_raman_native_axis_3528points_0d479baa` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 17 |
-| `rod_raman_native_axis_972points_5b53a6fe` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 30 |
-| `rod_raman_native_axis_972points_70adf657` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 13 |
-| `rod_raman_native_axis_977points_4244c525` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 31 |
-| `rruff_ir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 347 |
-| `rruff_raman` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 12 |
-| `salt_spirit_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `sameer_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `semiconductor_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
-| `sers_reference_text` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | — |
-| `serum_cohort_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 144 |
-| `serum_spike_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 54 |
-| `sftci_apple_tile` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
-| `shallot_water_stress` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 144 |
-| `shared_raman_archive` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `shrimp_freshness_hsi` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `silicate_grains` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
-| `silicon_ingot_scans` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 2 |
-| `silver_paper_sers` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `sispec_snow` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 47 |
-| `skim_milk_temperature_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 10 |
-| `sludge_material_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `smart_raman_maps` | private | profiled | — | — | ⏳ pending | no personal DOI | `manual_only` | 61 |
-| `snow_bacteria` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 45 |
-| `snow_field` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `sodankyla_snow_mosaics` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 82973 |
-| `soil_elevation_2024_lake_fire_ecosis` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | — |
-| `soil_fep_film` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `soil_microplastics` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 37 |
-| `soil_ossl13_gpkor_nir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1500 |
-| `soil_ossl13_hlf_can_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 271 |
-| `soil_ossl13_lf_bra_vswir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 102 |
-| `soil_ossl13_pf_nzl_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 775 |
-| `soil_ossl13_ws_swind_mir` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 182 |
-| `soil_oxidation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 18 |
-| `sorption_material_atr` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 4 |
-| `spanish_wheat_canopy` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
-| `specialty_roast_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 9 |
-| `spectrofood_apple_cube_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `spex_stellar_flux` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 40 |
-| `spuikom` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 6 |
-| `stein_chloride_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `straw_atr` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 1 |
-| `subang_coconut_milk_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `sugar_scans` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 245 |
-| `sugarcane_instruments` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 60 |
-| `textile_composition_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `textile_ma` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5 |
-| `three_site_tree_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `tighza_raman_row_means` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
-| `tilden_leaf_means` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `timeseries_boeuf_classe_adulteration_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 60 |
-| `timeseries_cafe_instantane_espece_cafe_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 56 |
-| `timeseries_huile_olive_extra_vierge_origine_geographique_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 60 |
-| `timeseries_puree_fraise_authenticite_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 983 |
-| `timeseries_roche_type_roche_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 70 |
-| `timeseries_solution_eau_ethanol_bouteille_whisky_concentration_ethanol_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 524 |
-| `timeseries_spiritueux_whisky_bouteille_taux_ethanol_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 1004 |
-| `timeseries_viande_espece_viande_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 120 |
-| `timeseries_vin_cepage_type_ts` | private | qualified | ✅ | ✅ | ⏳ pending | no personal DOI | `raw_reproducible` | 111 |
-| `toffolo_sediments_ftir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `tomato_drought` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 80 |
-| `tomato_taste_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 648 |
-| `tree_scattering` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 19 |
-| `tuebingen_apple_leaves` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `turmeric_chromate_ft_raman` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `turmeric_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 350 |
-| `ucph_bread_staling_enzyme_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 324 |
-| `ucph_granules_ambient_moisture_api_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 216 |
-| `ucph_granules_moisture_controlled_api_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 216 |
-| `ucph_marzipan_multi_instrument_spectroscopy` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 32 |
-| `ucph_soil_som_ergosterol_nir` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 108 |
-| `ucph_tablet_nir` | private | qualified | ✅ | — | ⏳ pending | no personal DOI | `manual_only` | 310 |
-| `ucph_wheat_kernel_nit` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | 523 |
-| `unlabelled_optical_traces` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `unlinked_raman_tsv` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `urban_pe` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `uric_coadsorption` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 192 |
-| `urine_spikes` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 10 |
-| `vasa_salts_1` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 12 |
-| `vasa_salts_2` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 24 |
-| `venere_lines` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 1 |
-| `venus_golden_bagged_apples_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `viikki_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 54 |
-| `vine_irrigation` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 154 |
-| `volcanic_glass_mir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 5 |
-| `waste_wood_italy` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 384 |
-| `water_ions_nominal_raman` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 70 |
-| `water_titration_sers` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 432 |
-| `weathered_particles` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 173 |
-| `weathered_wpc` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `wheat_don_nir` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 408 |
-| `wheat_nutrients` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 26 |
-| `wheat_salinity` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 4 |
-| `wiley_blueberry_phenomics_nir_manual` | private | qualified | ✅ | ❌ | ⏳ pending | no personal DOI | `missing_delegate` | — |
-| `wood_density` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 72 |
-| `wood_weathering` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `zenodo_lyonia_petal_transmission_uvvisnir_wave3` | public | described | — | — | ⏳ pending | public tier | `documented_only` | — |
-| `zenodo_milk_composition_transmittance_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 1224 |
-| `zenodo_neospectra_soil_nir_ccby` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 7790 |
-| `zenodo_tomato_leaf_stress_visnir_matio` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 216 |
-| `zenodo_twinspectra_rdf_nir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 768 |
-| `zenodo_western_highveld_soil_nir_mir` | public | qualified | ✅ | ✅ | ⏳ pending | public tier | `raw_reproducible` | 803 |
-| `zhu_fruit_multiband` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | — |
-| `zimmermann_plastic_plots` | private | profiled | — | — | ⏳ pending | no personal DOI | `missing_delegate` | 34 |
-| `zlatia_wheat` | public | qualified | ✅ | — | ⏳ pending | public tier | `raw_reproducible` | 134 |
+| `acetylated_pine` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `acetylated_pine_decay` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 90 |
+| `adenine_interlab` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1744 |
+| `aerosol_deposition` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 11 |
+| `afm_polymers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `agricultural_particles` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `al_substituted_iron_oxides` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `alberts_ir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 16 |
+| `algal_filters` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `amazon_charcoal` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 69 |
+| `apple_bolzano` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 12 |
+| `apple_pesticide_spikes_atr` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `apple_ssc_mpa` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `aqueous_hcl_ir_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `aramo_native_spectra` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 904 |
+| `asc_native_grids` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `asr_omnic_query_plots` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `astragalus_raman_uv` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `atr_pairs` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 9 |
+| `au_formulations_ir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 49 |
+| `auravle_binary_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `austrian_soils` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2131 |
+| `badong_soils` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 139 |
+| `baltic_bark_reflectance` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `bath_hollow_core_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `bath_hydrogel_ftir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `bath_nanohelix_linear` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 6 |
+| `bath_shifted_excitation` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `bath_violet_sers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `beef_protein_patties` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 240 |
+| `beehive_panels` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `beijing_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `beta_glucan_extracts_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `betalactam_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 17 |
+| `beverage_stains` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 580 |
+| `biochar_residues` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 3 |
+| `black_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 10 |
+| `blend_transfer` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `blueberry_taste_linksquare` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 150 |
+| `boglosa` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `boreal_lichens` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 83 |
+| `boreal_sphagnum_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 90 |
+| `bosentan_mill` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `brazil_gap_species` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 53 |
+| `brejui_technosols` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 120 |
+| `broiler_tissue_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 775 |
+| `bssl_v002` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 16084 |
+| `caco_nigella_atr` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 6 |
+| `calcium_polymorph_points` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `camel_meat_adulteration_atr` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 749 |
+| `canopy_treatment_2009_2016_to_cedar_ecosis` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `carbyne_raman` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `carp_collagen` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1 |
+| `cartilage_spectroscopy_scientificdata_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 869 |
+| `cell_nutrients` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 17 |
+| `cellulose_lacquer` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `cervical_tissue_means` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `cgl_nir_grain_eigenvector` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 231 |
+| `charcoal_furnace` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 66 |
+| `cheese_sticks_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chembl_ir_raman_multiblock` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chicken_myopathy_hsi` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chickpea_salt_channels` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chilli_sudan_iv_atr` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chiloe_marine_debris_tir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 76 |
+| `chitin_laccase_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `chitosan_peg` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 15 |
+| `chocolate_bars_milk_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `cinnamon_adulteration` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1950 |
+| `cinzas_isotopes` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 144 |
+| `cirad_madagascar_organic_resources_asd_visnir` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 1000 |
+| `coal_multiangle` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 24 |
+| `cocoa_scenes` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 19 |
+| `coffee_defects_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `coffee_husk` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `coffee_parchment_atr` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 36 |
+| `coffee_silverskin_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `cordoba_cereals_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `corn_eigenvector_nir` | public_origin | qualified | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 80 |
+| `cotton_immersion` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 7 |
+| `cotton_redye` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 11 |
+| `craw_cereals_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `cryptogam_mask_means` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 29 |
+| `dairy_carbohydrates_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `dalecarlia` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `daly_fuels` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 236 |
+| `data_in_brief_rice_amylose_transflection_nir_matio` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 313 |
+| `diesel_cleaner_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1 |
+| `diesel_fuels_nir_eigenvector` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 784 |
+| `diffuse_tissue_absorption` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 102 |
+| `dom_plant_residues` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `dreamer_qcl_maps` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 18 |
+| `drone_context_regions` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `drone_polymer_regions` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 5 |
+| `droplet_maps` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `dryad_avocado_felix_handheld_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 1139 |
+| `dryad_avocado_oo_benchtop_snv_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 199 |
+| `dryad_beech_leaf_second_derivative_nir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `dryad_beetle_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 56 |
+| `dryad_beetle_transmittance_top_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 56 |
+| `dryad_beetle_transmittance_ventral_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 56 |
+| `dryad_bird_nh_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 42 |
+| `dryad_bird_nn_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 45 |
+| `dryad_dragon_lizard_reflectance_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `dryad_drosophila_spc_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 266 |
+| `dryad_frogs_spectraldata_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `dryad_gastropods_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 197 |
+| `dryad_grassland_hyspex_species_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 104 |
+| `dryad_guava_leaf_infestation_visnir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 15 |
+| `dryad_herbarium_resurvey_nirs_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 1229 |
+| `dryad_rice_leaf_reflectance_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2700 |
+| `dryad_scarab_reflectance_firstbatch_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 236 |
+| `dryad_sea_cucumber_representative_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 61 |
+| `dryad_tree_leaf_girdling_visnir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2722 |
+| `dryad_tree_tissue_nsc_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 180 |
+| `dryad_walnut_moisture_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 136 |
+| `dtpa_soil_metals` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `dyespy_sers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `easylift_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_2008_university_of_wisconsin_biotron_fresh_leaf_spectra_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 87 |
+| `ecosis_2014_cedar_creek_esr_grassland_biodiversity_experiment_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 831 |
+| `ecosis_2018_cedar_creek_pressed_leaves_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 332 |
+| `ecosis_2018_talladega_national_forest_leaf_level_reflectance_s_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 156 |
+| `ecosis_2019_plosone_wheat_hessian_fly_ms_reflectance_nirs` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ecosis_3d_canopy_level_spectra_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 59 |
+| `ecosis_3d_leaf_level_spectra_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ecosis_cabo_2018_2019_leaf_level_spectra_v2_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 1971 |
+| `ecosis_calcareous_grassland_species_over_growing_season_at_the_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 1100 |
+| `ecosis_canopy_spectra_of_boreal_tree_species_from_alberta_pott_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2550 |
+| `ecosis_common_milkweed_leaf_responses_to_water_stress_and_elev_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 735 |
+| `ecosis_cucurbita_pepo_two_stresses_leaf_canopy_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_dessain_project_reflectance_spectra_reflectance_nirs` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 200 |
+| `ecosis_fab_leaf_spectra_across_a_light_gradient_at_cedar_creek_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_fine_scale_vnir_hyperspectral_canopy_reflectances_from_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ecosis_freeze_dried_leaf_spectra_and_measured_traits_from_the_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 82 |
+| `ecosis_fresh_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 609 |
+| `ecosis_fresh_leaf_spectra_and_measured_traits_from_the_sierra_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 35 |
+| `ecosis_fresh_leaf_spectra_to_estimate_leaf_morphology_and_bioc_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 2363 |
+| `ecosis_fresh_leaf_vswir_spectra_leaf_traits_california_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 285 |
+| `ecosis_greater_cape_floristic_region_leaf_spectral_library_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_ground_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 607 |
+| `ecosis_hyperspectral_leaf_reflectance_biochemistry_and_physiol_leaf_spectra_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 665 |
+| `ecosis_hyperspectral_leaf_reflectance_biochemistry_and_physiol_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_intact_and_ground_leaf_litter_spectra_from_cedar_creek_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 322 |
+| `ecosis_leaf_optical_properties_experiment_database_lopex93_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `blocked_parser` | 330 |
+| `ecosis_leaf_reflectance_and_traits_of_plants_sampled_along_a_w_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 190 |
+| `ecosis_leaf_reflectance_and_tratis_of_floating_and_emergent_ma_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 325 |
+| `ecosis_leaf_spectra_of_4_plant_species_from_belgian_dune_grass_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2399 |
+| `ecosis_leaf_spectra_of_boreal_tree_species_from_alberta_potted_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 3235 |
+| `ecosis_leaf_spectra_structural_and_biochemical_leaf_traits_of_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 184 |
+| `ecosis_leaf_traits_compilation_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 47393 |
+| `ecosis_nasa_fft_project_leaf_reflectance_morphology_and_bioche_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 1382 |
+| `ecosis_nasa_fft_project_leaf_transmittance_morphology_and_bioc_transmittance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 765 |
+| `ecosis_ngee_arctic_2017_canopy_spectral_reflectance_seward_pen_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 511 |
+| `ecosis_ngee_arctic_2017_leaf_spectral_reflectance_teller_water_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 163 |
+| `ecosis_ngee_arctic_leaf_spectral_reflectance_and_transmittance_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 199 |
+| `ecosis_ngee_arctic_leaf_spectral_reflectance_and_transmittance_transmittance_nirs` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 31 |
+| `ecosis_ngee_arctic_leaf_spectral_reflectance_utqiagvik_barrow_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 69 |
+| `ecosis_ngee_tropics_february_2017_leaf_spectral_reflectance_me_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 249 |
+| `ecosis_ngee_tropics_gliht_puerto_rico_campaign_leaf_spectral_r_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 302 |
+| `ecosis_ngee_tropics_gliht_puerto_rico_campaign_leaf_spectral_r_transmittance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 222 |
+| `ecosis_ngee_tropics_leaf_spectral_reflectance_measured_in_pana_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 708 |
+| `ecosis_oven_dried_leaf_spectra_and_measured_traits_from_the_si_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 83 |
+| `ecosis_potato_virus_y_detection_in_solanum_tuberosum_greenhouse_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `blocked_parser` | 80 |
+| `ecosis_pressed_leaf_cabo_spectra_from_herbarium_project_v2_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 614 |
+| `ecosis_productivity_and_characterization_of_soybean_foliar_tra_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ecosis_purdue_leaf_spectral_functional_traits_plsr_v2_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 987 |
+| `ecosis_seasonal_canopy_spectra_and_traits_blackhawk_island_wi_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 80 |
+| `ecosis_seasonal_measurements_of_photosynthesis_and_leaf_traits_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 48 |
+| `ecosis_spectra_from_in_situ_deciduous_leaves_and_leaves_collec_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ecosis_spectral_characterization_of_multiple_corn_varieties_we_reflectance_nirs` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 288 |
+| `ecosis_tabletop_leaf_drydowns_to_relate_leaf_spectra_and_leaf_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 48 |
+| `ecosis_urban_materials_spectral_library_reflectance_nirs` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 60 |
+| `ecosis_urban_reflectance_spectra_from_santa_barbara_ca_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ecosis_uw_bnl_nasa_hyspiri_airborne_campaign_leaf_and_canopy_s_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2181 |
+| `ecosis_uw_bnl_nasa_hyspiri_california_airborne_campaign_ground_reflectance_nirs` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 64 |
+| `ecosis_varietal_discrimination_and_detection_of_pvy_in_solanum_reflectance_nirs` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 761 |
+| `ecostress_lunar_tir_2124points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 17 |
+| `ecostress_manmade_all_491points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 14 |
+| `ecostress_manmade_all_536points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 22 |
+| `ecostress_manmade_all_551points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 6 |
+| `ecostress_manmade_all_561points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 3 |
+| `ecostress_manmade_tir_2223points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 10 |
+| `ecostress_manmade_tir_2256points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 16 |
+| `ecostress_meteorites_tir_2287points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 55 |
+| `ecostress_mineral_all_2231points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_mineral_all_2752points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 16 |
+| `ecostress_mineral_tir_2256points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 150 |
+| `ecostress_mineral_tir_2287points_113rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 113 |
+| `ecostress_mineral_tir_2287points_14rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 10 |
+| `ecostress_mineral_tir_2287points_207rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 125 |
+| `ecostress_mineral_tir_2287points_2rows_mineral_oxide_none_fine_tir_chromite` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_mineral_tir_2287points_2rows_mineral_silicate_phyllosilicate_fine_tir_illsmec` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_mineral_tir_2287points_5rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 5 |
+| `ecostress_mineral_vswir_2101points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 148 |
+| `ecostress_mineral_vswir_826points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 160 |
+| `ecostress_nonphotosyntheticvegetation_tir_1736points_47rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 47 |
+| `ecostress_nonphotosyntheticvegetation_tir_1736points_4rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_nonphotosyntheticvegetation_tir_1737points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 7 |
+| `ecostress_nonphotosyntheticvegetation_vswir_2151points_4rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_nonphotosyntheticvegetation_vswir_2151points_57rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 54 |
+| `ecostress_rock_all_2227points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 9 |
+| `ecostress_rock_all_2231points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 27 |
+| `ecostress_rock_all_2257points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 83 |
+| `ecostress_rock_all_2530points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 30 |
+| `ecostress_rock_all_2826points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 35 |
+| `ecostress_rock_all_2844points_29rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 29 |
+| `ecostress_rock_all_2844points_2rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_rock_all_2844points_46rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 46 |
+| `ecostress_rock_all_2844points_4rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_rock_all_2844points_8rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 8 |
+| `ecostress_rock_all_2868points_14rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 14 |
+| `ecostress_rock_all_2868points_28rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 28 |
+| `ecostress_rock_all_2868points_2rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_rock_all_2868points_41rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 39 |
+| `ecostress_rock_all_2868points_4rows_rock_metamorphic_gneis_coarse_all_gneiss4` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_rock_all_2868points_4rows_rock_metamorphic_schist_fine_all_schist1` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_rock_tir_2148points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 5 |
+| `ecostress_rock_vswir_2101points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 83 |
+| `ecostress_soil_all_2844points_13rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 13 |
+| `ecostress_soil_all_2844points_2rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_soil_all_2844points_3rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 3 |
+| `ecostress_soil_all_2844points_7rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 7 |
+| `ecostress_soil_all_2868points_2rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2 |
+| `ecostress_soil_all_2868points_4rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_soil_all_2868points_6rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 6 |
+| `ecostress_soil_tir_2223points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 11 |
+| `ecostress_vegetation_all_550points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 3 |
+| `ecostress_vegetation_tir_1736points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `ecostress_vegetation_tir_1737points_138rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 138 |
+| `ecostress_vegetation_tir_1737points_342rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 324 |
+| `ecostress_vegetation_vswir_2151points_210rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 210 |
+| `ecostress_vegetation_vswir_2151points_343rows` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 325 |
+| `ecostress_water_all_965points` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 4 |
+| `eeocm_pellets` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1 |
+| `enoki_powder_absorbance` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `epfl_lab_ftir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 3 |
+| `essential_antibiotic_powders` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `european_maize_mycotoxins` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 259 |
+| `ev_temperature_atr` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `evoo_ageing_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 30 |
+| `excipient_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 75 |
+| `exciton_phonon_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `faecal_bwspec` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `fairdata_bovine_knee_ligament_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 50 |
+| `ferrierite_operando` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `fertigation_dso` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 26 |
+| `figshare_uva_illicit_drugs_avg_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 599 |
+| `finland_branch_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `finland_broadleaf_views` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `fityk_sers_fingerprints` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 63 |
+| `flanagan_api_compounds_raman` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 32 |
+| `forest_floor` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 135 |
+| `formula_retail_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `fortified_milk_tablets` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ftir_material_references` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ftpo_lorber_ftir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ganoderma_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `garlic_raman_pls` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 25 |
+| `german_urban_hymap` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ghorai_coastal_debris` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 23 |
+| `github_grapevine_chloride_nir` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 556 |
+| `github_streptanthus_leaf_reflectance_visnir` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 51 |
+| `glehnia_counterfeits` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 148 |
+| `globaldkd_ir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `glucose_sequences` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 24 |
+| `gold_titania_modulation` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 30 |
+| `grainit_cereals_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `granada_olive_blends_ir_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `grape_trays_specim` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `grapevine_leaftraits_multisensor_nir` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `documented_only` | 2079 |
+| `graphene_bias` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `grappe_raman_oils` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `grazing_invertebrates` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `guo_food_oils_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `hair_brand_sers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `hair_burial` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 24 |
+| `harvard_dataverse_forage_quality_visnir_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `harvard_dataverse_malaria_anopheles_gambiae_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `manual_only` | — |
+| `helicity_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `helsinki_boreal_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 708 |
+| `hemiboreal_understory` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 465 |
+| `heritage_stones_ftir` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `hesperidin_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 28 |
+| `hfq_infrared` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `high_order_sers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `hnl_raman_series` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 40 |
+| `household_fuel_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `hsdos` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 5490 |
+| `huelva_citrus_leaf_nitrogen` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 684 |
+| `huila_dry_coffee_mir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 18 |
+| `hydrous_glass` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 38 |
+| `hyrank_land_cover` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 2 |
+| `hyytiala_understory` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 540 |
+| `ice_ir_series` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 23 |
+| `icos_understory` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `igneous_rock_reff` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `igrins_k_stellar_atlas` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 77 |
+| `ilmenite_vials` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 9 |
+| `immune_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `infrared_reference_exports` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ingv_kaolinite` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 8 |
+| `insulin_aggregate_atr` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 169 |
+| `interface_condensation_ftir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ir_archive_grid` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `irradiated_ices` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `italian_poplar_soils` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `jeon_group1_residual` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1 |
+| `jeon_training_pixels` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 8905 |
+| `kiruna` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `knotweed_uvc_atr` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `kraft_pulp` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `kristianopel` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `lake_sediment_loi` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 536 |
+| `laminar_chlorophyll` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `latvia_atr_honey` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `leaf_sample_category_fresh_dry_ecosis` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 74 |
+| `led_soils` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 15 |
+| `lena_delta` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 26 |
+| `lif_scan_series_a` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 5 |
+| `lif_scan_series_b` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 7 |
+| `lightning_raman` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 43 |
+| `lignin_char` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `liquid_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `locust_hemolymph` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 377 |
+| `lunar_ice` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 25 |
+| `lunar_nwa12279` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `maaninka_raw_milk_mems_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 295 |
+| `magoss_standards` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 42 |
+| `mango_dmc_f750` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `marine_flights` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 3 |
+| `martian_kaolinite` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 56 |
+| `martin_regolith` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `mean_raman_polymer_series` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `medicinal_edible_herbs_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `mendeley_agricultural_soil_fertility_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 40 |
+| `mendeley_animal_feed_quality_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 25 |
+| `mendeley_black_pmma_transmissivity_uvvisnir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `mendeley_chicken_meat_authenticity_handheld_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 153 |
+| `mendeley_cocoa_beans_moisture_fat_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 72 |
+| `mendeley_coffee_drying_ftnir_moisture` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 20 |
+| `mendeley_cucurbitaceae_fruits_visnir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 300 |
+| `mendeley_diesel_biodiesel_ftmir_opus` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 30 |
+| `mendeley_eliquid_alpha_mid_opus_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 26 |
+| `mendeley_eliquid_invenio_fir_mid_nir_opus_manual` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 27 |
+| `mendeley_homemade_soil_om_tc_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 190 |
+| `mendeley_human_arm_muscle_vis_swir_reflectance` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 40 |
+| `mendeley_intact_mango_raw_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 186 |
+| `mendeley_intact_mango_ta_vitc_raw_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 58 |
+| `mendeley_specialty_coffee_green_roasted_ftnir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 64 |
+| `mendeley_tobacco_leaf_chemical_nir_manual` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 347 |
+| `metabeau_single_berry` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 153 |
+| `metformin_variogram` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 19 |
+| `methane_ice_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `methanol_ices` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 51 |
+| `microfibres_bath` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `microplastic_scene` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1 |
+| `milk_greenfeed` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 155 |
+| `milk_impurities_photodiodes` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `milk_water_levels_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `minced_chicken_quality_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 156 |
+| `mineral_vtir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 9 |
+| `mineral_water` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 6 |
+| `mineral_zenith` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 7 |
+| `mlnir_mixtures` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 208 |
+| `montesinho` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 313 |
+| `mos2_gold_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `munsell_color_chips` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 443 |
+| `murine_bones` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 47 |
+| `mushroom_caps` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 250 |
+| `mwir_plastic_masks` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 11 |
+| `mxene_rhodium_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `nanhu_soils` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 457 |
+| `naturally_aged_oils_ir_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `new_dec26_s0001` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0009` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0010` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0011` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 2304 |
+| `new_dec26_s0019` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0022` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0030` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0035` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0036` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 1747 |
+| `new_dec26_s0039` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 407 |
+| `new_dec26_s0045` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0046` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 70 |
+| `new_dec26_s0054` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0057` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0061` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 453 |
+| `new_dec26_s0062` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 9 |
+| `new_dec26_s0065` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0067` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0068` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0077` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0078` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0087` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0095` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0096` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0098` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 687 |
+| `new_dec26_s0104` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0108` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 4896 |
+| `new_dec26_s0109` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 1578 |
+| `new_dec26_s0110` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 4131 |
+| `new_dec26_s0112` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 61502 |
+| `new_dec26_s0113` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 361 |
+| `new_dec26_s0119` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0120` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0121` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0128` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0137` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 427 |
+| `new_dec26_s0141` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 30 |
+| `new_dec26_s0154` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0155` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0157` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 20 |
+| `new_dec26_s0160` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 308 |
+| `new_dec26_s0163` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0170` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0172` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 110 |
+| `new_dec26_s0177` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0181` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0187` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0188` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0189` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0194` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0195` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 640 |
+| `new_dec26_s0198` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0199` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0202` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0203` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0205` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 134 |
+| `new_dec26_s0211` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 55 |
+| `new_dec26_s0224` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 504 |
+| `new_dec26_s0227` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 285 |
+| `new_dec26_s0231` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 153 |
+| `new_dec26_s0236` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0238` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 5 |
+| `new_dec26_s0241` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 36 |
+| `new_dec26_s0244` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 425 |
+| `new_dec26_s0253` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0255` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0270` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0278` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `manual_only` | 274 |
+| `new_dec26_s0279` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0280` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 280 |
+| `new_dec26_s0281` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0282` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0283` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0286` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 148 |
+| `new_dec26_s0290` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0295` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 78 |
+| `new_dec26_s0305` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 5867 |
+| `new_dec26_s0306` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0307` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0308` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 155 |
+| `new_dec26_s0310` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0324` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1114 |
+| `new_dec26_s0325` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 160 |
+| `new_dec26_s0336` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 41 |
+| `new_dec26_s0337` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0367` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 785 |
+| `new_dec26_s0370` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 437 |
+| `new_dec26_s0372` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 74 |
+| `new_dec26_s0392` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 572 |
+| `new_dec26_s0395` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 127 |
+| `new_dec26_s0399` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 273 |
+| `new_dec26_s0400` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0412` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 21 |
+| `new_dec26_s0413` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 127 |
+| `new_dec26_s0426` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0434` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0435` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0436` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0440` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 14 |
+| `new_dec26_s0441` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0442` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 137 |
+| `new_dec26_s0444` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0445` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0448` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 19 |
+| `new_dec26_s0456` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 1085 |
+| `new_dec26_s0458` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 177461 |
+| `new_dec26_s0462` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0463` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0464` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 760 |
+| `new_dec26_s0467` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0468` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 36 |
+| `new_dec26_s0470` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0473` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0474` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 573 |
+| `new_dec26_s0475` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 789345 |
+| `new_dec26_s0478` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 1045 |
+| `new_dec26_s0480` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0482` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0484` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0492` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0498` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0503` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 7223 |
+| `new_dec26_s0504` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0505` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 80 |
+| `new_dec26_s0507` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0509` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 35 |
+| `new_dec26_s0510` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0513` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0517` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 50 |
+| `new_dec26_s0519` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 129 |
+| `new_dec26_s0521` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0523` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0524` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0525` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0526` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0527` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0528` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0529` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0530` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0531` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0532` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0538` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0539` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0544` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0545` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0547` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0548` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0552` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0554` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0555` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0556` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0557` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 20 |
+| `new_dec26_s0558` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0560` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0561` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0562` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0563` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0564` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0566` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0567` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0568` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0570` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0571` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0572` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0575` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0576` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0583` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0584` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0588` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0589` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0590` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0592` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0595` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0599` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0601` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0602` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 79 |
+| `new_dec26_s0604` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0607` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0608` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0610` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0616` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0617` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0620` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 9 |
+| `new_dec26_s0621` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 33 |
+| `new_dec26_s0624` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `new_dec26_s0625` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0629` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 117 |
+| `new_dec26_s0631` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `new_dec26_s0670` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 18 |
+| `new_dec26_s0673` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 559 |
+| `new_dec26_s0714` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 9537 |
+| `new_dec26_s0729` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 65 |
+| `new_dec26_s0753` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 20 |
+| `nir_atr_archive` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `nirpy_abs_plastic_frc_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 500 |
+| `nirpy_avocado_whittaker_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 100 |
+| `nirpy_black_foam_entropy_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 500 |
+| `nirpy_coffee_classification_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 70 |
+| `nirpy_honey_adulteration_nir_aquagram` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 165 |
+| `nirpy_incombustible_material_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 62 |
+| `nirpy_milk_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `nirpy_milk_powder_nir` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `nirpy_mineral_mixture_raman` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 303 |
+| `nirpy_peach_brix_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 50 |
+| `nirpy_plums_brix_firmness_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 40 |
+| `nirpy_plums_outlier_pca_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 40 |
+| `npk_preparations` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 200 |
+| `oasis_soil_vnir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `ohpl_beer_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `ohpl_soil_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `ohpl_wheat_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `openspecy_ftir` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `openspecy_raman` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `optical_text_grid` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `ossl_afsis1_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 1904 |
+| `ossl_afsis2_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 151 |
+| `ossl_cassl_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 1578 |
+| `ossl_garrett_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 184 |
+| `ossl_icraf_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 3776 |
+| `ossl_jovic_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 135 |
+| `ossl_kellogg_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 85669 |
+| `ossl_lucas_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 40175 |
+| `ossl_lucas_woodwell_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 589 |
+| `ossl_neospectra_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2106 |
+| `ossl_schiedung_visnir_soil_all_y` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 259 |
+| `oxide_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `oxygen_ice_series` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 28 |
+| `padua_butter_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 99 |
+| `paired_fluids_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 59 |
+| `palladium_titania_ftir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 2 |
+| `pani_bath` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `papaya_snapscan_patch_means` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 102 |
+| `paprika_specim_fx10_fx17` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `paraguay_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `pe_raman_reference` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 2 |
+| `peatland_reflectance` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 446 |
+| `peg_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `pelagic_sargassum_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 37 |
+| `perten_cereals_nir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 450 |
+| `pga_batches` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 10 |
+| `pharmaceutical_tablets_nir_shootout_eigenvector` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 655 |
+| `phbv_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `philpot_soil_drying` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `pigment_qcl` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 38 |
+| `pill_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `pitaya_storage` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `manual_only` | 140 |
+| `pla_lignin` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 7 |
+| `plant_milk_austria_croatia_ir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 153 |
+| `plastic_fractions` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 48 |
+| `plastic_lif_nir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `plastic_mixtures` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 229 |
+| `plastic_polymer_name_grouped_flopp_e_ftir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 195 |
+| `plastic_polymer_name_grouped_flopp_ftir` | public_origin | qualified | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 186 |
+| `plastic_trace` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 515 |
+| `plastictrace_raman_standards` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `pnnl_quant_ir` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | — |
+| `polyethylene_weathering` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 3 |
+| `polymer_pellets_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `polyoxometalate_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `porous_stone_saturation` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 36 |
+| `portugal_grassland_reflectance` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `potato_manitoba` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 60 |
+| `potato_manitoba_v3` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 60 |
+| `powder_blend` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `pressed_soil_means` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `probefield` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 214 |
+| `profile_imaging_swir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 200 |
+| `protein_titration` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 2 |
+| `pvdf_phases_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `qcl_ftir_lines` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 1 |
+| `raman_grid_1376` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `raman_map_averages` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `raman_native_axes` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `rampi_annotated_maps` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 34 |
+| `rap_binders` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 14 |
+| `rdc_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `recherche_data_gouv_fresh_dried_manure_nir_jigo8r` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 332 |
+| `recherche_data_gouv_grapevine_leaf_wvapol` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 2427 |
+| `recherche_data_gouv_oilseed_rape_tissue_ftnir_6vyuqn` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 2427 |
+| `recherche_data_gouv_raw_manure_nir_e1ji8u` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `missing_delegate` | 490 |
+| `red_clover_broomrape_reflectance` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `rewetspecs` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 407 |
+| `rex_pet_products` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `rhenium_alloys_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `riotinto_rocks` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 32 |
+| `river_ice` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 381 |
+| `rocha_ceot_2019` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `rocha_ceot_2021` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `rod_raman_native_axis_1925points_13194863` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 17 |
+| `rod_raman_native_axis_2023points` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 48 |
+| `rod_raman_native_axis_2478points_f5432ef0` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 11 |
+| `rod_raman_native_axis_2515points_4efbe55b` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 15 |
+| `rod_raman_native_axis_2542points_f4e30a51` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 27 |
+| `rod_raman_native_axis_3071points_8b265991` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 10 |
+| `rod_raman_native_axis_3528points_0d479baa` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 17 |
+| `rod_raman_native_axis_972points_5b53a6fe` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 30 |
+| `rod_raman_native_axis_972points_70adf657` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 13 |
+| `rod_raman_native_axis_977points_4244c525` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 31 |
+| `rruff_ir` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 347 |
+| `rruff_raman` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 12 |
+| `salt_spirit_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `sameer_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `semiconductor_means` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 18 |
+| `sers_reference_text` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | — |
+| `serum_cohort_sers` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 144 |
+| `serum_spike_sers` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 54 |
+| `sftci_apple_tile` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1 |
+| `shallot_water_stress` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 144 |
+| `shared_raman_archive` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `shrimp_freshness_hsi` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `silicate_grains` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 6 |
+| `silicon_ingot_scans` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 2 |
+| `silver_paper_sers` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `sispec_snow` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 47 |
+| `skim_milk_temperature_atr` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 10 |
+| `sludge_material_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `smart_raman_maps` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `manual_only` | 61 |
+| `snow_bacteria` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 45 |
+| `snow_field` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `sodankyla_snow_mosaics` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 82973 |
+| `soil_elevation_2024_lake_fire_ecosis` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `soil_fep_film` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `soil_microplastics` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 37 |
+| `soil_ossl13_gpkor_nir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1500 |
+| `soil_ossl13_hlf_can_mir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 271 |
+| `soil_ossl13_lf_bra_vswir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 102 |
+| `soil_ossl13_pf_nzl_mir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 775 |
+| `soil_ossl13_ws_swind_mir` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 182 |
+| `soil_oxidation` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 18 |
+| `sorption_material_atr` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 4 |
+| `spanish_wheat_canopy` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 192 |
+| `specialty_roast_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 9 |
+| `spectrofood_apple_cube_means` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `spex_stellar_flux` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 40 |
+| `spuikom` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 6 |
+| `stein_chloride_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `straw_atr` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 1 |
+| `subang_coconut_milk_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `sugar_scans` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 245 |
+| `sugarcane_instruments` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 60 |
+| `textile_composition_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `textile_ma` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 5 |
+| `three_site_tree_foliage_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `tighza_raman_row_means` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1 |
+| `tilden_leaf_means` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `timeseries_boeuf_classe_adulteration_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 60 |
+| `timeseries_cafe_instantane_espece_cafe_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 56 |
+| `timeseries_huile_olive_extra_vierge_origine_geographique_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 60 |
+| `timeseries_puree_fraise_authenticite_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 983 |
+| `timeseries_roche_type_roche_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 70 |
+| `timeseries_solution_eau_ethanol_bouteille_whisky_concentration_ethanol_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 524 |
+| `timeseries_spiritueux_whisky_bouteille_taux_ethanol_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 1004 |
+| `timeseries_viande_espece_viande_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 120 |
+| `timeseries_vin_cepage_type_ts` | public_origin | reviewed_historical | ✅ | ✅ | ⏳ pending | original provider terms | `raw_reproducible` | 111 |
+| `toffolo_sediments_ftir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `tomato_drought` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 80 |
+| `tomato_taste_nir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 648 |
+| `tree_scattering` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 19 |
+| `tuebingen_apple_leaves` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `turmeric_chromate_ft_raman` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `turmeric_wheat` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 350 |
+| `ucph_bread_staling_enzyme_nir` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 324 |
+| `ucph_granules_ambient_moisture_api_nir` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 216 |
+| `ucph_granules_moisture_controlled_api_nir` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 216 |
+| `ucph_marzipan_multi_instrument_spectroscopy` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 32 |
+| `ucph_soil_som_ergosterol_nir` | public_origin | qualified | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 108 |
+| `ucph_tablet_nir` | public_origin | reviewed_historical | ✅ | — | ⏳ pending | original provider terms | `manual_only` | 310 |
+| `ucph_wheat_kernel_nit` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | 523 |
+| `unlabelled_optical_traces` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `unlinked_raman_tsv` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `urban_pe` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `uric_coadsorption` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 192 |
+| `urine_spikes` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 10 |
+| `vasa_salts_1` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 12 |
+| `vasa_salts_2` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 24 |
+| `venere_lines` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 1 |
+| `venus_golden_bagged_apples_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `viikki_leaf_optics` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 54 |
+| `vine_irrigation` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 154 |
+| `volcanic_glass_mir` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 5 |
+| `waste_wood_italy` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 384 |
+| `water_ions_nominal_raman` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 70 |
+| `water_titration_sers` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 432 |
+| `weathered_particles` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 173 |
+| `weathered_wpc` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `wheat_don_nir` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 408 |
+| `wheat_nutrients` | public_origin | reviewed_historical | — | — | ⏳ pending | original provider terms | `missing_delegate` | 26 |
+| `wheat_salinity` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 4 |
+| `wiley_blueberry_phenomics_nir_manual` | public_origin | reviewed_historical | ✅ | ❌ | ⏳ pending | original provider terms | `missing_delegate` | — |
+| `wood_density` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 72 |
+| `wood_weathering` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `zenodo_ftir_plastics` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `zenodo_lyonia_petal_transmission_uvvisnir_wave3` | public | described | — | — | ⏳ pending | open redistribution | `documented_only` | — |
+| `zenodo_milk_composition_transmittance_nir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 1224 |
+| `zenodo_neospectra_soil_nir_ccby` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 7790 |
+| `zenodo_tomato_leaf_stress_visnir_matio` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 216 |
+| `zenodo_twinspectra_rdf_nir` | public | qualified | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 768 |
+| `zenodo_western_highveld_soil_nir_mir` | public | reviewed_historical | ✅ | ✅ | ⏳ pending | open redistribution | `raw_reproducible` | 803 |
+| `zhu_fruit_multiband` | public | qualified | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | — |
+| `zimmermann_plastic_plots` | public_origin | profiled | — | — | ⏳ pending | original provider terms | `missing_delegate` | 34 |
+| `zlatia_wheat` | public | reviewed_historical | ✅ | — | ⏳ pending | open redistribution | `raw_reproducible` | 134 |

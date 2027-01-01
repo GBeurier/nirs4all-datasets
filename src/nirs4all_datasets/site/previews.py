@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .model import DatasetView, family_label
+from .model import TIER_LABELS, DatasetView, family_label
 
 
 def _declared_int(value: Any) -> int | None:
@@ -22,7 +22,7 @@ def preview_view(view: DatasetView) -> dict[str, Any]:
     features = _declared_int(entry.get("n_features_total"))
     targets = _declared_int(entry.get("n_targets"))
     sources = _declared_int(entry.get("n_sources"))
-    tier_label = {"public": "Open redistribution", "private": "Restricted redistribution", "anonymized": "Anonymized"}.get(view.tier, view.tier)
+    tier_label = TIER_LABELS.get(view.tier, view.tier)
     badges = [{"id": f"tier-{view.tier}", "label": tier_label, "tone": "default"}]
     if view.has_open_retrieval:
         badges.append({"id": "open-access", "label": "Open source access", "tone": "default"})

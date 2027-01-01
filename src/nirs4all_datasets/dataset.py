@@ -96,7 +96,7 @@ class NirsDataset:
 
     @property
     def descriptor(self) -> DatasetDescriptor:
-        """The dataset's *public* descriptor — identical to the bound one for public/private tiers; for the
+        """The dataset's *public* descriptor — identical to the bound one for non-anonymized tiers; for the
         anonymized tier a masked copy (``var_NNN`` variable names, no identifying free text) so the
         consumer API cannot leak an anonymized identity. Internal joins use the real descriptor."""
         return self._public_descriptor
@@ -109,7 +109,7 @@ class NirsDataset:
 
     @property
     def tier(self) -> Tier:
-        """The dataset's visibility tier (``public`` / ``private`` / ``anonymized``)."""
+        """The dataset's catalog tier (``public`` / ``public_origin`` / ``private`` / ``anonymized``)."""
         return self._descriptor.tier
 
     @cached_property
@@ -302,7 +302,7 @@ class NirsDataset:
     def _variables_frame(self) -> tuple[pd.DataFrame, dict[str, str]] | None:
         """The per-sample variables frame and a ``{descriptor_name: column_name}`` map, or ``None``.
 
-        The map is identity for the public/private tiers; on the anonymized tier the columns are masked
+        The map is identity for the non-anonymized tiers; on the anonymized tier the columns are masked
         to ``var_NNN`` slots, so the map translates each original descriptor name to its masked column —
         accessors stay name-stable, the *frame* never reveals the original names.
         """

@@ -136,20 +136,22 @@ def test_retrieve_token_pending_without_dataverse_doi_is_actionable(tmp_path, mo
         retrieve("demo", root=tmp_path)
 
 
-def test_manual_route_is_never_passed_to_downloader(tmp_path, monkeypatch):
+@pytest.mark.parametrize("tier", ["private", "public_origin"])
+def test_manual_route_is_never_passed_to_downloader(tmp_path, monkeypatch, tier):
     from nirs4all_datasets import _acquire
     from nirs4all_datasets.access import access_guidance
 
     page = "https://example.test/request"
     route = {"id": "request", "access": "manual", "method": "manual", "locator": page, "automated_download_allowed": False}
-    entry = {"tier": "private", "retrieval": {"status": "manual_only", "routes": [route]}}
+    entry = {"tier": tier, "retrieval": {"status": "manual_only", "routes": [route]}}
     _write_index(tmp_path, entry)
     monkeypatch.setattr(_acquire, "resolve", lambda *_: entry)
     monkeypatch.setattr(_acquire, "retrieve_raw", lambda *_: pytest.fail("manual route cannot download"))
     for route_id in (None, "request"):
         with pytest.raises(ValueError) as error:
             retrieve("demo", root=tmp_path, route_id=route_id)
-        assert page in str(error.value) and "server_url" in str(error.value)
+        assert page in str(error.value)
+        assert ("server_url" in str(error.value)) == (tier == "private")
     assert page not in access_guidance("demo", "anonymized", [route], [route])
     assert "secret" not in access_guidance("demo", "private", [{"locator": "https://user:secret@example.test"}], [])
 

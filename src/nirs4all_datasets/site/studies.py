@@ -12,7 +12,7 @@ from nirs4all_datasets.studies import access_command
 
 from . import components as C
 from .escape import esc
-from .model import PUBLIC, Catalog
+from .model import PUBLIC, PUBLIC_ORIGIN, Catalog
 from .theme import page
 
 Record = dict[str, Any]
@@ -205,7 +205,7 @@ def render_studies(catalog: Catalog, out: Path) -> dict[str, str]:
     rows = [row for row in data["studies"] if row["dataset"] not in held]
     records = {row["id"]: row for row in rows}
     visible = {v.id for v in catalog.datasets if v.tier != "anonymized"}
-    public = {v.id for v in catalog.datasets if v.tier == PUBLIC and v.has_open_retrieval}
+    public = {v.id for v in catalog.datasets if v.tier in (PUBLIC, PUBLIC_ORIGIN) and v.has_open_retrieval}
     (out / "study").mkdir()
     (out / "studies.html").write_text(_hub(rows, data["as_of"]), encoding="utf-8")
     panels = {}

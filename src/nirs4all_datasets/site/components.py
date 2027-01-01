@@ -11,11 +11,8 @@ from typing import Any
 from .escape import esc, num
 from .explanations import METRIC_HELP, PANEL_HELP
 from .icons import icon, signal_icon_key
-from .model import DatasetView, family_label
+from .model import TIER_LABELS, DatasetView, family_label
 from .previews import _declared_int
-
-_TIERS = ("public", "private", "anonymized")
-_TIER_LABEL = {"public": "Open redistribution", "private": "Restricted redistribution", "anonymized": "Anonymized"}
 
 
 # =============================================================================
@@ -177,9 +174,13 @@ def kpi_strip(kpis: list[tuple[str, str]]) -> str:
 
 
 def tier_badge(tier: str) -> str:
-    t = tier if tier in _TIERS else "public"
-    meaning = {"public": "Open redistribution under the stated source license.", "private": "Catalog tier: private. Redistribution is restricted or not cleared; original-source retrieval may still be open.", "anonymized": "Identifying metadata are withheld; access requires the documented authorization."}[t]
-    return f'<span class="badge tier-{t}" title="{esc(meaning)}"><span class="b-dot"></span>{esc(_TIER_LABEL[t])}</span>'
+    meaning = {
+        "public": "Open redistribution under the stated source license.",
+        "public_origin": "Public listing. The provider controls access and retains rights over copies.",
+        "private": "Private dataset. Access requires authorization.",
+        "anonymized": "Identifying metadata are withheld. Access requires the documented authorization.",
+    }[tier]
+    return f'<span class="badge tier-{tier}" title="{esc(meaning)}"><span class="b-dot"></span>{esc(TIER_LABELS[tier])}</span>'
 
 
 def badge(text: str, kind: str = "neutral") -> str:
@@ -243,7 +244,7 @@ def dataset_card(view: DatasetView) -> str:
     """A catalog card with the tier accent stripe, KPIs, and badges. Carries ``data-*`` for JS filters."""
     e = view.entry
     tier = view.tier
-    tier_var = {"public": "var(--tier-public)", "private": "var(--tier-private)", "anonymized": "var(--tier-anonymized)"}.get(tier, "var(--teal)")
+    tier_var = {"public": "var(--tier-public)", "public_origin": "var(--tier-origin)", "private": "var(--tier-private)", "anonymized": "var(--tier-anonymized)"}.get(tier, "var(--teal)")
     n_samples = _declared_int(e.get("n_samples"))
     n_features = _declared_int(e.get("n_features_total"))
     n_targets = _declared_int(e.get("n_targets"))
@@ -325,9 +326,16 @@ def code_block(lines: list[tuple[str, str]]) -> str:
     return f'<div class="codeblock"><div class="topbar"><i></i><i></i><i></i></div><pre>{chr(10).join(rendered)}</pre></div>'
 
 
-def load_snippet(dataset_id: str, tier: str, *, open_retrieval: bool = False, retrieval_status: str | None = None, raw_route_available: bool = True) -> str:
+def load_snippet(dataset_id: str, tier: str, *, doi: str | None = None, open_retrieval: bool = False, retrieval_status: str | None = None, raw_route_available: bool = True) -> str:
     """Choose assembled loading or raw retrieval independently of redistribution rights."""
-    if tier != "public" and not open_retrieval and retrieval_status != "canonical_verified":
+    if tier == "public_origin" and not open_retrieval and retrieval_status != "canonical_verified":
+        return code_block([
+            ("c", "# Follow the provider's access terms in Provenance & citation."),
+            ("c", "# For a local standardized bundle containing dataset_card.json"),
+            ("", "from nirs4all_datasets import get"),
+            ("", f'ds = get("{dataset_id}", path="path/to/bundle")'),
+        ])
+    if tier in {"private", "anonymized"} and not open_retrieval and retrieval_status != "canonical_verified":
         return code_block([
             ("c", "# Check the provider links in Provenance & citation for access terms."),
             ("c", "# If your project hosts this dataset, set NIRS4ALL_PROJECT_TOKEN privately."),
@@ -342,7 +350,7 @@ def load_snippet(dataset_id: str, tier: str, *, open_retrieval: bool = False, re
             ("", "from nirs4all_datasets import get"),
             ("", f'ds = get("{dataset_id}", guestbook_response=responses)'),
         ])
-    if open_retrieval and (tier != "public" or retrieval_status == "missing_delegate"):
+    if open_retrieval and retrieval_status != "canonical_verified" and (tier != "public" or retrieval_status == "missing_delegate"):
         if not raw_route_available:
             return code_block([
                 ("c", "# An open original source is documented in Provenance & citation."),
@@ -361,8 +369,8 @@ def load_snippet(dataset_id: str, tier: str, *, open_retrieval: bool = False, re
         ("", "from nirs4all_datasets import get"),
         ("", ""),
     ]
-    if tier == "public":
-        lines.append(("", f'ds = get("{dataset_id}")            # DOI-pinned, checksum-verified, cached'))
+    if tier == "public" or (tier == "public_origin" and not doi):
+        lines.append(("", f'ds = get("{dataset_id}")            # Checksum-verified, cached'))
     else:
         lines.append(("c", "# Hosted canonical access requires a configured Dataverse DOI and token"))
         lines.append(("", f'ds = get("{dataset_id}", token="…")'))

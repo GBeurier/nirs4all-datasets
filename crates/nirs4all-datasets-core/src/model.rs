@@ -24,7 +24,7 @@ pub struct Index {
 /// One dataset's complete, version-pinned download contract.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct IndexEntry {
-    /// `public` | `private` | `anonymized`.
+    /// `public` | `public_origin` | `private` | `anonymized`.
     pub tier: String,
     /// The personal-Dataverse pin (instance + DOI + dataset_version).
     pub dataverse: DataverseRef,
@@ -93,12 +93,14 @@ pub struct Origin {
     pub access: String,
 }
 
-/// Visibility / access tier.
+/// Publication policy. The origin routes separately describe access requirements.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tier {
     /// Shown + openly fetchable from the origin.
     Public,
-    /// Shown; export needs a Dataverse token.
+    /// Publicly listed. The provider controls access and reuse, including forms or terms.
+    PublicOrigin,
+    /// No public download. An authorized private copy may be available.
     Private,
     /// Names masked + numeric targets z-scored; export needs a token.
     Anonymized,
@@ -110,12 +112,14 @@ impl Tier {
     pub fn parse(s: &str) -> Tier {
         match s {
             "public" => Tier::Public,
+            "public_origin" => Tier::PublicOrigin,
             "anonymized" => Tier::Anonymized,
             _ => Tier::Private,
         }
     }
 
-    /// Whether fetching this tier's bytes needs a Dataverse token.
+    /// Whether a hosted Dataverse copy needs authorization. This says
+    /// nothing about the original provider's own routes.
     pub fn needs_token(self) -> bool {
         !matches!(self, Tier::Public)
     }
@@ -127,7 +131,7 @@ impl Tier {
 pub struct Resolved {
     /// The dataset id.
     pub id: String,
-    /// Tier string (`public` | `private` | `anonymized`).
+    /// Tier string (`public` | `public_origin` | `private` | `anonymized`).
     pub tier: String,
     /// Dataverse instance base URL.
     pub instance: String,
@@ -173,4 +177,14 @@ impl Resolved {
     pub fn tier(&self) -> Tier {
         Tier::parse(&self.tier)
     }
+}
+
+#[cfg(test)]
+#[test]
+fn public_origin_keeps_hosted_copies_protected() {
+    assert_eq!(Tier::parse("public_origin"), Tier::PublicOrigin);
+    assert!(Tier::PublicOrigin.needs_token());
+    assert_eq!(Tier::parse("private"), Tier::Private);
+    assert!(Tier::parse("unknown").needs_token());
+    assert!(!Tier::Public.needs_token());
 }

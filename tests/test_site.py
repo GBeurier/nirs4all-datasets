@@ -183,7 +183,7 @@ def test_index_has_hero_kpis_and_dataviz(tmp_path: Path) -> None:
     assert ">320<" in index or "320" in index  # total samples KPI value
     # multiple inline SVG charts, each accessible
     assert index.count('role="img"') >= 5
-    for label in ("Datasets by source", "Datasets by domain", "Datasets by access tier", "Datasets by wavelength coverage", "Samples versus features"):
+    for label in ("Datasets by source", "Datasets by domain", "Datasets by redistribution tier", "Datasets by wavelength coverage", "Samples versus features"):
         assert f'aria-label="{label}"' in index
     assert "source collections" in index  # identifier prefixes are sources, not scientific domains
     assert "curated from the reviewed dataset names" in index and "<th scope=\"row\">Soil science</th><td>1</td>" in index
@@ -718,12 +718,12 @@ def test_computed_metric_help_escapes_content(monkeypatch: Any) -> None:
     assert explanation is not None and 'X < 1 & X > 0' in (explanation.text or "")
 
 
-def test_private_tier_with_open_source_uses_raw_retrieval_without_token(tmp_path: Path) -> None:
+def test_provider_tier_with_open_source_uses_raw_retrieval_without_token(tmp_path: Path) -> None:
     root = _build_fixture(tmp_path)
     catalog_path = root / 'catalog' / 'datasets.yaml'
     catalog = yaml.safe_load(catalog_path.read_text())
     entry = next(e for e in catalog['datasets'] if e['id'] == 'wheat_protein')
-    entry.update(retrieval_status='missing_delegate', retrieval_public_retrievable=True, retrieval_public_redistributable=False, retrieval_route_count=1)
+    entry.update(tier='public_origin', retrieval_status='missing_delegate', retrieval_public_retrievable=True, retrieval_public_redistributable=False, retrieval_route_count=1)
     catalog_path.write_text(yaml.safe_dump(catalog))
     out = build_site(root, root / 'site')
     html = (out / 'dataset' / 'wheat_protein.html').read_text()
@@ -734,7 +734,15 @@ def test_private_tier_with_open_source_uses_raw_retrieval_without_token(tmp_path
     assert 'data-access="open"' in (out / 'catalog.html').read_text()
     # Source availability must never publish restricted card downloads or change the recorded tier.
     assert not (out / 'data' / 'wheat_protein.card.json').exists()
-    assert entry['tier'] == 'private'
+    assert 'Public · provider terms' in html
+    assert 'tier-public_origin' in html
+    assert 'NIRS4ALL_PROJECT_TOKEN' not in html
+
+
+def test_public_origin_manual_access_points_to_local_bundle() -> None:
+    snippet = C.load_snippet("provider", "public_origin", retrieval_status="manual_only")
+    assert "path=" in snippet
+    assert "token" not in snippet.lower()
 
 
 def test_open_origin_without_raw_route_does_not_advertise_implemented_download() -> None:
@@ -945,3 +953,23 @@ def test_signal_declaration_and_detector_are_distinct(tmp_path: Path) -> None:
     html = pages.render_dataset(views["corn_oil"])
     assert "Declared signal · transmittance%" in html
     assert "Automatic estimate · reflectance%" in html
+
+
+def test_provider_terms_do_not_grant_open_dataverse_access() -> None:
+    for doi in (None, "10.70112/ABC"):
+        snippet = C.load_snippet("demo", "public_origin", doi=doi, retrieval_status="canonical_verified")
+        assert ("token=" in snippet) == bool(doi)
+
+
+def test_verified_provider_copy_does_not_imply_open_access(tmp_path: Path) -> None:
+    root = _build_fixture(tmp_path)
+    path = root / "catalog" / "datasets.yaml"
+    catalog = yaml.safe_load(path.read_text())
+    entry = next(row for row in catalog["datasets"] if row["id"] == "wheat_protein")
+    entry.update(tier="public_origin", doi="10.70112/ABC", retrieval_status="canonical_verified", retrieval_public_retrievable=None)
+    path.write_text(yaml.safe_dump(catalog))
+    out = build_site(root, root / "site")
+    html = (out / "dataset" / "wheat_protein.html").read_text()
+    assert C.badge("Open source access", "info") not in html
+    assert "Original source available without a Dataverse token" not in html
+    assert "get(&quot;wheat_protein&quot;, token=" in html

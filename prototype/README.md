@@ -154,11 +154,11 @@ The website presents profiles and links to providers. It does not host original 
 
 | Filter | Active records | Meaning |
 | --- | ---: | --- |
-| Direct access | 327 | A public packaged recipe exists and its provider route allows automatic acquisition. The library prepares the dataset locally. |
-| External access | 667 | The user needs a provider page, permission, a form or further preparation. A raw-only route downloads selected originals and may cover a subset. |
-| Private records | 6 | Five sources have an explicit restricted-rights review and one requires project authorization. Their profiles remain available. No project hosting or access grant is assumed. |
+| Get & prepare | 327 | A public packaged recipe exists and its provider route allows automatic acquisition. The library prepares the dataset locally. |
+| External access | 636 | The user needs a provider page or further preparation. A raw-only route downloads selected originals and may cover a subset. |
+| Gated access | 37 | There are 31 requests and one guestbook. Five sources have an explicit restricted-rights review. Their profiles remain available. No project hosting or access grant is assumed. |
 
-The five restricted reviews concern source usage. Their providers can still have public landing pages. Keep these records distinct from the 442 descriptors with a private **redistribution tier**, which describes the assembled package. A service may refuse an authenticated request.
+The five restricted reviews concern source usage. Their providers can still have public landing pages. All 775 datasets are public. The 333 open licenses apply to the assembled copies. For the other 442 datasets the provider retains rights and the catalog grants no redistribution permission. A service may refuse an authenticated request.
 
 The Access tab lists the acquisition action, available file sizes, source terms, version and recipe version when present. For packaged recipes, the user can provide an authorized download directory via `bank.get(id, path=...)`. The Harvard guestbook still requires the provider's form. For original-file routes the example uses `bank.get(id, output="raw")`. Structured records can also accept a matching standardized bundle or an explicit IO specification for native files. Source-only records can use an explicit IO specification for files obtained from the provider. Direct records also show examples for original files, standard export and SDK loading. The 233 measured recipes list the sizes and SHA-256 values of their pinned inputs. A volume notice marks known transfers of at least 1 GiB and reminds the user to budget working space.
 
@@ -207,4 +207,4 @@ In a second terminal, use a Python environment with Playwright and its Chromium 
 python prototype/check.py --all
 ```
 
-The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover the landing charts, all active catalog results in both views without pagination, access filter membership, archived notice links, raw acquisition, private profiles, local preparation examples, download size warnings, search, CSV, comparison source switching and difference filtering, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.
+The snapshot check validates the record, field, evidence, block and result counts, source identity, variable join keys, histogram denominators, quantile ordering and correlation bounds, plus the identity of every assertion and the task join for every metric. Browser checks cover the landing charts, all active catalog results in both views without pagination, access filter membership, archived notice links, raw acquisition, gated profiles, local preparation examples, download size warnings, search, CSV, comparison source switching and difference filtering, distributions, keyboard inspection, zoom, source and target selection, evidence, metrics, access, the optional scene and all mobile overviews. They do not contact upstream providers or validate every individual external link.

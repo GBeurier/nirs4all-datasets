@@ -178,7 +178,7 @@ def test_split_absent_returns_none(canonical_dataset: Any) -> None:
 def test_tier_and_variables_and_card(canonical_dataset: Any) -> None:
     dataset_dir, desc = canonical_dataset("mono", blocks=("X",), sample_of=None)
     ds = NirsDataset(dataset_dir, desc)
-    assert ds.tier is Tier.PRIVATE  # synthetic non-public leaf -> private tier
+    assert ds.tier is Tier.PUBLIC_ORIGIN
     variables = ds.variables()
     assert variables and all(isinstance(v, Variable) for v in variables)
     assert ds.card() is None  # no card.json built by the canonical_dataset fixture

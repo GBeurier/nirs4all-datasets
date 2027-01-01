@@ -73,7 +73,7 @@ for (const [key, r] of results) {
         route = routes.get(key),
         ref = catalog.get(key);
     assert.equal(r.delivery, "private_only");
-    assert.equal(e.tier, "private");
+    assert.equal(e.tier, "public_origin");
     assert.equal(route.upstream_id, id);
     assert.equal(ref.upstream_id, id);
     assert.equal(e.descriptor.versions.content, ref.version);

@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 # Tier wording (Tier value -> a one-line distribution policy statement).
 _TIER_WORDING = {
     "public": "Open — freely usable and redistributable under the stated license.",
+    "public_origin": "Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.",
     "private": "Private material is not openly redistributable. Check access conditions with the original provider.",
     "anonymized": "Anonymized — variable names are masked and numeric targets are normalized (z-scored); export requires a token.",
 }

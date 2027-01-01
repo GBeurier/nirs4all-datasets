@@ -68,6 +68,8 @@ def _distribution(entry: dict[str, Any]) -> str:
     """Classify the tier and personal Dataverse DOI independently of retrieval."""
     if entry.get("tier") == "public":
         return "open"
+    if entry.get("tier") == "public_origin":
+        return "provider"
     return "on_dataverse" if entry.get("doi") else "upload_pending"
 
 
@@ -122,7 +124,7 @@ def _count(rows: list[dict[str, Any]], key: str) -> dict[str, int]:
 
 _ORIGIN_ICON = {"verified": "✅", "degraded": "⚠️", "unreachable": "❌", "unverified": "—"}
 _VAL_ICON = {"pending": "⏳ pending", "reviewed": "👁 reviewed", "approved": "✅ approved"}
-_DIST_ICON = {"open": "public tier", "on_dataverse": "personal DOI recorded", "upload_pending": "no personal DOI"}
+_DIST_ICON = {"open": "open redistribution", "provider": "original provider terms", "on_dataverse": "personal DOI recorded", "upload_pending": "no personal DOI"}
 
 
 def render_status_md(rows: list[dict[str, Any]]) -> str:
@@ -177,14 +179,14 @@ def render_private_md(root: str | Path, rows: list[dict[str, Any]]) -> str:
     lines = [
         "# Private and anonymized datasets",
         "",
-        f"_{len(private)} datasets have a private or anonymized governance tier. This tier concerns the project's",
-        "redistribution policy; it does not imply that the original source is inaccessible or requires a token._",
+        f"_{len(private)} datasets have a private or anonymized tier._",
         "",
-        "Retrieval status describes the catalogued route: `raw_reproducible` has a raw retrieval route;",
-        "`missing_delegate` has a raw route but needs a delegate for canonical assembly; `token_required`",
-        "indicates gated access. Check the [project client](PROJECT_CLIENT.md) or provider. `manual_only` requires manual retrieval under",
-        "its terms. A personal Dataverse DOI is separate from original-source retrieval; see",
-        "[PUBLISHING.md](PUBLISHING.md) for the future publishing workflow.",
+        "A private record has no public download. Anonymization is an optional presentation policy.",
+        "Public datasets that require registration, a form or approval from a provider stay in the",
+        "[public inventory](DATASET_STATUS.md). A provider gate grants no redistribution rights.",
+        "",
+        "A `missing_delegate` route needs a delegate for canonical assembly. A `manual_only` route",
+        "requires a step at the provider. See [project access](PROJECT_CLIENT.md) for authorized copies.",
         "",
         f"## Governance inventory ({len(private)})",
         "| id | name | tier | license | origin(s) | retrieval | samples | validation |",

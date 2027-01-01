@@ -208,7 +208,7 @@ function siteRecord(key, reference) {
     const record = index[id];
     if (
         !publicationCoverage[id] ||
-        !["public", "private"].includes(record?.descriptor.tier)
+        !["public", "public_origin"].includes(record?.descriptor.tier)
     )
         return null;
     // A public citation already present in the released descriptor is allowed
@@ -224,7 +224,7 @@ function siteRecord(key, reference) {
     )
         return null;
     if (
-        record.descriptor.tier === "private" &&
+        record.descriptor.tier === "public_origin" &&
         !record.descriptor.origin_sources.some(
             (origin) =>
                 ["open", "manual"].includes(origin.access) &&

@@ -88,7 +88,7 @@ def retrieve(
 
         dataset_id = record["id"]
         raw = RetrievalRoute.model_validate(record["route"]).model_dump(mode="json", exclude_none=True)
-        resolved: dict[str, Any] = {"tier": "private", "retrieval": {"status": "missing_delegate", "routes": [raw]}}
+        resolved: dict[str, Any] = {"tier": "public_origin", "retrieval": {"status": "missing_delegate", "routes": [raw]}}
     else:
         dataset_id = resolve_study(dataset_id, root)
         resolved = _acquire.resolve(load_index(root), dataset_id)
@@ -101,7 +101,7 @@ def retrieve(
             if isinstance(candidate, dict) and candidate.get("id") != selected and _open_raw(candidate)
         ]
 
-    if resolved.get("tier") == "public" and route_id in (None, "public_origin_recipe"):
+    if resolved.get("tier") in {"public", "public_origin"} and route_id in (None, "public_origin_recipe"):
         from nirs4all_datasets.public_pull import available, originals, pull
         from nirs4all_datasets.schema import DatasetDescriptor
 

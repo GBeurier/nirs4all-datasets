@@ -176,6 +176,15 @@ fn optional_array(value: &Value) -> Result<&[Value]> {
     }
 }
 
+fn requires_gate(row: &Value) -> bool {
+    row["tier"] == "private" || row["access"] == "Token" || row["originReview"] == "restricted"
+}
+
+fn restricted(row: &Value) -> bool {
+    requires_gate(row)
+        || (row["tier"] == "public_origin" && row["retrievalStatus"] == "documented_only")
+}
+
 fn capabilities(row: &Value, detail: &Value) -> Result<()> {
     let access = string(&row["access"])?;
     let mode = string(&row["accessMode"])?;
@@ -183,6 +192,22 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
     let descriptor = &detail["descriptor"];
     let study = &detail["study"];
     let routes = optional_array(&plan["routes"])?;
+    require(
+        row["tier"] == descriptor["tier"]
+            && ["identity", "governance"].iter().all(|section| {
+                let tier = &detail["card"][*section]["tier"];
+                tier.is_null() || tier == &row["tier"]
+            }),
+        "Catalog, descriptor and projected card tiers disagree",
+    )?;
+    require(
+        row["retrievalStatus"] == plan["status"],
+        "Retrieval status differs from the plan",
+    )?;
+    require(
+        !requires_gate(row) || mode == "gated" || mode == "archive",
+        "Restricted route missing access gate",
+    )?;
     match mode {
         "direct" => require(
             access == "Recipe"
@@ -197,13 +222,15 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
             ["Duplicate", "Embargo", "Withdrawn"].contains(&access) && !truth(&row["localRecipe"]),
             "Archived records cannot expose local recipes",
         )?,
-        "private" => require(
-            (access == "Token" || row["originReview"] == "restricted")
-                && !truth(&row["localRecipe"]),
-            "Restricted records cannot expose local recipes",
+        "gated" => require(
+            (matches!(access, "Token" | "Guestbook" | "Request")
+                || (access == "Provider" && requires_gate(row)))
+                && (!truth(&row["localRecipe"])
+                    || (access == "Guestbook" && row["tier"] == "public" && !restricted(row))),
+            "Unsupported gated access or local recipe",
         )?,
         "external" => require(
-            ["Provider", "Files", "Guestbook", "Request"].contains(&access),
+            ["Provider", "Files"].contains(&access),
             "Unsupported external access action",
         )?,
         _ => return Err(invalid("Unsupported access mode").into()),
@@ -249,8 +276,12 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
                 }),
             "Public recipe has no open delegation route",
         )?,
+        "Request" => require(
+            mode == "gated" && study["access"] == "Request access",
+            "Request requires provider approval",
+        )?,
         "Guestbook" => require(
-            mode == "external"
+            mode == "gated"
                 && plan["status"] == "manual_only"
                 && routes.iter().any(|route| {
                     route["access"] == "manual" && route["automated_download_allowed"] == false
@@ -258,8 +289,10 @@ fn capabilities(row: &Value, detail: &Value) -> Result<()> {
             "Guestbook access requires a manual route",
         )?,
         "Token" => require(
-            mode == "private" && row["tier"] == "private" && plan["status"] == "token_required",
-            "Token access requires a private route",
+            mode == "gated"
+                && matches!(row["tier"].as_str(), Some("public_origin" | "private"))
+                && plan["status"] == "token_required",
+            "Token access requires an authorized route",
         )?,
         _ => {}
     }
@@ -278,15 +311,15 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
     )?;
     if truth(&detail["literature"]) {
         require(
-            (matches!(row["accessMode"].as_str(), Some("direct" | "external"))
-                || (row["accessMode"] == "private"
-                    && array(&detail["literature"]["papers"])?.iter().all(|p| {
+            row["accessMode"] != "archive"
+                && (!restricted(row)
+                    || array(&detail["literature"]["papers"])?.iter().all(|p| {
                         !truth(&p["reported"])
                             && truth(&p["doi"])
                             && descriptor["publications"]
                                 .as_array()
                                 .is_some_and(|ds| ds.iter().any(|d| d["doi"] == p["doi"]))
-                    })))
+                    }))
                 && (if truth(descriptor) {
                     detail["literature"]["content"] == descriptor["versions"]["content"]
                 } else {
@@ -297,13 +330,13 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
             "Literature requires a scoped binding on a publicly documented record",
         )?;
     }
-    if row["tier"] == "private" {
+    if matches!(row["tier"].as_str(), Some("public_origin" | "private")) {
         for source in sources {
             let plot = &source["spectral"]["score_plot"];
             if truth(&plot["points"]) {
                 require(
-                    row["accessMode"] != "private" && plot["grid"] == 32,
-                    "Private-tier scores require 32-cell aggregation and an open view",
+                    !restricted(row) && plot["grid"] == 32,
+                    "Source-controlled scores require 32-cell aggregation and an open view",
                 )?;
                 for point in array(&plot["points"])? {
                     require(
@@ -311,13 +344,13 @@ fn check_privacy(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
                             && point.get("x").is_some()
                             && point.get("y").is_some()
                             && count(&point["count"])? > 1,
-                        "A private-tier score exposes an individual observation",
+                        "A source-controlled score exposes an individual observation",
                     )?;
                 }
             }
         }
     }
-    if row["accessMode"] == "private" {
+    if restricted(row) {
         require(
             !truth(&detail["images"])
                 && !truth(&row["localRecipe"])
@@ -589,7 +622,7 @@ fn check_record(
                     .eq(targets.iter().map(|entry| &entry["name"])),
                 "Card target names or order differ from the catalog",
             )?;
-            if !variables.is_empty() && row["accessMode"] != "private" {
+            if !variables.is_empty() && !restricted(row) {
                 let key = string(&card["variable_join_key"])?;
                 require(
                     ["sample_id", "observation_id"].contains(&key),
@@ -752,7 +785,8 @@ fn check_signals(row: &Value, detail: &Value, sources: &[Value]) -> Result<()> {
                     represented > 0
                         && represented <= projected
                         && projected <= observations.min(800)
-                        && (row["tier"] == "private" || represented == projected)
+                        && (matches!(row["tier"].as_str(), Some("public_origin" | "private"))
+                            || represented == projected)
                         && points.iter().all(|point| {
                             point.as_object().is_some_and(|map| map.len() == 3)
                                 && point.get("x").is_some()
@@ -1338,7 +1372,7 @@ mod tests {
 
     #[test]
     fn restricted_variables_allow_counts_and_refuse_observed_values() {
-        let row = json!({"tier":"private","accessMode":"private"});
+        let row = json!({"tier":"public_origin","accessMode":"gated","access":"Token"});
         let preview = |v| json!({"card":{"variables":[v]}});
         assert!(
             check_privacy(&row, &preview(json!({"statistics_status":"unverified_for_this_edition","stats":{"n":10,"n_missing":1}})), &[]).is_ok()
@@ -1356,14 +1390,15 @@ mod tests {
     }
 
     #[test]
-    fn private_details_reject_identity_and_single_observation_scores() {
-        let row = json!({"tier": "private", "accessMode": "external"});
+    fn public_origin_details_reject_identity_and_single_observation_scores() {
+        let row = json!({"tier": "public_origin", "accessMode": "external"});
         let quantized = json!({"spectral": {"score_plot": {"grid": 32, "points": [{"x": 1, "y": 2, "count": 2}]}}});
         assert!(check_privacy(&row, &json!({}), std::slice::from_ref(&quantized)).is_ok());
         let mut singleton = quantized;
         singleton["spectral"]["score_plot"]["points"][0]["count"] = json!(1);
         assert!(check_privacy(&row, &json!({}), &[singleton]).is_err());
-        let restricted = json!({"tier": "private", "accessMode": "private"});
+        let restricted =
+            json!({"tier": "public_origin", "accessMode": "gated", "originReview": "restricted"});
         assert!(check_privacy(&restricted, &json!({"descriptor": {"ids": {}}}), &[]).is_err());
     }
 }

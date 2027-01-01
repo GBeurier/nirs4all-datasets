@@ -79,6 +79,7 @@ def test_study_cli():
 
 def test_provider_pages_and_unsafe_links(tmp_path):
     row = studies.lookup("S0345")
+    assert studies.catalog_entries([], [row])[0]["tier"] == "public_origin"
     row["title"] = "<study>"
     (tmp_path / "catalog").mkdir()
     path = tmp_path / "catalog/studies.json"

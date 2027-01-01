@@ -1,10 +1,8 @@
 # Publishing protected data to a personal Dataverse (FUTURE)
 
-> **Public datasets are NOT published here.** This catalog never re-hosts open data — a public dataset
-> is only ever *linked to its origin* (the Zenodo / data-Dataverse / vendor archive that published it),
-> and `get()` fetches it from there. Publishing is a **future capability** reserved for **protected**
-> data — the `private` and `anonymized` tiers — on a *personal* Dataverse, used as a token-gated
-> fallback for data whose origin cannot be linked (no automatable source) or whose origin has rotted.
+> The `public` and `public_origin` tiers use their recorded provider routes. A provider login or
+> an access request gives no permission to publish the files elsewhere. This future workflow
+> covers authorized protected uploads for the `private` and `anonymized` tiers.
 > The orchestration and CLI below exist (covered by unit tests with a mocked client) but the live
 > end-to-end path is not exercised yet; **rehearse on the sandbox first** when it is enabled.
 
@@ -47,11 +45,11 @@ to signed object storage.
 
 ## 1. Pick a protected dataset and set its tier
 
-The descriptor (`catalog/datasets/<id>.yaml`) decides access via its `tier`. Publishing here is for the
-protected tiers only:
+The descriptor (`catalog/datasets/<id>.yaml`) identifies the governance tier. Use this workflow
+for authorized protected uploads only.
 
 ```yaml
-tier: private        # public | private | anonymized
+tier: private        # public | public_origin | private | anonymized
 governance:
   license: LicenseRef-not-cleared   # protected data need not carry an open license
   owner_steward: "..."
@@ -60,15 +58,12 @@ governance:
   anonymization_status: "..."
 ```
 
-- **`private`** → everything is shown in the catalog/site, but files are uploaded **access-restricted**;
-  only Dataverse accounts you grant access to can download them (with their own token). Metadata stays
-  visible.
-- **`anonymized`** → like `private`, plus the served data masks variable names and z-scores numeric
-  targets (so you can publish metrics without revealing real values/identities).
-- **`public`** is *not published here* — leave it linked to its origin. The governance gate
-  (`publication_blockers()`) only checks the `public` tier, so a public descriptor must carry an open
-  license + open origins; a `private`/`anonymized` descriptor is publishable to your personal Dataverse
-  without those open-data requirements.
+- **`private`** is reserved for records without a public access path. A configured private Dataverse
+  can restrict file downloads to accounts you authorize.
+- **`anonymized`** displays metadata with masked variable names and normalized numeric targets.
+- **`public`** requires open origins, an open license and release governance fields under
+  `publication_blockers()`. **`public_origin`** follows the provider's access and reuse terms.
+  Listing an origin grants no redistribution rights for an assembled copy.
 
 ## 2. Validate before any network call
 
@@ -83,7 +78,7 @@ n4a-datasets publish <id> --collection nirs4all --contact-email you@cirad.fr
 ```
 
 This creates the dataset, uploads `datasets/<id>/canonical/` (+ `raw/`) with **`tabIngest=false`** (so
-bytes stay pristine and SHA-256-verifiable), restricts the files because `tier != public`, publishes the
+bytes stay pristine and SHA-256-verifiable), restricts the files, publishes the
 version, and **mints a DOI**. On success it automatically:
 
 - writes the DOI + version back into `catalog/datasets/<id>.yaml` (`dataverse.doi`, `dataverse.dataset_version`),
@@ -105,7 +100,7 @@ show as **restricted**.
 import nirs4all_datasets as n4ad
 
 ds = n4ad.get("<id>", token="...")    # private/anonymized: Dataverse access API with a permitted token
-# the token is also auto-resolved from settings if you omit it for a non-public dataset
+# the token is also auto-resolved from settings if you omit it for a configured protected DOI
 ```
 
 or from the shell: `n4a-datasets get <id> [--token ...]`. If the canonical data is still present locally,

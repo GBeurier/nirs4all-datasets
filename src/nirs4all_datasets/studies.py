@@ -83,7 +83,7 @@ def catalog_entries(entries: list[dict[str, Any]], records: list[dict[str, Any]]
         else:
             if row["id"] in by_id:
                 continue
-            entry = {"id": row["id"], "name": row["title"], "tier": "private", "source_only": True,
+            entry = {"id": row["id"], "name": row["title"], "tier": "public_origin", "source_only": True,
                      "domain": row["domain"], "spectro_family": row["technique"], "n_sources": row["blocks"] or None,
                      "retrieval_public_retrievable": bool(row.get("raw_count")),
                      "retrieval_status": "missing_delegate" if row.get("raw_count") else "manual_only"}

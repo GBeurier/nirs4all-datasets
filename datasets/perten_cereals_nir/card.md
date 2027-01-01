@@ -76,7 +76,7 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 ## Distribution
 
 - **License:** LicenseRef-not-cleared
-- **Tier:** private — Private material is not openly redistributable. Check access conditions with the original provider.
+- **Tier:** public_origin — Public dataset. Obtain files from the original provider under its terms. No redistribution of the assembled copy is granted.
 - **Redistribution rights:** Zenodo API metadata license id cc-by-4.0.
 - **DOI:** *Not specified.*
 
@@ -84,4 +84,4 @@ Splits are **documented, never auto-applied** (the supervised task is a consumer
 
 - **Content version:** 1.2.0 | **schema/protocol:** 2.0
 - **Content hash:** `bb2b3bb327bfdad1d037cc127ec932a6198c31d6f504639e7624b65d41642462`
-- **Processing hash:** `2f00d4b638e9cf0d918b26041e2795839314db29fcf6d9877253d8a01182e07f` | **metadata hash:** `ea1a09b33f884669a72275665eadb06a7e24e4bcc33c205df2e5841d6d38c7b3`
+- **Processing hash:** `2f00d4b638e9cf0d918b26041e2795839314db29fcf6d9877253d8a01182e07f` | **metadata hash:** `77b5bf6fe6c3039ab5aa7d6091122bab6621f923afe288783d0683729710c680`

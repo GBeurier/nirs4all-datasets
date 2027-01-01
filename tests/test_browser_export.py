@@ -132,7 +132,7 @@ def test_exports_catalog_and_one_asset_per_explicit_source(canonical_dataset: An
     assert [{k: v for k, v in s.get("params", {}).items() if k != "na"} for s in sent["sources"]] == [s.get("params", {}) for s in bridge["sources"]]
 
 
-@pytest.mark.parametrize("tier", [Tier.PRIVATE, Tier.ANONYMIZED])
+@pytest.mark.parametrize("tier", [Tier.PUBLIC_ORIGIN, Tier.PRIVATE, Tier.ANONYMIZED])
 def test_refuses_non_public_tier_before_acquisition(canonical_dataset: Any, tmp_path: Path, fake_io: _FakeIO, monkeypatch: pytest.MonkeyPatch, tier: Tier) -> None:
     root, desc = _registry(canonical_dataset, tmp_path, tier=tier)
     _no_acquisition(monkeypatch)

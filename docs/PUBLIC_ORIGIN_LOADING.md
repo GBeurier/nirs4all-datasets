@@ -36,7 +36,11 @@ local import and download.
 
 ## Choose a representation
 
-The catalog presents profiles and links. The Python library reads a local copy or contacts the recorded origin. A private content service is a separate, explicitly selected source. Access to a profile gives no permission to fetch or redistribute its files.
+The catalog lists both the open `public` tier and the `public_origin` tier. Each dataset has its own
+provider access path. Where a recipe supports retrieval, the Python library can contact the provider.
+For other entries, follow the provider link and supply an accepted local copy when available.
+The provider's terms govern use and access. Listing a `public_origin` dataset grants no rights
+to redistribute its assembled copy. A private content service is a separate, explicitly selected source.
 
 | Python call | Result |
 | --- | --- |

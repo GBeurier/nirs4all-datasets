@@ -78,7 +78,7 @@ fallback if a worker dies) with per‑dataset failure isolation; `discover`‑st
   are properties. **No `task_type`** — the task is a consumer concern.
 - `ids: IdentitySpec` — `observation_id` (per spectrum), `sample_id` (physical sample), `sample_id_available`.
 - `alignment_level` — `observation` | `sample`. `splits: list[SplitRef]` (`applied=False`).
-- `tier` — public | private | anonymized. `versions: Versions` — `content` + `schema_protocol`.
+- `tier` — public | public_origin | private | anonymized. `versions: Versions` — `content` + `schema_protocol`.
 - `governance` (license + open‑data fields; **no** visibility/confidentiality), `provenance`,
   `origin_sources: list[OriginSource]` (where the bytes live — never checksums), `publications`,
   `datacite`, `dataverse`, `reproducibility`, `generation` (managed‑descriptor provenance).
@@ -105,10 +105,11 @@ script's `source_*` provenance‑plumbing columns are excluded. Parquet is chose
 
 ## 5. Tiers and anonymization (load‑bearing)
 
-`public` shows everything and is openly fetchable; `private` shows metadata + metrics but export needs a
-token; `anonymized` masks variable names (`var_NNN`), z‑scores numeric targets, and removes identifying
-free text. The anonymized tier is enforced **automatically by tier** through one chokepoint —
-`qualify.anonymize.public_card` / `public_descriptor`:
+`public` meets open publication requirements. `public_origin` displays full metadata and a public
+provider route whose terms govern access and reuse. It grants no redistribution rights for the
+assembled copy. `private` is reserved for records without a public access path. `anonymized`
+masks variable names (`var_NNN`), z-scores numeric targets, and removes identifying free text.
+`qualify.anonymize.public_card` and `public_descriptor` enforce anonymization across public surfaces.
 
 - `qualify()` writes `card.json` itself already‑anonymized for the anonymized tier (and renders
   `card.md`/`croissant.json` from the masked view);
@@ -141,9 +142,10 @@ status` refreshes the registry and writes `docs/DATASET_STATUS.md` + `docs/PRIVA
 ## 8. Access model (and the PyPI caveat)
 
 `get(name, *, root=".", source, split, token, …)` resolves **local‑first** (`<root>/datasets/<id>/
-canonical` + `<root>/catalog/datasets/<id>.yaml`), else fetches by the descriptor's Dataverse DOI (token
-for private/anonymized) or an open origin, verifies SHA‑256, and caches. The token travels only in the
-`X-Dataverse-key` header and is never sent on an S3 redirect.
+canonical` + `<root>/catalog/datasets/<id>.yaml`). It can fetch from a supported origin or
+configured Dataverse DOI, verify SHA‑256, and cache the result. For manual provider routes, obtain
+the files under the provider's terms and supply an accepted local representation. A Dataverse token
+travels only in the `X-Dataverse-key` header and is never sent on an S3 redirect.
 
 > **PyPI note.** The wheel ships the code **and** the bundled cross-language
 > `catalog/index.json`. A pip‑installed Python consumer still points

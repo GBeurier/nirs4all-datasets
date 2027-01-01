@@ -14,7 +14,7 @@ n4a_dataset = dataset.to_nirs4all()
 
 See [PUBLIC_ORIGIN_LOADING.md](PUBLIC_ORIGIN_LOADING.md) for original downloads,
 explicit optional Harvard profiles, source representation corrections, and
-provider limits. The private datasets retain their protected access rules.
+provider limits. Provider access requirements apply independently of redistribution rights.
 
 November 2026: the catalog is managed by origin database. The 297 supplied leaves
 included per-target views of one record (the same spectra, one target each),

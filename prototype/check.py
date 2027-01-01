@@ -19,6 +19,8 @@ def check_record(row: dict, detail: dict, *, public_site: Path | None = None) ->
     """Check joins, measurement grids and denominators without recomputing results in the UI."""
     slug = row["id"]
     card, descriptor, study = detail["card"], detail["descriptor"], detail["study"]
+    restricted = row["tier"] == "private" or row["access"] == "Token" or row["originReview"] == "restricted" or (row["tier"] == "public_origin" and row["retrievalStatus"] == "documented_only")
+    assert row["retrievalStatus"] == (detail.get("retrieval") or {}).get("status"), slug
     if row["accessMode"] == "direct":
         assert row["access"] == "Recipe" and row["tier"] == "public" and row["localRecipe"] and row["recipeVersion"], slug
         plan = detail["retrieval"]
@@ -26,11 +28,11 @@ def check_record(row: dict, detail: dict, *, public_site: Path | None = None) ->
         assert any(route["id"] == "public_origin_recipe" and route["access"] == "open" and route["automated_download_allowed"] for route in plan["routes"]), slug
     elif row["accessMode"] == "archive":
         assert row["access"] in ("Duplicate", "Embargo", "Withdrawn") and not row["localRecipe"], slug
-    elif row["accessMode"] == "private":
-        assert row["access"] == "Token" or row["originReview"] == "restricted", slug
-        assert not row["localRecipe"], slug
+    elif row["accessMode"] == "gated":
+        assert row["access"] in ("Token", "Guestbook", "Request") or row["originReview"] == "restricted" or row["tier"] == "private", slug
+        assert not row["localRecipe"] or (row["access"] == "Guestbook" and row["tier"] == "public" and not restricted), slug
     else:
-        assert row["accessMode"] == "external" and row["access"] in ("Provider", "Files", "Guestbook", "Request"), slug
+        assert row["accessMode"] == "external" and row["access"] in ("Provider", "Files"), slug
     assert row["conflicts"] == len(row["conflictFields"]) == list(detail["coverage"].values()).count("conflict"), slug
     images = detail["images"]
     assert bool(images) == ("Spatial image" in row["features"]), slug
@@ -70,6 +72,7 @@ def check_record(row: dict, detail: dict, *, public_site: Path | None = None) ->
             assert row["scope"] == "Descriptor only" and descriptor["reproducibility"]["qualification_status"] == "not_run", slug
             return
         assert card["identity"]["id"] == slug and card["identity"]["name"] == row["name"], slug
+        assert row["tier"] == descriptor["tier"] == card["identity"]["tier"] == card["governance"]["tier"], slug
         sources = card["sources"]
         assert {s["source_id"] for s in sources} == {s["source_id"] for s in descriptor["sources"]}, slug
         assert len({s["source_id"] for s in sources}) == row["sources"] == len(sources), slug
@@ -78,7 +81,7 @@ def check_record(row: dict, detail: dict, *, public_site: Path | None = None) ->
         assert row["n"] == card["alignment"].get("n_samples"), slug
         targets = [v for v in card["variables"] if v["role"] == "target"]
         assert [v["name"] for v in targets] == row["targets"], slug
-        if card["variables"] and not (public_site and row["accessMode"] == "private"):
+        if card["variables"] and not (public_site and restricted):
             key = card.get("variable_join_key")
             assert key in ("sample_id", "observation_id"), slug
             if public_site is None:
@@ -118,7 +121,7 @@ def check_record(row: dict, detail: dict, *, public_site: Path | None = None) ->
             if plot.get("grid"):
                 represented = sum(p["count"] for p in plot["points"])
                 assert 0 < represented <= plot["projected"] <= min(800, source["n_observations"]), slug
-                if public_site is None or row["tier"] != "private":
+                if public_site is None or row["tier"] not in ("private", "public_origin"):
                     assert represented == plot["projected"], slug
                 assert all(set(p) == {"x", "y", "count"} and p["count"] > 0 for p in plot["points"]), slug
             assert len(plot["points"]) <= source["n_observations"], slug
@@ -140,7 +143,7 @@ def snapshot() -> list[dict]:
     records = json.loads((DATA / "catalog.json").read_text())
     audit = json.loads((DATA / "audit.json").read_text())
     assert len({r["id"] for r in records}) == len(records) == 1017
-    assert Counter(r["accessMode"] for r in records) == Counter(direct=329, external=664, private=6, archive=18)
+    assert Counter(r["accessMode"] for r in records) == Counter(direct=329, external=633, gated=37, archive=18)
     held = "zenodo_lyonia_petal_transmission_uvvisnir_wave3"
     assert all(r["id"] != held for r in records)
     assert not (DATA / f"{held}.json").exists() and not (DATA / f"{held}.claims.gz").exists()
@@ -229,7 +232,7 @@ def browse(records: list[dict], every: bool) -> None:
         assert page.locator('.coverage a[href^="#/record/"]').count() == len(records) - len(active)
         assert page.locator('.coverage a[href="#/record/S0345/Access"]').count() == 1
         page.locator('.coverage a[href="#/catalog"]').click()
-        for mode, title in (("direct", "Direct access"), ("external", "External access"), ("private", "Private records")):
+        for mode, title in (("direct", "Get & prepare"), ("external", "External access"), ("gated", "Gated access")):
             page.locator("aside .radio", has_text=title).click(timeout=20000)
             expected = {r["id"] for r in records if r["accessMode"] == mode}
             assert set(page.locator(".bankCard .rowname").evaluate_all("links => links.map(a => a.id.slice(6))")) == expected
@@ -445,15 +448,16 @@ def browse(records: list[dict], every: bool) -> None:
             page.locator("pre", has_text='output="standard"').wait_for()
             assert page.locator("summary", has_text="Original file checksums").count() == 1
             record("harvard_dataverse_malaria_anopheles_gambiae_nir", "Access")
-            assert "External access" in page.locator(".mast").inner_text()
+            assert "Gated access" in page.locator(".mast").inner_text()
             page.locator("summary", has_text="Already have the files?").click()
             page.locator("pre", has_text='path="/path/to/downloads"').wait_for()
             record("new_dec26_s0057", "Access")
-            assert "Private record" in page.locator(".mast").inner_text()
+            assert "Gated access" in page.locator(".mast").inner_text()
             assert not page.locator(".codebox").count()
             record("grapevine_leaftraits_multisensor_nir", "Access")
-            page.get_by_text("Project client template").click()
-            page.locator("pre", has_text="token_file").wait_for()
+            assert "External access" in page.locator(".mast").inner_text()
+            assert "Public · Provider terms" in page.locator(".mast").inner_text()
+            assert not page.get_by_text("Read an authorized project record").count()
             page.goto(BASE + "coverage")
             with page.expect_download() as downloaded:
                 page.get_by_role("button", name="Record audit CSV").click()

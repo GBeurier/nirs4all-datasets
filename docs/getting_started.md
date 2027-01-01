@@ -61,7 +61,7 @@ ds.metadata()                 # the metadata columns (each a potential target)
 ds.split("original")          # the native split labels, if the origin defined one (never auto-applied)
 
 ds.card()                     # the generated identity card (dict) for this dataset, or None
-ds.tier                       # the dataset tier (public | private | anonymized)
+ds.tier                       # the dataset tier (public | public_origin | private | anonymized)
 ```
 
 Give the dataset to nirs4all (needs the `[nirs4all]` extra, see {doc}`installation`):
@@ -118,11 +118,14 @@ nirs4all-core-archive dataset --input request.json --output dataset.json
 
 The configuration names files of this machine: write it again elsewhere.
 
-### Tokens for protected datasets
+### Provider access and Dataverse tokens
 
-Public datasets need no Dataverse token. The malaria database requires optional,
-explicitly supplied guestbook profile answers; see {doc}`PUBLIC_ORIGIN_LOADING`. Private / anonymized datasets need a Dataverse token, passed inline or
-resolved from the environment / config file:
+Each current entry has a publicly listed access path. Provider terms can require a manual
+download, credentials or an access request. For the malaria database, supply your own guestbook
+answers or the files you obtained from Harvard. See {doc}`PUBLIC_ORIGIN_LOADING`.
+
+For a configured protected Dataverse DOI, pass the token inline or let the package resolve it
+from the environment or config file.
 
 ```python
 ds = n4ad.get("some_private_dataset", token="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
@@ -143,7 +146,7 @@ n4a-datasets list --tier public            # filter by tier / --domain / --spect
 n4a-datasets card <id>                      # print one identity card (JSON)
 n4a-datasets get <id>                       # load (local-first, else fetch) and print a one-line summary
 n4a-datasets get <id> --source X1           # a single source instead of all sources
-n4a-datasets get <id> --token <tok>         # a private/anonymized dataset
+n4a-datasets get <id> --token <tok>         # access a configured protected Dataverse DOI
 n4a-datasets status                         # the dataset-status overview
 ```
 

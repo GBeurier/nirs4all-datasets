@@ -92,10 +92,15 @@ const inputSummary = (row) => row.inputs?.map((key) => inputLabels[key]).join(" 
 const accessLabels = {
     direct: "Get & prepare",
     external: "External access",
-    private: "Private records",
+    gated: "Gated access",
     archive: "Archived",
 };
-const accessColors = { direct: "teal", external: "amber", private: "blue", archive: "gray" };
+const accessColors = { direct: "teal", external: "amber", gated: "blue", archive: "gray" };
+const tierLabels = { public: "Public · Open license", public_origin: "Public · Provider terms", private: "Private" };
+const visibility = (r) => r.tier === "private" ? "Private" : "Public";
+const redistribution = (r) => !r.tier ? "No assembled copy" : r.tier === "public" ? "Under the open license" : "No redistribution grant";
+const restricted = (r) => r.tier === "private" || r.access === "Token" || r.originReview === "restricted" ||
+    (r.tier === "public_origin" && r.retrievalStatus === "documented_only");
 const actions = {
     Recipe: "Get & prepare",
     Files: "Original files",
@@ -166,9 +171,7 @@ function Route({ row }) {
             <i />
             {row.accessMode === "archive"
                 ? actions[row.access]
-                : row.accessMode === "private"
-                  ? "Private record"
-                  : accessLabels[row.accessMode]}
+                : accessLabels[row.accessMode]}
         </Tag>
     );
 }
@@ -407,7 +410,6 @@ function Home({ update }) {
             if (label === "total samples") return [value, "reported sample IDs"];
             if (label === "reproducible routes")
                 return [num(rows.filter((r) => r.accessMode === "direct").length), "direct imports"];
-            if (label === "open redistribution") return [value, "public datasets"];
         }
         return [value, label];
     });
@@ -719,6 +721,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                 <td>{r.lo != null && r.hi != null ? num(r.lo) + " – " + num(r.hi) + " " + r.unit : "—"}</td>
                 <td>
                     {route}
+                    <small>{tierLabels[r.tier] || "Public · Source only"}</small>
                     {r.inputs && <small>{inputSummary(r)}</small>}
                     <small>{license}</small>
                 </td>
@@ -762,6 +765,7 @@ const Entry = React.memo(function Entry({ r, selected, full, toggle, table }) {
                 {r.pcaCount > 0 && <span>PCA</span>}
                 {r.correlationCount > 0 && <span>X–Y</span>}
             </div>
+            <small className="fine">{tierLabels[r.tier] || "Public · Source only"}</small>
             <div className="cardBottom">
                 {route}
                 <small>{license}</small>
@@ -932,6 +936,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         r.search,
                         accessLabels[r.accessMode],
                         actions[r.access],
+                        tierLabels[r.tier] || "Public · Source only",
                         r.originLicense,
                         r.instrument,
                         r.reportedDevices,
@@ -1072,7 +1077,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         set={(v) => set("signal", v)}
                     />
                     <h4>Data access</h4>
-                    {["", "direct", "external", "private"].map((k) => (
+                    {["", "direct", "external", "gated"].map((k) => (
                         <button
                             className={"radio " + (access === k ? "selected" : "")}
                             key={k}
@@ -1085,8 +1090,8 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         </button>
                     ))}
                     <p className="fine">
-                        {access === "private"
-                            ? "Profiles of restricted sources and project records. No dataset files are served here."
+                        {access === "gated"
+                            ? "A form, access request, usage restriction or project authorization applies."
                             : access === "external"
                               ? "Follow the provider instructions. Some records offer original files only."
                               : "Open a record’s Access tab to see which originals and preparation steps are supported."}
@@ -1099,11 +1104,11 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         value={material}
                         set={(v) => set("material", v)}
                     />
-                    <h4>Redistribution tier</h4>
+                    <h4>Dataset rights</h4>
                     <Select
-                        label="Redistribution tier"
-                        options={options("tier")}
-                        all="All tiers"
+                        label="Dataset rights"
+                        options={options("tier").map((key) => [key, tierLabels[key]])}
+                        all="All rights"
                         value={tier}
                         set={(v) => set("tier", v)}
                     />
@@ -1155,8 +1160,7 @@ function Catalog({ compare, toggle, query, update, returnTo }) {
                         </>
                     )}
                     <p className="fine">
-                        Access counts reflect the other filters. The redistribution tier applies to the assembled
-                        package.
+                        Public records can require an access step. Provider terms give no redistribution grant for an assembled copy.
                     </p>
                 </aside>
                 <div className="results" onClickCapture={remember}>
@@ -1453,7 +1457,8 @@ function Compare({ compare, toggle, clear }) {
                 property("Accepted input", ({ r }) => inputSummary(r)),
                 property("Acquisition", ({ r }) => actions[r.access]),
                 property("Reported source license", ({ r }) => r.originLicense),
-                property("Redistribution", ({ r }) => r.tier),
+                property("Visibility", ({ r }) => visibility(r)),
+                property("Assembled copy", ({ r }) => redistribution(r)),
                 property("Local inventory", ({ r }) => r.local),
                 property("Review scope", ({ r }) => r.scope || r.material),
                 property("Documented fields", ({ r }) => r.covered, null, true),
@@ -2139,7 +2144,7 @@ function Command({ r, d }) {
         ),
     ];
     const original = r.access === "Files";
-    const showNative = r.accessMode !== "archive" && r.accessMode !== "private";
+    const showNative = r.accessMode !== "archive" && !restricted(r);
     const nativeOriginals = showNative && d.native?.originals === true;
     const offline = r.accessMode === "archive" ? [] : d.localInputs || [];
     const ids = (d.descriptor?.sources || []).map((s) => s.source_id);
@@ -2168,7 +2173,9 @@ function Command({ r, d }) {
                         Withdrawn: "The provider withdrew this version.",
                         Request: "Request access from the provider. The provider reviews and approves requests.",
                         Token: "Service access requires a project token with permission for this dataset.",
-                        Provider: r.accessMode === "private"
+                        Provider: r.retrievalStatus === "documented_only"
+                            ? "The source is documented, but no download route has been verified. Check availability with the provider."
+                            : restricted(r)
                             ? "The source has usage restrictions. Ask the provider about access."
                             : nativeOriginals
                               ? "The CLI can retrieve the original files. To open this dataset, supply a verified local copy of the standardized tables."
@@ -2977,7 +2984,7 @@ function Overview({ r, d, source, declared, target, targets, sourcePicker, targe
                     >
                         <ChartPicker label="PCA source" picker={sourcePicker} axis="X" />
                         {p?.points?.length ? (
-                            <Projection projection={p} filtered={published && r.tier === "private" && !!p.grid} />
+                            <Projection projection={p} filtered={published && ["public_origin", "private"].includes(r.tier) && !!p.grid} />
                         ) : (
                             <p className="fine" role="status">{projectionLimit(source)}</p>
                         )}
@@ -3118,7 +3125,7 @@ function Signals({ r, d, source: s, declared, target }) {
                         legend={false}
                         title="Recorded score projection"
                     />
-                    <ProjectionNote plot={p} filtered={published && r.tier === "private" && !!p.grid} />
+                    <ProjectionNote plot={p} filtered={published && ["public_origin", "private"].includes(r.tier) && !!p.grid} />
                     <Disclosure title="Variance and scores" data={{ pca: sp.pca, score_plot: p }} />
                 </Panel>
             )}
@@ -3174,7 +3181,7 @@ function Variables({ d, r, target }) {
             {d.card.qualification_status === "reviewed_historical" && (
                 <Notice>The current dictionary is shown with qualification from an earlier edition. Distributions that no longer match this edition are omitted.</Notice>
             )}
-            {published && r.accessMode === "private" && all.length > 0 && (
+            {published && restricted(r) && all.length > 0 && (
                 <Notice>This restricted preview shows variable definitions and recorded population counts. Reference values, distributions and class labels are withheld.</Notice>
             )}
             <div className="split">
@@ -3945,7 +3952,8 @@ function Access({ r, d }) {
                             ["Reported source license", r.originLicense],
                             ["Source rights review (draft)", r.originReview],
                             ["Catalog license", card.governance?.license],
-                            ["Redistribution tier", r.tier],
+                            ["Visibility", visibility(r)],
+                            ["Assembled copy", redistribution(r)],
                             ["Content version", r.version],
                             ["Source version or identifier", d.review.version],
                         ]}
@@ -4127,6 +4135,7 @@ function Record({ r, d: record, tab, field, compare, toggle }) {
                 <div>
                     <div className="tags">
                         <Route row={r} />
+                        <Tag>{tierLabels[r.tier] || "Public · Source only"}</Tag>
                         <Tag color="mint">{r.technique || r.material}</Tag>
                         {!r.tier && r.technique && r.material !== r.access && <Tag>{r.material}</Tag>}
                         {r.version && <span className="fine">v{r.version}</span>}{" "}

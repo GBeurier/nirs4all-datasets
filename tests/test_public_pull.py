@@ -22,12 +22,13 @@ def _descriptor() -> DatasetDescriptor:
                              origin_sources=[{"kind": "url", "mode": "raw", "access": "open", "locator": "https://origin.example/data.csv"}])
 
 
-def test_get_from_bundled_descriptor_downloads_origin_and_reuses_verified_cache(tmp_path: Path, monkeypatch: Any) -> None:
+@pytest.mark.parametrize("tier", [Tier.PUBLIC, Tier.PUBLIC_ORIGIN])
+def test_get_from_bundled_descriptor_downloads_origin_and_reuses_verified_cache(tmp_path: Path, monkeypatch: Any, tier: Tier) -> None:
     from nirs4all_datasets import _acquire, index
 
     original = tmp_path / "original.csv"
     original.write_text("observation_id,1100,1200,protein,site\na,0.1,0.2,4.5,field\nb,0.3,0.4,6.5,glasshouse\n")
-    desc = _descriptor()
+    desc = _descriptor().model_copy(update={"tier": tier})
     calls = []
 
     def retrieve(request: dict[str, Any], opts: dict[str, Any]) -> dict[str, Any]:
@@ -41,9 +42,10 @@ def test_get_from_bundled_descriptor_downloads_origin_and_reuses_verified_cache(
 
     monkeypatch.setattr(_acquire, "retrieve_raw", retrieve)
     monkeypatch.setattr(public_pull, "_recipe", lambda _: types.SimpleNamespace(build=build))
-    monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {desc.id: {"descriptor": desc.model_dump(mode="json"), "tier": "public"}}})
+    monkeypatch.setattr(index, "load_index", lambda _: {"datasets": {desc.id: {"descriptor": desc.model_dump(mode="json"), "tier": tier.value}}})
     fresh = tmp_path / "no-registry"
     first = access.get(desc.id, root=fresh, cache_dir=tmp_path / "cache")
+    assert first.tier is tier
     assert first.x().shape == (2, 2)
     assert first.y()["protein"].tolist() == [4.5, 6.5]
     assert first.metadata()["site"].tolist() == ["field", "glasshouse"]
@@ -58,14 +60,15 @@ def test_get_from_bundled_descriptor_downloads_origin_and_reuses_verified_cache(
 
 
 @pytest.mark.parametrize("from_checkout", [True, False])
-def test_original_import_and_registration_work_across_registry_roots(tmp_path: Path, monkeypatch: Any, from_checkout: bool) -> None:
+@pytest.mark.parametrize("tier", [Tier.PUBLIC, Tier.PUBLIC_ORIGIN])
+def test_original_import_and_registration_work_across_registry_roots(tmp_path: Path, monkeypatch: Any, from_checkout: bool, tier: Tier) -> None:
     import yaml
 
     from nirs4all_datasets import index
     from nirs4all_datasets.local import register_local
     from nirs4all_datasets.schema import Variable
 
-    desc = _descriptor()
+    desc = _descriptor().model_copy(update={"tier": tier})
     desc.id = "fertigation_dso"  # Real packaged delegate, synthetic tables.
     # Explicit defaults are directives and must survive the bundled index.
     desc.variables = [Variable(name="protein", role="target", type="numeric", decimal_separator=",", thousands_separator=None, missing_values=[], numeric_sentinels=[])]

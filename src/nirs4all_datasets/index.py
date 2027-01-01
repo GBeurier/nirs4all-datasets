@@ -120,10 +120,12 @@ def _origins(descriptor: DatasetDescriptor) -> list[dict[str, Any]]:
 def _recipe_retrieval(descriptor: DatasetDescriptor) -> dict[str, Any]:
     """Include the packaged delegate exactly once for both YAML and installed descriptors."""
     data = descriptor.retrieval.model_dump(mode="json")
+    if descriptor.tier.value == "public_origin":
+        data["public_redistributable"] = False
     if any(route.id == "public_origin_recipe" for route in descriptor.retrieval.routes):
         return data
     recipes = Path(__file__).with_name("public_pull") / "registry.json"
-    if descriptor.tier.value == "public" and recipes.is_file():
+    if descriptor.tier.value in {"public", "public_origin"} and recipes.is_file():
         recipe = json.loads(recipes.read_text(encoding="utf-8"))["datasets"].get(descriptor.id)
         if recipe:
             conditional = recipe.get("requires_guestbook_response", False)
@@ -226,7 +228,10 @@ def _retrieval(root: str | Path, descriptor: DatasetDescriptor) -> dict[str, Any
         }
 
     if missing_converters:
-        return {**data, "status": "missing_delegate", "blockers": [f"missing shared conversion script: {name}" for name in missing_converters]}
+        # A conversion script is not itself a source of original files.
+        script_only = descriptor.tier.value == "public_origin" and all(origin.kind.value == "script" for origin in descriptor.origin_sources)
+        status = "documented_only" if script_only else "missing_delegate"
+        return {**data, "status": status, "blockers": [f"missing shared conversion script: {name}" for name in missing_converters]}
     return data
 
 

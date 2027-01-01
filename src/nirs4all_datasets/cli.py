@@ -261,7 +261,7 @@ def site_cmd(
 @app.command("list")
 def list_cmd(
     root: Path = typer.Option(Path("."), help="Registry root."),
-    tier: str | None = typer.Option(None, help="Filter by tier (public|private|anonymized)."),
+    tier: str | None = typer.Option(None, help="Filter by tier (public|public_origin|private|anonymized)."),
     domain: str | None = typer.Option(None, help="Filter by domain."),
     modality: str | None = typer.Option(None, help="Filter by data modality."),
     spectro_family: str | None = typer.Option(None, help="Filter by spectroscopy family (NIR|MIR|Raman|...)."),
@@ -274,7 +274,7 @@ def list_cmd(
         typer.echo("(no datasets)")
         return
     for e in entries:
-        typer.echo(f"{e['id']:<34} {e['tier']:<10} {e.get('spectro_family',''):<6} src={e.get('n_sources')} Y={e.get('n_targets')} n={e.get('n_samples')} doi={e.get('doi')}")
+        typer.echo(f"{e['id']:<34} {e['tier']:<13} {e.get('spectro_family',''):<6} src={e.get('n_sources')} Y={e.get('n_targets')} n={e.get('n_samples')} doi={e.get('doi')}")
 
 
 @app.command("access")

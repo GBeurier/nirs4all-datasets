@@ -4,7 +4,7 @@ A striking, dependency-light (pyyaml + stdlib) static site that renders already-
 the catalog index, per-dataset identity cards, and their PNG assets — into a self-contained ``out/``
 tree (``index.html`` + ``catalog.html`` + ``dataset/<id>.html``). Charts are inline SVG rendered at
 build time; the only client-side JS is the catalog's filter/sort UI and the hero animation. No
-nirs4all / pandas / matplotlib import. Tier gating (public / private / anonymized) is load-bearing and
+nirs4all / pandas / matplotlib import. Tier gating (public / public_origin / private / anonymized) is load-bearing and
 enforced in :mod:`model` (which card to serve) and :mod:`build` (which assets to copy) — no dataset
 bytes are ever written.
 

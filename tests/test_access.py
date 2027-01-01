@@ -150,10 +150,12 @@ def test_get_forwards_source_and_split(tmp_path: Path, v2_leaf: Any) -> None:
         get("mono", root=root, split="ghost")
 
 
-def test_get_private_without_token_raises_before_any_fetch(tmp_path: Path, v2_leaf: Any, monkeypatch: Any) -> None:
+@pytest.mark.parametrize("tier", [s.Tier.PRIVATE, s.Tier.PUBLIC_ORIGIN])
+def test_get_private_without_token_raises_before_any_fetch(tier: s.Tier, tmp_path: Path, v2_leaf: Any, monkeypatch: Any) -> None:
     root = tmp_path / "root"
-    descriptor = _build_local(root, v2_leaf, tmp_path, "priv", blocks=("X",), sample_of=None)  # non-public -> private tier
-    assert descriptor.tier is s.Tier.PRIVATE
+    descriptor = _build_local(root, v2_leaf, tmp_path, "priv", blocks=("X",), sample_of=None)
+    descriptor.tier = tier
+    _write_descriptor(root, descriptor)
     _pin_doi(root, "priv")
 
     monkeypatch.delenv("NIRS4ALL_DATAVERSE_TOKEN", raising=False)
@@ -164,9 +166,12 @@ def test_get_private_without_token_raises_before_any_fetch(tmp_path: Path, v2_le
         get("priv", root=root)
 
 
-def test_get_private_with_token_hands_contract_to_core(tmp_path: Path, v2_leaf: Any, monkeypatch: Any) -> None:
+@pytest.mark.parametrize("tier", [s.Tier.PRIVATE, s.Tier.PUBLIC_ORIGIN])
+def test_get_private_with_token_hands_contract_to_core(tier: s.Tier, tmp_path: Path, v2_leaf: Any, monkeypatch: Any) -> None:
     root = tmp_path / "root"
-    _build_local(root, v2_leaf, tmp_path, "priv", blocks=("X",), sample_of=None)
+    descriptor = _build_local(root, v2_leaf, tmp_path, "priv", blocks=("X",), sample_of=None)
+    descriptor.tier = tier
+    _write_descriptor(root, descriptor)
     _pin_doi(root, "priv")
 
     rec: dict[str, Any] = {}
@@ -181,6 +186,24 @@ def test_get_private_with_token_hands_contract_to_core(tmp_path: Path, v2_leaf: 
     out = get("priv", root=root, token="EXPLICIT", instance="https://dv.example")
     assert rec == {"doi": "10.70112/ABC", "token": "EXPLICIT", "instance": "https://dv.example"}
     assert out == "WRAPPED:priv"
+
+
+def test_get_public_origin_uses_open_canonical_source_without_credentials(tmp_path: Path, v2_leaf: Any, monkeypatch: Any) -> None:
+    root = tmp_path / "root"
+    descriptor = _build_local(root, v2_leaf, tmp_path, "provider", blocks=("X",), sample_of=None)
+    assert descriptor.tier is s.Tier.PUBLIC_ORIGIN
+    descriptor.origin_sources = [s.OriginSource(kind="zenodo", mode="canonical", locator="10.5281/zenodo.9", access="open")]
+    _write_descriptor(root, descriptor)
+    cached = tmp_path / "cached"
+    cached.mkdir()
+    (root / "datasets" / "provider" / "canonical").rename(cached / "canonical")
+
+    def fetch(contract: dict[str, Any], opts: dict[str, Any]) -> dict[str, Any]:
+        assert contract["tier"] == "public_origin" and "token" not in opts
+        return {"dir": str(cached), "files": []}
+
+    _fake_acquire(monkeypatch, fetch)
+    assert get("provider", root=root, token="unused").tier is s.Tier.PUBLIC_ORIGIN
 
 
 def test_get_unknown_name_raises_filenotfound(tmp_path: Path) -> None:

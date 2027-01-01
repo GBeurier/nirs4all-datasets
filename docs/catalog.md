@@ -16,8 +16,10 @@ Each dataset carries:
   invented.
 - **Splits** — native train/test/fold partitions are recorded so you can reproduce a paper's split,
   but they are **documented, never auto-applied**.
-- **Tier** — `public` (shown and openly fetchable from the origin), `private` (shown; export needs a
-  token), or `anonymized` (variable names masked + numeric targets normalized; export needs a token).
+- **Tier** — `public` meets open publication requirements. `public_origin` identifies a publicly
+  listed dataset whose provider controls access and reuse. Catalog listing grants no redistribution
+  rights for the assembled copy. `private` is reserved for records without a public access path.
+  `anonymized` masks variable names and normalizes numeric targets.
 - **Versions** — a **content** version (bumps when the bytes change) and a **metric-protocol** version
   (lets cards be re-qualified under a new protocol without rebuilding the data).
 
@@ -28,8 +30,10 @@ Each generated card bundles descriptive statistics, per-source / per-variable da
 
 The current, generated overview of every catalogued dataset — its state, whether it is materialized,
 its origin, distribution, and human-validation status — lives in the **{doc}`DATASET_STATUS`** page.
-The **{doc}`DATAVERSE_PENDING`** page lists the small subset that cannot be retrieved from an open
-origin and must be uploaded to the private Dataverse before users can fetch bytes with a token.
+The catalog shows access independently of tier. A direct route has a supported recipe. An external
+route takes you to the provider for its ordinary download or preparation steps. A gated route
+requires credentials, restricted access, an access request or a guestbook response. Archive notices
+identify historical resources. Consult the provider for current availability and terms.
 
 The installed package lists the catalog snapshot shipped with that release, including sample counts
 and card availability recorded when it was assembled. A registry selected with `--root` or the

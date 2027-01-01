@@ -84,7 +84,7 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
     from nirs4all_datasets.canonical import build_canonical
     from nirs4all_datasets.manifest import sha256_file
 
-    if descriptor.tier is not Tier.PUBLIC:
+    if descriptor.tier not in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN}:
         raise ValueError("automatic public-origin assembly is restricted to public datasets")
     module = _recipe(descriptor.id)
     base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "nirs4all-datasets"
@@ -227,7 +227,7 @@ def _pull(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None = None,
 def originals(descriptor: DatasetDescriptor, *, cache_dir: str | Path | None, guestbook_response: dict[str, Any] | None,
               max_total_bytes: int | None, local_path: Path | None = None, reference: Path | None = None, timeout_secs: int | None = None) -> tuple[Path, ...]:
     """Acquire the exact original resources named by a recipe without running its readers."""
-    if descriptor.tier is not Tier.PUBLIC:
+    if descriptor.tier not in {Tier.PUBLIC, Tier.PUBLIC_ORIGIN}:
         raise ValueError("Only public recipes may download originals")
     module = _recipe(descriptor.id)
     base = Path(cache_dir) if cache_dir is not None else Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "nirs4all-datasets"
