@@ -20,6 +20,7 @@ use crate::hash::sha256_hex_bytes;
 
 mod assemble;
 pub(crate) mod eco_local;
+mod eco_verified;
 mod ecosis;
 mod ecostress;
 mod eigenvector;
@@ -52,6 +53,9 @@ pub(crate) fn local_descriptor(id: &str) -> Option<&'static Value> {
 
 fn local_plan(id: &str, source: &str) -> Option<Result<Value>> {
     eco_local::plan(id, source)
+        .or_else(|| eco_verified::plan(id, source))
+        .or_else(|| crate::curated_sources::plan(id, source))
+        .or_else(|| crate::delegates::replay::plan(id, source))
         .or_else(|| ecostress::plan(id, source))
         .or_else(|| eigenvector::plan(id, source))
         .or_else(|| perten::plan(id, source))
@@ -388,9 +392,19 @@ pub(crate) fn origin(entry: &Value) -> String {
     }
 }
 
+// A single WASM32 allocation cannot hold an archive larger than i32::MAX.
+fn requires_native_file(resources: &[Value]) -> bool {
+    resources.iter().any(|r| {
+        r["size_bytes"]
+            .as_u64()
+            .is_some_and(|n| n > i32::MAX as u64)
+    })
+}
+
 /// Whether the installed edition can prepare author files for this public ID.
 pub(crate) fn supports_originals(id: &str) -> bool {
-    original_adapter(id, None).is_some()
+    original_adapter(id, None)
+        .is_some_and(|r| !cfg!(target_arch = "wasm32") || !requires_native_file(&r))
         || reason(
             &metadata()["datasets"][id],
             metadata()["table_recipes"].get(id),
@@ -409,6 +423,10 @@ pub fn browser_catalog() -> Value {
             let mut value = json!({"id": source["source_id"], "name": source["name"],
                 "status": if reason.is_none() {"supported"} else {"unsupported"},
                 "resources": if let Some(resources)=&adapter {source_resources(id,source,resources)} else if reason.is_none() {resources(ecosis::source_recipe(recipe.unwrap(), source["source_id"].as_str().unwrap()))} else {vec![]}});
+            if cfg!(target_arch="wasm32") && requires_native_file(value["resources"].as_array().unwrap()) {
+                value["status"] = json!("native_only");
+                value["reason"] = json!("Prepare the archive with the native library.");
+            }
             if let Some(reason) = &reason { value["reason"] = Value::String(reason.clone()); }
             value
         }).collect::<Vec<_>>();
@@ -477,6 +495,24 @@ fn projector(id: &str) -> Option<Projector> {
         Some(crate::measured_enoki::project)
     } else if crate::measured_grains::supports(id) {
         Some(crate::measured_grains::project)
+    } else if crate::measured_recovery::supports(id) {
+        Some(crate::measured_recovery::project)
+    } else if crate::measured_biff::supports(id) {
+        Some(crate::measured_biff::project)
+    } else if crate::measured_postharvest::supports(id) {
+        Some(crate::measured_postharvest::project)
+    } else if crate::measured_opus::supports(id) {
+        Some(crate::measured_opus::project)
+    } else if id == crate::curated_sources::FERTIGATION {
+        Some(|_, files, d| crate::curated_sources::project_fertigation(files, d))
+    } else if id == "zenodo_tomato_leaf_stress_visnir_matio" {
+        Some(crate::measured_tomato::project)
+    } else if crate::measured_figshare::supports(id) {
+        Some(crate::measured_figshare::project)
+    } else if crate::measured_scene::supports(id) {
+        Some(crate::measured_scene::project)
+    } else if crate::measured_imaging::supports(id) {
+        Some(crate::measured_imaging::project)
     } else if crate::measured_agronomy::supports(id) {
         Some(crate::measured_agronomy::project)
     } else if crate::measured_minerals::supports(id) {
@@ -562,6 +598,11 @@ pub fn resolve_browser_plan(dataset_id: &str, source_id: &str) -> Result<Value> 
         .find(|s| s["source_id"] == source_id)
         .ok_or_else(|| refuse(format!("{dataset_id}: unknown source {source_id:?}")))?;
     if let Some(resources) = original_adapter(dataset_id, Some(source)) {
+        if cfg!(target_arch = "wasm32") && requires_native_file(&resources) {
+            return Err(refuse(format!(
+                "{dataset_id}: prepare the archive with the native library"
+            )));
+        }
         let mut proof = provenance(descriptor);
         proof["profile"] = json!("public-source-projection-v1");
         return Ok(
@@ -810,6 +851,15 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
         )));
     }
     match plan["schema"].as_str() {
+        Some(crate::delegates::replay::PROFILE) => {
+            return crate::delegates::replay::prepare(dataset_id, source_id, plan, files)
+        }
+        Some(crate::curated_sources::PROFILE) => {
+            return crate::curated_sources::prepare(dataset_id, source_id, plan, files)
+        }
+        Some(eco_verified::PROFILE) => {
+            return eco_verified::prepare(dataset_id, source_id, plan, files)
+        }
         Some(eco_local::PROFILE) => return eco_local::prepare(dataset_id, source_id, plan, files),
         Some(ecostress::PROFILE) => return ecostress::prepare(dataset_id, source_id, plan, files),
         Some(perten::PROFILE) => return perten::prepare(dataset_id, source_id, plan, files),
@@ -825,6 +875,31 @@ pub fn prepare_browser_dataset(plan: &Value, files: &[BrowserFile]) -> Result<Br
     }
     let recipe = ecosis::source_recipe(&metadata()["table_recipes"][dataset_id], source_id);
     prepare_declared_table(dataset_id, source_id, plan, recipe, files)
+}
+
+pub(crate) fn verified_download(resource: &Value, digest: String, size: u64) -> Result<Value> {
+    let name = resource["name"].as_str().unwrap();
+    let pinned = resource["sha256"].as_str();
+    if let Some(expected) = pinned {
+        if expected != digest {
+            return Err(Error::ChecksumMismatch {
+                name: name.into(),
+                expected: expected.into(),
+                actual: digest,
+            });
+        }
+    }
+    if resource["size_bytes"]
+        .as_u64()
+        .is_some_and(|expected| expected != size)
+    {
+        return Err(refuse(format!("{name}: original size mismatch")));
+    }
+    Ok(
+        json!({"name": name, "url": resource["url"], "sha256": digest,
+            "size_bytes": size, "expected_sha256": pinned,
+            "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}),
+    )
 }
 
 fn prepare_declared_table(
@@ -854,27 +929,11 @@ fn prepare_declared_table(
         let name = resource["name"].as_str().unwrap();
         let file = by_name[name];
         let digest = sha256_hex_bytes(&file.bytes);
-        let pinned = resource["sha256"].as_str();
-        if let Some(expected) = pinned {
-            if expected != digest {
-                return Err(Error::ChecksumMismatch {
-                    name: name.into(),
-                    expected: expected.into(),
-                    actual: digest,
-                });
-            }
-        }
-        if resource["size_bytes"]
-            .as_u64()
-            .is_some_and(|size| size != file.bytes.len() as u64)
-        {
-            return Err(refuse(format!("{name}: original size mismatch")));
-        }
-        downloads.push(
-            json!({"name": name, "url": resource["url"], "sha256": digest,
-            "size_bytes": file.bytes.len(), "expected_sha256": pinned,
-            "integrity": if pinned.is_some() {"verified"} else {"observed-unpinned"}}),
-        );
+        downloads.push(verified_download(
+            resource,
+            digest,
+            file.bytes.len() as u64,
+        )?);
     }
     if plan["provenance"]["profile"] == "public-source-projection-v1" {
         let project = projector(dataset_id).ok_or_else(|| refuse("Missing original projector"))?;

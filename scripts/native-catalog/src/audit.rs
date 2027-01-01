@@ -1051,8 +1051,8 @@ pub fn audit(site: &Path) -> Result<()> {
     require(
         modes
             == BTreeMap::from([
-                ("direct", 304),
-                ("external", 690),
+                ("direct", 327),
+                ("external", 667),
                 ("private", 6),
                 ("archive", 18),
             ])

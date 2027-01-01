@@ -32,6 +32,44 @@ fn local_name<'a>(local: &std::path::Path, resource: &'a Value) -> Result<&'a st
     }
 }
 
+fn present(path: &std::path::Path) -> bool {
+    !matches!(path.symlink_metadata(), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+}
+
+fn has_inventory(dir: &std::path::Path, resources: &Value) -> bool {
+    resources.as_array().is_some_and(|items| {
+        !items.is_empty()
+            && items.iter().all(|r| {
+                ["name", "relative_path"]
+                    .iter()
+                    .filter_map(|key| r[*key].as_str())
+                    .any(|name| present(&dir.join(name)))
+            })
+    })
+}
+
+// Provider partitions can all be named 0000.parquet. Prefer the unique
+// basename, or accept the publisher's folder layout from the pinned plan.
+fn provider_path(local: &std::path::Path, input: &str, resource: &Value) -> Result<PathBuf> {
+    let Some(relative) = resource["relative_path"].as_str() else {
+        return crate::originals::original_path(local, input);
+    };
+    if !local.is_dir() || present(&local.join(input)) {
+        return crate::originals::original_path(local, input);
+    }
+    let mut path = local.to_owned();
+    for part in relative.split('/') {
+        if matches!(part, "" | "." | "..") || part.contains(['\\', ':']) {
+            return Err(Error::InvalidArgument("Invalid provider path".into()));
+        }
+        path.push(part);
+        if path.is_symlink() {
+            return Err(Error::InvalidArgument("Symlink in provider path".into()));
+        }
+    }
+    crate::originals::original_path(&path, relative.rsplit('/').next().unwrap())
+}
+
 /// Inputs for one origin table. Local use performs no network access.
 #[derive(Deserialize, Default)]
 #[serde(deny_unknown_fields)]
@@ -70,7 +108,12 @@ pub(crate) fn prepare_source(
                 "{id}: obtain the files at {hint} and supply --path. See n4ds info {id}"
             )));
         };
-        if entry["canonical"] == true {
+        let canonical =
+            local.join("dataset.json").is_file() || local.join("canonical/dataset.json").is_file();
+        if entry["canonical"] == true
+            && (entry.get("originals").is_none()
+                || (canonical && !has_inventory(local, &entry["originals"]["resources"])))
+        {
             return crate::standard::canonical::load(id, source_id, local);
         }
         if !crate::browser::local_originals(id, source_id) && !local.join("M.csv").is_file() {
@@ -95,15 +138,9 @@ pub(crate) fn prepare_source(
             && !source_id.contains(['/', '\\'])
             && d.join(format!("{}.csv", source_id)).is_file()
             && !origin.as_ref().is_ok_and(|plan| {
-                ["resources", "extracted_resources"].iter().any(|key| {
-                    plan[*key].as_array().is_some_and(|items| {
-                        !items.is_empty()
-                            && items.iter().all(|item| {
-                                !matches!(d.join(item["name"].as_str().unwrap()).symlink_metadata(),
-                                      Err(e) if e.kind() == std::io::ErrorKind::NotFound)
-                            })
-                    })
-                })
+                ["resources", "extracted_resources"]
+                    .iter()
+                    .any(|key| has_inventory(d, &plan[*key]))
             })
     }) {
         let standard = crate::standard::plan(id, source_id)?;
@@ -132,7 +169,7 @@ pub(crate) fn prepare_source(
             resources = parts;
         }
     }
-    let mut inputs = Vec::with_capacity(resources.len());
+    let mut paths = Vec::with_capacity(resources.len());
     if let Some(local) = &options.path {
         if resources.len() > 1 && !local.is_dir() {
             return Err(Error::InvalidArgument(format!(
@@ -146,11 +183,7 @@ pub(crate) fn prepare_source(
             } else {
                 name
             };
-            let path = crate::originals::original_path(local, input)?;
-            inputs.push(BrowserFile {
-                name: name.into(),
-                bytes: fs::read(path)?,
-            });
+            paths.push(provider_path(local, input, resource)?);
         }
     } else {
         let request: crate::RetrieveRequest = serde_json::from_value(original_request(id)?)?;
@@ -173,13 +206,66 @@ pub(crate) fn prepare_source(
                         .unwrap_or_else(|| format!("{id}: missing original {name:?}")),
                 )
             })?;
-            inputs.push(BrowserFile {
-                name: name.into(),
-                bytes: fs::read(path)?,
-            });
+            paths.push(PathBuf::from(path));
         }
     }
-    let mut prepared = prepare_browser_dataset(&plan, &inputs)?;
+    let mut prepared = if matches!(
+        id,
+        "beef_protein_patties"
+            | "cinnamon_adulteration"
+            | "turmeric_wheat"
+            | "papaya_snapscan_patch_means"
+            | "cocoa_scenes"
+    ) {
+        // Read the multi-GB archive directly through the verified file handle.
+        // Papaya also supplies a small companion CSV with patch references.
+        let (archive, companions) = paths
+            .split_last()
+            .ok_or_else(|| Error::InvalidArgument("Expected a provider ZIP".into()))?;
+        let mut downloads = Vec::new();
+        let mut reference = Vec::new();
+        if let [csv] = companions {
+            reference = fs::read(csv)?;
+            downloads.push(crate::browser::verified_download(
+                &resources[0],
+                crate::hash::sha256_hex_bytes(&reference),
+                reference.len() as u64,
+            )?);
+        }
+        let mut file = fs::File::open(archive)?;
+        let digest = crate::hash::sha256_hex_reader(&mut file)?;
+        downloads.push(crate::browser::verified_download(
+            &resources[companions.len()],
+            digest,
+            file.metadata()?.len(),
+        )?);
+        let mut zip = zip::ZipArchive::new(file).map_err(crate::measured_simple::invalid)?;
+        let d = &plan["descriptor"];
+        let tables = match id {
+            "papaya_snapscan_patch_means" => {
+                crate::measured_imaging::project_papaya_zip(&mut zip, &reference, d)?
+            }
+            "cocoa_scenes" => {
+                crate::measured_imaging::project_cocoa_zip(&mut zip, d, Some(source_id))?
+            }
+            _ => crate::measured_postharvest::project_zip(id, &mut zip, d)?,
+        };
+        let mut proof = plan["provenance"].clone();
+        proof["downloads"] = json!(downloads);
+        crate::standard::project(id, source_id, &tables, proof)?
+    } else {
+        let inputs = resources
+            .iter()
+            .zip(paths)
+            .map(|(r, path)| {
+                Ok(BrowserFile {
+                    name: r["name"].as_str().unwrap().into(),
+                    bytes: fs::read(path)?,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        prepare_browser_dataset(&plan, &inputs)?
+    };
     prepared.provenance["acquisition"] = json!(if options.path.is_some() {
         "local"
     } else {
@@ -232,6 +318,51 @@ mod tests {
     use crate::http::testing::{MockHttp, MockResponse};
     use crate::RetrieveRequest;
     const BUTTER: &str = "padua_butter_nir";
+
+    #[test]
+    fn publisher_partitions_take_precedence_over_a_canonical_copy() {
+        let id = "new_dec26_s0525";
+        let dir = tempfile::tempdir().unwrap();
+        let http = MockHttp::new(|_| panic!("unexpected network request"));
+        let plan = resolve_browser_plan(id, "X").unwrap();
+        let resources = &plan["resources"];
+        assert_eq!(resources.as_array().unwrap().len(), 3);
+        for item in resources.as_array().unwrap() {
+            let path = dir.path().join(item["relative_path"].as_str().unwrap());
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, b"broken partition").unwrap();
+            assert_eq!(
+                provider_path(dir.path(), item["name"].as_str().unwrap(), item).unwrap(),
+                path
+            );
+        }
+        fs::write(dir.path().join("dataset.json"), b"{}").unwrap();
+        let opts = TableOptions {
+            path: Some(dir.path().into()),
+            ..Default::default()
+        };
+        let err = prepare_source(id, "X", &opts, &http).unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("Unexpected size for train.parquet"),
+            "{err}"
+        );
+        let flat = dir.path().join("train.parquet");
+        fs::write(
+            &flat,
+            vec![0; resources[0]["size"].as_u64().unwrap() as usize],
+        )
+        .unwrap();
+        assert_eq!(
+            provider_path(dir.path(), "train.parquet", &resources[0]).unwrap(),
+            flat
+        );
+        assert!(matches!(
+            prepare_source(id, "X", &opts, &http),
+            Err(Error::ChecksumMismatch { .. })
+        ));
+        assert_eq!(http.call_count(), 0);
+    }
 
     #[test]
     fn local_origins_never_download_or_bypass_a_damaged_original() {
@@ -360,7 +491,7 @@ mod tests {
                 assert_eq!(req.route.resources.len(), 2);
             }
         }
-        assert_eq!(counts, (329, 245, 1082));
+        assert_eq!(counts, (329, 251, 1092));
     }
 
     #[test]

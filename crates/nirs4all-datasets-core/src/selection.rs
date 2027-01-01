@@ -122,7 +122,10 @@ pub fn info(id: &str) -> Result<Value> {
     let sources:Vec<_>=d["sources"].as_array().unwrap().iter().enumerate()
         .map(|(i,s)| {
             let effective;
-            let s = if inputs == ["standard_tables"] {
+            let original = crate::curated_sources::plan(id, s["source_id"].as_str().unwrap_or_default()).transpose()?;
+            let s = if let Some(plan) = &original {
+                &plan["source"]
+            } else if inputs == ["standard_tables"] {
                 effective = crate::standard::effective_source(id, s);
                 effective.as_ref()
             } else {
@@ -135,9 +138,9 @@ pub fn info(id: &str) -> Result<Value> {
             if let Some(format) = provider_format(id, s) {
                 source["provider_format"] = json!(format);
             }
-            source
+            Ok(source)
         })
-        .collect();
+        .collect::<Result<_>>()?;
     let mut partitions = Vec::new();
     for split in d["splits"].as_array().into_iter().flatten() {
         let name = split["name"]

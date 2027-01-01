@@ -76,9 +76,9 @@ either tier. The following counts describe the public subset.
 | Operation | Declared coverage | What to check |
 | --- | ---: | --- |
 | Discover | 332 datasets | Read the name, license, origin and access policy. |
-| Request originals | 329 datasets | Inspect `original_request`. 309 have direct URLs, 20 use a provider inventory. |
-| Compare with expected digests | 245 datasets | All 1,082 declared files in this subset have expected sizes and SHA-256 values. |
-| Prepare author originals | 304 datasets, 968 sources | Select a source with `status == "supported"`. Read `reason` for other sources. |
+| Request originals | 329 datasets | Inspect `original_request`. 315 have direct URLs, 14 use a provider inventory. |
+| Compare with expected digests | 251 datasets | All 1,092 declared files in this subset have expected sizes and SHA-256 values. |
+| Prepare author originals | 327 datasets, 1,028 sources | Use `supported` in the current host. Use a native binding for archives marked `native_only` in WASM. |
 | Open a verified standard copy | 332 datasets, 1,035 sources | Inspect `n4ds standard-plan ID --source SOURCE`. Provide local files matching the edition. |
 
 Counts describe declarations. Reachability, current provider terms and returned bytes require separate checks.
@@ -135,7 +135,7 @@ with the source descriptor, listed in the [review register](../prototype/DATASET
 Use the same directory as the path argument in R or Octave. In WASM, request `standardPlan`
 and pass the matching named byte arrays to `prepareStandardTables`. A modified input fails offline.
 Access to standardized copies is independent of the ability to recreate them from the originals.
-The [curated input register](maintenance/curated-inputs-required.csv) lists the 28 public and 213 local-only
+The [curated input register](maintenance/curated-inputs-required.csv) lists the 5 public and 132 local-only
 datasets that still require a separately prepared copy for this Rust table workflow.
 There is no automatic call into a Python recipe.
 
@@ -148,9 +148,17 @@ download request. An access page does not guarantee a particular file layout.
 | Input in `info` | Datasets | Files to supply |
 | --- | ---: | --- |
 | `originals` only | 156 | Complete authorized resource set from `origin-plan` |
-| `originals` or `standard_tables` | 73 | Either the author files or the verified tables |
-| `standard_tables` only | 73 | Named CSV files from the exact edition |
-| `canonical` only | 140 | Directory with `dataset.json`, Parquet sources and declared companions |
+| `originals` or `standard_tables` | 107 | Either the author files or the verified tables |
+| `standard_tables` only | 39 | Named CSV files from the exact edition |
+| `originals` or `canonical` | 47 | Original provider files or a complete canonical directory |
+| `canonical` only | 93 | Directory with `dataset.json`, Parquet sources and declared companions |
+
+Use `origin-plan` to see the exact file names and checksums for an author edition.
+For partitioned Raman datasets, either keep the publisher's folder structure
+in `relative_path` or supply the flat names in `name`. The loader checks a complete
+set of originals before considering a prepared copy. A damaged original fails
+verification even if the directory also contains a complete canonical copy.
+The [original-file audit](maintenance/2027-01-01-originals.md) describes the comparisons.
 
 Check `standard-plan` for the expected local files. The loader accepts the directory
 containing `canonical/` or the canonical directory itself. A few historical CSV

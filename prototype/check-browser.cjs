@@ -301,15 +301,22 @@ async function smoke(root, browser) {
     await record("chembl_ir_raman_multiblock", "Access");
     await page.getByText("Open a local standardized copy", { exact: true }).click();
     await page.getByText("The historical table has 512 coordinates", {exact: false}).waitFor();
-    for (const id of ["auravle_binary_raman", "fairdata_bovine_knee_ligament_nir_manual", "harvard_dataverse_forage_quality_visnir_manual"]) {
+    for (const id of ["chembl_ir_raman_multiblock", "fairdata_bovine_knee_ligament_nir_manual", "harvard_dataverse_forage_quality_visnir_manual"]) {
         assert.equal(rows.find(row => row.id === id).accessMode, "external");
     }
     await record("auravle_binary_raman", "Access");
-    await page.getByText("The CLI can retrieve the original files.", { exact: false }).waitFor();
+    await page.getByText("The CLI retrieves the provider’s files and prepares the selected source.", { exact: false }).waitFor();
     await page.getByText('n4ds originals "auravle_binary_raman"', { exact: true }).waitFor();
-    assert.equal(await page.getByText("Prepare the provider’s originals", { exact: true }).count(), 0);
+    assert.equal(rows.find(row => row.id === "auravle_binary_raman").accessMode, "direct");
+    await page.getByText("Prepare the provider’s originals", { exact: true }).click();
+    await page.getByText('n4ds get "auravle_binary_raman" --source "X1" --out ./prepared', { exact: true }).waitFor();
     await page.getByText("Open a local standardized copy", { exact: true }).click();
     await page.getByText('n4ds get "auravle_binary_raman" --source "X1" --path ./standard-tables --out ./prepared', { exact: true }).waitFor();
+    await fits();
+
+    await record("cocoa_scenes", "Access");
+    await page.getByText("Prepare the provider’s originals", { exact: true }).click();
+    await page.getByText("This archive exceeds the WASM32 file size limit.", { exact: false }).waitFor();
     await fits();
 
     await record("apple_bolzano", "Access");
@@ -320,6 +327,8 @@ async function smoke(root, browser) {
     for (const [id, title, source, folder] of [
         ["corn_eigenvector_nir", "Prepare the provider’s originals", "X1", "originals"],
         ["corn_eigenvector_nir", "Open a local standardized copy", "X1", "standard-tables"],
+        ["new_dec26_s0525", "Prepare the provider’s originals", "X", "originals"],
+        ["new_dec26_s0525", "Open a local canonical edition", "X", "standard-tables"],
         ["au_formulations_ir", "Open a local canonical edition", "X1", "standard-tables"],
         ["nir_atr_archive", "Prepare the provider’s originals", "X1", "originals"],
     ]) {

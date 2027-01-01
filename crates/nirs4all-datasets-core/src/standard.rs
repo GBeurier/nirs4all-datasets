@@ -713,7 +713,7 @@ mod tests {
                 sources += 1;
             }
         }
-        assert_eq!((local.len(), sources, original_count), (286, 1599, 73));
+        assert_eq!((local.len(), sources, original_count), (286, 1599, 154));
         for (id, key) in [("corn_eigenvector_nir", "X1"), ("au_formulations_ir", "X1")] {
             let damaged = plan(id, key).unwrap()["resources"]
                 .as_array()

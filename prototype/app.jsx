@@ -1994,7 +1994,7 @@ function OriginalFiles({ id }) {
         </>
     );
 }
-function TableBindings({ id, source, local }) {
+function TableBindings({ id, source, local, nativeOnly }) {
     const args = JSON.stringify(id) + ", " + JSON.stringify(source);
     const rPath = local ? ', path = "./standard-tables"' : "";
     const octavePath = local ? ', "./standard-tables"' : "";
@@ -2007,6 +2007,7 @@ function TableBindings({ id, source, local }) {
             </p>
             <h4>Octave</h4>
             <CodeExample code={`ds = n4ds_get(${args}, "./prepared"${octavePath});\ndisp(ds.io_spec);`} />
+            {nativeOnly ? <p>This archive exceeds the WASM32 file size limit. Prepare it on disk with the CLI, R or Octave.</p> : <>
             <h4>JavaScript · WASM</h4>
             <p>
                 With <code>@nirs4all/datasets-wasm</code> initialized as <code>wasm</code>, read the plan and supply its
@@ -2019,10 +2020,11 @@ function TableBindings({ id, source, local }) {
                         : `const plan = wasm.resolveBrowserPlan(${args});\n// Load every named file listed in JSON.parse(plan).resources.\nconst ds = wasm.prepareBrowserDataset(plan, files);`
                 }
             />
+            </>}
         </>
     );
 }
-function PrepareOriginal({ id, sources, download, formats }) {
+function PrepareOriginal({ id, sources, download, formats, nativeOnly }) {
     const [selected, setSelected] = useState(sources[0]);
     const source = sources.includes(selected) ? selected : sources[0];
     const args = JSON.stringify(id) + " --source " + JSON.stringify(source);
@@ -2039,7 +2041,7 @@ function PrepareOriginal({ id, sources, download, formats }) {
             <p>Keep the provider’s filenames together and use <code>--path</code> for offline preparation.</p>
             <CodeExample code={`n4ds get ${args} --path ./originals --out ./prepared`} />
             {download ? (
-                <TableBindings id={id} source={source} />
+                <TableBindings id={id} source={source} nativeOnly={nativeOnly?.includes(source)} />
             ) : (
                 <p>
                     See the <a href={nativeGuide} target="_blank" rel="noreferrer">native Datasets examples</a> for
@@ -2198,7 +2200,7 @@ function Command({ r, d }) {
                     </a>
                 )}
             </div>
-            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} formats={d.native?.formats} download={nativeOriginals} />}
+            {nativeSources.length > 0 && <PrepareOriginal id={r.id} sources={nativeSources} formats={d.native?.formats} nativeOnly={d.native?.nativeOnly} download={nativeOriginals} />}
             {standardSources.length > 0 && <StandardCopy id={r.id} sources={standardSources} editions={d.native?.editions} canonical={canonical} />}
             {showNative && names.length > 0 && (
                 <Disclosure title={"Listed source files · " + names.length}>

@@ -7,6 +7,9 @@ surface is stable in shape but may still change before `1.0`.
 
 ## Unreleased
 
+- Add native original-file preparation for 23 public and 81 local-only datasets. Keep previous verified editions available. Preserve partition metadata and mask contradictory Raman labels.
+- Read multi-gigabyte ZIP archives on disk and distinguish native file access in the browser catalog.
+
 ## [0.8.0] - 2026-12-31
 
 - Offer authorized local input plans for all 774 structured cards. Prepare provider files for 304 public and 229 local-only datasets. The remaining 241 require a verified CSV or Parquet edition.

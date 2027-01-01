@@ -34,6 +34,8 @@ pub mod browser;
 #[cfg(feature = "browser")]
 mod csv_origin;
 #[cfg(feature = "browser")]
+mod curated_sources;
+#[cfg(feature = "browser")]
 mod delegates;
 #[cfg(feature = "browser")]
 mod dryad_origin;
@@ -47,6 +49,8 @@ mod mat_public;
 #[cfg(feature = "browser")]
 mod measured_agronomy;
 #[cfg(feature = "browser")]
+mod measured_biff;
+#[cfg(feature = "browser")]
 mod measured_crops;
 #[cfg(feature = "browser")]
 mod measured_dairy;
@@ -59,6 +63,8 @@ mod measured_environment;
 #[cfg(feature = "browser")]
 mod measured_field;
 #[cfg(feature = "browser")]
+mod measured_figshare;
+#[cfg(feature = "browser")]
 mod measured_food;
 #[cfg(feature = "browser")]
 mod measured_grains;
@@ -66,6 +72,8 @@ mod measured_grains;
 mod measured_growth;
 #[cfg(feature = "browser")]
 mod measured_harvest;
+#[cfg(feature = "browser")]
+mod measured_imaging;
 #[cfg(feature = "browser")]
 mod measured_instruments;
 #[cfg(feature = "browser")]
@@ -83,17 +91,27 @@ mod measured_mixtures;
 #[cfg(feature = "browser")]
 mod measured_optics;
 #[cfg(feature = "browser")]
+mod measured_opus;
+#[cfg(feature = "browser")]
+mod measured_postharvest;
+#[cfg(feature = "browser")]
 mod measured_produce;
 #[cfg(feature = "browser")]
 mod measured_products;
 #[cfg(feature = "browser")]
 mod measured_raman;
 #[cfg(feature = "browser")]
+mod measured_recovery;
+#[cfg(feature = "browser")]
 mod measured_scans;
+#[cfg(feature = "browser")]
+mod measured_scene;
 #[cfg(feature = "browser")]
 mod measured_series;
 #[cfg(feature = "browser")]
 mod measured_simple;
+#[cfg(feature = "browser")]
+mod measured_tomato;
 #[cfg(feature = "browser")]
 mod measured_wave4;
 #[cfg(feature = "browser")]

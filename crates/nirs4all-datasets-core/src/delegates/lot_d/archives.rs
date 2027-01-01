@@ -307,11 +307,14 @@ pub(super) fn glass(source: &str, file: &BrowserFile) -> Result<Vec<Block>> {
         ));
     }
     let mut blocks = group(source, traces, &["glass_composition", "treatment_code"])?;
-    quarantine_glass(&mut blocks)?;
+    quarantine_conflicts(&mut blocks, 2)?;
     Ok(blocks)
 }
 
-fn quarantine_glass(blocks: &mut [Block]) -> Result<()> {
+pub(in crate::delegates) fn quarantine_conflicts(
+    blocks: &mut [Block],
+    expected: usize,
+) -> Result<()> {
     let mut groups = HashMap::<(Vec<u64>, Vec<u64>), usize>::new();
     let labels: HashSet<_> = blocks
         .iter()
@@ -355,16 +358,15 @@ fn quarantine_glass(blocks: &mut [Block]) -> Result<()> {
     let mut held = 0;
     for profile in profiles.iter().filter(|profile| profile.len() > 1) {
         let (source, row) = profile[0];
-        let class = (
-            &blocks[source].targets[0].1[row],
-            &blocks[source].targets[1].1[row],
-        );
-        if !profile[1..]
-            .iter()
-            .any(|&(s, r)| class != (&blocks[s].targets[0].1[r], &blocks[s].targets[1].1[r]))
-        {
+        if !profile[1..].iter().any(|&(s, r)| {
+            blocks[source]
+                .targets
+                .iter()
+                .zip(&blocks[s].targets)
+                .any(|(a, b)| a.1[row] != b.1[r])
+        }) {
             return Err(invalid(
-                "Repeated original glass profile lacks the expected target conflict",
+                "Repeated original library profile lacks the expected target conflict",
             ));
         }
         let mut affected: Vec<_> = profile
@@ -380,9 +382,9 @@ fn quarantine_glass(blocks: &mut [Block]) -> Result<()> {
         }
         held += profile.len();
     }
-    if held != 2 {
+    if held != expected {
         return Err(invalid(
-            "Unexpected number of conflicting original Raman glass profiles",
+            "Unexpected number of conflicting original library profiles",
         ));
     }
     for (source, block) in blocks.iter_mut().enumerate() {
@@ -392,12 +394,16 @@ fn quarantine_glass(blocks: &mut [Block]) -> Result<()> {
             "quarantined",
             "target_conflict",
             "profile_status",
-            "quarantine_glass_composition",
-            "quarantine_treatment_code",
         ]
         .into_iter()
         .map(|name| (name.into(), Vec::new()))
         .collect();
+        auditing.extend(
+            block
+                .targets
+                .iter()
+                .map(|(name, _)| (format!("quarantine_{name}"), Vec::new())),
+        );
         for (row, &group) in marked[source].iter().enumerate() {
             let held = profiles[group].len() > 1;
             auditing[0]
@@ -411,16 +417,13 @@ fn quarantine_glass(blocks: &mut [Block]) -> Result<()> {
             } else {
                 "unique".into()
             });
-            let (a, b) = if held {
-                (
-                    std::mem::take(&mut block.targets[0].1[row]),
-                    std::mem::take(&mut block.targets[1].1[row]),
-                )
-            } else {
-                (String::new(), String::new())
-            };
-            auditing[5].1.push(a);
-            auditing[6].1.push(b);
+            for ((_, target), (_, archive)) in block.targets.iter_mut().zip(&mut auditing[5..]) {
+                archive.push(if held {
+                    std::mem::take(&mut target[row])
+                } else {
+                    String::new()
+                });
+            }
         }
         block.metadata.extend(auditing);
     }

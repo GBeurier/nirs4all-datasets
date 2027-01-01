@@ -591,7 +591,7 @@ fn validated_availability(value: &Value) -> Result<()> {
     if object(value)?.keys().any(|key| {
         !matches!(
             key.as_str(),
-            "originals" | "sources" | "formats" | "editions"
+            "originals" | "sources" | "formats" | "editions" | "nativeOnly"
         )
     }) || !value["originals"].is_boolean()
         || !value["sources"].as_array().is_some_and(|sources| {
@@ -601,6 +601,15 @@ fn validated_availability(value: &Value) -> Result<()> {
         })
     {
         return Err("invalid native availability".into());
+    }
+    if let Some(native) = value.get("nativeOnly") {
+        let sources = list(&value["sources"]);
+        if !native
+            .as_array()
+            .is_some_and(|ids| !ids.is_empty() && ids.iter().all(|id| sources.contains(id)))
+        {
+            return Err("native-only source missing from provider inventory".into());
+        }
     }
     Ok(())
 }

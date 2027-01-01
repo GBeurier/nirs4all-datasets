@@ -13,7 +13,7 @@ function smoke_table()
   assert(strcmp(source.status, 'supported') && strcmp(source.id, 'X'));
   assert(strcmp(source.resources.name, 'e244_multispec_raw_data.csv'));
 
-  unsupported = 'auravle_binary_raman';
+  unsupported = 'chembl_ir_raman_multiblock';
   listing = n4ds_table_catalog(unsupported);
   match = listing.datasets.sources(1);
   assert(strcmp(match.status, 'unsupported') && ~isempty(match.reason));

@@ -9,6 +9,8 @@ use std::collections::HashSet;
 use std::io::{Cursor, Read};
 use std::sync::OnceLock;
 
+mod dmaps;
+mod fermentation;
 mod heritage;
 mod lot_a;
 mod lot_b;
@@ -18,10 +20,16 @@ mod measured;
 mod mushroom;
 mod nist;
 mod optics;
+mod ossl;
+mod paired_tables;
+mod qib;
+pub(crate) mod replay;
+mod sg_library;
 mod soil;
 mod spatial;
 #[cfg(test)]
 mod tests;
+mod urban;
 mod wood;
 
 pub(crate) const PROFILE: &str = "nirs4all.datasets.local-origin-plan.v1";

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Read;
 use std::path::Path;
 
-mod archives;
+pub(super) mod archives;
 mod spreadsheets;
 
 pub(super) fn supports(id: &str) -> bool {

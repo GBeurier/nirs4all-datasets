@@ -9,6 +9,8 @@ const display = {};
 for (const dataset of datasets) {
   const sources = dataset.sources.filter(s => s.status === "supported").map(s => s.id);
   for (const source of sources) wasm.resolveBrowserPlan(dataset.id, source);
+  const nativeOnly = dataset.sources.filter(s => s.status === "native_only").map(s => s.id);
+  sources.push(...nativeOnly);
   const info = JSON.parse(wasm.datasetInfo(dataset.id));
   const formats = {}, editions = {};
   for (const source of info.sources) {
@@ -24,6 +26,7 @@ for (const dataset of datasets) {
   }
   display[dataset.id] = {
     originals: Boolean(dataset.original_request), sources,
+    ...(nativeOnly.length && { nativeOnly }),
     ...(Object.keys(formats).length && { formats }),
     ...(Object.keys(editions).length && { editions }),
   };
